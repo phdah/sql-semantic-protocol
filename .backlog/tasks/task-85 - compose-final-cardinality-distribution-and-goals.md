@@ -1,13 +1,13 @@
 ---
 id: TASK-85
 title: Construct exact final cardinality and distribution targets across DAGs
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-10-09'
-updated_date: '2026-10-09'
+updated_date: '2026-12-03 23:18'
 labels: []
 milestone: m-3
-dependencies: 
+dependencies:
   - TASK-67
   - TASK-68
   - TASK-69
@@ -22,8 +22,8 @@ dependencies:
   - TASK-166
   - TASK-167
   - TASK-168
-references: 
-  - 'TASK-64'
+references:
+  - TASK-64
 priority: high
 type: feature
 ---
@@ -47,6 +47,70 @@ Current OutcomeWitness provides disconnected recipes for narrow standalone shape
 - [ ] #6 Add unit, cross-dialect and differential tests proportional to the feature, including feasible/impossible/NULL/duplicate/residual cases, and update API, protocol JSON schema, docs and relevant adapter paths.
 <!-- AC:END -->
 
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+## Agent plan (2026-12-03)
+
+Adopted reading: TASK-85 is a **parent closure** task over already-merged children TASK-165, TASK-166, TASK-167, TASK-168 (their freezes stay authoritative; no reclassification, no reimplementation). Follows the merged TASK-84/PR #207 parent-closure precedent: a parent freeze, parent-owned fixtures at the public API seam, child-inventory reconciliation, an audit, a coverage-manifest parent entry, and `parent_signed_off: false` until fresh PR-head CI and the independent parent review. No production `src/` change, no schema or protocol-version change (2.0.3, schema golden FNV-1a64 `bf72ccc77023590e`). TASK-91 retains independent release approval. TASK-85 is unmarked for groma, so no groma steps.
+
+Adopted answers to the planner's open questions:
+1. Q1 A: parent closure over merged children.
+2. Q2 A: per-child helper adapters in the parent acceptance test; never rewrite child freezes.
+3. Q3 A: no new emitted JSON root or schema change; record the schema golden and shared `PROTOCOL_VERSION`.
+4. Q4 A: preserve child conditional cells and disclosed process exceptions, cite child owner and disposition, add parent Residual fixtures for the same boundaries.
+5. Q5 A: ten parent fixtures (5 Exact, 3 Impossible, 2 Residual).
+6. Q6 A: keep `parent_signed_off: false`, `parent_verification_complete: true`, `release_approved: false`, explicit `remaining_gates`.
+7. Q7 A: full per-AC crosswalk, fixture inventory, both child freeze shapes, conditional boundaries, protocol-shape statement, pending signoff.
+8. Q8 A: 13-dialect parser-equivalence loop for the parent SELECT fixtures; reconcile child adapter evidence instead of a new parent adapter suite.
+9. Q9 A: reuse existing stable gap/reason strings (`PhysicalProofGap`, `PhysicalJointTerminalProof`, `PhysicalSingleTupleProof`, `OutcomeGoalStatus`).
+10. Q10 A: no version bump; TASK-91 stays the release gate.
+11. Q11 A: add a `docs/protocol.md` parent-closure paragraph and fix stale code-map rows plus a parent row.
+
+### Parent inventory (10 fixtures, 130 parent parser-dialect cells)
+- `85-PARENT-SHARED-P` (Exact, AC 1,3,4,5,6): `t(k INTEGER)` source `[1,1,2,NULL]`; two terminals whole 4 rows `{1:2,2:1,NULL:1}` and filtered `WHERE k = 1` 2 rows `{1:2}`; duplicate rows 1; NULL fraction 1/4; non-NULL domain 1..2 inclusive, nullable. Native DuckDB: whole `[1,1,2,NULL]`, filtered `[1,1]`.
+- `85-PARENT-SHARED-N` (Impossible, AC 1,3,5,6): same source; filtered `{2:2}` contradicts `WHERE k = 1`; separate `SELECT DISTINCT k` rows 2 with `{1:2}` is `Unsatisfiable` with reason containing `DISTINCT permits at most one row per value, including NULL`.
+- `85-PARENT-SHARED-R` (Residual, AC 1,3,4,6): `WHERE opaque(k)`; `WitnessDirection::Residual` reason containing `non_invertible_transformation`; no fabricated source/terminal.
+- `85-PARENT-JOIN-P` (Exact, AC 1,2,4,5,6): `l(id,k,v)` rows `(l0,1,10),(l1,1,20),(l2,2,30),(l3,NULL,40)`, `r(id,k,v)` rows `(r0,1,10),(r1,1,20)`; join `GROUP BY l.k HAVING COUNT(*) >= 2` gives one group `(1,4)` over 4 selected of 8 pairs; window `COUNT(*) OVER (PARTITION BY k)` gives `[(1,2),(1,2),(2,1),(NULL,1)]`; typed domains `k 1..2` nullable, `n 4..4`, `copies 1..2`, inclusive; snapshot-order reversal identical.
+- `85-PARENT-JOIN-N` (Impossible, AC 2,3,4,5,6): join goal `n {5:1}` contradicts complete shared bags; reason contains `requested terminal count or typed histogram contradicts the complete shared source bags`; no terminal bag.
+- `85-PARENT-SET-P` (Exact, AC 1,2,4,5,6): join `HAVING COUNT(*) = 4` plus `UNION ALL` set of 6 rows `v {10:2,20:2,30:1,40:1}`; `v` domain 10..40 inclusive.
+- `85-PARENT-TUPLE-P` (Exact, AC 1,2,4,5,6): window tuple histogram `{(1,2):2,(2,1):1,(NULL,1):1}` matches the closed window bag; marginals alone insufficient.
+- `85-PARENT-TUPLE-N` (Impossible, AC 1,3,5,6): same marginals, wrong pairs `{(1,1):2,(2,2):1,(NULL,1):1}`; reason contains `requested correlated tuple histogram contradicts the complete terminal bag`.
+- `85-PARENT-LIMIT-P` (Exact, AC 1,2,3,5,6): `ORDER BY v LIMIT 3` yields `(1,10),(1,20),(2,30)` with selected `l#0..l#2`, rejected `l#3`; `LIMIT 2 OFFSET 1` yields `(1,20),(2,30)` with selected `l#1,l#2`; wrong tuple `{(1,10):1,(1,30):1}` is Impossible with `requested tuple histogram contradicts the complete page or QUALIFY bag`.
+- `85-PARENT-FANOUT-R` (Residual, AC 1,2,3,6): `QUALIFY ROW_NUMBER() OVER (PARTITION BY k ORDER BY v) = 1`; implicit NULL ordering unproved, `PhysicalSingleTupleProof::Residual`; native DuckDB bag diagnostic only; owner TASK-168.
+
+### Child inventory reconciliation
+Total 27 child cases, 351 parser cells, 13 canonical dialects (filter the 14-name test list, excluding the `postgres` alias). TASK-165 v3: 8 cases, 7 mandatory/1 conditional, Exact 3/Impossible 4/Residual 1, 104 cells, `.cases` + `.expected.classification` + `.requirement`. TASK-166 v2: 6 cases, 4/2, Exact 2/Impossible 2/Residual 2, 78 cells, `.cases` shape. TASK-167 v2: 6 cases, 5/1, Exact 2/Impossible 3/Residual 1, 78 cells, `.matrix` + `.expected` string + `.requirement`. TASK-168 v2: 7 cases, 6 required/1 conditional, Exact 3/Impossible 2/Residual 2, 91 cells, `.matrix` + `.expectation` + `.required` boolean, fixture ids in `.fixtures`. Parent AC mapping from child `original_parent_ac`: 1 -> 165,166,167,168; 2 -> 167,168; 3 -> 165,166,168; 4 -> 166,167,168; 5,6 -> all four.
+
+### Files to add
+1. `docs/task-85-parent-acceptance-freeze.json` (v1, owner TASK-85, kind `parent-independent-closure-verification`, ten fixtures, child_inventory, parent_ac_mapping, protocol_schema_golden, conditional_boundaries, `independent_parent_signoff: false`, `release_gate: "TASK-91 retains independent release approval"`).
+2. `tests/task_85_parent_shared.rs`: 13-dialect loop plus native DuckDB bags; shared source two terminals, conflict plus DISTINCT Unsatisfiable, opaque Residual.
+3. `tests/task_85_parent_terminals.rs`: join/group/window, impossible join, UNION ALL set, correlated tuple pair and wrong-pair conflict, LIMIT/OFFSET pages, QUALIFY Residual, native DuckDB bags.
+4. `tests/task_85_parent_acceptance.rs`: `include_str!` parent freeze, four child freezes, coverage manifest; per-child shape helpers; child case/parser-cell preservation without reclassification; AC mapping; manifest flags; schema golden digest.
+5. `docs/task-85-parent-acceptance-audit.md`: scope, merged prerequisites, per-AC crosswalk, parent fixtures, child reconciliation, conditional boundaries plus disclosed child process exceptions, protocol shape, signoff state.
+
+### Files to modify
+6. `docs/coverage-manifest.json`: add flat `task_85_parent_cardinality_distribution_acceptance` entry (`parent_verification_complete: true`, `parent_signed_off: false`, `release_approved: false`, nonempty `remaining_gates`); leave child entries and their `parent_signed_off: false` unchanged.
+7. `docs/protocol.md`: TASK-85 parent-closure paragraph (child sidecars opt-in; active root and schema unchanged; Residual boundaries; TASK-91 gate).
+8. `docs/code-map.md`: refresh stale TASK-166/167/168 rows and add a TASK-85 parent row.
+
+### TDD seams / checks
+Public-API integration tests with `include_str!` freeze. Targeted: `cargo test --test task_85_parent_shared`, `--test task_85_parent_terminals`, `--test task_85_parent_acceptance`. Regression: the four child families and `--test task_84_parent_acceptance`. Full: `cargo fmt --check`, `make check`, `cargo clippy --all-targets --no-default-features -- -D warnings`, `cargo test --no-default-features`, `cargo doc --no-deps --no-default-features`, plus all-features clippy/test/doc.
+
+### Risks and boundaries
+- If a mandatory parent fixture returns Residual instead of Exact, do not weaken it: record the actual result and stop with a scope finding.
+- `PhysicalJointTerminalProof::Impossible` is relative to the supplied complete snapshots; say so in freeze and audit.
+- Do not edit child freezes; parent reconciliation must fail on drift.
+- Do not update the schema golden to match an accidental change; if the digest differs from `bf72ccc77023590e`, investigate first.
+- Native DuckDB artifacts only as already present; never install or download.
+- No migrations, auth, secrets, `.env` or deletions; no path-rule stop.
+<!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Agent-generated 2026-12-03: planner returned STATUS DONE. Recorded the parent-closure reading over merged TASK-165..168, all eleven questions with recommended answers, the ten-fixture parent inventory, the 27-case/351-cell child reconciliation for both freeze shapes, files to add/modify, TDD seams, checks, and risks. This run added no acceptance criteria and wrote no description (the ticket already has both); the new `## Agent plan (2026-12-03)` section was appended because the Implementation Plan field was empty. No migrations, auth, secrets, `.env` files or deletions; no path-guard stop. groma: unmarked.
+<!-- SECTION:NOTES:END -->
 
 ## Reviewed finite acceptance contract (2026-10-16)
 
