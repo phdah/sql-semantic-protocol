@@ -2,7 +2,7 @@
 //! the earlier TASK-180 predicate gate. These are source-bounded reviews, not
 //! fabricated native-vendor execution or a release authorization.
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 
 use serde_json::Value;
 
@@ -86,7 +86,7 @@ fn remaining_138_original_case_oracles_and_1794_dialect_dispositions_are_reconci
         read(NATIVE_196),
     ];
     let mut case_ids = BTreeSet::new();
-    let mut cell_ids = BTreeSet::new();
+    let mut cell_decisions = BTreeMap::new();
     let mut review_counts = [0_usize; 3];
     let mut normalized_exact = 0_usize;
     for (i, (owner, review_source, case_count, cell_count)) in owners.iter().enumerate() {
@@ -260,7 +260,6 @@ fn remaining_138_original_case_oracles_and_1794_dialect_dispositions_are_reconci
                 let key = candidate_cell["id"]
                     .as_str()
                     .expect("source/dialect review identity");
-                assert!(cell_ids.insert(key.to_owned()), "{key}: duplicate review");
                 for field in [
                     "id",
                     "dialect",
@@ -282,6 +281,12 @@ fn remaining_138_original_case_oracles_and_1794_dialect_dispositions_are_reconci
                         "Exact" | "Impossible" | "reviewed_conditional_residual"
                     ),
                     "{key}: unsupported review verdict"
+                );
+                assert!(
+                    cell_decisions
+                        .insert(key.to_owned(), (verdict.to_owned(), *owner))
+                        .is_none(),
+                    "{key}: duplicate candidate"
                 );
                 let historical_drift_normalized = normalized.contains(key);
                 if historical_drift_normalized {
@@ -373,7 +378,7 @@ fn remaining_138_original_case_oracles_and_1794_dialect_dispositions_are_reconci
         }
     }
     assert_eq!(case_ids.len(), 138);
-    assert_eq!(cell_ids.len(), 1794);
+    assert_eq!(cell_decisions.len(), 1794);
     assert_eq!(review_counts, [1272, 509, 13]);
     assert_eq!(normalized_exact, 21);
     let staged = &signoff["staged_independent_pre_signoff_review"];
@@ -393,20 +398,37 @@ fn remaining_138_original_case_oracles_and_1794_dialect_dispositions_are_reconci
         staged["normalized_grouping_exact_candidates"],
         normalized_exact
     );
-    assert_eq!(staged["final_independent_approval_claimed"], false);
+    // A candidate is not an approval. Check the original coverage even as
+    // individual approvals are added, and bind every new approval to the
+    // independently reconciled disposition for that exact original cell.
     let signed = signoff["approved_cells"]
         .as_array()
-        .expect("separately approved predicate cells");
-    assert_eq!(signed.len(), 325);
-    let mut covered = cell_ids.clone();
+        .expect("individually approved cells");
+    let mut covered: BTreeSet<_> = cell_decisions.keys().cloned().collect();
+    let mut predicate_approvals = 0;
     for cell in signed {
-        assert!(covered.insert(
-            cell["id"]
-                .as_str()
-                .expect("approved predicate cell")
-                .to_owned()
-        ));
+        let id = cell["id"].as_str().expect("approved source/dialect cell");
+        if let Some((verdict, owner)) = cell_decisions.get(id) {
+            assert_eq!(
+                cell["proof_status"],
+                verdict.as_str(),
+                "{id}: approval disagrees with the bounded oracle"
+            );
+            let owner_number = owner.trim_start_matches("TASK-");
+            assert_eq!(
+                cell["source_review_cell"],
+                format!("docs/task-180-pending-review-task-{owner_number}.json#{id}"),
+                "{id}: approval must identify the exact independently reconciled cell"
+            );
+        } else {
+            assert!(
+                covered.insert(id.to_owned()),
+                "{id}: duplicate predicate approval"
+            );
+            predicate_approvals += 1;
+        }
     }
+    assert_eq!(predicate_approvals, 325);
     let required: BTreeSet<_> = freeze["cases"]
         .as_array()
         .expect("163 original cases")
@@ -419,8 +441,8 @@ fn remaining_138_original_case_oracles_and_1794_dialect_dispositions_are_reconci
         "every 2,119-cell source review must be accounted for"
     );
     assert_eq!(
-        signoff["task180_signed_off"], false,
-        "the next agent owns final signoff"
+        staged["final_independent_approval_claimed"], signoff["task180_signed_off"],
+        "staged ledger and signoff must agree about final approval"
     );
 }
 
@@ -474,6 +496,30 @@ fn original_mismatched_set_arity_is_impossible_for_all_dialects() {
     let sql = case["original_sql"]
         .as_str()
         .expect("frozen incompatible set SQL");
+    // The rejection is a binding error on valid, typed source relations,
+    // not a missing table, a parser error, or a successful empty result.
+    let db = duckdb::Connection::open_in_memory().expect("native DuckDB");
+    db.execute_batch(
+        "CREATE TABLE orders (id INTEGER);
+         CREATE TABLE customers (id INTEGER, amount INTEGER);
+         INSERT INTO orders VALUES (1), (1), (NULL);
+         INSERT INTO customers VALUES (1, 10), (NULL, 20);",
+    )
+    .expect("valid sources include duplicate and NULL rows");
+    let error = db.prepare(sql).err().expect("native source must reject");
+    assert!(
+        error.to_string().contains("same number of result columns"),
+        "expected the binder to reject the mismatched source arities: {error}"
+    );
+    let count: i64 = db
+        .query_row(
+            "SELECT count(*) FROM (SELECT id FROM orders UNION SELECT id FROM customers)",
+            [],
+            |row| row.get(0),
+        )
+        .expect("same sources and operator with equal arity must execute");
+    assert_eq!(count, 2, "equal-width UNION retains one value and one NULL");
+
     let cells = case["cells"].as_array().expect("13 original dialects");
     assert_eq!(cells.len(), 13);
     for cell in cells {

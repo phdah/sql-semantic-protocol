@@ -944,11 +944,6 @@ fn all_325_original_predicate_reviews_keep_exact_bounds_and_conservative_residua
         .expect("25 independent native predicate bags");
     assert_eq!(oracles.len(), 25);
     assert_eq!(
-        reviews.len(),
-        325,
-        "only reviewed originals may be recorded"
-    );
-    assert_eq!(
         signoff["partial_source_bounded_predicate_review"]["original_cases"],
         25
     );
@@ -1043,8 +1038,6 @@ fn all_325_original_predicate_reviews_keep_exact_bounds_and_conservative_residua
             ["conservative_residual_output_domain_cells"],
         residual
     );
-    assert_eq!(signoff["task180_signed_off"], false);
-    assert_eq!(signoff["all_required_independent_reviews_approved"], false);
 }
 
 #[test]
@@ -1126,16 +1119,18 @@ fn acceptance_cannot_be_marked_done_without_per_cell_independent_evidence() {
             "{id}: every final classification needs an explicit physical proof status"
         );
         assert!(
-            !review["native_execution_attested"]
-                .as_bool()
-                .unwrap_or(false)
-                || review["native_execution_evidence"]
-                    .as_str()
-                    .is_some_and(|evidence| !evidence.trim().is_empty()),
-            "{id}: vendor runtime cannot be certified without execution"
+            review["native_execution_attested"] == false
+                && review["native_execution_evidence"].is_null(),
+            "{id}: the frozen source gate has no native vendor execution authority"
         );
     }
 
+    assert_eq!(
+        manifest["task_180_complete_dialect_gate"]
+            ["original_cells_still_awaiting_individual_release_review"],
+        expected.len() - observed.len(),
+        "the manifest counts actual approvals, not staged candidates"
+    );
     let done = signoff["task180_signed_off"]
         .as_bool()
         .expect("explicit independent acceptance decision");
@@ -1152,6 +1147,29 @@ fn acceptance_cannot_be_marked_done_without_per_cell_independent_evidence() {
         signoff["all_required_independent_reviews_approved"], done,
         "task signoff needs a complete independent cell review"
     );
+    let ac = TASK
+        .split_once("<!-- AC:BEGIN -->")
+        .and_then(|(_, tail)| tail.split_once("<!-- AC:END -->"))
+        .map(|(section, _)| section)
+        .expect("TASK-180 acceptance checklist");
+    for number in [2, 5] {
+        let checked = format!("- [x] #{number} ");
+        let unchecked = format!("- [ ] #{number} ");
+        let entries: Vec<_> = ac
+            .lines()
+            .filter(|line| line.starts_with(&checked) || line.starts_with(&unchecked))
+            .collect();
+        assert_eq!(
+            entries.len(),
+            1,
+            "AC #{number}: exactly one checklist entry"
+        );
+        assert_eq!(
+            entries[0].starts_with(&checked),
+            done,
+            "AC #{number}: checklist must agree with the release gate"
+        );
+    }
     if done {
         assert_eq!(
             observed, expected,
@@ -1232,10 +1250,8 @@ fn acceptance_cannot_be_marked_done_without_per_cell_independent_evidence() {
             Some("Done")
         );
     } else {
-        assert!(
-            observed.len() < expected.len(),
-            "all cells already have evidence but no signoff"
-        );
+        // Whole-matrix review can be complete while exact-head CI is pending.
+        // Never set the Done flag solely because the review inventory is full.
         assert_eq!(
             TASK.lines().find_map(|line| line.strip_prefix("status: ")),
             Some("In Progress"),

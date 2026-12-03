@@ -119,3 +119,31 @@ The final source-review candidates now distinguish three mutually exclusive deci
 - **S199/S200/S203/S206/S220 (55 original U cells)**: inserted into complete three-statement CREATE / unsupported DML / SELECT programs under the public parser. The ordered physical planner must return `Residual` because an unknown mutation cannot disappear before a later read. The new test explicitly checks all 55 historical original Unsupported observations, in addition to earlier source-typed exact physical controls.
 
 None of this supplies the missing native-vendor conflict/replacement-scope laws for REPLACE or OVERWRITE, and no untyped Unsupported/parser-rejected original is promoted to portable Exact. The source-candidate review status is not the final independently approved `approved_cells` release ledger. AC #2/#5 and TASK-88/TASK-91 remain explicitly blocked until their mandatory semantic and final release evidence passes.
+
+## 2026-12-03 independent follow-up
+
+S086's original positional UNION cannot bind: one arm explicitly selects one
+column, the other explicitly selects two. In DuckDB, valid typed tables with
+duplicate and NULL source occurrences reach the specific arity binder error.
+The same tables and UNION operator with equal arity produce two distinct
+output values (one NULL). On all 13 public parser dialects the original
+produces no typed output columns and reports `set_operation_arity_mismatch`.
+This certifies **Impossible** (invalid output schema, not a successful empty
+bag) for all 13 S086 cells. Matching source facts through SQL/dbt/ODCS do not
+alter the explicit projection width. No non-DuckDB engine was executed.
+
+The final ledger therefore contains 338 individual approvals: 325 original
+predicate approvals and the 13 S086 approvals. There are 1,781 outstanding
+individual approvals; no other candidates were promoted. In particular,
+several TASK-196 source oracles label affected-row occurrence checks
+`pending_independent_per_occurrence_review`; matching before/after bags alone
+must not be treated as full write-occurrence evidence. AC #2/#5, TASK-180 and
+the parent release gates remain open.
+
+The gate now permits incremental approval without invalidating the immutable
+candidate inventory. It binds a staged-cell approval to its named oracle
+decision, reconciles each signed vendor Residual with the original review
+fields, and requires the task checklist and release flags to agree. Exact
+final-head run receipts must be verified against the actual PR and consumer
+heads on GitHub after the last in-tree edit; recording a commit's own SHA
+inside that commit cannot attest it.

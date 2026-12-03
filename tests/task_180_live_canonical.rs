@@ -389,12 +389,33 @@ fn vendor_source_review_approves_explicit_residual_only_after_reconciling_all_48
                 .as_str()
                 .is_some_and(|required| required.contains(dialect)
                     && required.contains("complete source and terminal row bags")));
-            assert!(signoff_decisions.contains(&key));
+            let approval = signoff["vendor_boundary_review"]["approved_dispositions"]
+                .as_array()
+                .expect("final vendor decisions")
+                .iter()
+                .find(|approval| approval["id"] == key)
+                .unwrap_or_else(|| panic!("{key}: missing signed residual"));
+            for field in [
+                "reviewer",
+                "reviewed_law_and_session",
+                "release_disposition",
+                "native_execution_attested",
+                "native_evidence_url",
+                "required_native_evidence",
+            ] {
+                assert_eq!(
+                    approval[field], entry[field],
+                    "{key}: signoff cannot substitute another cell's {field}"
+                );
+            }
+            assert_eq!(
+                approval["source_evidence"], entry["bounded_source_evidence"],
+                "{key}: signoff must retain the original source evidence"
+            );
         }
     }
     assert_eq!(decisions, signoff_decisions);
     assert_eq!(decisions.len(), 481);
-    assert_eq!(signoff["task180_signed_off"], false);
     assert_eq!(signoff["parent88_signed_off"], false);
     assert_eq!(signoff["release91_approved"], false);
 }
