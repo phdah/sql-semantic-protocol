@@ -493,12 +493,39 @@ fn assert_script_case(id: &str) {
 
     let db = Connection::open_in_memory().unwrap();
     for (index, sql) in program.iter().enumerate() {
+        let before = if index == 0 {
+            serde_json::json!({})
+        } else {
+            case["checkpoints"][index - 1].clone()
+        };
+        if index == 0 {
+            assert!(
+                exact.nodes[index].before.states.is_empty(),
+                "{id}: no initial physical state"
+            );
+            assert!(
+                exact.nodes[index].before.schemas.is_empty(),
+                "{id}: no initial physical schema"
+            );
+        } else {
+            assert_eq!(
+                exact.nodes[index].before,
+                exact.nodes[index - 1].after,
+                "{id} step {index}: before must equal the preceding after"
+            );
+        }
+        assert_catalog(
+            &exact.nodes[index].before,
+            &before,
+            &db,
+            &format!("{id} step {index} before"),
+        );
         db.execute_batch(sql).unwrap();
         assert_catalog(
             &exact.nodes[index].after,
             &case["checkpoints"][index],
             &db,
-            &format!("{id} step {index}"),
+            &format!("{id} step {index} after"),
         );
     }
 
@@ -509,7 +536,13 @@ fn assert_script_case(id: &str) {
     for read in case["reads"].as_array().unwrap() {
         let step = read["step"].as_u64().unwrap() as usize;
         assert_read(&exact.nodes[step], read, &format!("{id} step {step}"));
-        let native = native_read_rows(&db, &program[step]);
+        // Read from the step-local catalog, not the connection that has
+        // already advanced through the rest of the script.
+        let read_db = Connection::open_in_memory().unwrap();
+        for statement in &program[..=step] {
+            read_db.execute_batch(statement).unwrap();
+        }
+        let native = native_read_rows(&read_db, &program[step]);
         let expected = read["rows"].as_array().unwrap();
         assert_eq!(
             native.len(),

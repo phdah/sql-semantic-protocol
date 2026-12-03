@@ -473,17 +473,45 @@ fn rollback_parent_script_matches_native_checkpoints_and_final_read() {
             assert_eq!(checkpoint.action, PhysicalTransactionAction::Commit);
         }
 
+        let before = if index == 0 {
+            serde_json::json!({})
+        } else {
+            case["checkpoints"][index - 1].clone()
+        };
+        if index == 0 {
+            assert!(
+                checkpoint.before.states.is_empty(),
+                "ROLLBACK step 0: no initial physical state"
+            );
+            assert!(
+                checkpoint.before.schemas.is_empty(),
+                "ROLLBACK step 0: no initial physical schema"
+            );
+        } else {
+            assert_eq!(
+                checkpoint.before,
+                exact.checkpoints[index - 1].after,
+                "ROLLBACK step {index}: before must equal the preceding after"
+            );
+        }
+
         let db = Connection::open_in_memory().unwrap();
-        for replay in &program[..=index] {
+        for replay in &program[..index] {
             db.execute_batch(replay).unwrap();
         }
+        assert_catalog(
+            &checkpoint.before,
+            &before,
+            &db,
+            &format!("ROLLBACK step {index} before"),
+        );
+        db.execute_batch(statement).unwrap();
         assert_catalog(
             &checkpoint.after,
             &case["checkpoints"][index],
             &db,
-            &format!("ROLLBACK step {index}"),
+            &format!("ROLLBACK step {index} after"),
         );
-        let _ = statement;
     }
 
     for effect in case["write_effects"].as_array().unwrap() {
