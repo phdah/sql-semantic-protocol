@@ -15918,10 +15918,7 @@
     "original_native_exception_test": "tests/task_191_native_original_adjudication.rs",
     "independent_public_review_test": "tests/task_191_independent_review.rs",
     "independent_downstream_review_test": "tests/task_191_downstream_handoff.rs",
-    "fixture_ids": [
-      "88-C191-P",
-      "88-C191-N"
-    ],
+    "fixture_ids": ["88-C191-P", "88-C191-N"],
     "public_and_duckdb_oracle_test": "tests/task_191_boundary_disposition.rs",
     "acceptance_audit": "docs/task-191-acceptance-audit.md",
     "original_sql_native_equivalence_certified": false,

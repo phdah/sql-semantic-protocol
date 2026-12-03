@@ -1069,6 +1069,22 @@ pub(super) fn constraint_number(value: &str) -> Option<ConstraintValue> {
     }
 }
 
+/// Normalize a protocol scalar literal into its canonical constraint value.
+///
+/// Protocol number text is already canonical, so a value that cannot be
+/// classified as an integer stays `ConstraintValue::Number` rather than being
+/// dropped.
+pub(crate) fn constraint_value_from_literal(value: &LiteralValue) -> ConstraintValue {
+    match value {
+        LiteralValue::Null => ConstraintValue::Null,
+        LiteralValue::Boolean(value) => ConstraintValue::Boolean(*value),
+        LiteralValue::Number(value) => {
+            constraint_number(value).unwrap_or_else(|| ConstraintValue::Number(value.clone()))
+        }
+        LiteralValue::Text(value) => ConstraintValue::String(value.clone()),
+    }
+}
+
 pub(super) fn sql_constraint_evidence(
     relation: &str,
     source_id: String,
@@ -1137,5 +1153,38 @@ pub(super) fn expression_key_columns(expression: &Expr) -> Option<Vec<String>> {
             })
             .collect(),
         _ => None,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn literal_defaults_normalize_to_canonical_constraint_values() {
+        assert_eq!(
+            constraint_value_from_literal(&LiteralValue::Null),
+            ConstraintValue::Null
+        );
+        assert_eq!(
+            constraint_value_from_literal(&LiteralValue::Boolean(true)),
+            ConstraintValue::Boolean(true)
+        );
+        assert_eq!(
+            constraint_value_from_literal(&LiteralValue::Number("0".to_string())),
+            ConstraintValue::Integer(0)
+        );
+        assert_eq!(
+            constraint_value_from_literal(&LiteralValue::Number("9223372036854775808".to_string())),
+            ConstraintValue::UnsignedInteger(9_223_372_036_854_775_808)
+        );
+        assert_eq!(
+            constraint_value_from_literal(&LiteralValue::Number("1.5".to_string())),
+            ConstraintValue::Number("1.5".to_string())
+        );
+        assert_eq!(
+            constraint_value_from_literal(&LiteralValue::Text("hello".to_string())),
+            ConstraintValue::String("hello".to_string())
+        );
     }
 }
