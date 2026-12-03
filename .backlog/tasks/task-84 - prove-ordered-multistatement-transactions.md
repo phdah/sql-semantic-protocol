@@ -4,8 +4,9 @@ title: Prove stateful SQL scripts and ordered read/write compositions
 status: In Progress
 assignee: []
 created_date: '2026-10-09'
-updated_date: '2026-12-03 20:23'
-labels: []
+updated_date: '2026-12-03 21:36'
+labels:
+  - in-review
 milestone: m-3
 dependencies:
   - TASK-67
@@ -127,6 +128,8 @@ LIKE/CLONE copying, TEMP/TRANSIENT visibility, vendor materialized-view refresh 
 Agent-generated 2026-12-03: picked by the builder lane; starting exploration and planning.
 
 Agent-generated 2026-12-03: planner returned STATUS DONE. Adopted reading: TASK-84 is a parent closure over already-merged TASK-161..164; no reimplementation and no new emitted JSON root/schema. Recorded all six open questions with recommended answers (Q1 A no new JSON; Q2 A SAVEPOINT Residual; Q3 A rolled-back + Impossible failing script; Q4 A state fixed point with physical actions; Q5 A registry verifies child dialect matrices; Q6 A set child parent_signed_off true). Added the Agent plan section with seven parent fixtures, add/modify file list, TDD seams, native oracle rules, checks and risks. No acceptance criteria added; no migrations/auth/secrets/.env/deletes; no path-rule stop.
+
+Agent-generated 2026-12-03: parent closure implemented and published as PR #207 (https://github.com/phdah/sql-semantic-protocol/pull/207). Added `docs/task-84-parent-acceptance-freeze.json` (7 parent fixtures, 33 child cases, no reclassification), `tests/task_84_parent_scripts.rs` (mixed, CREATE OR REPLACE, repeated-MERGE/DELETE), `tests/task_84_parent_transactions.rs` (ROLLBACK, failing post-COMMIT read, SAVEPOINT and five session-law Residuals), `tests/task_84_parent_acceptance.rs` (freeze/manifest/child reconciliation), `docs/task-84-parent-acceptance-audit.md`, the coverage-manifest parent entry plus child `parent_signed_off`/`parent_closed`, and a `docs/protocol.md` boundary paragraph. Three pre-existing `clippy::nonminimal_bool` lints were rewritten semantics-preservingly so the lane checks pass. Evidence: `make check` exit 0; `cargo clippy --all-targets --no-default-features -- -D warnings` exit 0; `cargo test --no-default-features` exit 0 (all suites 0 failed; TASK-84 targets 3+4+2 pass); `cargo doc --no-deps --no-default-features` exit 0 (4 pre-existing rustdoc warnings only); all-features clippy and test also pass. Review: Spec APPROVED; Standards CHANGES_REQUESTED on four findings (step-local native read, before-snapshot assertions, missing `physical_duckdb_sql_transaction_plan` in protocol.md, audit wording) and all four were fixed in commit bbd1eea. Review does not run again per the lane rules; final PR-head CI and reviewer merge remain gates. TASK-91 release approval remains separate.
 <!-- SECTION:NOTES:END -->
 
 ## Reviewed finite acceptance contract (2026-10-16)
