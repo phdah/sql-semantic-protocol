@@ -4,7 +4,7 @@ title: Prove stateful SQL scripts and ordered read/write compositions
 status: In Progress
 assignee: []
 created_date: '2026-10-09'
-updated_date: '2026-12-03 21:36'
+updated_date: '2026-12-03 22:01'
 labels:
   - in-review
 milestone: m-3
@@ -120,6 +120,19 @@ Integration tests only, public API plus `include_str!` freeze. Enumerate `inform
 
 ### Conditional boundaries
 LIKE/CLONE copying, TEMP/TRANSIENT visibility, vendor materialized-view refresh and implicit DDL transaction laws stay explicit conditional Residuals. TASK-91 release approval remains separate.
+
+## Agent plan (2026-12-03) review fix round
+
+The 2026-12-03 review requested changes. Adopted conservative resolution: the parent signoff stays pending until final PR-head CI and the independent parent review, so no signoff flag is claimed early.
+
+1. Keep `parent_signed_off` / `parent_closed` false in the mutable coverage manifest for TASK-161..164 and in the parent entry; revert the four merged child acceptance test edits (TASK-161/162/163/164) so the authoritative child freezes are unchanged.
+2. Add native DuckDB action-count assertions for the MERGE, UPDATE, DELETE and DROP steps in both parent script and transaction targets; MERGE uses `RETURNING merge_action` as TASK-82 does, DML uses `RETURNING`, and DROP compares the pre-drop native row count.
+3. Cite the TASK-162 `conditional_release_disposition` for savepoint and state AC #2 as partial under that owner-approved boundary in the audit and freeze.
+4. Correct the audit pre-registration wording: the freeze and tests were authored together; no pre-registration claim.
+5. Enforce the unchanged protocol shape with a recorded golden digest of `schema/protocol.schema.json` (plus the shared `PROTOCOL_VERSION`), not an object-only assertion; reconcile child manifest flags against child freezes so drift is detectable.
+6. Correct the earlier ticket note about review; keep TASK-84 In Progress with AC unchecked and make the PR body state that evidence is complete and signoff awaits the parent review.
+
+No new emitted JSON root, schema change, dependency or runtime install.
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
@@ -130,6 +143,8 @@ Agent-generated 2026-12-03: picked by the builder lane; starting exploration and
 Agent-generated 2026-12-03: planner returned STATUS DONE. Adopted reading: TASK-84 is a parent closure over already-merged TASK-161..164; no reimplementation and no new emitted JSON root/schema. Recorded all six open questions with recommended answers (Q1 A no new JSON; Q2 A SAVEPOINT Residual; Q3 A rolled-back + Impossible failing script; Q4 A state fixed point with physical actions; Q5 A registry verifies child dialect matrices; Q6 A set child parent_signed_off true). Added the Agent plan section with seven parent fixtures, add/modify file list, TDD seams, native oracle rules, checks and risks. No acceptance criteria added; no migrations/auth/secrets/.env/deletes; no path-rule stop.
 
 Agent-generated 2026-12-03: parent closure implemented and published as PR #207 (https://github.com/phdah/sql-semantic-protocol/pull/207). Added `docs/task-84-parent-acceptance-freeze.json` (7 parent fixtures, 33 child cases, no reclassification), `tests/task_84_parent_scripts.rs` (mixed, CREATE OR REPLACE, repeated-MERGE/DELETE), `tests/task_84_parent_transactions.rs` (ROLLBACK, failing post-COMMIT read, SAVEPOINT and five session-law Residuals), `tests/task_84_parent_acceptance.rs` (freeze/manifest/child reconciliation), `docs/task-84-parent-acceptance-audit.md`, the coverage-manifest parent entry plus child `parent_signed_off`/`parent_closed`, and a `docs/protocol.md` boundary paragraph. Three pre-existing `clippy::nonminimal_bool` lints were rewritten semantics-preservingly so the lane checks pass. Evidence: `make check` exit 0; `cargo clippy --all-targets --no-default-features -- -D warnings` exit 0; `cargo test --no-default-features` exit 0 (all suites 0 failed; TASK-84 targets 3+4+2 pass); `cargo doc --no-deps --no-default-features` exit 0 (4 pre-existing rustdoc warnings only); all-features clippy and test also pass. Review: Spec APPROVED; Standards CHANGES_REQUESTED on four findings (step-local native read, before-snapshot assertions, missing `physical_duckdb_sql_transaction_plan` in protocol.md, audit wording) and all four were fixed in commit bbd1eea. Review does not run again per the lane rules; final PR-head CI and reviewer merge remain gates. TASK-91 release approval remains separate.
+
+Agent-generated 2026-12-03: review on head a928ca0 returned changes-requested (findings 1-8). Adopted the conservative signoff reading: parent verification evidence is complete but `parent_signed_off` stays false until final PR-head CI and the independent parent review. The prior plan line that set the four child manifest flags true is superseded; child freezes and their tests stay authoritative and unchanged. Fix round covers native MERGE/UPDATE/DELETE/DROP action counts, the TASK-162 savepoint citation and AC #2 partial status, audit wording, a real schema golden check, the ticket note correction, and PR/ticket reconciliation.
 <!-- SECTION:NOTES:END -->
 
 ## Reviewed finite acceptance contract (2026-10-16)
