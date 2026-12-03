@@ -1,13 +1,13 @@
 ---
 id: TASK-84
 title: Prove stateful SQL scripts and ordered read/write compositions
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-10-09'
-updated_date: '2026-10-09'
+updated_date: '2026-12-03 20:23'
 labels: []
 milestone: m-3
-dependencies: 
+dependencies:
   - TASK-67
   - TASK-68
   - TASK-69
@@ -20,9 +20,9 @@ dependencies:
   - TASK-162
   - TASK-163
   - TASK-164
-references: 
-  - 'TASK-23'
-  - 'TASK-65'
+references:
+  - TASK-23
+  - TASK-65
 priority: high
 type: feature
 ---
@@ -46,6 +46,88 @@ Isolated DML effects do not prove a multi-statement dataset's final output or ge
 - [ ] #6 Add unit, cross-dialect and differential tests proportional to the feature, including feasible/impossible/NULL/duplicate/residual cases, and update API, protocol JSON schema, docs and relevant adapter paths.
 <!-- AC:END -->
 
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+## Agent plan (2026-12-03)
+
+Adopted reading: TASK-84 is a **parent closure** task, consistent with TASK-82/83 and the ticket's own "parent signoff, not a single implementation PR" note. Children TASK-161..164 are Done and merged; their freezes stay authoritative. This PR re-verifies AC #1..#6 at the public API seam over the merged child work; it does not reimplement TASK-161..164.
+
+Adopted answers to the planner's open questions:
+1. AC #6 needs no new emitted JSON for scripts/transactions. Keep the active root and `schema/protocol.schema.json` unchanged; record the additive-Rust-API boundary in the audit (matches `docs/protocol.md` TASK-161/162 notes and the TASK-82/83 precedent).
+2. SAVEPOINT is a typed `Residual` owned by TASK-162/163; the pinned DuckDB path does not certify it. Never synthesize partial rollback.
+3. "Failing transactions" = native replay of rolled-back DML/DDL plus a proven `Impossible` script whose native execution errors at the same step. Runtime abort recovery, deferral and isolation stay Residual.
+4. Idempotence = exact state fixed point under repeated identical MERGE, with physical UPDATE counts reported separately; plus a repeated DELETE with zero deletions. Never equate state equality with zero actions.
+5. No new parent 13-dialect equivalence test. The acceptance registry verifies the child 13-dialect matrices and pinned cell counts; the parent script is intentionally non-portable (MERGE/DDL/transaction controls).
+6. Set `parent_signed_off: true` on the four child manifest entries without touching child freezes or classifications.
+
+Other assumptions:
+- Only `CREATE OR REPLACE TABLE t AS SELECT ...` from an authoritative source is exact. Schema-only `CREATE OR REPLACE TABLE` stays unsupported and outside this closure.
+- No existing Implementation Plan block was present.
+- No migrations, auth, secrets, `.env` files or deletions; no path-guard stop.
+
+### Files to add
+1. `docs/task-84-parent-acceptance-freeze.json` (v1, owner `TASK-84`, `independent_parent_signoff: false`, `release_gate: "TASK-91"`).
+   - `fixture_ids`: the seven parent fixtures below.
+   - `child_inventory`: per child, active freeze path, version, fixture ids, case ids with raw classification, 13-dialect list, pinned parser/adapter counts:
+     - TASK-161: 7 cases (3 Exact, 2 Impossible, 2 Residual), `parser_statement_cells` 351, `parser_dialect_cells` 91, `adapter_cells` 21.
+     - TASK-162: 10 cases (8 `exact_required`, 2 `conditional`), `dialect_parser_cells` 91.
+     - TASK-163: 8 cases (3 mandatory, 5 conditional), `dialect_parser_cells` 104.
+     - TASK-164: 8 cases (5 Exact, 1 Impossible, 2 Residual), `dialect_parser_cells` 598.
+     - Total 33 child cases; no reclassification.
+   - `parent_ac_mapping`: 1 -> [161,163,164]; 2 -> [162,163,164]; 3 -> [161,162,163,164]; 4 -> [161,162,164]; 5 -> [161,162,163,164]; 6 -> [161,162,163,164].
+   - `cases`: programs, initial catalogs, per-step mutation counts, read TRUE/NOT TRUE ordinals, final bags, typed INTEGER domains (frequencies, NULL, inclusive bounds). Do not copy protocol output into the freeze; derive expectations from SQL and native DuckDB.
+2. `tests/task_84_parent_scripts.rs`: sequential graph, replace/overwrite and idempotence cases.
+3. `tests/task_84_parent_transactions.rs`: transaction, failing, savepoint and session-law cases.
+4. `tests/task_84_parent_acceptance.rs`: freeze/manifest/child reconciliation.
+5. `docs/task-84-parent-acceptance-audit.md`, modelled on `docs/task-83-parent-acceptance-audit.md`.
+
+### Files to modify
+6. `docs/coverage-manifest.json`: add `task_84_parent_script_acceptance` (owner, freeze/version, fixture ids, parent AC list, children, `child_cases_preserved: 33`, oracle paths, audit path, `parent_signed_off: true`, `release_approved: false`, `implementation_and_protocol_shape_unchanged: true`). Set `parent_signed_off: true` on TASK-161..164 entries.
+7. `docs/protocol.md`: short "TASK-84 parent closure" paragraph: parent cases prove the documented additive APIs; active root/schema unchanged; transaction control SQL is still not a `ProtocolStatement` variant.
+8. Ticket: check AC #1..#6 and set status Done at publish, with a closure note.
+
+### Parent fixtures
+- `84-PARENT-MIXED-P` (Exact, `physical_sequential_state_graph_plan`, empty initial catalog): CREATE t/s; INSERT t (1,10),(2,NULL),(2,NULL); INSERT s (1,30),(3,50); MERGE t USING s ON id matched UPDATE v=s.v, not-matched INSERT; SELECT WHERE v>=20; UPDATE t SET v=40 WHERE id=2; DELETE WHERE v=40; SELECT; DROP s; SELECT. Counts: t insert 3; s insert 2; MERGE inserted 1 updated 1; UPDATE updated 2; DELETE deleted 2; DROP deleted 2. First read surviving [0,3], rejected [1,2] (NULL UNKNOWN), output [(1,30),(3,50)]. Final t=[(1,30),(3,50)], s absent. Assert every before/after equals native catalog, edges never point forward, repeated plan equal.
+- `84-PARENT-REPLACE-P` (Exact): CREATE t, INSERT 3 rows; CREATE s, INSERT (7,70),(8,NULL); `CREATE OR REPLACE TABLE t AS SELECT id,v FROM s`; SELECT WHERE v>=70. Replace inserted 2, updated 0, deleted 3; surviving [0], rejected [1], output [(7,70)]; final t=[(7,70),(8,NULL)], s unchanged.
+- `84-PARENT-IDEMPOTENT-P` (Exact): t (1,10),(2,20), s (2,20),(3,30); two identical MERGE id matched UPDATE v=s.v, not-matched INSERT. First inserted 1 updated 1; second inserted 0 updated 2, state fixed point; repeated DELETE WHERE v=999 deleted 0 twice; final t=[(1,10),(2,20),(3,30)].
+- `84-PARENT-ROLLBACK-P` (Exact, `physical_duckdb_sql_transaction_plan_with_laws` with `DuckDbTransactionalDdlRollback`): CREATE t and INSERT (1,10),(2,NULL); BEGIN; CREATE u and INSERT (9,90); MERGE into t; DELETE id=2; ROLLBACK; BEGIN; UPDATE id=1 v=20; INSERT (3,30); COMMIT; SELECT WHERE v>=20; DROP t. Rollback restores t=[(1,10),(2,NULL)] and removes u; commit yields t=[(1,20),(2,NULL),(3,30)]; surviving [0,2], rejected [1], output [(1,20),(3,30)]. Compare every checkpoint to native DuckDB including post-ROLLBACK generation.
+- `84-PARENT-FAILING-N` (Impossible): CREATE t, INSERT (1,10); BEGIN; DROP t; COMMIT; SELECT from t -> canonical Impossible at final SELECT; native DuckDB errors at same statement; no fabricated rows.
+- `84-PARENT-SAVEPOINT-N` (Residual): BEGIN; SAVEPOINT x; ROLLBACK TO SAVEPOINT x; RELEASE SAVEPOINT x -> typed Residual with pinned native DuckDB boundary.
+- `84-PARENT-SESSION-LAW-N` (Residual): separate assertions for `TemporaryTableLifetime`, `DeferredForeignKeyChecks`, `ConcurrentIsolation`, `VendorImplicitDdlCommit`, `VendorTransactionOptions`, each Residual with reason containing TASK-163 and the law key; `DuckDbTransactionalDdlRollback` on a script with no DDL rollback witness must be Residual.
+
+### TDD seams
+- `tests/task_84_parent_scripts.rs` (public `physical_sequential_state_graph_plan`): AC #1 per-statement schema/row snapshots, edges, multi-write targets, create/replace/drop lifecycle; AC #3 initial/final consistency under INSERT/UPDATE/DELETE/MERGE/DDL, overwrite and fixed-point idempotence; AC #4 exact counts, membership and determinism.
+- `tests/task_84_parent_transactions.rs` (public `physical_duckdb_sql_transaction_plan_with_laws`): AC #2 BEGIN/COMMIT/ROLLBACK and DDL rollback exactness, savepoint/session laws as typed residual; AC #5 native E2E interleaved writes/reads/DDL plus failing and rolled-back paths.
+- `tests/task_84_parent_acceptance.rs` (freeze plus `docs/coverage-manifest.json`): AC #6 child case accounting (33 cases, no reclassification), 13-dialect lists, adapter parity flags, parent AC mapping, unchanged public protocol shape. Per-child helpers because classification fields differ (`classification`, `exact_required`/`conditional`, `mandatory`).
+- Regression seams: `cargo test --test task_161_sequential_graph`, `--test task_162_transactions`, `--test task_163_session_laws`, `--test task_164_mixed_scripts`, `--test task_82_parent_merge`, `--test task_83_parent_lifecycle`.
+
+### Native oracle rules
+Integration tests only, public API plus `include_str!` freeze. Enumerate `information_schema.tables` filtered to `table_schema='main' AND table_type='BASE TABLE'`, read full sorted bags, build `RelationSchema` from `information_schema.columns`. MERGE action counts via `RETURNING merge_action` as in `tests/task_82_parent_merge.rs`.
+
+### Checks
+`cargo fmt --check`; `cargo clippy --all-targets --all-features -- -D warnings`; `cargo clippy --all-targets --no-default-features -- -D warnings`; `cargo test`; `cargo test --no-default-features`; `cargo doc --no-deps`; `cargo doc --no-deps --no-default-features`; `make check`.
+
+### Risks and boundaries
+- Replace probe: if `CREATE OR REPLACE TABLE ... AS SELECT` is not exact, do not downgrade the case or AC #1; record the actual typed classification and stop with a scope finding.
+- Freeze must be independently authored; native replay is the intermediate oracle, frozen expectations the semantic oracle.
+- Repeated MERGE may report UPDATE actions with unchanged state; never equate state equality with zero actions.
+- Savepoints, temp tables, FK deferral, isolation, implicit DDL commit, vendor options stay Residual owned by TASK-163. Parser acceptance is never engine proof.
+- `make check` runs all features; tests must also pass `--no-default-features` and not depend on the `odcs` feature.
+- Manifest honesty: child classifications/freezes are not rewritten; only mutable signoff flags and the new parent entry change.
+- Groma: TASK-84 is unmarked, so no groma steps apply.
+
+### Conditional boundaries
+LIKE/CLONE copying, TEMP/TRANSIENT visibility, vendor materialized-view refresh and implicit DDL transaction laws stay explicit conditional Residuals. TASK-91 release approval remains separate.
+<!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Agent-generated 2026-12-03: picked by the builder lane; starting exploration and planning.
+
+Agent-generated 2026-12-03: planner returned STATUS DONE. Adopted reading: TASK-84 is a parent closure over already-merged TASK-161..164; no reimplementation and no new emitted JSON root/schema. Recorded all six open questions with recommended answers (Q1 A no new JSON; Q2 A SAVEPOINT Residual; Q3 A rolled-back + Impossible failing script; Q4 A state fixed point with physical actions; Q5 A registry verifies child dialect matrices; Q6 A set child parent_signed_off true). Added the Agent plan section with seven parent fixtures, add/modify file list, TDD seams, native oracle rules, checks and risks. No acceptance criteria added; no migrations/auth/secrets/.env/deletes; no path-rule stop.
+<!-- SECTION:NOTES:END -->
 
 ## Reviewed finite acceptance contract (2026-10-16)
 
