@@ -14,7 +14,7 @@ fn all_frozen_transaction_cases_and_parser_cells_have_signed_off_ownership() {
     let entry = &manifest["task_162_transaction_acceptance"];
     assert_eq!(entry["owner"], "TASK-162");
     assert_eq!(entry["parent"], "TASK-84");
-    assert_eq!(entry["parent_closed"], true);
+    assert_eq!(entry["parent_closed"], false);
     assert_eq!(entry["freeze_version"], freeze["version"]);
     assert_eq!(
         freeze["fixture_ids"],

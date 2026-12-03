@@ -14,6 +14,11 @@
   ],
   "protocol_shape": "unchanged_active_root_and_schema",
   "emitted_protocol_shape_unchanged": true,
+  "protocol_schema_golden": {
+    "path": "schema/protocol.schema.json",
+    "fnv1a64": "bf72ccc77023590e",
+    "protocol_version": "2.0.3"
+  },
   "child_inventory": {
     "TASK-161": {
       "freeze": "docs/task-161-acceptance-freeze.json",
@@ -1772,7 +1777,15 @@
       ],
       "expected_step_index": 1,
       "expected_reason_contains": "TASK-162",
-      "native_boundary": "pinned DuckDB rejects SAVEPOINT, ROLLBACK TO SAVEPOINT and RELEASE SAVEPOINT"
+      "native_boundary": "pinned DuckDB rejects SAVEPOINT, ROLLBACK TO SAVEPOINT and RELEASE SAVEPOINT",
+      "conditional_release_disposition": {
+        "source": "docs/task-162-acceptance-freeze.json",
+        "case_id": "84-C162-N-savepoint",
+        "owner": "TASK-162",
+        "classification": "Residual",
+        "review_status": "bounded_task_162_owner_directed_signoff_with_disclosed_author_account_exception",
+        "savepoint_executable_boundary": "tests/task_162_sql_frontend.rs verifies the pinned DuckDB engine rejects SAVEPOINT, ROLLBACK TO SAVEPOINT and RELEASE SAVEPOINT rather than inferring execution from parser AST"
+      }
     },
     {
       "id": "84-PARENT-SESSION-LAW-N",

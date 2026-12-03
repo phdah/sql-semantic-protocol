@@ -476,6 +476,106 @@ fn native_read_rows(db: &Connection, sql: &str) -> Vec<PhysicalWriteRow> {
         .unwrap()
 }
 
+fn relation_token<'a>(sql: &'a str, prefix: &str) -> &'a str {
+    sql.trim_start()
+        .strip_prefix(prefix)
+        .unwrap_or_else(|| panic!("{sql}: expected {prefix}"))
+        .trim_start()
+        .split(|character: char| character.is_whitespace() || character == '(')
+        .next()
+        .unwrap()
+}
+
+fn native_relation_row_count(db: &Connection, relation: &str) -> u64 {
+    let count: i64 = db
+        .query_row(&format!("SELECT count(*) FROM \"{relation}\""), [], |row| {
+            row.get(0)
+        })
+        .unwrap();
+    u64::try_from(count).unwrap()
+}
+
+fn native_returning_rows(db: &Connection, sql: &str) -> u64 {
+    let mut statement = db.prepare(&format!("{sql} RETURNING id")).unwrap();
+    let rows = statement.query_map([], |_row| Ok(())).unwrap();
+    let mut count = 0u64;
+    for row in rows {
+        row.unwrap();
+        count += 1;
+    }
+    count
+}
+
+fn native_merge_action_counts(db: &Connection, sql: &str) -> (u64, u64, u64) {
+    let mut statement = db
+        .prepare(&format!("{sql} RETURNING merge_action"))
+        .unwrap();
+    let actions = statement
+        .query_map([], |row| row.get::<_, String>(0))
+        .unwrap();
+    let mut inserted = 0u64;
+    let mut updated = 0u64;
+    let mut deleted = 0u64;
+    for action in actions {
+        match action.unwrap().as_str() {
+            "INSERT" => inserted += 1,
+            "UPDATE" => updated += 1,
+            "DELETE" => deleted += 1,
+            other => panic!("unexpected native MERGE action {other}"),
+        }
+    }
+    (inserted, updated, deleted)
+}
+
+// Execute one native statement exactly once and return the action counts the
+// engine actually performed. MERGE uses RETURNING merge_action, DML counts its
+// RETURNING rows and DROP compares the relation row count immediately before
+// the drop. Other statements execute unchanged with zero write actions.
+fn apply_native_step(db: &Connection, sql: &str) -> (u64, u64, u64) {
+    let upper = sql.trim_start().to_ascii_uppercase();
+    if upper.starts_with("MERGE ") {
+        native_merge_action_counts(db, sql)
+    } else if upper.starts_with("INSERT ") {
+        (native_returning_rows(db, sql), 0, 0)
+    } else if upper.starts_with("UPDATE ") {
+        (0, native_returning_rows(db, sql), 0)
+    } else if upper.starts_with("DELETE ") {
+        (0, 0, native_returning_rows(db, sql))
+    } else if upper.starts_with("DROP TABLE ") {
+        let relation = relation_token(sql, "DROP TABLE");
+        let before = native_relation_row_count(db, relation);
+        db.execute_batch(sql).unwrap();
+        (0, 0, before)
+    } else if upper.starts_with("CREATE OR REPLACE TABLE ") {
+        let relation = relation_token(sql, "CREATE OR REPLACE TABLE");
+        let before = native_relation_row_count(db, relation);
+        db.execute_batch(sql).unwrap();
+        let after = native_relation_row_count(db, relation);
+        (after, 0, before)
+    } else {
+        db.execute_batch(sql).unwrap();
+        (0, 0, 0)
+    }
+}
+
+fn assert_native_effects(observed: (u64, u64, u64), effect: &Value, label: &str) {
+    assert_eq!(
+        observed.0,
+        effect["inserted"].as_u64().unwrap(),
+        "{label}: native inserted"
+    );
+    assert_eq!(
+        observed.1,
+        effect["updated"].as_u64().unwrap(),
+        "{label}: native updated"
+    );
+    assert_eq!(
+        observed.2,
+        effect["deleted"].as_u64().unwrap(),
+        "{label}: native deleted"
+    );
+}
+
 fn assert_script_case(id: &str) {
     let case = case(id);
     assert_eq!(case["classification"], "Exact");
@@ -520,7 +620,15 @@ fn assert_script_case(id: &str) {
             &db,
             &format!("{id} step {index} before"),
         );
-        db.execute_batch(sql).unwrap();
+        let observed = apply_native_step(&db, sql);
+        if let Some(effect) = case["write_effects"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|effect| effect["step"].as_u64().unwrap() as usize == index)
+        {
+            assert_native_effects(observed, effect, &format!("{id} step {index}"));
+        }
         assert_catalog(
             &exact.nodes[index].after,
             &case["checkpoints"][index],

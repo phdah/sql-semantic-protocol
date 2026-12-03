@@ -311,7 +311,7 @@ fn contradictory_ddl_and_known_dropped_read_are_impossible_but_missing_sources_a
 }
 
 #[test]
-fn acceptance_scope_is_frozen_before_implementation_and_parent_signoff_is_recorded() {
+fn acceptance_scope_is_frozen_before_implementation_and_parent_signoff_remains_open() {
     let freeze: serde_json::Value =
         serde_json::from_str(include_str!("../docs/task-161-acceptance-freeze.json")).unwrap();
     assert_eq!(freeze["owner"], "TASK-161");
@@ -344,6 +344,6 @@ fn acceptance_scope_is_frozen_before_implementation_and_parent_signoff_is_record
     );
     assert_eq!(
         manifest["task_161_sequential_state_graph_acceptance"]["parent_signed_off"],
-        true
+        false
     );
 }

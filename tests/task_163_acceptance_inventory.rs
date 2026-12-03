@@ -139,7 +139,7 @@ fn coverage_manifest_tracks_every_parent_child_and_conditional_gate() {
     let task = &manifest["task_163_transaction_session_acceptance"];
     assert_eq!(task["owner"], "TASK-163");
     assert_eq!(task["parent"], "TASK-84");
-    assert_eq!(task["parent_closed"], true);
+    assert_eq!(task["parent_closed"], false);
     assert_eq!(task["freeze"], "docs/task-163-acceptance-freeze.json");
     assert_eq!(
         task["fixture_ids"],

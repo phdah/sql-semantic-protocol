@@ -109,6 +109,23 @@ fn parent_registry_preserves_every_child_case_without_reclassification() {
         ])
     );
 
+    let savepoint = parent_cases
+        .iter()
+        .find(|case| case["id"] == "84-PARENT-SAVEPOINT-N")
+        .unwrap();
+    assert_eq!(
+        savepoint["conditional_release_disposition"]["source"],
+        "docs/task-162-acceptance-freeze.json"
+    );
+    assert_eq!(
+        savepoint["conditional_release_disposition"]["case_id"],
+        "84-C162-N-savepoint"
+    );
+    assert_eq!(
+        savepoint["conditional_release_disposition"]["owner"],
+        "TASK-162"
+    );
+
     let children = child_freezes();
     let inventory = freeze["child_inventory"].as_object().unwrap();
     assert_eq!(inventory.len(), children.len());
@@ -281,10 +298,19 @@ fn parent_freeze_and_coverage_manifest_are_mutually_consistent() {
         parent["acceptance_audit"],
         "docs/task-84-parent-acceptance-audit.md"
     );
-    assert_eq!(parent["parent_signed_off"], true);
+    assert_eq!(
+        parent["status"],
+        "parent_evidence_verified_pending_final_ci_and_parent_review"
+    );
+    assert_eq!(parent["parent_verification_complete"], true);
+    assert_eq!(parent["parent_signed_off"], false);
     assert_eq!(parent["release_approved"], false);
     assert_eq!(parent["implementation_and_protocol_shape_unchanged"], true);
     assert_eq!(parent["child_adapter_dialect_oracles_verified"], true);
+    assert!(
+        !parent["remaining_gates"].as_array().unwrap().is_empty(),
+        "the pending signoff gates must stay explicit"
+    );
 
     let records = [
         ("TASK-161", "task_161_sequential_state_graph_acceptance"),
@@ -295,7 +321,6 @@ fn parent_freeze_and_coverage_manifest_are_mutually_consistent() {
     for (task, key) in records {
         let record = &manifest[key];
         assert_eq!(record["owner"], task);
-        assert_eq!(record["parent_signed_off"], true, "{task}");
         assert_eq!(record["adapter_parity_verified"], true, "{task}");
         assert!(
             record["dialect_matrix_verified"] == true
@@ -314,10 +339,71 @@ fn parent_freeze_and_coverage_manifest_are_mutually_consistent() {
         parent["conditional_boundaries_accepted"], true,
         "Residual laws must be explicit, not hidden"
     );
+}
 
-    // The active emitted root is unchanged: this parent closure adds only
-    // library-side proof APIs and tests, never a transaction statement kind.
-    let active: Value = parse(include_str!("../schema/protocol.schema.json"));
-    assert!(active.is_object());
-    assert!(active["properties"].is_object());
+#[test]
+fn child_manifest_signoff_flags_match_authoritative_child_freezes() {
+    let children = child_freezes();
+    let manifest = parse(include_str!("../docs/coverage-manifest.json"));
+
+    // TASK-161 exposes the parent signoff in two places in its freeze; both
+    // must agree with the manifest's mutable parent_signed_off flag.
+    let task_161 = &manifest["task_161_sequential_state_graph_acceptance"];
+    assert_eq!(
+        task_161["parent_signed_off"],
+        children[0]["gates"]["parent_ac_signed_off"]
+    );
+    assert_eq!(
+        children[0]["gates"]["parent_ac_signed_off"],
+        children[0]["closure_evidence"]["parent_ac_signoff"]
+    );
+    assert_eq!(children[0]["gates"]["parent_ac_signed_off"], false);
+
+    // TASK-162 has no parent-closure claim in its freeze, so the manifest must
+    // not invent a signed-off parent flag and its parent_closed stays false.
+    let task_162 = &manifest["task_162_transaction_acceptance"];
+    assert_eq!(task_162["parent_closed"], false);
+    assert!(children[1].get("parent_closed").is_none());
+    assert!(children[1].get("parent_signed_off").is_none());
+    assert!(task_162.get("parent_signed_off").is_none());
+
+    // TASK-163 owns an explicit parent_closed field.
+    let task_163 = &manifest["task_163_transaction_session_acceptance"];
+    assert_eq!(task_163["parent_closed"], children[2]["parent_closed"]);
+    assert_eq!(children[2]["parent_closed"], false);
+    assert!(task_163.get("parent_signed_off").is_none());
+
+    // TASK-164 records the parent signoff under signoff.parent_signed_off while
+    // the manifest carries the same fact as parent_closed.
+    let task_164 = &manifest["task_164_mixed_script_acceptance"];
+    assert_eq!(
+        task_164["parent_closed"],
+        children[3]["signoff"]["parent_signed_off"]
+    );
+    assert_eq!(children[3]["signoff"]["parent_signed_off"], false);
+    assert!(task_164.get("parent_signed_off").is_none());
+}
+
+fn fnv1a64(bytes: &[u8]) -> u64 {
+    bytes.iter().fold(0xcbf29ce484222325u64, |hash, byte| {
+        (hash ^ u64::from(*byte)).wrapping_mul(0x100000001b3)
+    })
+}
+
+#[test]
+fn active_protocol_schema_matches_the_recorded_golden_digest() {
+    let freeze = freeze();
+    let golden = &freeze["protocol_schema_golden"];
+    assert_eq!(golden["path"], "schema/protocol.schema.json");
+    let schema = include_bytes!("../schema/protocol.schema.json");
+    assert_eq!(
+        golden["fnv1a64"].as_str().unwrap(),
+        format!("{:016x}", fnv1a64(schema)),
+        "the active protocol schema must match the recorded golden digest"
+    );
+    assert_eq!(
+        golden["protocol_version"].as_str().unwrap(),
+        sql_semantic_protocol::PROTOCOL_VERSION,
+        "the golden schema digest belongs to the shared protocol version"
+    );
 }

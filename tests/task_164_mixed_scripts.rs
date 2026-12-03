@@ -851,6 +851,6 @@ fn frozen_inventory_retains_original_scope_and_explicit_unverified_signoff() {
     );
     assert_eq!(
         manifest["task_164_mixed_script_acceptance"]["parent_closed"],
-        true
+        false
     );
 }
