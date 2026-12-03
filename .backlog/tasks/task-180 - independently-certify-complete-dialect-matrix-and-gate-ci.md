@@ -4,8 +4,9 @@ title: Independently certify complete dialect matrix and gate CI
 status: In Progress
 assignee: []
 created_date: '2026-10-17'
-updated_date: '2026-11-19'
-labels: []
+updated_date: '2026-12-03 20:15'
+labels:
+  - blocked
 milestone: m-3
 dependencies:
   - TASK-191
@@ -40,29 +41,6 @@ type: feature
 - [ ] #5 Verify final-head fmt, strict Clippy, full Rust tests/docs/no-default-features, dbt E2E, active schema/golden and relevant pinned sql-tdg tests. Independently sign off each frozen mandatory cell and its mapped parent AC before Done/merge; TASK-88 stays open until all children and original AC pass.
 <!-- AC:END -->
 
-## Next
-
-After this child, including completed/merged TASK-191 boundary dispositions, audit and sign off TASK-88 separately; TASK-91 controls release readiness.
-
-## TASK-178 original AC handoff (2026-11-10)
-
-Before signing off TASK-180, independently validate the complete 163 x 13 mandatory TASK-178 matrix against TASK-192 predicates/types, TASK-193 joins/scopes, TASK-194 sets, TASK-195 windows/grouping/ordering, TASK-196 schema/DML/DDL, TASK-197 cross-adapter parity, TASK-179 session/vendor evidence, and TASK-191 parser/native exceptions. The baseline TASK-178 Done status only certifies portable tests and explicit observations; it does not satisfy final output-domain/physical-bag certification, original parent #1..#8, or protocol 3.0.0 release readiness. All original TASK-180 AC remain unchanged. [Ownership registry](../../docs/task-178-scope-split.json).
-
-## TASK-192 provisional evidence handoff (pending PR #198)
-
-For original TASK-178 predicates/types, consult [TASK-192's 43-case/559-cell expected outcome freeze](../../docs/task-192-acceptance-freeze.json), [40 full DuckDB predicate truth partitions and three non-predicate evidence cases](../../docs/task-192-native-partitions.json), [adapter parity](../../tests/task_192_adapter_parity.rs), [typed domain soundness](../../tests/task_192_typed_soundness.rs), and the [explicit incomplete acceptance audit](../../docs/task-192-acceptance-audit.md). These are upstream reviewer inputs, not an independent final audit. TASK-180 must independently reconcile every mandatory domain/physical/adaptive law after upstream children Done **and merged**, and retain all vendor/TASK-191 conditional boundaries. Keep TASK-180 To Do and TASK-88/TASK-91 blocked.
-
-
-## TASK-192 later implementation input (PR #198, still unreviewed)
-
-- Review `docs/task-192-original-query-shapes.json` for 43 independent expected outer source, output and WHERE shapes, and `tests/task_192_correlated_exists.rs` for complete original S013 correlated semijoin source occurrences, including physical ID separate from SQL numeric key, NULL and duplicated matches.
-- `tests/task_192_adapter_parity.rs` compares the original S013 exact finite source bag across direct/dbt/ODCS. `tests/task_192_nullable_truth.rs` now also verifies public physical TRUE/NOT TRUE witnesses for S010/S011. `tests/task_192_computed_witness.rs` verifies native DuckDB S027 widening at signed BIGINT maximum and native S032 ABS failure at signed minimum. These native results are **not** portable vendor-law attestations.
-- The 559 original cell flags are not independently reviewed; TASK-180's **later** complete-matrix signoff remains entirely open.
-
-## TASK-191 bounded handoff (pending PR #205 merge)
-
-The [TASK-191 v2 independently reviewed exception decisions](../../docs/task-191-reviewed-dispositions-v2.json), [v3 TASK-178/179/197 source-fact handoff](../../docs/task-191-downstream-handoff-v3.json), and [v4 bounded signoff](../../docs/task-191-independent-review-v4.json) are inputs to TASK-180. Original 55 parser rejects, 116 Unsupported and 23 missing exact native terminal cases are source-bound classified, **not** promoted into portable mandatory support or external vendor execution. TASK-180 must independently certify the original complete release matrix, implement unresolved mandatory semantics as required, and preserve vendor/session Residual until attested. This parent remains To Do until TASK-191 is Done **and PR #205 merged**.
-
 ## Implementation Notes
 
 <!-- SECTION:NOTES:BEGIN -->
@@ -88,4 +66,29 @@ This is **not final acceptance**: the original unsupported/conditional and missi
 
 2026-11-20 pre-final separate-agent handoff: the source-bounded **remaining 138 original cases / 1,794 dialect cells** now have five independently source-reconciled review-candidate files (`docs/task-180-pending-review-task-{192,193,194,195,196}.json`). Together with the existing 325 predicate reviews, all 2,119 immutable cells have evidence-bound dispositions. `tests/task_180_remaining_source_reviews.rs` requires exhaustive coverage, verifies owner SQL/typed/native evidence against independently frozen TASK-192..196 oracles, guards candidate Exact against each owner's named unapproved native/typed conditions, and checks full set-tuple source candidate conservation. See `docs/task-180-independent-review-handoff.md` for the exact separate final-agent review, migration and release procedure. **These are reviewed source-bounded candidates, not approved final release cells**: the original 325 `approved_cells`, TASK-180 AC #2/#5 unchecked status, and TASK-88/TASK-91 release blockers remain unchanged pending the separate agent's substantive final verification.
 
+2026-12-03 fix round: addressed the Standards-axis review findings. Extracted `constraint_value_from_literal` in `src/analysis/constraints.rs` and reused it from both ALTER-default arms in `src/bundle/state.rs`; added positive NULL, Boolean, decimal, unsigned/large-integer and Text coverage in `tests/task_180_alter_set_default.rs`; updated `docs/code-map.md`; restored the unrelated TASK-191 `fixture_ids` formatting in `docs/coverage-manifest.json`; rewrapped the collapsed `docs/protocol.md` paragraph. Tester evidence: `cargo fmt --check` PASS; `cargo test --no-default-features` 452 suites / 2201 tests PASS; `cargo doc --no-deps --no-default-features` PASS; focused TASK-180/TASK-158 tests PASS. Clippy fails only on three pre-existing `clippy::nonminimal_bool` errors in files byte-identical to `origin/main` (rust 1.95.0 lane baseline); the change adds no warnings.
+
+Parked after the fix round: the remaining Spec-axis finding is the repeated one. AC #2 and AC #5 require an independent final signoff of the 1,781 outstanding cells of the 2,119-cell matrix and the 481 vendor/session dispositions plus exact-head consumer evidence. The implementation builder must not fabricate those independent approvals. Plan: keep PR #206 open as preparation evidence; the dedicated independent signoff workstream must verify and approve the remaining cells, or the release-gate scope must be split so the source-typed `ALTER SET DEFAULT` implementation can land in a focused mergeable PR. Do not mark TASK-180 Done or merge PR #206 until that independent signoff exists.
 <!-- SECTION:NOTES:END -->
+
+## Next
+
+After this child, including completed/merged TASK-191 boundary dispositions, audit and sign off TASK-88 separately; TASK-91 controls release readiness.
+
+## TASK-178 original AC handoff (2026-11-10)
+
+Before signing off TASK-180, independently validate the complete 163 x 13 mandatory TASK-178 matrix against TASK-192 predicates/types, TASK-193 joins/scopes, TASK-194 sets, TASK-195 windows/grouping/ordering, TASK-196 schema/DML/DDL, TASK-197 cross-adapter parity, TASK-179 session/vendor evidence, and TASK-191 parser/native exceptions. The baseline TASK-178 Done status only certifies portable tests and explicit observations; it does not satisfy final output-domain/physical-bag certification, original parent #1..#8, or protocol 3.0.0 release readiness. All original TASK-180 AC remain unchanged. [Ownership registry](../../docs/task-178-scope-split.json).
+
+## TASK-192 provisional evidence handoff (pending PR #198)
+
+For original TASK-178 predicates/types, consult [TASK-192's 43-case/559-cell expected outcome freeze](../../docs/task-192-acceptance-freeze.json), [40 full DuckDB predicate truth partitions and three non-predicate evidence cases](../../docs/task-192-native-partitions.json), [adapter parity](../../tests/task_192_adapter_parity.rs), [typed domain soundness](../../tests/task_192_typed_soundness.rs), and the [explicit incomplete acceptance audit](../../docs/task-192-acceptance-audit.md). These are upstream reviewer inputs, not an independent final audit. TASK-180 must independently reconcile every mandatory domain/physical/adaptive law after upstream children Done **and merged**, and retain all vendor/TASK-191 conditional boundaries. Keep TASK-180 To Do and TASK-88/TASK-91 blocked.
+
+## TASK-192 later implementation input (PR #198, still unreviewed)
+
+- Review `docs/task-192-original-query-shapes.json` for 43 independent expected outer source, output and WHERE shapes, and `tests/task_192_correlated_exists.rs` for complete original S013 correlated semijoin source occurrences, including physical ID separate from SQL numeric key, NULL and duplicated matches.
+- `tests/task_192_adapter_parity.rs` compares the original S013 exact finite source bag across direct/dbt/ODCS. `tests/task_192_nullable_truth.rs` now also verifies public physical TRUE/NOT TRUE witnesses for S010/S011. `tests/task_192_computed_witness.rs` verifies native DuckDB S027 widening at signed BIGINT maximum and native S032 ABS failure at signed minimum. These native results are **not** portable vendor-law attestations.
+- The 559 original cell flags are not independently reviewed; TASK-180's **later** complete-matrix signoff remains entirely open.
+
+## TASK-191 bounded handoff (pending PR #205 merge)
+
+The [TASK-191 v2 independently reviewed exception decisions](../../docs/task-191-reviewed-dispositions-v2.json), [v3 TASK-178/179/197 source-fact handoff](../../docs/task-191-downstream-handoff-v3.json), and [v4 bounded signoff](../../docs/task-191-independent-review-v4.json) are inputs to TASK-180. Original 55 parser rejects, 116 Unsupported and 23 missing exact native terminal cases are source-bound classified, **not** promoted into portable mandatory support or external vendor execution. TASK-180 must independently certify the original complete release matrix, implement unresolved mandatory semantics as required, and preserve vendor/session Residual until attested. This parent remains To Do until TASK-191 is Done **and PR #205 merged**.
