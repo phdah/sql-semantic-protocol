@@ -1,7 +1,7 @@
 {
   "version": 2,
   "created": "2026-10-17",
-  "purpose": "Finite child queues; parents retain all original acceptance criteria and signoff gates. Child tasks are not Done until their own frozen executable matrix and CI are verified. TASK-189 extends TASK-74's original four-child queue with common aggregate window proofs, before TASK-127. TASK-178's original semantic work is boundedly split into TASK-192..197 before TASK-179 while TASK-88/TASK-91 retain the original global signoff.",
+  "purpose": "Finite child queues; parents retain all original acceptance criteria and signoff gates. Child tasks are not Done until their own frozen executable matrix and CI are verified. TASK-189 extends TASK-74's original four-child queue with common aggregate window proofs, before TASK-127. TASK-178's original semantic work is boundedly split into TASK-192..197 before TASK-179 while TASK-88/TASK-91 retain the original global signoff. TASK-180's bounded preparation is TASK-199; TASK-200..215 allocate independent outstanding reviews before the unchanged final TASK-180 gate. TASK-198 is unrelated.",
   "scope": "All unfinished release-blocking implementation parents TASK-71..90, excluding completed TASK-79; TASK-91 is a release gate and TASK-92 is post-v3.",
   "start_child_id": 109,
   "parents": [
@@ -1629,10 +1629,418 @@
           ]
         },
         {
+          "id": 199,
+          "title": "Land bounded dialect evidence and typed default transition",
+          "variants": "163 cases x 13 dialects; bounded evidence and typed S220",
+          "oracle": "Frozen identities and public/DuckDB/adapter tests; prior exact implementation CI",
+          "boundary": "No final release certification; TASK-200..215 and TASK-180 retain all outstanding obligations",
+          "original_ac": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ],
+          "fixture_ids": [
+            "88-C199-P",
+            "88-C199-N"
+          ],
+          "owner": "TASK-199",
+          "dependency": 191,
+          "acceptance_signoff": "bounded_implementation_ci_passed_scope_split_pending_merge"
+        },
+        {
+          "id": 200,
+          "title": "Certify remaining scalar comparison and arithmetic cells",
+          "variants": "88-C177-S020, 88-C177-S021, 88-C177-S022, 88-C177-S023, 88-C177-S024, 88-C177-S025, 88-C177-S026, 88-C177-S033, 88-C177-S034, 88-C177-S035, 88-C177-S036 x13 = 143 cells",
+          "oracle": "Independent typed/source/terminal/negative proof or justified conditional disposition",
+          "boundary": "No final release approval; original mandatory exactness remains binding",
+          "original_ac": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ],
+          "fixture_ids": [
+            "88-C200-P",
+            "88-C200-N"
+          ],
+          "owner": "TASK-200",
+          "dependency": 199,
+          "acceptance_signoff": "pending"
+        },
+        {
+          "id": 201,
+          "title": "Certify remaining scalar environment and structural type cells",
+          "variants": "88-C177-S037, 88-C177-S038, 88-C177-S039, 88-C177-S040, 88-C177-S041, 88-C177-S042, 88-C177-S179 x13 = 91 cells",
+          "oracle": "Independent typed/source/terminal/negative proof or justified conditional disposition",
+          "boundary": "No final release approval; original mandatory exactness remains binding",
+          "original_ac": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ],
+          "fixture_ids": [
+            "88-C201-P",
+            "88-C201-N"
+          ],
+          "owner": "TASK-201",
+          "dependency": 200,
+          "acceptance_signoff": "pending"
+        },
+        {
+          "id": 202,
+          "title": "Certify first join source-instance cell batch",
+          "variants": "88-C177-S043, 88-C177-S044, 88-C177-S045, 88-C177-S046, 88-C177-S047, 88-C177-S048, 88-C177-S049, 88-C177-S050, 88-C177-S051, 88-C177-S052, 88-C177-S053, 88-C177-S054 x13 = 156 cells",
+          "oracle": "Independent typed/source/terminal/negative proof or justified conditional disposition",
+          "boundary": "No final release approval; original mandatory exactness remains binding",
+          "original_ac": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ],
+          "fixture_ids": [
+            "88-C202-P",
+            "88-C202-N"
+          ],
+          "owner": "TASK-202",
+          "dependency": 201,
+          "acceptance_signoff": "pending"
+        },
+        {
+          "id": 203,
+          "title": "Certify remaining join and lateral cell batch",
+          "variants": "88-C177-S055, 88-C177-S056, 88-C177-S057, 88-C177-S058, 88-C177-S059, 88-C177-S060, 88-C177-S061, 88-C177-S062, 88-C177-S063, 88-C177-S064, 88-C177-S065, 88-C177-S152 x13 = 156 cells",
+          "oracle": "Independent typed/source/terminal/negative proof or justified conditional disposition",
+          "boundary": "No final release approval; original mandatory exactness remains binding",
+          "original_ac": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ],
+          "fixture_ids": [
+            "88-C203-P",
+            "88-C203-N"
+          ],
+          "owner": "TASK-203",
+          "dependency": 202,
+          "acceptance_signoff": "pending"
+        },
+        {
+          "id": 204,
+          "title": "Certify first set multiset cell batch",
+          "variants": "88-C177-S066, 88-C177-S067, 88-C177-S068, 88-C177-S069, 88-C177-S070, 88-C177-S071, 88-C177-S072, 88-C177-S073, 88-C177-S074, 88-C177-S075, 88-C177-S076 x13 = 143 cells",
+          "oracle": "Independent typed/source/terminal/negative proof or justified conditional disposition",
+          "boundary": "No final release approval; original mandatory exactness remains binding",
+          "original_ac": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ],
+          "fixture_ids": [
+            "88-C204-P",
+            "88-C204-N"
+          ],
+          "owner": "TASK-204",
+          "dependency": 203,
+          "acceptance_signoff": "pending"
+        },
+        {
+          "id": 205,
+          "title": "Certify remaining set alignment cell batch",
+          "variants": "88-C177-S077, 88-C177-S078, 88-C177-S079, 88-C177-S080, 88-C177-S081, 88-C177-S082, 88-C177-S083, 88-C177-S084, 88-C177-S085, 88-C177-S087 x13 = 130 cells",
+          "oracle": "Independent typed/source/terminal/negative proof or justified conditional disposition",
+          "boundary": "No final release approval; original mandatory exactness remains binding",
+          "original_ac": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ],
+          "fixture_ids": [
+            "88-C205-P",
+            "88-C205-N"
+          ],
+          "owner": "TASK-205",
+          "dependency": 204,
+          "acceptance_signoff": "pending"
+        },
+        {
+          "id": 206,
+          "title": "Certify grouping and first window cell batch",
+          "variants": "88-C177-S100, 88-C177-S101, 88-C177-S104, 88-C177-S106, 88-C177-S107, 88-C177-S108, 88-C177-S109, 88-C177-S110, 88-C177-S111, 88-C177-S112 x13 = 130 cells",
+          "oracle": "Independent typed/source/terminal/negative proof or justified conditional disposition",
+          "boundary": "No final release approval; original mandatory exactness remains binding",
+          "original_ac": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ],
+          "fixture_ids": [
+            "88-C206-P",
+            "88-C206-N"
+          ],
+          "owner": "TASK-206",
+          "dependency": 205,
+          "acceptance_signoff": "pending"
+        },
+        {
+          "id": 207,
+          "title": "Certify remaining window cell batch",
+          "variants": "88-C177-S113, 88-C177-S114, 88-C177-S115, 88-C177-S116, 88-C177-S117, 88-C177-S118, 88-C177-S119, 88-C177-S120, 88-C177-S121, 88-C177-S122, 88-C177-S123, 88-C177-S124 x13 = 156 cells",
+          "oracle": "Independent typed/source/terminal/negative proof or justified conditional disposition",
+          "boundary": "No final release approval; original mandatory exactness remains binding",
+          "original_ac": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ],
+          "fixture_ids": [
+            "88-C207-P",
+            "88-C207-N"
+          ],
+          "owner": "TASK-207",
+          "dependency": 206,
+          "acceptance_signoff": "pending"
+        },
+        {
+          "id": 208,
+          "title": "Certify ordering pagination and sampling cells",
+          "variants": "88-C177-S154, 88-C177-S155, 88-C177-S156, 88-C177-S157, 88-C177-S158, 88-C177-S159, 88-C177-S160, 88-C177-S161, 88-C177-S162, 88-C177-S163, 88-C177-S164, 88-C177-S165, 88-C177-S166, 88-C177-S167 x13 = 182 cells",
+          "oracle": "Independent typed/source/terminal/negative proof or justified conditional disposition",
+          "boundary": "No final release approval; original mandatory exactness remains binding",
+          "original_ac": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ],
+          "fixture_ids": [
+            "88-C208-P",
+            "88-C208-N"
+          ],
+          "owner": "TASK-208",
+          "dependency": 207,
+          "acceptance_signoff": "pending"
+        },
+        {
+          "id": 209,
+          "title": "Certify schema and constraint cell batch",
+          "variants": "88-C177-S183, 88-C177-S184, 88-C177-S185, 88-C177-S186, 88-C177-S187, 88-C177-S188, 88-C177-S189, 88-C177-S190, 88-C177-S191, 88-C177-S192, 88-C177-S193 x13 = 143 cells",
+          "oracle": "Independent typed/source/terminal/negative proof or justified conditional disposition",
+          "boundary": "No final release approval; original mandatory exactness remains binding",
+          "original_ac": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ],
+          "fixture_ids": [
+            "88-C209-P",
+            "88-C209-N"
+          ],
+          "owner": "TASK-209",
+          "dependency": 208,
+          "acceptance_signoff": "pending"
+        },
+        {
+          "id": 210,
+          "title": "Certify insert conflict and overwrite cell batch",
+          "variants": "88-C177-S194, 88-C177-S195, 88-C177-S196, 88-C177-S197, 88-C177-S198, 88-C177-S199, 88-C177-S200, 88-C177-S201, 88-C177-S202 x13 = 117 cells",
+          "oracle": "Independent typed/source/terminal/negative proof or justified conditional disposition",
+          "boundary": "No final release approval; original mandatory exactness remains binding",
+          "original_ac": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ],
+          "fixture_ids": [
+            "88-C210-P",
+            "88-C210-N"
+          ],
+          "owner": "TASK-210",
+          "dependency": 209,
+          "acceptance_signoff": "pending"
+        },
+        {
+          "id": 211,
+          "title": "Certify update delete and merge cell batch",
+          "variants": "88-C177-S203, 88-C177-S204, 88-C177-S205, 88-C177-S206, 88-C177-S207, 88-C177-S208, 88-C177-S209, 88-C177-S210 x13 = 104 cells",
+          "oracle": "Independent typed/source/terminal/negative proof or justified conditional disposition",
+          "boundary": "No final release approval; original mandatory exactness remains binding",
+          "original_ac": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ],
+          "fixture_ids": [
+            "88-C211-P",
+            "88-C211-N"
+          ],
+          "owner": "TASK-211",
+          "dependency": 210,
+          "acceptance_signoff": "pending"
+        },
+        {
+          "id": 212,
+          "title": "Certify remaining write and ddl state cells",
+          "variants": "88-C177-S211, 88-C177-S212, 88-C177-S213, 88-C177-S214, 88-C177-S215, 88-C177-S216, 88-C177-S217, 88-C177-S218, 88-C177-S219, 88-C177-S220 x13 = 130 cells",
+          "oracle": "Independent typed/source/terminal/negative proof or justified conditional disposition",
+          "boundary": "No final release approval; original mandatory exactness remains binding",
+          "original_ac": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ],
+          "fixture_ids": [
+            "88-C212-P",
+            "88-C212-N"
+          ],
+          "owner": "TASK-212",
+          "dependency": 211,
+          "acceptance_signoff": "pending"
+        },
+        {
+          "id": 213,
+          "title": "Revalidate vendor session laws batch one",
+          "variants": "88-C179-001, 88-C179-002, 88-C179-003, 88-C179-004, 88-C179-005, 88-C179-006, 88-C179-007, 88-C179-008, 88-C179-009, 88-C179-010, 88-C179-011, 88-C179-012 x13 = 156 cells",
+          "oracle": "Independent typed/source/terminal/negative proof or justified conditional disposition",
+          "boundary": "No final release approval; original mandatory exactness remains binding",
+          "original_ac": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ],
+          "fixture_ids": [
+            "88-C213-P",
+            "88-C213-N"
+          ],
+          "owner": "TASK-213",
+          "dependency": 212,
+          "acceptance_signoff": "pending"
+        },
+        {
+          "id": 214,
+          "title": "Revalidate vendor session laws batch two",
+          "variants": "88-C179-013, 88-C179-014, 88-C179-015, 88-C179-016, 88-C179-017, 88-C179-018, 88-C179-019, 88-C179-020, 88-C179-021, 88-C179-022, 88-C179-023, 88-C179-024 x13 = 156 cells",
+          "oracle": "Independent typed/source/terminal/negative proof or justified conditional disposition",
+          "boundary": "No final release approval; original mandatory exactness remains binding",
+          "original_ac": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ],
+          "fixture_ids": [
+            "88-C214-P",
+            "88-C214-N"
+          ],
+          "owner": "TASK-214",
+          "dependency": 213,
+          "acceptance_signoff": "pending"
+        },
+        {
+          "id": 215,
+          "title": "Revalidate vendor session laws batch three",
+          "variants": "88-C179-025, 88-C179-026, 88-C179-027, 88-C179-028, 88-C179-029, 88-C179-030, 88-C179-031, 88-C179-032, 88-C179-033, 88-C179-034, 88-C179-035, 88-C179-036, 88-C179-037 x13 = 169 cells",
+          "oracle": "Independent typed/source/terminal/negative proof or justified conditional disposition",
+          "boundary": "No final release approval; original mandatory exactness remains binding",
+          "original_ac": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ],
+          "fixture_ids": [
+            "88-C215-P",
+            "88-C215-N"
+          ],
+          "owner": "TASK-215",
+          "dependency": 214,
+          "acceptance_signoff": "pending"
+        },
+        {
           "title": "Independently certify complete dialect matrix and gate CI",
           "variants": "all 13 dialect rows and conditionals; SQL/dbt/ODCS; physical outcomes",
           "oracle": "Full parser equivalence CI across TASK-66 frozen variants and all owned conditionals reviewed without false exactness",
-          "boundary": "Any unowned conditional or failed mandatory outcome blocks TASK-88 Done and TASK-91; TASK-192..197 must also be completed, not inferred from TASK-178 baseline",
+          "boundary": "Any unowned conditional or failed mandatory outcome blocks TASK-88 Done and TASK-91; TASK-192..197 must also be completed, not inferred from TASK-178 baseline; after TASK-199..215 Done and merged",
           "original_ac": [
             1,
             2,
@@ -1647,7 +2055,8 @@
           "fixture_ids": [
             "88-C180-P",
             "88-C180-N"
-          ]
+          ],
+          "dependency": 215
         }
       ]
     },
@@ -1807,6 +2216,6 @@
       ]
     }
   ],
-  "next_unallocated_child_id": 198,
-  "updated": "2026-11-10"
+  "next_unallocated_child_id": 216,
+  "updated": "2026-12-03"
 }

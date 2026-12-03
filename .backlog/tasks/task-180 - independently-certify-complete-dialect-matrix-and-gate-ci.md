@@ -4,12 +4,12 @@ title: Independently certify complete dialect matrix and gate CI
 status: In Progress
 assignee: []
 created_date: '2026-10-17'
-updated_date: '2026-12-03 20:15'
+updated_date: '2026-12-03'
 labels:
   - blocked
 milestone: m-3
 dependencies:
-  - TASK-191
+  - TASK-215
 references:
   - TASK-88
   - TASK-66
@@ -20,7 +20,7 @@ type: feature
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
-**TASK-88 original child 5/5, unchanged final independent gate after the expanded child queue.** Independently certify complete dialect matrix and gate CI. Implement this scope in its own PR against `main` after dependencies merge. Preserve original TASK-88 AC for separate parent signoff. Never create parent-child dependency cycles.
+**TASK-88 final independent gate after TASK-199..215.** Independently certify complete dialect matrix and gate CI. Complete the global independent gate in its own PR against `main` after TASK-215 and all preceding split children are Done and merged. TASK-199 lands the existing bounded preparation; TASK-200..212 certify the 1,781 outstanding original cells; TASK-213..215 revalidate the 481 vendor dispositions. The original AC remain binding. Preserve original TASK-88 AC for separate parent signoff. Never create parent-child dependency cycles.
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Bounded planning scope
@@ -92,3 +92,7 @@ For original TASK-178 predicates/types, consult [TASK-192's 43-case/559-cell exp
 ## TASK-191 bounded handoff (pending PR #205 merge)
 
 The [TASK-191 v2 independently reviewed exception decisions](../../docs/task-191-reviewed-dispositions-v2.json), [v3 TASK-178/179/197 source-fact handoff](../../docs/task-191-downstream-handoff-v3.json), and [v4 bounded signoff](../../docs/task-191-independent-review-v4.json) are inputs to TASK-180. Original 55 parser rejects, 116 Unsupported and 23 missing exact native terminal cases are source-bound classified, **not** promoted into portable mandatory support or external vendor execution. TASK-180 must independently certify the original complete release matrix, implement unresolved mandatory semantics as required, and preserve vendor/session Residual until attested. This parent remains To Do until TASK-191 is Done **and PR #205 merged**.
+
+## Maintainer-directed scope split (2026-12-03)
+
+PR #206 now delivers TASK-199 only. The historical notes above describe the former all-in-one PR, not the current merge boundary. [Exact split registry](../../docs/task-180-scope-split.json) assigns each of the 1,781 remaining original cells and 481 vendor-law dispositions once. TASK-180 remains In Progress and blocked by TASK-215; AC #2/#5 remain unchecked and unchanged. After the smaller children merge, independently audit all 2,119 cells, vendor dispositions, parent mapping and exact-final-head protocol/consumer CI; do not approve TASK-88 or TASK-91 automatically.

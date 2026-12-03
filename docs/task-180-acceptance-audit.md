@@ -147,3 +147,7 @@ fields, and requires the task checklist and release flags to agree. Exact
 final-head run receipts must be verified against the actual PR and consumer
 heads on GitHub after the last in-tree edit; recording a commit's own SHA
 inside that commit cannot attest it.
+
+## 2026-12-03 maintainer-directed delivery split
+
+PR #206 lands bounded preparation as TASK-199. [Exact scope split](task-180-scope-split.json) allocates 1,781 outstanding cells to TASK-200..212 and revalidation of 481 vendor dispositions to TASK-213..215. TASK-180 retains unchanged AC #2/#5, all original release gates and exact-head consumer verification. No approval is added or weakened. The historical all-in-one audit remains evidence, not current PR scope.

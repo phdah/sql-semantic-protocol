@@ -48,11 +48,15 @@ The original exceptional 105 SQL/dialect cells remain distinguished from their s
 
 No native vendor runtime or additional SQL family was invented. `docs/task-180-exception-and-gap-ledger.json` and `docs/task-180-final-signoff-evidence.json` continue to block false release promotion.
 
-## Independent final agent instructions
+## Independent final agent instructions (historical all-in-one plan)
 
 1. Review the *actual operator implementation* and strongest provable typed, correlated and physical-domain claims for the 1,794 source-bounded candidates, not just their copied oracle references. Reject/fix any candidate for which its conditional boundary should be stronger or weaker. Confirm historical U/R/D remains properly Residual.
 2. Verify all 2,119 candidate identities, the 481 vendor/session Residual dispositions and the original TASK-88 mapped acceptance, including all valid/invalid native outputs. A candidate status is **not** permission to tick the corresponding final release cell.
-3. Only after independent semantic verification, migrate the 1,794 candidate cells into `approved_cells[]` in `docs/task-180-final-signoff-evidence.json`, maintaining the existing 325; update the gate so it refuses unproven source fields, invalid native vendors, duplicate or swapped approval identities. Keep manifest and TASK status synchronized.
+3. Only after independent semantic verification, migrate the remaining candidate cells into `approved_cells[]` in `docs/task-180-final-signoff-evidence.json`, maintaining the existing 325; update the gate so it refuses unproven source fields, invalid native vendors, duplicate or swapped approval identities. Keep manifest and TASK status synchronized.
 4. Run **exact-final-head** fmt, strict Clippy, full Rust default/no-default tests/docs, dbt E2E, active schema/goldens and downstream `sql-tdg` pinned to that SHA. Only if all mandatory semantics and justified conditional dispositions satisfy AC #2/#5, mark TASK-180 Done and clear the task's own release gate. Do not close TASK-88 or TASK-91 automatically.
 
 Source review preparation is complete, but **final independent verification and acceptance are deliberately not claimed**.
+
+## 2026-12-03 active delivery split
+
+PR #206 delivers TASK-199 only. [Scope registry](task-180-scope-split.json) is authoritative for the sequential TASK-200..215 reviews. The 13 S086 cells are already approved: preserve all 338 approvals, independently review the 1,781 outstanding original cells in their allocated tasks, and revalidate the 481 existing bounded vendor dispositions. Each child implements or corrects its own mandatory semantics and obtains independent review and CI before merge. TASK-180 then independently validates the aggregate and exact-final-head evidence under its unchanged AC #2/#5. Do not mark the global gate, TASK-88 or TASK-91 approved merely because the preparation lands.

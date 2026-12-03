@@ -4,7 +4,7 @@ title: Verify all exposed SQL dialects and dialect-specific semantic laws
 status: To Do
 assignee: []
 created_date: '2026-10-09'
-updated_date: '2026-11-10'
+updated_date: '2026-12-03'
 labels: []
 milestone: m-3
 dependencies: 
@@ -33,6 +33,23 @@ dependencies:
   - TASK-179
   - TASK-180
   - TASK-191
+  - TASK-199
+  - TASK-200
+  - TASK-201
+  - TASK-202
+  - TASK-203
+  - TASK-204
+  - TASK-205
+  - TASK-206
+  - TASK-207
+  - TASK-208
+  - TASK-209
+  - TASK-210
+  - TASK-211
+  - TASK-212
+  - TASK-213
+  - TASK-214
+  - TASK-215
 references: 
   - 'TASK-47'
   - 'TASK-51'
@@ -98,7 +115,24 @@ TASK-88 is an **independent parent signoff** and cannot be closed from a narrow 
 - **[TASK-197](task-197%20-%20close-cross-adapter-typed-semantic-parity.md)**: cross-family SQL/dbt/ODCS typed parity and explicit nonrepresentable adapter boundaries over all 163 reused original cases.
 - **[TASK-179](task-179%20-%20classify-conditional-session-and-vendor-execution-laws.md)** (original 3/5; after TASK-197): NULL ordering; collations; implicit coercion; FLOAT/timezone; DML/transaction; name case. Fixtures `88-C179-P`, `88-C179-N`.
 - **[TASK-191](task-191%20-%20adjudicate-task-177-parser-and-native-boundaries.md)** (original 4/5; after TASK-179): adjudicate 55 parser rejects, 116 analyzer Unsupported cells and 23 unresolved original native outcomes with reviewed conditional dispositions. Original fixture identities remain unchanged; TASK-178/179 still own canonical/vendor laws.
-- **[TASK-180](task-180%20-%20independently-certify-complete-dialect-matrix-and-gate-ci.md)** (original 5/5; final independent gate): all 13 dialect rows and conditionals; SQL/dbt/ODCS; physical outcomes. Fixtures `88-C180-P`, `88-C180-N`.
+- **[TASK-199](task-199%20-%20land-bounded-dialect-evidence-and-typed-default-transition.md)**: land bounded PR #206 preparation, typed S220 and fail-closed gate; no release approval.
+- **[TASK-200](task-200%20-%20certify-remaining-scalar-comparison-and-arithmetic-cells.md)**: Certify remaining scalar comparison and arithmetic cells; 143 cells.
+- **[TASK-201](task-201%20-%20certify-remaining-scalar-environment-and-structural-type-cells.md)**: Certify remaining scalar environment and structural type cells; 91 cells.
+- **[TASK-202](task-202%20-%20certify-first-join-source-instance-cell-batch.md)**: Certify first join source-instance cell batch; 156 cells.
+- **[TASK-203](task-203%20-%20certify-remaining-join-and-lateral-cell-batch.md)**: Certify remaining join and lateral cell batch; 156 cells.
+- **[TASK-204](task-204%20-%20certify-first-set-multiset-cell-batch.md)**: Certify first set multiset cell batch; 143 cells.
+- **[TASK-205](task-205%20-%20certify-remaining-set-alignment-cell-batch.md)**: Certify remaining set alignment cell batch; 130 cells.
+- **[TASK-206](task-206%20-%20certify-grouping-and-first-window-cell-batch.md)**: Certify grouping and first window cell batch; 130 cells.
+- **[TASK-207](task-207%20-%20certify-remaining-window-cell-batch.md)**: Certify remaining window cell batch; 156 cells.
+- **[TASK-208](task-208%20-%20certify-ordering-pagination-and-sampling-cells.md)**: Certify ordering pagination and sampling cells; 182 cells.
+- **[TASK-209](task-209%20-%20certify-schema-and-constraint-cell-batch.md)**: Certify schema and constraint cell batch; 143 cells.
+- **[TASK-210](task-210%20-%20certify-insert-conflict-and-overwrite-cell-batch.md)**: Certify insert conflict and overwrite cell batch; 117 cells.
+- **[TASK-211](task-211%20-%20certify-update-delete-and-merge-cell-batch.md)**: Certify update delete and merge cell batch; 104 cells.
+- **[TASK-212](task-212%20-%20certify-remaining-write-and-ddl-state-cells.md)**: Certify remaining write and ddl state cells; 130 cells.
+- **[TASK-213](task-213%20-%20revalidate-vendor-session-laws-batch-one.md)**: Revalidate vendor session laws batch one; 156 cells.
+- **[TASK-214](task-214%20-%20revalidate-vendor-session-laws-batch-two.md)**: Revalidate vendor session laws batch two; 156 cells.
+- **[TASK-215](task-215%20-%20revalidate-vendor-session-laws-batch-three.md)**: Revalidate vendor session laws batch three; 169 cells.
+- **[TASK-180](task-180%20-%20independently-certify-complete-dialect-matrix-and-gate-ci.md)** (original 5/5; final independent gate after TASK-215): all 13 dialect rows and conditionals; SQL/dbt/ODCS; physical outcomes. Fixtures `88-C180-P`, `88-C180-N`.
 
 **Original AC ownership after split:** #1 -> TASK-177 freeze, TASK-191 parser/Unsupported dispositions, TASK-180 independent final; #2 -> TASK-192..196 typed canonical families, TASK-197 adapter parity, TASK-180 final; #3 -> TASK-179 vendor/session, TASK-180 final; #4 -> TASK-192..197, TASK-179/191 conditional/native, TASK-180; #5 -> TASK-192..197, TASK-179/191, TASK-180; #6 -> TASK-192..197, TASK-179, TASK-180; #7 -> TASK-177 observed parser, TASK-178 baseline, TASK-192..197 full semantic proofs, TASK-191 exceptions, TASK-180 final; #8 -> TASK-192..197, TASK-179/191, TASK-180. TASK-178's baseline Done status does **not** certify the original complete TASK-88 matrix. [Exact ownership and original TASK-178 AC handoff](../../docs/task-178-scope-split.md).
 
@@ -108,3 +142,7 @@ TASK-88 is an **independent parent signoff** and cannot be closed from a narrow 
 ## TASK-178 maintainer-approved scope split (2026-11-10)
 
 PR #197 lands only the bounded portable baseline. The original 163 mandatory SQL variants across 13 parser dialects remain allocated without omissions to TASK-192..196 (43 + 24 + 22 + 36 + 38 = 163), with TASK-197 cross-adapter closure, TASK-179 vendor laws, TASK-191 parser/native exceptions and TASK-180 independent full-matrix signoff. The historical initial seven-case freeze deviation remains recorded; no unproved original-cell semantics become Exact or approved Residual. TASK-88 and TASK-91 remain **To Do** and release-blocked. Start the next implementation with TASK-192 after PR #197 merges. [Scope split](../../docs/task-178-scope-split.md).
+
+## TASK-180 maintainer-directed scope split (2026-12-03)
+
+PR #206 is bounded to TASK-199. TASK-200..212 own 1,781 outstanding original cells, TASK-213..215 revalidate 481 vendor dispositions, and TASK-180 retains all original global acceptance. [Exact ownership registry](../../docs/task-180-scope-split.json). All 17 new children are closure dependencies; all eight original parent AC remain unchanged and unchecked. TASK-91 remains release-blocked. TASK-198 is unrelated Ralph configuration work.

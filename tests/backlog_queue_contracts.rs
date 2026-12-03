@@ -208,5 +208,7 @@ fn all_planned_parent_queues_have_acyclic_child_dependencies_and_complete_ac_map
     let mut expected: Vec<u64> = (109..=189).collect();
     expected.push(191);
     expected.extend(192..=197);
+    // TASK-198 is unrelated Ralph configuration; TASK-199..215 split TASK-180.
+    expected.extend(199..=215);
     assert_eq!(global_ids, expected);
 }
