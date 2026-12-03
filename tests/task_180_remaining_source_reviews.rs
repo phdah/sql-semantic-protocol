@@ -506,7 +506,7 @@ fn original_mismatched_set_arity_is_impossible_for_all_dialects() {
          INSERT INTO customers VALUES (1, 10), (NULL, 20);",
     )
     .expect("valid sources include duplicate and NULL rows");
-    let error = db.prepare(sql).err().expect("native source must reject");
+    let error = db.prepare(sql).expect_err("native source must reject");
     assert!(
         error.to_string().contains("same number of result columns"),
         "expected the binder to reject the mismatched source arities: {error}"
