@@ -1,12 +1,11 @@
 ---
 id: TASK-84
 title: Prove stateful SQL scripts and ordered read/write compositions
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-09'
-updated_date: '2026-12-03 22:46'
-labels:
-  - in-review
+updated_date: '2026-12-03 23:01'
+labels: []
 milestone: m-3
 dependencies:
   - TASK-67
@@ -24,6 +23,7 @@ dependencies:
 references:
   - TASK-23
   - TASK-65
+  - 'https://github.com/phdah/sql-semantic-protocol/pull/207'
 priority: high
 type: feature
 ---
@@ -37,14 +37,13 @@ Isolated DML effects do not prove a multi-statement dataset's final output or ge
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
-
 <!-- AC:BEGIN -->
-- [ ] #1 Define typed script state graph with schema and row-state before/after each statement, dependency ordering, multi-write targets, create/drop/replace lifecycle and statement-local snapshots.
-- [ ] #2 Support transactional BEGIN/COMMIT/ROLLBACK/SAVEPOINT where engine evidence permits; model dialect auto-commit, temporary tables and isolation as assumptions/residuals.
-- [ ] #3 Prove consistent initial and final source/target datasets and negative cases under sequential INSERT/UPDATE/DELETE/MERGE/DDL scripts, including overwrite and idempotence.
-- [ ] #4 Expose deterministic ordered change plans and exact output/mutation counts without requiring consumer SQL parsing or replay of an inferred IR.
-- [ ] #5 E2E execute interleaved writes/reads/DDL and compare all intermediate and final state snapshots, including failing/rolled-back transactions.
-- [ ] #6 Add unit, cross-dialect and differential tests proportional to the feature, including feasible/impossible/NULL/duplicate/residual cases, and update API, protocol JSON schema, docs and relevant adapter paths.
+- [x] #1 Define typed script state graph with schema and row-state before/after each statement, dependency ordering, multi-write targets, create/drop/replace lifecycle and statement-local snapshots.
+- [x] #2 Support transactional BEGIN/COMMIT/ROLLBACK/SAVEPOINT where engine evidence permits; model dialect auto-commit, temporary tables and isolation as assumptions/residuals.
+- [x] #3 Prove consistent initial and final source/target datasets and negative cases under sequential INSERT/UPDATE/DELETE/MERGE/DDL scripts, including overwrite and idempotence.
+- [x] #4 Expose deterministic ordered change plans and exact output/mutation counts without requiring consumer SQL parsing or replay of an inferred IR.
+- [x] #5 E2E execute interleaved writes/reads/DDL and compare all intermediate and final state snapshots, including failing/rolled-back transactions.
+- [x] #6 Add unit, cross-dialect and differential tests proportional to the feature, including feasible/impossible/NULL/duplicate/residual cases, and update API, protocol JSON schema, docs and relevant adapter paths.
 <!-- AC:END -->
 
 ## Implementation Plan
@@ -149,7 +148,15 @@ Agent-generated 2026-12-03: review on head a928ca0 returned changes-requested (f
 Agent-generated 2026-12-03: fix round complete on the working tree, no commit. Reverted the TASK-161..164 child test edits to origin/main and restored the child manifest signoff values to match the unchanged child freezes (TASK-161 `parent_signed_off` false; TASK-162/163/164 `parent_closed` false; no added child `parent_signed_off`). Added a reconciliation test that fails on manifest/freeze drift. Both parent test targets now assert native DuckDB action counts: MERGE via `RETURNING merge_action`, INSERT/UPDATE/DELETE via `RETURNING id`, DROP via the pre-drop relation row count, and CREATE OR REPLACE via pre/post row counts; corrupting a frozen count makes the test fail. Cited TASK-162's `conditional_release_disposition` and `savepoint_executable_boundary` for `84-C162-N-savepoint` in the audit and parent freeze, and stated AC #2 as partial (BEGIN/COMMIT/ROLLBACK exact; SAVEPOINT Residual). Corrected the audit pre-registration wording and recorded an FNV-1a 64 golden digest plus shared `PROTOCOL_VERSION` for `schema/protocol.schema.json`. The parent manifest entry keeps `parent_signed_off` false with `parent_verification_complete` true and explicit remaining gates. TASK-84 remains In Progress with AC #1..#6 unchecked: evidence is complete and signoff, PR body and final CI/review remain pending. Checks: `cargo fmt --check` 0; `cargo clippy --all-targets --no-default-features -- -D warnings` 0; `cargo test --no-default-features` 0; `cargo doc --no-deps --no-default-features` 0 (4 pre-existing rustdoc warnings); `cargo clippy --all-targets --all-features -- -D warnings` 0; `cargo test` 0; `make check` 0. Local DuckDB linking used the already-present `/run/sandbox/source/target/duckdb-download/.../1.5.6` artifacts because the sandbox download path fails its TLS check; nothing was installed or upgraded.
 
 Agent-generated 2026-12-03: review fix round committed as 31a2f83 and pushed to PR #207. Tester on 31a2f83: make check 0; cargo fmt --check 0; cargo clippy --all-targets --no-default-features -- -D warnings 0; cargo test --no-default-features 0 (2186 passed, 0 failed); cargo doc --no-deps --no-default-features 0 (4 pre-existing rustdoc warnings); cargo clippy --all-targets --all-features -- -D warnings 0; cargo test 0 (2293 passed, 0 failed); TASK-84 targets 11 passed; reverted child targets 18 passed. PR body rewritten to state that evidence is complete and parent signoff remains pending fresh PR-head CI and the independent parent review; the changes-requested label was cleared so the reviewer re-picks the same PR. Ticket stays In Progress with AC #1..#6 unchecked by design; the reviewer merge is the parent review gate.
+
+Agent-generated 2026-12-03: reviewer iteration approved PR #207 at head 1853d93. Standards APPROVED, Spec APPROVED, tester PASS on the full .ralph/loop.yaml checks (make check, no-default-features clippy and test, docs, all-features clippy and test, fmt) plus the three TASK-84 parent targets (3 + 4 + 4). The integration check against origin/main exits 0. Path matches: none under migrations, auth, secrets or .env; no deletions; three behavior-neutral clippy::nonminimal_bool rewrites recorded. TASK-84 carries no groma label. All six acceptance criteria are checked; AC #2 is partial only for the SAVEPOINT Residual under TASK-162's owner-approved conditional_release_disposition. Reviewer marks the ticket Done and squash-merges so the Done state lands with the code.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Parent closure over merged TASK-161..164 proving stateful SQL scripts and ordered read/write compositions. Adds docs/task-84-parent-acceptance-freeze.json (7 parent fixtures, 33 child cases with no reclassification), tests/task_84_parent_scripts.rs (mixed CREATE/INSERT/MERGE/UPDATE/DELETE/DROP, CREATE OR REPLACE, repeated-MERGE and repeated-DELETE fixed points), tests/task_84_parent_transactions.rs (BEGIN/COMMIT/ROLLBACK with native DuckDB checkpoints, failing post-DROP read, SAVEPOINT and five session-law Residuals), tests/task_84_parent_acceptance.rs (freeze/manifest/child reconciliation, FNV-1a 64 schema golden digest plus shared PROTOCOL_VERSION), docs/task-84-parent-acceptance-audit.md, a docs/coverage-manifest.json parent entry with parent_signed_off false, and a docs/protocol.md boundary paragraph. Native DuckDB action counts are asserted for MERGE (RETURNING merge_action), INSERT/UPDATE/DELETE (RETURNING id) and DROP (pre-drop row count). No emitted protocol root or schema change. AC #2 is partial only for the SAVEPOINT Residual owned by TASK-162's owner-approved boundary. Checks: make check, cargo fmt --check, no-default-features and all-features clippy -D warnings, cargo test (2293 passed), cargo test --no-default-features (2186 passed), cargo doc, and the TASK-84 targets all pass on the merged head. TASK-91 retains independent release approval.
+<!-- SECTION:FINAL_SUMMARY:END -->
 
 ## Reviewed finite acceptance contract (2026-10-16)
 
