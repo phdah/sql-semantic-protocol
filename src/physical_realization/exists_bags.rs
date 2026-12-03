@@ -350,7 +350,7 @@ pub fn physical_finite_exists_bag_plan(
                 partners.push(inner_id.to_string());
             }
         }
-        let survives = (kind == SubqueryMembershipKind::Exists) == !partners.is_empty();
+        let survives = (kind == SubqueryMembershipKind::Exists) != partners.is_empty();
         if survives {
             let Some(value) = outer_row.values().get(projected.column()) else {
                 return residual("projected outer source column is absent");
