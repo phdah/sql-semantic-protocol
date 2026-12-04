@@ -1,0 +1,295 @@
+//! TASK-87 parent materializations: table, view, ephemeral and incremental dbt
+//! evidence keeps the same read facts while execution stays unattested; a
+//! duplicate under an unknown-enforcement unique test stays Residual.
+
+use serde_json::{json, Value};
+use sql_semantic_protocol::{
+    analyze_dbt_manifest_with_schemas, dialect_from_name, parse_dbt_manifest,
+    physical_closed_world_schema_plan, to_bundle_json, AnalysisBundle, ConstraintEnforcement,
+    ConstraintSourceKind, PhysicalWriteRow, PhysicalWriteStateGap, PhysicalWriteStatePlan,
+    ProducerExecution, ProducerMaterialization, RelationCatalog, RelationConstraint, ValueDomain,
+};
+
+#[path = "common/task_87_freeze.rs"]
+mod task_87_freeze;
+
+#[path = "common/task_87_output.rs"]
+mod task_87_output;
+
+use task_87_freeze::case as parent_case;
+use task_87_output::{
+    assert_inclusive_lower_one, direct_read_catalog, duckdb_values, exact_read_proof, row,
+    seed_orders, source_state, FILTER,
+};
+
+fn read_proof(
+    catalog: &RelationCatalog,
+) -> (ValueDomain, Vec<PhysicalWriteRow>, Vec<usize>, Vec<usize>) {
+    let (bounded, read, final_states) = exact_read_proof(catalog, "raw.orders");
+    assert_inclusive_lower_one(&bounded);
+    assert_eq!(final_states, vec![source_state("raw.orders")]);
+    assert_eq!(read.output.rows(), &[row(Some(1)), row(Some(1))]);
+    (
+        bounded,
+        read.output.rows().to_vec(),
+        read.surviving_source_ordinals,
+        read.rejected_source_ordinals,
+    )
+}
+
+fn manifest(kind: &str, relation: Option<&str>) -> Value {
+    json!({
+        "metadata": {
+            "dbt_schema_version": "https://schemas.getdbt.com/dbt/manifest/v12.json",
+            "dbt_version": "1.11.8",
+            "adapter_type": "duckdb"
+        },
+        "nodes": {
+            "model.task87.filtered": {
+                "unique_id": "model.task87.filtered",
+                "resource_type": "model",
+                "name": "filtered",
+                "language": "sql",
+                "config": {"materialized": kind},
+                "relation_name": relation,
+                "compiled_code": FILTER,
+                "raw_code": "SELECT k FROM {{ ref('missing') }}",
+                "depends_on": {"nodes": ["source.task87.orders"]}
+            }
+        },
+        "sources": {
+            "source.task87.orders": {
+                "unique_id": "source.task87.orders",
+                "resource_type": "source",
+                "name": "orders",
+                "relation_name": "raw.orders",
+                "columns": {"k": {"name": "k", "data_type": "INTEGER"}}
+            }
+        }
+    })
+}
+
+fn analyze(value: &Value) -> AnalysisBundle {
+    let manifest = parse_dbt_manifest(&value.to_string()).expect("dbt manifest");
+    let dialect = dialect_from_name("duckdb").expect("duckdb dialect");
+    analyze_dbt_manifest_with_schemas(&manifest, "duckdb", dialect.as_ref())
+        .expect("dbt materialization must analyze")
+}
+
+#[test]
+fn dbt_table_view_ephemeral_and_incremental_preserve_read_facts_and_unattested_execution() {
+    for (fixture, kind, relation, materialization, intent) in [
+        (
+            "87-PARENT-TABLE-P",
+            "table",
+            Some("analytics.filtered"),
+            ProducerMaterialization::PhysicalTable,
+            Some("create_table"),
+        ),
+        (
+            "87-PARENT-VIEW-P",
+            "view",
+            Some("analytics.filtered"),
+            ProducerMaterialization::LogicalView,
+            Some("create_view"),
+        ),
+        (
+            "87-PARENT-EPHEMERAL-P",
+            "ephemeral",
+            None,
+            ProducerMaterialization::Inline,
+            None,
+        ),
+        (
+            "87-PARENT-INCR-R",
+            "incremental",
+            Some("analytics.filtered"),
+            ProducerMaterialization::Incremental,
+            None,
+        ),
+    ] {
+        let frozen = parent_case(fixture);
+        assert_eq!(frozen["materialization"], kind);
+        assert_eq!(frozen["producer_relation"], json!(relation));
+        assert_eq!(frozen["execution"], "unattested");
+        assert_eq!(frozen["bags"]["terminal"], json!([1, 1]));
+
+        let bundle = analyze(&manifest(kind, relation));
+        let [producer] = bundle.producer_evidence() else {
+            panic!("{fixture}: one producer expected");
+        };
+        assert_eq!(producer.input_id(), "model.task87.filtered");
+        assert_eq!(producer.relation(), relation);
+        assert_eq!(producer.materialization(), materialization);
+        assert_eq!(producer.execution(), ProducerExecution::Unattested);
+
+        let catalog =
+            RelationCatalog::from_schemas(bundle.source_schemas()).expect("dbt typed catalog");
+        assert_eq!(
+            read_proof(&catalog),
+            read_proof(&direct_read_catalog()),
+            "{fixture}: storage intent must not change read facts"
+        );
+        let emitted: Value = serde_json::from_str(&to_bundle_json(&bundle)).expect("emission");
+        assert_eq!(emitted["producer_evidence"][0]["execution"], "unattested");
+        assert_eq!(emitted["producer_evidence"][0]["relation"], json!(relation));
+        assert!(emitted["graph"]["edges"].is_array());
+        match intent {
+            Some(intent) => assert!(
+                emitted["inputs"][0]["statements"][0]
+                    .to_string()
+                    .contains(intent),
+                "{fixture}: expected {intent} in the statement"
+            ),
+            None if kind == "ephemeral" => {
+                assert!(relation.is_none());
+                assert!(
+                    !emitted.to_string().contains("create_table"),
+                    "{fixture}: ephemeral has no materialized table"
+                );
+                assert!(
+                    !emitted.to_string().contains("create_view"),
+                    "{fixture}: ephemeral has no materialized view"
+                );
+            }
+            None => {
+                assert!(!emitted.to_string().contains("\"append\""));
+                assert!(!emitted.to_string().contains("\"conditional_mutation\""));
+            }
+        }
+    }
+
+    let connection = duckdb::Connection::open_in_memory().expect("duckdb");
+    seed_orders(&connection);
+    connection
+        .execute_batch(
+            "CREATE TABLE task87_table AS SELECT k FROM raw.orders WHERE k >= 1;
+             CREATE VIEW task87_view AS SELECT k FROM raw.orders WHERE k >= 1;",
+        )
+        .expect("seed materializations");
+    assert_eq!(
+        duckdb_values(
+            &connection,
+            "SELECT k FROM raw.orders ORDER BY k NULLS LAST"
+        ),
+        vec![Some(0), Some(1), Some(1), None]
+    );
+    assert_eq!(
+        duckdb_values(&connection, "SELECT k FROM task87_table ORDER BY k"),
+        vec![Some(1), Some(1)]
+    );
+    assert_eq!(
+        duckdb_values(&connection, "SELECT k FROM task87_view ORDER BY k"),
+        vec![Some(1), Some(1)]
+    );
+    assert_eq!(
+        duckdb_values(
+            &connection,
+            "WITH task87_inline AS (SELECT k FROM raw.orders WHERE k >= 1) SELECT k FROM task87_inline ORDER BY k",
+        ),
+        vec![Some(1), Some(1)]
+    );
+    // The incremental surrogate executes only the compiled SELECT, never a
+    // target append or conditional mutation.
+    assert_eq!(duckdb_values(&connection, FILTER), vec![Some(1), Some(1)]);
+    assert_eq!(
+        duckdb_values(&connection, "SELECT k FROM raw.orders WHERE NOT (k >= 1)"),
+        vec![Some(0)]
+    );
+    assert_eq!(
+        duckdb_values(
+            &connection,
+            "SELECT k FROM raw.orders WHERE (k >= 1) IS NULL"
+        ),
+        vec![None]
+    );
+}
+
+fn duplicate_manifest() -> Value {
+    let mut value = manifest("view", Some("analytics.filtered"));
+    value["sources"]["source.task87.orders"]["constraints"] =
+        json!([{"type": "unique", "columns": ["k"]}]);
+    value["nodes"]["test.task87.unique_orders_k"] = json!({
+        "unique_id": "test.task87.unique_orders_k",
+        "resource_type": "test",
+        "relation_name": null,
+        "attached_node": "source.task87.orders",
+        "column_name": "k",
+        "test_metadata": {
+            "name": "unique",
+            "namespace": null,
+            "kwargs": {"column_name": "k"}
+        },
+        "depends_on": {"nodes": ["source.task87.orders"]}
+    });
+    value
+}
+
+#[test]
+fn duplicate_key_with_unknown_test_enforcement_stays_residual() {
+    let frozen = parent_case("87-PARENT-DUP-R");
+    assert_eq!(frozen["classification"], "Residual");
+    assert_eq!(frozen["typed_outcome"]["gap"], "UnprovedConstraint");
+    assert_eq!(
+        frozen["typed_outcome"]["reason"],
+        "constraint enforcement not attested"
+    );
+    assert_eq!(frozen["bags"]["false_source_ordinals"], json!([3]));
+    assert_eq!(frozen["bags"]["unknown_source_ordinals"], json!([2]));
+
+    let bundle = analyze(&duplicate_manifest());
+    let set = bundle
+        .relation_constraints()
+        .iter()
+        .find(|set| set.relation() == "raw.orders")
+        .expect("source constraint set");
+    let key = set
+        .constraints()
+        .iter()
+        .find_map(|constraint| match constraint {
+            RelationConstraint::UniqueKey(key) if key.columns() == ["k"] => Some(key),
+            _ => None,
+        })
+        .expect("one declared unique key");
+    let sources = key
+        .evidence()
+        .iter()
+        .map(|evidence| evidence.provenance().source_kind())
+        .collect::<Vec<_>>();
+    assert!(sources.contains(&ConstraintSourceKind::DbtConstraint));
+    assert!(sources.contains(&ConstraintSourceKind::DbtTest));
+    assert!(key
+        .evidence()
+        .iter()
+        .all(|evidence| evidence.enforcement() == ConstraintEnforcement::Unknown));
+
+    let duplicate = source_state("raw.orders");
+    match physical_closed_world_schema_plan(&bundle, std::slice::from_ref(&duplicate)) {
+        PhysicalWriteStatePlan::Residual { gap, reason, .. } => {
+            assert_eq!(gap, PhysicalWriteStateGap::UnprovedConstraint);
+            assert!(reason.contains("constraint enforcement not attested"));
+        }
+        other => panic!("unknown enforcement must stay Residual, got {other:?}"),
+    }
+
+    let connection = duckdb::Connection::open_in_memory().expect("duckdb");
+    seed_orders(&connection);
+    assert_eq!(
+        duckdb_values(&connection, "SELECT k FROM raw.orders WHERE NOT (k >= 1)"),
+        vec![Some(0)]
+    );
+    assert_eq!(
+        duckdb_values(
+            &connection,
+            "SELECT k FROM raw.orders WHERE (k >= 1) IS NULL"
+        ),
+        vec![None]
+    );
+    assert_eq!(
+        duckdb_values(
+            &connection,
+            "SELECT k FROM raw.orders WHERE k >= 1 ORDER BY k"
+        ),
+        vec![Some(1), Some(1)]
+    );
+}
