@@ -9,7 +9,7 @@ use crate::physical_realization::{
     PhysicalWriteState,
 };
 
-fn exact_scalar(value: &LiteralValue) -> Value {
+pub(super) fn exact_scalar(value: &LiteralValue) -> Value {
     match value {
         LiteralValue::Null => json!({"kind": "null"}),
         LiteralValue::Number(number) => json!({

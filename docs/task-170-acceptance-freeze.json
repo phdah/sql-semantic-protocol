@@ -5,6 +5,7 @@
   "created": "2026-12-04",
   "frozen_before_semantic_changes": true,
   "frozen_basis_commit": "9ed6d15",
+  "freeze_transcription": "The six-case matrix was authored and frozen in plan commit 9ed6d15 and transcribed into this machine-readable file in implementation commit 3639a5b before any semantic implementation was reviewed; no semantic change preceded the matrix.",
   "dependencies": [
     "TASK-169"
   ],
@@ -88,9 +89,9 @@
       "disposition": "owner TASK-170; release gate TASK-91"
     },
     {
-      "trigger": "non-assignable leaf such as b < c",
+      "trigger": "column-to-column comparison leaf such as b < c",
       "classification": "residual",
-      "reason": "alternative_leaf_not_row_assignable",
+      "reason": "alternative_leaf_not_column_literal_comparison",
       "terminal_id": "terminal",
       "disposition": "owner TASK-170; release gate TASK-91"
     },
@@ -282,8 +283,14 @@
             }
           ],
           "sample_values": {
-            "t.a": 0,
-            "t.b": 1
+            "t.a": {
+              "kind": "number",
+              "lexical": "0"
+            },
+            "t.b": {
+              "kind": "number",
+              "lexical": "1"
+            }
           },
           "sample_truth": "false"
         },
@@ -313,8 +320,14 @@
             }
           ],
           "sample_values": {
-            "t.a": 1,
-            "t.b": 0
+            "t.a": {
+              "kind": "number",
+              "lexical": "1"
+            },
+            "t.b": {
+              "kind": "number",
+              "lexical": "0"
+            }
           },
           "sample_truth": "false"
         },
@@ -343,8 +356,13 @@
             }
           ],
           "sample_values": {
-            "t.a": 1,
-            "t.b": null
+            "t.a": {
+              "kind": "number",
+              "lexical": "1"
+            },
+            "t.b": {
+              "kind": "null"
+            }
           },
           "sample_truth": "unknown"
         },
@@ -373,8 +391,13 @@
             }
           ],
           "sample_values": {
-            "t.a": null,
-            "t.b": 1
+            "t.a": {
+              "kind": "null"
+            },
+            "t.b": {
+              "kind": "number",
+              "lexical": "1"
+            }
           },
           "sample_truth": "unknown"
         }
@@ -654,8 +677,14 @@
             }
           ],
           "sample_values": {
-            "t.a": 0,
-            "t.b": 0
+            "t.a": {
+              "kind": "number",
+              "lexical": "0"
+            },
+            "t.b": {
+              "kind": "number",
+              "lexical": "0"
+            }
           },
           "sample_truth": "false"
         },
@@ -684,8 +713,13 @@
             }
           ],
           "sample_values": {
-            "t.a": 0,
-            "t.b": null
+            "t.a": {
+              "kind": "number",
+              "lexical": "0"
+            },
+            "t.b": {
+              "kind": "null"
+            }
           },
           "sample_truth": "unknown"
         },
@@ -714,8 +748,13 @@
             }
           ],
           "sample_values": {
-            "t.a": null,
-            "t.b": 0
+            "t.a": {
+              "kind": "null"
+            },
+            "t.b": {
+              "kind": "number",
+              "lexical": "0"
+            }
           },
           "sample_truth": "unknown"
         },
@@ -743,8 +782,12 @@
             }
           ],
           "sample_values": {
-            "t.a": null,
-            "t.b": null
+            "t.a": {
+              "kind": "null"
+            },
+            "t.b": {
+              "kind": "null"
+            }
           },
           "sample_truth": "unknown"
         }
@@ -1032,9 +1075,18 @@
             }
           ],
           "sample_values": {
-            "t.a": 0,
-            "t.b": 1,
-            "t.c": 0
+            "t.a": {
+              "kind": "number",
+              "lexical": "0"
+            },
+            "t.b": {
+              "kind": "number",
+              "lexical": "1"
+            },
+            "t.c": {
+              "kind": "number",
+              "lexical": "0"
+            }
           },
           "sample_truth": "false"
         },
@@ -1074,9 +1126,18 @@
             }
           ],
           "sample_values": {
-            "t.a": 1,
-            "t.b": 0,
-            "t.c": 0
+            "t.a": {
+              "kind": "number",
+              "lexical": "1"
+            },
+            "t.b": {
+              "kind": "number",
+              "lexical": "0"
+            },
+            "t.c": {
+              "kind": "number",
+              "lexical": "0"
+            }
           },
           "sample_truth": "false"
         },
@@ -1115,9 +1176,17 @@
             }
           ],
           "sample_values": {
-            "t.a": 0,
-            "t.b": 1,
-            "t.c": null
+            "t.a": {
+              "kind": "number",
+              "lexical": "0"
+            },
+            "t.b": {
+              "kind": "number",
+              "lexical": "1"
+            },
+            "t.c": {
+              "kind": "null"
+            }
           },
           "sample_truth": "unknown"
         },
@@ -1156,9 +1225,17 @@
             }
           ],
           "sample_values": {
-            "t.a": 1,
-            "t.b": 0,
-            "t.c": null
+            "t.a": {
+              "kind": "number",
+              "lexical": "1"
+            },
+            "t.b": {
+              "kind": "number",
+              "lexical": "0"
+            },
+            "t.c": {
+              "kind": "null"
+            }
           },
           "sample_truth": "unknown"
         },
@@ -1197,9 +1274,17 @@
             }
           ],
           "sample_values": {
-            "t.a": 1,
-            "t.b": null,
-            "t.c": 0
+            "t.a": {
+              "kind": "number",
+              "lexical": "1"
+            },
+            "t.b": {
+              "kind": "null"
+            },
+            "t.c": {
+              "kind": "number",
+              "lexical": "0"
+            }
           },
           "sample_truth": "unknown"
         },
@@ -1237,9 +1322,16 @@
             }
           ],
           "sample_values": {
-            "t.a": 1,
-            "t.b": null,
-            "t.c": null
+            "t.a": {
+              "kind": "number",
+              "lexical": "1"
+            },
+            "t.b": {
+              "kind": "null"
+            },
+            "t.c": {
+              "kind": "null"
+            }
           },
           "sample_truth": "unknown"
         },
@@ -1278,9 +1370,17 @@
             }
           ],
           "sample_values": {
-            "t.a": null,
-            "t.b": 1,
-            "t.c": 0
+            "t.a": {
+              "kind": "null"
+            },
+            "t.b": {
+              "kind": "number",
+              "lexical": "1"
+            },
+            "t.c": {
+              "kind": "number",
+              "lexical": "0"
+            }
           },
           "sample_truth": "unknown"
         },
@@ -1318,9 +1418,16 @@
             }
           ],
           "sample_values": {
-            "t.a": null,
-            "t.b": 1,
-            "t.c": null
+            "t.a": {
+              "kind": "null"
+            },
+            "t.b": {
+              "kind": "number",
+              "lexical": "1"
+            },
+            "t.c": {
+              "kind": "null"
+            }
           },
           "sample_truth": "unknown"
         }
@@ -1577,8 +1684,13 @@
             }
           ],
           "sample_values": {
-            "t.a": null,
-            "t.b": 1
+            "t.a": {
+              "kind": "null"
+            },
+            "t.b": {
+              "kind": "number",
+              "lexical": "1"
+            }
           },
           "sample_truth": "false"
         },
@@ -1607,8 +1719,14 @@
             }
           ],
           "sample_values": {
-            "t.a": 0,
-            "t.b": 0
+            "t.a": {
+              "kind": "number",
+              "lexical": "0"
+            },
+            "t.b": {
+              "kind": "number",
+              "lexical": "0"
+            }
           },
           "sample_truth": "false"
         },
@@ -1636,8 +1754,13 @@
             }
           ],
           "sample_values": {
-            "t.a": 0,
-            "t.b": null
+            "t.a": {
+              "kind": "number",
+              "lexical": "0"
+            },
+            "t.b": {
+              "kind": "null"
+            }
           },
           "sample_truth": "unknown"
         }
@@ -1910,8 +2033,14 @@
             }
           ],
           "sample_values": {
-            "t.a": 5,
-            "t.b": 6
+            "t.a": {
+              "kind": "number",
+              "lexical": "5"
+            },
+            "t.b": {
+              "kind": "number",
+              "lexical": "6"
+            }
           },
           "sample_truth": "false"
         },
@@ -1941,8 +2070,14 @@
             }
           ],
           "sample_values": {
-            "t.a": 6,
-            "t.b": 5
+            "t.a": {
+              "kind": "number",
+              "lexical": "6"
+            },
+            "t.b": {
+              "kind": "number",
+              "lexical": "5"
+            }
           },
           "sample_truth": "false"
         },
@@ -1971,8 +2106,13 @@
             }
           ],
           "sample_values": {
-            "t.a": 6,
-            "t.b": null
+            "t.a": {
+              "kind": "number",
+              "lexical": "6"
+            },
+            "t.b": {
+              "kind": "null"
+            }
           },
           "sample_truth": "unknown"
         },
@@ -2001,8 +2141,13 @@
             }
           ],
           "sample_values": {
-            "t.a": null,
-            "t.b": 6
+            "t.a": {
+              "kind": "null"
+            },
+            "t.b": {
+              "kind": "number",
+              "lexical": "6"
+            }
           },
           "sample_truth": "unknown"
         }

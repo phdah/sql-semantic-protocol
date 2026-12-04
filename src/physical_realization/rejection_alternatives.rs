@@ -26,11 +26,11 @@ use crate::protocol::{
 
 /// Stable machine-readable reasons emitted by the rejection-alternatives plan.
 mod reason {
-    pub(super) const SNAPSHOT_COUNT: &str = "requires_exactly_one_closed_world_snapshot";
     pub(super) const SCHEMA_MISSING: &str = "terminal_source_schema_missing";
     pub(super) const PREDICATE_TOO_WIDE: &str = "alternative_predicate_too_wide";
     pub(super) const REPEATED_COLUMN: &str = "alternative_repeated_predicate_column";
-    pub(super) const LEAF_NOT_ROW_ASSIGNABLE: &str = "alternative_leaf_not_row_assignable";
+    pub(super) const LEAF_NOT_COLUMN_LITERAL_COMPARISON: &str =
+        "alternative_leaf_not_column_literal_comparison";
     pub(super) const COLUMN_CONSTRAINT_UNPROVEN: &str = "alternative_column_constraint_unproven";
     pub(super) const COLUMN_DOES_NOT_ADMIT_NULL: &str = "column_does_not_admit_null";
     pub(super) const TWO_VALUED_NO_UNKNOWN: &str = "two_valued_predicate_has_no_unknown";
@@ -426,7 +426,7 @@ fn collect_leaves(
             });
             Ok(())
         }
-        _ => Err(reason::LEAF_NOT_ROW_ASSIGNABLE),
+        _ => Err(reason::LEAF_NOT_COLUMN_LITERAL_COMPARISON),
     }
 }
 
@@ -997,7 +997,7 @@ fn terminal_alternatives(
 /// plan-level boundaries. Every exact terminal is then decomposed into at most
 /// four distinct-column integer-comparison or NULL-test leaves; every feasible
 /// complete sample must make the canonical predicate tree evaluate to FALSE or
-/// UNKNOWN. Widened, repeated, non-assignable or constrained predicates fail
+/// UNKNOWN. Widened, repeated, column-to-column or constrained predicates fail
 /// closed with a stable reason.
 pub fn physical_rejection_alternatives_plan(
     bundle: &AnalysisBundle,
@@ -1014,9 +1014,10 @@ pub fn physical_rejection_alternatives_plan(
         }
         PhysicalTerminalOutcomeVectorProof::Residual { reason } => return residual(None, reason),
     };
-    let Some(snapshot) = vectors.sources().first() else {
-        return residual(None, reason::SNAPSHOT_COUNT);
-    };
+    let snapshot = vectors
+        .sources()
+        .first()
+        .expect("the terminal vector plan returns exactly one closed-world snapshot");
     let mut terminals = Vec::with_capacity(vectors.terminals().len());
     for summary in vectors.terminals() {
         match terminal_alternatives(bundle, summary) {
@@ -1147,7 +1148,7 @@ mod tests {
     }
 
     #[test]
-    fn non_assignable_leaves_fail_closed() {
+    fn non_column_literal_leaves_fail_closed() {
         let constraint = BooleanRowConstraint::IntegerColumnComparison {
             left: ColumnRef::new(Some("t".to_string()), "a".to_string()),
             operator: ComparisonOperator::Lt,
@@ -1156,7 +1157,7 @@ mod tests {
         let mut leaves = Vec::new();
         assert_eq!(
             collect_leaves(&constraint, "root", &mut leaves),
-            Err(reason::LEAF_NOT_ROW_ASSIGNABLE)
+            Err(reason::LEAF_NOT_COLUMN_LITERAL_COMPARISON)
         );
     }
 

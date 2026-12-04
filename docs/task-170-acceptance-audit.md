@@ -61,7 +61,7 @@ returns Residual when integer evidence is absent.
 The opaque residual case propagates `terminal_boolean_witness_not_exact` with a
 null `terminal_id` and emits no terminals. Conditional per-terminal guards name
 the terminal: `alternative_repeated_predicate_column`,
-`alternative_leaf_not_row_assignable`, `alternative_predicate_too_wide`,
+`alternative_leaf_not_column_literal_comparison`, `alternative_predicate_too_wide`,
 `alternative_column_constraint_unproven` and `alternative_integer_bounds_missing`.
 Join, CTE, grouped, windowed and set terminals inherit the TASK-169 Residual
 reason with a null `terminal_id`. Each conditional boundary has a named owner
@@ -75,7 +75,10 @@ The sidecar is emitted only through
 `kind: "physical_rejection_alternatives"`. The active
 `schema/protocol.schema.json`, `PROTOCOL_VERSION`, Cargo package version and
 root `to_bundle_json` output are unchanged; the opt-in sidecar schema is
-`schema/rejection-alternatives.schema.json`. The implementation does not add a
+`schema/rejection-alternatives.schema.json`. Every emitted sidecar for all six
+frozen cases is validated against that schema, and `sample_values` use the
+canonical typed scalar objects shared with the other evidence sidecars. The
+implementation does not add a
 new crate, does not use `unsafe`, does not reparse SQL and does not claim any
 vendor engine beyond DuckDB.
 
@@ -105,7 +108,8 @@ failure: `cargo fmt --check`,
   total), 18 adapter cells, complete source snapshots, exact alternatives with
   samples and truths, impossible leaf outcomes, typed output domains and
   conditional boundaries. `frozen_before_semantic_changes` is true over basis
-  commit `9ed6d15`; `amendments` is empty.
+  commit `9ed6d15`, where the matrix was authored; the machine-readable JSON was
+  transcribed in implementation commit `3639a5b`; `amendments` is empty.
 - **Child AC #2 (finite families):** only the six listed families and their
   stated oracle behavior are implemented. The plan preserves strongest sound
   output domains, whole-bag multiplicity, complete downstream terminal outputs

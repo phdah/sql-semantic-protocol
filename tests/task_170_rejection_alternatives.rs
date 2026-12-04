@@ -4,11 +4,14 @@
 //! `docs/task-170-acceptance-freeze.json` from SQL three-valued logic and the
 //! minimal non-TRUE leaf rule, never from the implementation.
 
+#[path = "common/schema.rs"]
+mod schema_validator;
 #[path = "common/task_170.rs"]
 mod task_170;
 
 use std::collections::BTreeMap;
 
+use schema_validator::SchemaValidator;
 use serde_json::{json, Value};
 use sql_semantic_protocol::{
     physical_rejection_alternatives_plan, to_bundle_json, to_physical_rejection_alternatives_json,
@@ -420,7 +423,7 @@ fn repeated_predicate_column_stays_a_terminal_residual() {
 }
 
 #[test]
-fn non_assignable_column_comparison_stays_a_terminal_residual() {
+fn column_to_column_comparison_stays_a_terminal_residual() {
     let rows = vec![row2(Some(1), Some(0)), row2(Some(-1), Some(0))];
     // Cover both a two-column and a three-column fixture through the shared
     // builder; the predicate itself only needs a and b.
@@ -439,7 +442,7 @@ fn non_assignable_column_comparison_stays_a_terminal_residual() {
         1,
     );
     let (reason, terminal_id) = residual_reason(proof);
-    assert_eq!(reason, "alternative_leaf_not_row_assignable");
+    assert_eq!(reason, "alternative_leaf_not_column_literal_comparison");
     assert!(terminal_id.is_some());
 }
 
@@ -535,6 +538,32 @@ fn join_terminals_inherit_the_task169_residual_boundary() {
     let (reason, terminal_id) = residual_reason(proof);
     assert_eq!(reason, "terminal_query_not_single_source_row_filter");
     assert_eq!(terminal_id, None);
+}
+
+#[test]
+fn every_emitted_sidecar_validates_against_the_sidecar_schema() {
+    let freeze = freeze();
+    let matrix = freeze["matrix"].as_array().expect("frozen matrix");
+    assert_eq!(matrix.len(), 6, "all six frozen cases must be validated");
+    for case in matrix {
+        let label = case["id"].as_str().expect("case id");
+        let (bundle, proof) = run_case(case, "postgresql");
+        let document: Value =
+            serde_json::from_str(&to_physical_rejection_alternatives_json(&bundle, &proof))
+                .expect("sidecar is valid JSON");
+        let schema: Value =
+            serde_json::from_str(include_str!("../schema/rejection-alternatives.schema.json"))
+                .expect("valid rejection-alternatives schema");
+        let legacy: Value = serde_json::from_str(include_str!("../schema/protocol-v0.schema.json"))
+            .expect("valid legacy domain schema");
+        let validator = SchemaValidator::new(
+            schema,
+            vec![("schema/protocol-v0.schema.json".to_string(), legacy)],
+        );
+        validator
+            .validate(&document)
+            .unwrap_or_else(|error| panic!("{label}: sidecar violates its schema: {error}"));
+    }
 }
 
 #[test]

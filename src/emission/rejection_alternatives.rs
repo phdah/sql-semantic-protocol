@@ -4,23 +4,18 @@
 //! document and the active `protocol.schema.json` contract are unchanged; this
 //! is an opt-in evidence sidecar with `kind: "physical_rejection_alternatives"`.
 
+use super::joint_terminals::exact_scalar;
+use super::terminal_outcomes::qualified_column_name;
 use super::*;
 use crate::physical_realization::{
     ImpossibleLeafOutcome, PhysicalRejectionAlternativesProof, RejectingAlternative,
     RejectionRequirement, RejectionRequirementCondition, TerminalRejectionAlternatives,
 };
 
-fn qualified(column: &ColumnRef) -> String {
-    match column.relation() {
-        Some(relation) => format!("{relation}.{}", column.name()),
-        None => column.name().to_string(),
-    }
-}
-
 fn sample_values_to_value(values: &BTreeMap<ColumnRef, LiteralValue>) -> Value {
     json!(values
         .iter()
-        .map(|(column, value)| (qualified(column), literal_value_to_value(value)))
+        .map(|(column, value)| (qualified_column_name(column), exact_scalar(value)))
         .collect::<BTreeMap<_, _>>())
 }
 

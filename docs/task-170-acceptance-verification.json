@@ -37,6 +37,7 @@
   "native_engine": "DuckDB",
   "native_execution_status": "DuckDB independently replays the complete source and terminal bags, the frozen truth cells and every feasible alternative sample for the five executable cases; the opaque residual SQL is not executed.",
   "protocol_evidence": "public API physical_rejection_alternatives_plan + to_physical_rejection_alternatives_json; active root schema, PROTOCOL_VERSION, Cargo version and to_bundle_json output unchanged",
+  "sidecar_schema_conformance": "tests/task_170_rejection_alternatives.rs validates every emitted sidecar for all six frozen cases against schema/rejection-alternatives.schema.json with schema/protocol-v0.schema.json as the external value-domain reference; sample_values use the canonical typed scalar objects (null, number lexical, text, boolean) emitted by the shared sidecar scalar helper",
   "adapter_test": "tests/task_170_adapter_parity.rs (all six frozen cases through direct SQL, compiled dbt manifest+catalog and feature-gated ODCS)",
   "dialect_test": "tests/task_170_dialect_matrix.rs",
   "total_parser_dialect_cells": 78,
@@ -212,8 +213,8 @@
       "status": "verified"
     },
     {
-      "trigger": "non-assignable column comparison",
-      "reason": "alternative_leaf_not_row_assignable",
+      "trigger": "column-to-column comparison",
+      "reason": "alternative_leaf_not_column_literal_comparison",
       "status": "verified"
     },
     {

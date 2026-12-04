@@ -10,7 +10,7 @@ use crate::physical_realization::{
     TerminalAvailability,
 };
 
-fn qualified_column_name(column: &ColumnRef) -> String {
+pub(super) fn qualified_column_name(column: &ColumnRef) -> String {
     match column.relation() {
         Some(relation) => format!("{relation}.{}", column.name()),
         None => column.name().to_string(),

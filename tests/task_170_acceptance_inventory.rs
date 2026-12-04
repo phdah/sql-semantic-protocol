@@ -35,6 +35,11 @@ fn freeze_is_immutable_versioned_and_bounded() {
     assert_eq!(freeze["parent"], "TASK-86");
     assert_eq!(freeze["frozen_before_semantic_changes"], true);
     assert_eq!(freeze["frozen_basis_commit"], "9ed6d15");
+    let transcription = freeze["freeze_transcription"]
+        .as_str()
+        .expect("freeze transcription note");
+    assert!(transcription.contains("9ed6d15"));
+    assert!(transcription.contains("3639a5b"));
     assert_eq!(freeze["amendments"], serde_json::json!([]));
     let fixtures = freeze["fixture_ids"].as_array().unwrap();
     assert_eq!(fixtures.len(), 2);
@@ -86,7 +91,16 @@ fn six_mandatory_cases_carry_thirteen_dialect_cells_each() {
         // complete sample or an explicit impossible leaf outcome.
         for alternative in case["alternatives"].as_array().unwrap() {
             assert!(alternative["alternative_id"].as_str().is_some());
-            assert!(alternative["sample_values"].is_object());
+            let sample_values = alternative["sample_values"]
+                .as_object()
+                .expect("sample values object");
+            for value in sample_values.values() {
+                assert!(
+                    value["kind"].is_string(),
+                    "{}: sample values use canonical typed scalars",
+                    case["id"]
+                );
+            }
             assert!(alternative["sample_truth"].is_string());
             assert_eq!(alternative["goal"], alternative["sample_truth"]);
         }
@@ -119,9 +133,9 @@ fn child_and_parent_acceptance_maps_are_complete() {
     assert!(boundaries
         .iter()
         .any(|boundary| { boundary["reason"] == "alternative_repeated_predicate_column" }));
-    assert!(boundaries
-        .iter()
-        .any(|boundary| { boundary["reason"] == "alternative_leaf_not_row_assignable" }));
+    assert!(boundaries.iter().any(|boundary| {
+        boundary["reason"] == "alternative_leaf_not_column_literal_comparison"
+    }));
     assert!(boundaries
         .iter()
         .any(|boundary| { boundary["reason"] == "alternative_predicate_too_wide" }));
