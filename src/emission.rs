@@ -49,11 +49,13 @@ mod predicates;
 mod relations_domains;
 mod scalars;
 mod statements;
+mod terminal_outcomes;
 mod tuple_goals;
 mod typed_physical;
 
 pub use document::{to_bundle_json, to_json};
 pub use joint_terminals::to_physical_joint_terminal_json;
+pub use terminal_outcomes::to_physical_terminal_outcome_vectors_json;
 pub use tuple_goals::to_physical_single_tuple_json;
 pub use typed_physical::to_physical_typed_population_json;
 

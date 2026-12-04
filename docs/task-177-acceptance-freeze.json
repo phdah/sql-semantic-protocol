@@ -36233,7 +36233,8 @@
       "scope": "release_blocking",
       "protocol_owners": [
         "TASK-86",
-        "TASK-68"
+        "TASK-68",
+        "TASK-169"
       ],
       "consumer_owners": [
         "TASK-35"
@@ -36384,7 +36385,8 @@
       "scope": "release_blocking",
       "protocol_owners": [
         "TASK-86",
-        "TASK-68"
+        "TASK-68",
+        "TASK-169"
       ],
       "consumer_owners": [
         "TASK-35"
@@ -36535,7 +36537,8 @@
       "scope": "release_blocking",
       "protocol_owners": [
         "TASK-86",
-        "TASK-68"
+        "TASK-68",
+        "TASK-169"
       ],
       "consumer_owners": [
         "TASK-35"

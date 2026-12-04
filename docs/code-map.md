@@ -438,3 +438,15 @@ expectations. `tests/task_177_predicate_oracles.rs` verifies exact DuckDB physic
 bags, ten typed equality/range claims and 13-dialect canonical equality for those
 portable samples; `tests/task_177_predicate_adapter_parity.rs` verifies source
 facts across direct SQL/dbt/ODCS without attesting warehouse execution.
+
+TASK-169 per-source per-terminal outcome vectors: `src/boolean_witness.rs` owns
+the public `SqlTruth` vocabulary and the single three-valued `evaluate_row`
+implementation, and `src/physical_realization/terminal_vectors.rs` owns the
+single-snapshot vector plan. `src/emission/terminal_outcomes.rs` owns the
+deterministic `schema/terminal-outcome-vectors.schema.json` sidecar
+serialization. `tests/task_169_terminal_outcome_vectors.rs` owns the frozen P/N
+row vectors and native DuckDB contrast, `tests/task_169_dialect_matrix.rs` owns
+the 13 canonical dialect equivalence cells, `tests/task_169_adapter_parity.rs`
+owns direct SQL/dbt/ODCS parity, and `tests/task_169_acceptance_inventory.rs`
+guards the freeze, verification, schema, manifest and parent-AC linkage. The
+active protocol root, `PROTOCOL_VERSION` and Cargo version are unchanged.

@@ -37,7 +37,9 @@
 //! - physical_joint_terminal_bag_plan certifies joined and window/set terminals against shared complete source bags.
 //! - physical_joint_tuple_histogram_plan verifies exact multi-column correlations over those same complete output bags.
 //! - physical_single_tuple_histogram_plan certifies correlated typed tuples through complete LIMIT and QUALIFY physical bags.
+//! - physical_terminal_outcome_vectors_plan emits per-source, per-terminal TRUE/FALSE/UNKNOWN cells evaluated over the complete predicate tree.
 //! - to_physical_single_tuple_json emits deterministic source-complete tuple witness sidecars without altering the protocol root.
+//! - to_physical_terminal_outcome_vectors_json emits the opt-in per-terminal TRUE/FALSE/UNKNOWN vector sidecar without altering the protocol root.
 //! - to_physical_joint_terminal_json emits deterministic exact joint witness sidecars.
 //! - physical_joint_source_plan returns one canonical topologically ordered source graph and typed joint goal proof.
 //! - physical_rejected_row_count_plan constructs complete nonempty source sets whose rows all fail a proved filter.
@@ -126,7 +128,7 @@ pub use bag_semantics::{
 };
 pub use boolean_witness::{
     BooleanOperands, BooleanRowConstraint, BooleanTruthCase, BooleanWitness,
-    BooleanWitnessDirection,
+    BooleanWitnessDirection, SqlTruth,
 };
 pub use bundle::{
     analyze_configured_inputs, analyze_configured_inputs_with_catalog,
@@ -164,7 +166,7 @@ pub use dbt::{
 };
 pub use emission::{
     to_bundle_json, to_json, to_physical_joint_terminal_json, to_physical_single_tuple_json,
-    to_physical_typed_population_json,
+    to_physical_terminal_outcome_vectors_json, to_physical_typed_population_json,
 };
 pub use group_witness::{
     GroupAggregate, GroupValueTest, GroupWitness, GroupWitnessCase, GroupWitnessDirection,
@@ -211,43 +213,45 @@ pub use physical_realization::{
     physical_ordered_write_state_plan, physical_ordered_write_state_plan_with_identities,
     physical_rejected_row_count_plan, physical_row_count_plan,
     physical_sequential_state_graph_plan, physical_single_tuple_histogram_plan,
-    physical_source_plan, physical_typed_append_schema_plan,
-    physical_typed_closed_world_schema_plan, physical_typed_ordered_insert_plan,
-    physical_typed_ordered_write_plan, physical_typed_value_plan,
-    physical_unconditional_delete_plan, PhysicalAggregateGroup, PhysicalAggregateTruth,
-    PhysicalColumnAlterProof, PhysicalColumnAlterStep, PhysicalComposedPageExact,
-    PhysicalComposedPageProof, PhysicalCteExact, PhysicalCteInput, PhysicalCteNode,
-    PhysicalCteProof, PhysicalCteRef, PhysicalExistsColumnDomain, PhysicalFiniteAggregateExact,
-    PhysicalFiniteAggregateProof, PhysicalFiniteChainColumnDomain, PhysicalFiniteChainExact,
-    PhysicalFiniteChainProof, PhysicalFiniteExistsExact, PhysicalFiniteExistsProof,
-    PhysicalFiniteInExact, PhysicalFiniteInProof, PhysicalFinitePageExact, PhysicalFinitePageProof,
-    PhysicalFiniteQuantifiedExact, PhysicalFiniteQuantifiedProof, PhysicalFiniteRankExact,
-    PhysicalFiniteRankProof, PhysicalFiniteSetExact, PhysicalFiniteSetProof,
-    PhysicalFiniteSetTreeExact, PhysicalFiniteSetTreeProof, PhysicalFiniteTableExact,
-    PhysicalFiniteTableProof, PhysicalFiniteWindowExact, PhysicalFiniteWindowProof,
-    PhysicalIdentitySequence, PhysicalInColumnDomain, PhysicalInTruth,
-    PhysicalJoinedAggregateExact, PhysicalJoinedAggregateProof, PhysicalJoinedExistsExact,
-    PhysicalJoinedExistsProof, PhysicalJointOtherExact, PhysicalJointSourcePlan,
-    PhysicalJointTerminalExact, PhysicalJointTerminalProof, PhysicalLifecycleCheckpoint,
-    PhysicalLifecycleRead, PhysicalOrderedCteExact, PhysicalOrderedCteProof,
-    PhysicalOrderedLifecycleExact, PhysicalOrderedLifecycleProof, PhysicalPageRow,
-    PhysicalPlanNode, PhysicalPlanRef, PhysicalProducerDomain, PhysicalProducerExistsExact,
-    PhysicalProducerExistsProof, PhysicalProducerRow, PhysicalProofGap,
-    PhysicalQuantifiedColumnDomain, PhysicalQuantifiedOperands, PhysicalQuantifiedScalarExact,
-    PhysicalQuantifiedScalarProof, PhysicalQuantifiedTruth, PhysicalQuantifier, PhysicalRankRow,
-    PhysicalRowTarget, PhysicalScalarSubqueryExact, PhysicalScalarSubqueryProof,
-    PhysicalScriptCatalog, PhysicalScriptProducer, PhysicalScriptSourceRole,
-    PhysicalScriptStateEdge, PhysicalScriptStateNode, PhysicalSequentialStateGraphExact,
-    PhysicalSequentialStateGraphProof, PhysicalSetColumnDomain, PhysicalSetTreeBranch,
-    PhysicalSetTreeTuple, PhysicalSetTuple, PhysicalSignedComputedExact,
-    PhysicalSignedComputedProof, PhysicalSingleTupleExact, PhysicalSingleTupleProof,
-    PhysicalSourcePlan, PhysicalTransactionAction, PhysicalTransactionCheckpoint,
-    PhysicalTransactionScriptExact, PhysicalTransactionScriptProof, PhysicalTransactionSessionLaw,
-    PhysicalTransactionStep, PhysicalTupleBucket, PhysicalTupleGoalError,
-    PhysicalTupleHistogramGoal, PhysicalTypeProof, PhysicalTypedPopulationPlan, PhysicalTypedValue,
-    PhysicalTypedWriteRow, PhysicalTypedWriteState, PhysicalViewExact, PhysicalViewProof,
-    PhysicalWriteColumnDomain, PhysicalWriteRow, PhysicalWriteState, PhysicalWriteStateGap,
-    PhysicalWriteStatePlan, PhysicalWriteTransition,
+    physical_source_plan, physical_terminal_outcome_vectors_plan,
+    physical_typed_append_schema_plan, physical_typed_closed_world_schema_plan,
+    physical_typed_ordered_insert_plan, physical_typed_ordered_write_plan,
+    physical_typed_value_plan, physical_unconditional_delete_plan, PhysicalAggregateGroup,
+    PhysicalAggregateTruth, PhysicalColumnAlterProof, PhysicalColumnAlterStep,
+    PhysicalComposedPageExact, PhysicalComposedPageProof, PhysicalCteExact, PhysicalCteInput,
+    PhysicalCteNode, PhysicalCteProof, PhysicalCteRef, PhysicalExistsColumnDomain,
+    PhysicalFiniteAggregateExact, PhysicalFiniteAggregateProof, PhysicalFiniteChainColumnDomain,
+    PhysicalFiniteChainExact, PhysicalFiniteChainProof, PhysicalFiniteExistsExact,
+    PhysicalFiniteExistsProof, PhysicalFiniteInExact, PhysicalFiniteInProof,
+    PhysicalFinitePageExact, PhysicalFinitePageProof, PhysicalFiniteQuantifiedExact,
+    PhysicalFiniteQuantifiedProof, PhysicalFiniteRankExact, PhysicalFiniteRankProof,
+    PhysicalFiniteSetExact, PhysicalFiniteSetProof, PhysicalFiniteSetTreeExact,
+    PhysicalFiniteSetTreeProof, PhysicalFiniteTableExact, PhysicalFiniteTableProof,
+    PhysicalFiniteWindowExact, PhysicalFiniteWindowProof, PhysicalIdentitySequence,
+    PhysicalInColumnDomain, PhysicalInTruth, PhysicalJoinedAggregateExact,
+    PhysicalJoinedAggregateProof, PhysicalJoinedExistsExact, PhysicalJoinedExistsProof,
+    PhysicalJointOtherExact, PhysicalJointSourcePlan, PhysicalJointTerminalExact,
+    PhysicalJointTerminalProof, PhysicalLifecycleCheckpoint, PhysicalLifecycleRead,
+    PhysicalOrderedCteExact, PhysicalOrderedCteProof, PhysicalOrderedLifecycleExact,
+    PhysicalOrderedLifecycleProof, PhysicalPageRow, PhysicalPlanNode, PhysicalPlanRef,
+    PhysicalProducerDomain, PhysicalProducerExistsExact, PhysicalProducerExistsProof,
+    PhysicalProducerRow, PhysicalProofGap, PhysicalQuantifiedColumnDomain,
+    PhysicalQuantifiedOperands, PhysicalQuantifiedScalarExact, PhysicalQuantifiedScalarProof,
+    PhysicalQuantifiedTruth, PhysicalQuantifier, PhysicalRankRow, PhysicalRowTarget,
+    PhysicalScalarSubqueryExact, PhysicalScalarSubqueryProof, PhysicalScriptCatalog,
+    PhysicalScriptProducer, PhysicalScriptSourceRole, PhysicalScriptStateEdge,
+    PhysicalScriptStateNode, PhysicalSequentialStateGraphExact, PhysicalSequentialStateGraphProof,
+    PhysicalSetColumnDomain, PhysicalSetTreeBranch, PhysicalSetTreeTuple, PhysicalSetTuple,
+    PhysicalSignedComputedExact, PhysicalSignedComputedProof, PhysicalSingleTupleExact,
+    PhysicalSingleTupleProof, PhysicalSourcePlan, PhysicalSourceRowVector,
+    PhysicalTerminalOutcomeVectorProof, PhysicalTerminalOutcomeVectors, PhysicalTerminalSummary,
+    PhysicalTransactionAction, PhysicalTransactionCheckpoint, PhysicalTransactionScriptExact,
+    PhysicalTransactionScriptProof, PhysicalTransactionSessionLaw, PhysicalTransactionStep,
+    PhysicalTupleBucket, PhysicalTupleGoalError, PhysicalTupleHistogramGoal, PhysicalTypeProof,
+    PhysicalTypedPopulationPlan, PhysicalTypedValue, PhysicalTypedWriteRow,
+    PhysicalTypedWriteState, PhysicalViewExact, PhysicalViewProof, PhysicalWriteColumnDomain,
+    PhysicalWriteRow, PhysicalWriteState, PhysicalWriteStateGap, PhysicalWriteStatePlan,
+    PhysicalWriteTransition, TerminalAvailability, TerminalRowTruth,
 };
 pub use protocol::{
     AggregateArgument, AggregateFunctionExpression, Aggregation, BetweenPredicate,

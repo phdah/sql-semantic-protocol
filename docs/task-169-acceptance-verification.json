@@ -1,0 +1,823 @@
+{
+  "version": 1,
+  "owner": "TASK-169",
+  "parent": "TASK-86",
+  "freeze": "docs/task-169-acceptance-freeze.json",
+  "audit": "docs/task-169-acceptance-audit.md",
+  "declared_case_ids": [
+    "86-C169-P-vectors",
+    "86-C169-P-columns",
+    "86-C169-N-impossible",
+    "86-C169-N-absence",
+    "86-C169-N-residual"
+  ],
+  "canonical_dialects": [
+    "generic",
+    "mysql",
+    "postgresql",
+    "hive",
+    "sqlite",
+    "snowflake",
+    "redshift",
+    "mssql",
+    "clickhouse",
+    "bigquery",
+    "ansi",
+    "duckdb",
+    "databricks"
+  ],
+  "test_runner": "tests/task_169_acceptance_inventory.rs",
+  "native_engine": "DuckDB",
+  "native_execution_status": "DuckDB independently replays the complete source and terminal bags for every exact and impossible mandatory case; the opaque residual SQL is not executed.",
+  "protocol_evidence": "public API physical_terminal_outcome_vectors_plan + to_physical_terminal_outcome_vectors_json; active root and protocol_version unchanged",
+  "adapter_test": "tests/task_169_adapter_parity.rs",
+  "dialect_test": "tests/task_169_dialect_matrix.rs",
+  "total_parser_dialect_cells": 65,
+  "mandatory_parser_dialect_cells": 65,
+  "conditional_parser_dialect_cells": 0,
+  "sql_tdg": {
+    "status": "not_claimed",
+    "reason": "TASK-169 is a protocol-owned bounded vector sidecar. No sql-tdg generation, scheduling or rendering oracle is asserted."
+  },
+  "cases": [
+    {
+      "case_id": "86-C169-P-vectors",
+      "fixture": "86-C169-P",
+      "expected_verdict": "Exact",
+      "executed_command": "cargo test --test task_169_terminal_outcome_vectors --test task_169_dialect_matrix --test task_169_adapter_parity --test task_169_acceptance_inventory",
+      "native_duckdb_status": "executed_complete_source_and_terminal_bags",
+      "observed_duckdb_bags": {
+        "source": [
+          {
+            "a": 1,
+            "b": 0
+          },
+          {
+            "a": -1,
+            "b": 1
+          },
+          {
+            "a": -1,
+            "b": 0
+          },
+          {
+            "a": null,
+            "b": 0
+          },
+          {
+            "a": 1,
+            "b": null
+          },
+          {
+            "a": -1,
+            "b": 1
+          }
+        ],
+        "or": [
+          {
+            "a_out": 1,
+            "b_out": 0
+          },
+          {
+            "a_out": -1,
+            "b_out": 1
+          },
+          {
+            "a_out": 1,
+            "b_out": null
+          },
+          {
+            "a_out": -1,
+            "b_out": 1
+          }
+        ],
+        "and": []
+      },
+      "passing_assertions": 13,
+      "passed": true
+    },
+    {
+      "case_id": "86-C169-P-columns",
+      "fixture": "86-C169-P",
+      "expected_verdict": "Exact",
+      "executed_command": "cargo test --test task_169_terminal_outcome_vectors --test task_169_dialect_matrix --test task_169_adapter_parity --test task_169_acceptance_inventory",
+      "native_duckdb_status": "executed_complete_source_and_terminal_bags",
+      "observed_duckdb_bags": {
+        "source": [
+          {
+            "a": 1,
+            "b": 0
+          },
+          {
+            "a": -1,
+            "b": 1
+          },
+          {
+            "a": -1,
+            "b": 0
+          },
+          {
+            "a": null,
+            "b": 0
+          },
+          {
+            "a": 1,
+            "b": null
+          },
+          {
+            "a": -1,
+            "b": 1
+          }
+        ],
+        "a": [
+          {
+            "a_out": 1,
+            "b_out": 0
+          },
+          {
+            "a_out": 1,
+            "b_out": null
+          }
+        ],
+        "b": [
+          {
+            "a_out": -1,
+            "b_out": 1
+          },
+          {
+            "a_out": -1,
+            "b_out": 1
+          }
+        ]
+      },
+      "passing_assertions": 13,
+      "passed": true
+    },
+    {
+      "case_id": "86-C169-N-impossible",
+      "fixture": "86-C169-N",
+      "expected_verdict": "Impossible",
+      "executed_command": "cargo test --test task_169_terminal_outcome_vectors --test task_169_dialect_matrix --test task_169_acceptance_inventory",
+      "native_duckdb_status": "executed_complete_source_and_observed_terminal_bag",
+      "observed_duckdb_bags": {
+        "source": [
+          {
+            "a": 1,
+            "b": 0
+          },
+          {
+            "a": -1,
+            "b": 1
+          },
+          {
+            "a": -1,
+            "b": 0
+          },
+          {
+            "a": null,
+            "b": 0
+          },
+          {
+            "a": 1,
+            "b": null
+          },
+          {
+            "a": -1,
+            "b": 1
+          }
+        ],
+        "or": [
+          {
+            "a_out": 1,
+            "b_out": 0
+          },
+          {
+            "a_out": -1,
+            "b_out": 1
+          },
+          {
+            "a_out": 1,
+            "b_out": null
+          },
+          {
+            "a_out": -1,
+            "b_out": 1
+          }
+        ]
+      },
+      "passing_assertions": 13,
+      "passed": true
+    },
+    {
+      "case_id": "86-C169-N-absence",
+      "fixture": "86-C169-N",
+      "expected_verdict": "Exact",
+      "executed_command": "cargo test --test task_169_terminal_outcome_vectors --test task_169_acceptance_inventory",
+      "native_duckdb_status": "executed_complete_empty_source_and_terminal_bags",
+      "observed_duckdb_bags": {
+        "source": [],
+        "or": [],
+        "and": []
+      },
+      "passing_assertions": 13,
+      "passed": true
+    },
+    {
+      "case_id": "86-C169-N-residual",
+      "fixture": "86-C169-N",
+      "expected_verdict": "Residual",
+      "executed_command": "cargo test --test task_169_terminal_outcome_vectors --test task_169_acceptance_inventory",
+      "native_duckdb_status": "unavailable_opaque_sql_function",
+      "observed_duckdb_bags": null,
+      "passing_assertions": 13,
+      "passed": true
+    }
+  ],
+  "cells": [
+    {
+      "case_id": "86-C169-P-vectors",
+      "fixture": "86-C169-P",
+      "dialect": "generic",
+      "expected_verdict": "Exact",
+      "executed_command": "cargo test --test task_169_terminal_outcome_vectors --test task_169_dialect_matrix --test task_169_adapter_parity --test task_169_acceptance_inventory",
+      "native_duckdb_status": "executed_complete_source_and_terminal_bags",
+      "passed": true
+    },
+    {
+      "case_id": "86-C169-P-vectors",
+      "fixture": "86-C169-P",
+      "dialect": "mysql",
+      "expected_verdict": "Exact",
+      "executed_command": "cargo test --test task_169_terminal_outcome_vectors --test task_169_dialect_matrix --test task_169_adapter_parity --test task_169_acceptance_inventory",
+      "native_duckdb_status": "executed_complete_source_and_terminal_bags",
+      "passed": true
+    },
+    {
+      "case_id": "86-C169-P-vectors",
+      "fixture": "86-C169-P",
+      "dialect": "postgresql",
+      "expected_verdict": "Exact",
+      "executed_command": "cargo test --test task_169_terminal_outcome_vectors --test task_169_dialect_matrix --test task_169_adapter_parity --test task_169_acceptance_inventory",
+      "native_duckdb_status": "executed_complete_source_and_terminal_bags",
+      "passed": true
+    },
+    {
+      "case_id": "86-C169-P-vectors",
+      "fixture": "86-C169-P",
+      "dialect": "hive",
+      "expected_verdict": "Exact",
+      "executed_command": "cargo test --test task_169_terminal_outcome_vectors --test task_169_dialect_matrix --test task_169_adapter_parity --test task_169_acceptance_inventory",
+      "native_duckdb_status": "executed_complete_source_and_terminal_bags",
+      "passed": true
+    },
+    {
+      "case_id": "86-C169-P-vectors",
+      "fixture": "86-C169-P",
+      "dialect": "sqlite",
+      "expected_verdict": "Exact",
+      "executed_command": "cargo test --test task_169_terminal_outcome_vectors --test task_169_dialect_matrix --test task_169_adapter_parity --test task_169_acceptance_inventory",
+      "native_duckdb_status": "executed_complete_source_and_terminal_bags",
+      "passed": true
+    },
+    {
+      "case_id": "86-C169-P-vectors",
+      "fixture": "86-C169-P",
+      "dialect": "snowflake",
+      "expected_verdict": "Exact",
+      "executed_command": "cargo test --test task_169_terminal_outcome_vectors --test task_169_dialect_matrix --test task_169_adapter_parity --test task_169_acceptance_inventory",
+      "native_duckdb_status": "executed_complete_source_and_terminal_bags",
+      "passed": true
+    },
+    {
+      "case_id": "86-C169-P-vectors",
+      "fixture": "86-C169-P",
+      "dialect": "redshift",
+      "expected_verdict": "Exact",
+      "executed_command": "cargo test --test task_169_terminal_outcome_vectors --test task_169_dialect_matrix --test task_169_adapter_parity --test task_169_acceptance_inventory",
+      "native_duckdb_status": "executed_complete_source_and_terminal_bags",
+      "passed": true
+    },
+    {
+      "case_id": "86-C169-P-vectors",
+      "fixture": "86-C169-P",
+      "dialect": "mssql",
+      "expected_verdict": "Exact",
+      "executed_command": "cargo test --test task_169_terminal_outcome_vectors --test task_169_dialect_matrix --test task_169_adapter_parity --test task_169_acceptance_inventory",
+      "native_duckdb_status": "executed_complete_source_and_terminal_bags",
+      "passed": true
+    },
+    {
+      "case_id": "86-C169-P-vectors",
+      "fixture": "86-C169-P",
+      "dialect": "clickhouse",
+      "expected_verdict": "Exact",
+      "executed_command": "cargo test --test task_169_terminal_outcome_vectors --test task_169_dialect_matrix --test task_169_adapter_parity --test task_169_acceptance_inventory",
+      "native_duckdb_status": "executed_complete_source_and_terminal_bags",
+      "passed": true
+    },
+    {
+      "case_id": "86-C169-P-vectors",
+      "fixture": "86-C169-P",
+      "dialect": "bigquery",
+      "expected_verdict": "Exact",
+      "executed_command": "cargo test --test task_169_terminal_outcome_vectors --test task_169_dialect_matrix --test task_169_adapter_parity --test task_169_acceptance_inventory",
+      "native_duckdb_status": "executed_complete_source_and_terminal_bags",
+      "passed": true
+    },
+    {
+      "case_id": "86-C169-P-vectors",
+      "fixture": "86-C169-P",
+      "dialect": "ansi",
+      "expected_verdict": "Exact",
+      "executed_command": "cargo test --test task_169_terminal_outcome_vectors --test task_169_dialect_matrix --test task_169_adapter_parity --test task_169_acceptance_inventory",
+      "native_duckdb_status": "executed_complete_source_and_terminal_bags",
+      "passed": true
+    },
+    {
+      "case_id": "86-C169-P-vectors",
+      "fixture": "86-C169-P",
+      "dialect": "duckdb",
+      "expected_verdict": "Exact",
+      "executed_command": "cargo test --test task_169_terminal_outcome_vectors --test task_169_dialect_matrix --test task_169_adapter_parity --test task_169_acceptance_inventory",
+      "native_duckdb_status": "executed_complete_source_and_terminal_bags",
+      "passed": true
+    },
+    {
+      "case_id": "86-C169-P-vectors",
+      "fixture": "86-C169-P",
+      "dialect": "databricks",
+      "expected_verdict": "Exact",
+      "executed_command": "cargo test --test task_169_terminal_outcome_vectors --test task_169_dialect_matrix --test task_169_adapter_parity --test task_169_acceptance_inventory",
+      "native_duckdb_status": "executed_complete_source_and_terminal_bags",
+      "passed": true
+    },
+    {
+      "case_id": "86-C169-P-columns",
+      "fixture": "86-C169-P",
+      "dialect": "generic",
+      "expected_verdict": "Exact",
+      "executed_command": "cargo test --test task_169_terminal_outcome_vectors --test task_169_dialect_matrix --test task_169_adapter_parity --test task_169_acceptance_inventory",
+      "native_duckdb_status": "executed_complete_source_and_terminal_bags",
+      "passed": true
+    },
+    {
+      "case_id": "86-C169-P-columns",
+      "fixture": "86-C169-P",
+      "dialect": "mysql",
+      "expected_verdict": "Exact",
+      "executed_command": "cargo test --test task_169_terminal_outcome_vectors --test task_169_dialect_matrix --test task_169_adapter_parity --test task_169_acceptance_inventory",
+      "native_duckdb_status": "executed_complete_source_and_terminal_bags",
+      "passed": true
+    },
+    {
+      "case_id": "86-C169-P-columns",
+      "fixture": "86-C169-P",
+      "dialect": "postgresql",
+      "expected_verdict": "Exact",
+      "executed_command": "cargo test --test task_169_terminal_outcome_vectors --test task_169_dialect_matrix --test task_169_adapter_parity --test task_169_acceptance_inventory",
+      "native_duckdb_status": "executed_complete_source_and_terminal_bags",
+      "passed": true
+    },
+    {
+      "case_id": "86-C169-P-columns",
+      "fixture": "86-C169-P",
+      "dialect": "hive",
+      "expected_verdict": "Exact",
+      "executed_command": "cargo test --test task_169_terminal_outcome_vectors --test task_169_dialect_matrix --test task_169_adapter_parity --test task_169_acceptance_inventory",
+      "native_duckdb_status": "executed_complete_source_and_terminal_bags",
+      "passed": true
+    },
+    {
+      "case_id": "86-C169-P-columns",
+      "fixture": "86-C169-P",
+      "dialect": "sqlite",
+      "expected_verdict": "Exact",
+      "executed_command": "cargo test --test task_169_terminal_outcome_vectors --test task_169_dialect_matrix --test task_169_adapter_parity --test task_169_acceptance_inventory",
+      "native_duckdb_status": "executed_complete_source_and_terminal_bags",
+      "passed": true
+    },
+    {
+      "case_id": "86-C169-P-columns",
+      "fixture": "86-C169-P",
+      "dialect": "snowflake",
+      "expected_verdict": "Exact",
+      "executed_command": "cargo test --test task_169_terminal_outcome_vectors --test task_169_dialect_matrix --test task_169_adapter_parity --test task_169_acceptance_inventory",
+      "native_duckdb_status": "executed_complete_source_and_terminal_bags",
+      "passed": true
+    },
+    {
+      "case_id": "86-C169-P-columns",
+      "fixture": "86-C169-P",
+      "dialect": "redshift",
+      "expected_verdict": "Exact",
+      "executed_command": "cargo test --test task_169_terminal_outcome_vectors --test task_169_dialect_matrix --test task_169_adapter_parity --test task_169_acceptance_inventory",
+      "native_duckdb_status": "executed_complete_source_and_terminal_bags",
+      "passed": true
+    },
+    {
+      "case_id": "86-C169-P-columns",
+      "fixture": "86-C169-P",
+      "dialect": "mssql",
+      "expected_verdict": "Exact",
+      "executed_command": "cargo test --test task_169_terminal_outcome_vectors --test task_169_dialect_matrix --test task_169_adapter_parity --test task_169_acceptance_inventory",
+      "native_duckdb_status": "executed_complete_source_and_terminal_bags",
+      "passed": true
+    },
+    {
+      "case_id": "86-C169-P-columns",
+      "fixture": "86-C169-P",
+      "dialect": "clickhouse",
+      "expected_verdict": "Exact",
+      "executed_command": "cargo test --test task_169_terminal_outcome_vectors --test task_169_dialect_matrix --test task_169_adapter_parity --test task_169_acceptance_inventory",
+      "native_duckdb_status": "executed_complete_source_and_terminal_bags",
+      "passed": true
+    },
+    {
+      "case_id": "86-C169-P-columns",
+      "fixture": "86-C169-P",
+      "dialect": "bigquery",
+      "expected_verdict": "Exact",
+      "executed_command": "cargo test --test task_169_terminal_outcome_vectors --test task_169_dialect_matrix --test task_169_adapter_parity --test task_169_acceptance_inventory",
+      "native_duckdb_status": "executed_complete_source_and_terminal_bags",
+      "passed": true
+    },
+    {
+      "case_id": "86-C169-P-columns",
+      "fixture": "86-C169-P",
+      "dialect": "ansi",
+      "expected_verdict": "Exact",
+      "executed_command": "cargo test --test task_169_terminal_outcome_vectors --test task_169_dialect_matrix --test task_169_adapter_parity --test task_169_acceptance_inventory",
+      "native_duckdb_status": "executed_complete_source_and_terminal_bags",
+      "passed": true
+    },
+    {
+      "case_id": "86-C169-P-columns",
+      "fixture": "86-C169-P",
+      "dialect": "duckdb",
+      "expected_verdict": "Exact",
+      "executed_command": "cargo test --test task_169_terminal_outcome_vectors --test task_169_dialect_matrix --test task_169_adapter_parity --test task_169_acceptance_inventory",
+      "native_duckdb_status": "executed_complete_source_and_terminal_bags",
+      "passed": true
+    },
+    {
+      "case_id": "86-C169-P-columns",
+      "fixture": "86-C169-P",
+      "dialect": "databricks",
+      "expected_verdict": "Exact",
+      "executed_command": "cargo test --test task_169_terminal_outcome_vectors --test task_169_dialect_matrix --test task_169_adapter_parity --test task_169_acceptance_inventory",
+      "native_duckdb_status": "executed_complete_source_and_terminal_bags",
+      "passed": true
+    },
+    {
+      "case_id": "86-C169-N-impossible",
+      "fixture": "86-C169-N",
+      "dialect": "generic",
+      "expected_verdict": "Impossible",
+      "executed_command": "cargo test --test task_169_terminal_outcome_vectors --test task_169_dialect_matrix --test task_169_acceptance_inventory",
+      "native_duckdb_status": "executed_complete_source_and_observed_terminal_bag",
+      "passed": true
+    },
+    {
+      "case_id": "86-C169-N-impossible",
+      "fixture": "86-C169-N",
+      "dialect": "mysql",
+      "expected_verdict": "Impossible",
+      "executed_command": "cargo test --test task_169_terminal_outcome_vectors --test task_169_dialect_matrix --test task_169_acceptance_inventory",
+      "native_duckdb_status": "executed_complete_source_and_observed_terminal_bag",
+      "passed": true
+    },
+    {
+      "case_id": "86-C169-N-impossible",
+      "fixture": "86-C169-N",
+      "dialect": "postgresql",
+      "expected_verdict": "Impossible",
+      "executed_command": "cargo test --test task_169_terminal_outcome_vectors --test task_169_dialect_matrix --test task_169_acceptance_inventory",
+      "native_duckdb_status": "executed_complete_source_and_observed_terminal_bag",
+      "passed": true
+    },
+    {
+      "case_id": "86-C169-N-impossible",
+      "fixture": "86-C169-N",
+      "dialect": "hive",
+      "expected_verdict": "Impossible",
+      "executed_command": "cargo test --test task_169_terminal_outcome_vectors --test task_169_dialect_matrix --test task_169_acceptance_inventory",
+      "native_duckdb_status": "executed_complete_source_and_observed_terminal_bag",
+      "passed": true
+    },
+    {
+      "case_id": "86-C169-N-impossible",
+      "fixture": "86-C169-N",
+      "dialect": "sqlite",
+      "expected_verdict": "Impossible",
+      "executed_command": "cargo test --test task_169_terminal_outcome_vectors --test task_169_dialect_matrix --test task_169_acceptance_inventory",
+      "native_duckdb_status": "executed_complete_source_and_observed_terminal_bag",
+      "passed": true
+    },
+    {
+      "case_id": "86-C169-N-impossible",
+      "fixture": "86-C169-N",
+      "dialect": "snowflake",
+      "expected_verdict": "Impossible",
+      "executed_command": "cargo test --test task_169_terminal_outcome_vectors --test task_169_dialect_matrix --test task_169_acceptance_inventory",
+      "native_duckdb_status": "executed_complete_source_and_observed_terminal_bag",
+      "passed": true
+    },
+    {
+      "case_id": "86-C169-N-impossible",
+      "fixture": "86-C169-N",
+      "dialect": "redshift",
+      "expected_verdict": "Impossible",
+      "executed_command": "cargo test --test task_169_terminal_outcome_vectors --test task_169_dialect_matrix --test task_169_acceptance_inventory",
+      "native_duckdb_status": "executed_complete_source_and_observed_terminal_bag",
+      "passed": true
+    },
+    {
+      "case_id": "86-C169-N-impossible",
+      "fixture": "86-C169-N",
+      "dialect": "mssql",
+      "expected_verdict": "Impossible",
+      "executed_command": "cargo test --test task_169_terminal_outcome_vectors --test task_169_dialect_matrix --test task_169_acceptance_inventory",
+      "native_duckdb_status": "executed_complete_source_and_observed_terminal_bag",
+      "passed": true
+    },
+    {
+      "case_id": "86-C169-N-impossible",
+      "fixture": "86-C169-N",
+      "dialect": "clickhouse",
+      "expected_verdict": "Impossible",
+      "executed_command": "cargo test --test task_169_terminal_outcome_vectors --test task_169_dialect_matrix --test task_169_acceptance_inventory",
+      "native_duckdb_status": "executed_complete_source_and_observed_terminal_bag",
+      "passed": true
+    },
+    {
+      "case_id": "86-C169-N-impossible",
+      "fixture": "86-C169-N",
+      "dialect": "bigquery",
+      "expected_verdict": "Impossible",
+      "executed_command": "cargo test --test task_169_terminal_outcome_vectors --test task_169_dialect_matrix --test task_169_acceptance_inventory",
+      "native_duckdb_status": "executed_complete_source_and_observed_terminal_bag",
+      "passed": true
+    },
+    {
+      "case_id": "86-C169-N-impossible",
+      "fixture": "86-C169-N",
+      "dialect": "ansi",
+      "expected_verdict": "Impossible",
+      "executed_command": "cargo test --test task_169_terminal_outcome_vectors --test task_169_dialect_matrix --test task_169_acceptance_inventory",
+      "native_duckdb_status": "executed_complete_source_and_observed_terminal_bag",
+      "passed": true
+    },
+    {
+      "case_id": "86-C169-N-impossible",
+      "fixture": "86-C169-N",
+      "dialect": "duckdb",
+      "expected_verdict": "Impossible",
+      "executed_command": "cargo test --test task_169_terminal_outcome_vectors --test task_169_dialect_matrix --test task_169_acceptance_inventory",
+      "native_duckdb_status": "executed_complete_source_and_observed_terminal_bag",
+      "passed": true
+    },
+    {
+      "case_id": "86-C169-N-impossible",
+      "fixture": "86-C169-N",
+      "dialect": "databricks",
+      "expected_verdict": "Impossible",
+      "executed_command": "cargo test --test task_169_terminal_outcome_vectors --test task_169_dialect_matrix --test task_169_acceptance_inventory",
+      "native_duckdb_status": "executed_complete_source_and_observed_terminal_bag",
+      "passed": true
+    },
+    {
+      "case_id": "86-C169-N-absence",
+      "fixture": "86-C169-N",
+      "dialect": "generic",
+      "expected_verdict": "Exact",
+      "executed_command": "cargo test --test task_169_terminal_outcome_vectors --test task_169_acceptance_inventory",
+      "native_duckdb_status": "executed_complete_empty_source_and_terminal_bags",
+      "passed": true
+    },
+    {
+      "case_id": "86-C169-N-absence",
+      "fixture": "86-C169-N",
+      "dialect": "mysql",
+      "expected_verdict": "Exact",
+      "executed_command": "cargo test --test task_169_terminal_outcome_vectors --test task_169_acceptance_inventory",
+      "native_duckdb_status": "executed_complete_empty_source_and_terminal_bags",
+      "passed": true
+    },
+    {
+      "case_id": "86-C169-N-absence",
+      "fixture": "86-C169-N",
+      "dialect": "postgresql",
+      "expected_verdict": "Exact",
+      "executed_command": "cargo test --test task_169_terminal_outcome_vectors --test task_169_acceptance_inventory",
+      "native_duckdb_status": "executed_complete_empty_source_and_terminal_bags",
+      "passed": true
+    },
+    {
+      "case_id": "86-C169-N-absence",
+      "fixture": "86-C169-N",
+      "dialect": "hive",
+      "expected_verdict": "Exact",
+      "executed_command": "cargo test --test task_169_terminal_outcome_vectors --test task_169_acceptance_inventory",
+      "native_duckdb_status": "executed_complete_empty_source_and_terminal_bags",
+      "passed": true
+    },
+    {
+      "case_id": "86-C169-N-absence",
+      "fixture": "86-C169-N",
+      "dialect": "sqlite",
+      "expected_verdict": "Exact",
+      "executed_command": "cargo test --test task_169_terminal_outcome_vectors --test task_169_acceptance_inventory",
+      "native_duckdb_status": "executed_complete_empty_source_and_terminal_bags",
+      "passed": true
+    },
+    {
+      "case_id": "86-C169-N-absence",
+      "fixture": "86-C169-N",
+      "dialect": "snowflake",
+      "expected_verdict": "Exact",
+      "executed_command": "cargo test --test task_169_terminal_outcome_vectors --test task_169_acceptance_inventory",
+      "native_duckdb_status": "executed_complete_empty_source_and_terminal_bags",
+      "passed": true
+    },
+    {
+      "case_id": "86-C169-N-absence",
+      "fixture": "86-C169-N",
+      "dialect": "redshift",
+      "expected_verdict": "Exact",
+      "executed_command": "cargo test --test task_169_terminal_outcome_vectors --test task_169_acceptance_inventory",
+      "native_duckdb_status": "executed_complete_empty_source_and_terminal_bags",
+      "passed": true
+    },
+    {
+      "case_id": "86-C169-N-absence",
+      "fixture": "86-C169-N",
+      "dialect": "mssql",
+      "expected_verdict": "Exact",
+      "executed_command": "cargo test --test task_169_terminal_outcome_vectors --test task_169_acceptance_inventory",
+      "native_duckdb_status": "executed_complete_empty_source_and_terminal_bags",
+      "passed": true
+    },
+    {
+      "case_id": "86-C169-N-absence",
+      "fixture": "86-C169-N",
+      "dialect": "clickhouse",
+      "expected_verdict": "Exact",
+      "executed_command": "cargo test --test task_169_terminal_outcome_vectors --test task_169_acceptance_inventory",
+      "native_duckdb_status": "executed_complete_empty_source_and_terminal_bags",
+      "passed": true
+    },
+    {
+      "case_id": "86-C169-N-absence",
+      "fixture": "86-C169-N",
+      "dialect": "bigquery",
+      "expected_verdict": "Exact",
+      "executed_command": "cargo test --test task_169_terminal_outcome_vectors --test task_169_acceptance_inventory",
+      "native_duckdb_status": "executed_complete_empty_source_and_terminal_bags",
+      "passed": true
+    },
+    {
+      "case_id": "86-C169-N-absence",
+      "fixture": "86-C169-N",
+      "dialect": "ansi",
+      "expected_verdict": "Exact",
+      "executed_command": "cargo test --test task_169_terminal_outcome_vectors --test task_169_acceptance_inventory",
+      "native_duckdb_status": "executed_complete_empty_source_and_terminal_bags",
+      "passed": true
+    },
+    {
+      "case_id": "86-C169-N-absence",
+      "fixture": "86-C169-N",
+      "dialect": "duckdb",
+      "expected_verdict": "Exact",
+      "executed_command": "cargo test --test task_169_terminal_outcome_vectors --test task_169_acceptance_inventory",
+      "native_duckdb_status": "executed_complete_empty_source_and_terminal_bags",
+      "passed": true
+    },
+    {
+      "case_id": "86-C169-N-absence",
+      "fixture": "86-C169-N",
+      "dialect": "databricks",
+      "expected_verdict": "Exact",
+      "executed_command": "cargo test --test task_169_terminal_outcome_vectors --test task_169_acceptance_inventory",
+      "native_duckdb_status": "executed_complete_empty_source_and_terminal_bags",
+      "passed": true
+    },
+    {
+      "case_id": "86-C169-N-residual",
+      "fixture": "86-C169-N",
+      "dialect": "generic",
+      "expected_verdict": "Residual",
+      "executed_command": "cargo test --test task_169_terminal_outcome_vectors --test task_169_acceptance_inventory",
+      "native_duckdb_status": "unavailable_opaque_sql_function",
+      "passed": true
+    },
+    {
+      "case_id": "86-C169-N-residual",
+      "fixture": "86-C169-N",
+      "dialect": "mysql",
+      "expected_verdict": "Residual",
+      "executed_command": "cargo test --test task_169_terminal_outcome_vectors --test task_169_acceptance_inventory",
+      "native_duckdb_status": "unavailable_opaque_sql_function",
+      "passed": true
+    },
+    {
+      "case_id": "86-C169-N-residual",
+      "fixture": "86-C169-N",
+      "dialect": "postgresql",
+      "expected_verdict": "Residual",
+      "executed_command": "cargo test --test task_169_terminal_outcome_vectors --test task_169_acceptance_inventory",
+      "native_duckdb_status": "unavailable_opaque_sql_function",
+      "passed": true
+    },
+    {
+      "case_id": "86-C169-N-residual",
+      "fixture": "86-C169-N",
+      "dialect": "hive",
+      "expected_verdict": "Residual",
+      "executed_command": "cargo test --test task_169_terminal_outcome_vectors --test task_169_acceptance_inventory",
+      "native_duckdb_status": "unavailable_opaque_sql_function",
+      "passed": true
+    },
+    {
+      "case_id": "86-C169-N-residual",
+      "fixture": "86-C169-N",
+      "dialect": "sqlite",
+      "expected_verdict": "Residual",
+      "executed_command": "cargo test --test task_169_terminal_outcome_vectors --test task_169_acceptance_inventory",
+      "native_duckdb_status": "unavailable_opaque_sql_function",
+      "passed": true
+    },
+    {
+      "case_id": "86-C169-N-residual",
+      "fixture": "86-C169-N",
+      "dialect": "snowflake",
+      "expected_verdict": "Residual",
+      "executed_command": "cargo test --test task_169_terminal_outcome_vectors --test task_169_acceptance_inventory",
+      "native_duckdb_status": "unavailable_opaque_sql_function",
+      "passed": true
+    },
+    {
+      "case_id": "86-C169-N-residual",
+      "fixture": "86-C169-N",
+      "dialect": "redshift",
+      "expected_verdict": "Residual",
+      "executed_command": "cargo test --test task_169_terminal_outcome_vectors --test task_169_acceptance_inventory",
+      "native_duckdb_status": "unavailable_opaque_sql_function",
+      "passed": true
+    },
+    {
+      "case_id": "86-C169-N-residual",
+      "fixture": "86-C169-N",
+      "dialect": "mssql",
+      "expected_verdict": "Residual",
+      "executed_command": "cargo test --test task_169_terminal_outcome_vectors --test task_169_acceptance_inventory",
+      "native_duckdb_status": "unavailable_opaque_sql_function",
+      "passed": true
+    },
+    {
+      "case_id": "86-C169-N-residual",
+      "fixture": "86-C169-N",
+      "dialect": "clickhouse",
+      "expected_verdict": "Residual",
+      "executed_command": "cargo test --test task_169_terminal_outcome_vectors --test task_169_acceptance_inventory",
+      "native_duckdb_status": "unavailable_opaque_sql_function",
+      "passed": true
+    },
+    {
+      "case_id": "86-C169-N-residual",
+      "fixture": "86-C169-N",
+      "dialect": "bigquery",
+      "expected_verdict": "Residual",
+      "executed_command": "cargo test --test task_169_terminal_outcome_vectors --test task_169_acceptance_inventory",
+      "native_duckdb_status": "unavailable_opaque_sql_function",
+      "passed": true
+    },
+    {
+      "case_id": "86-C169-N-residual",
+      "fixture": "86-C169-N",
+      "dialect": "ansi",
+      "expected_verdict": "Residual",
+      "executed_command": "cargo test --test task_169_terminal_outcome_vectors --test task_169_acceptance_inventory",
+      "native_duckdb_status": "unavailable_opaque_sql_function",
+      "passed": true
+    },
+    {
+      "case_id": "86-C169-N-residual",
+      "fixture": "86-C169-N",
+      "dialect": "duckdb",
+      "expected_verdict": "Residual",
+      "executed_command": "cargo test --test task_169_terminal_outcome_vectors --test task_169_acceptance_inventory",
+      "native_duckdb_status": "unavailable_opaque_sql_function",
+      "passed": true
+    },
+    {
+      "case_id": "86-C169-N-residual",
+      "fixture": "86-C169-N",
+      "dialect": "databricks",
+      "expected_verdict": "Residual",
+      "executed_command": "cargo test --test task_169_terminal_outcome_vectors --test task_169_acceptance_inventory",
+      "native_duckdb_status": "unavailable_opaque_sql_function",
+      "passed": true
+    }
+  ]
+}

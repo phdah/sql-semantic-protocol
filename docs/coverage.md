@@ -104,7 +104,7 @@ Dialect names here are **inventory entries only**, never a production runtime wh
 | `transactions.ordered_effects` | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | Block | TASK-84 | TASK-31, TASK-36 |
 | `outcomes.cardinality` | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | Block | TASK-85, TASK-69 | TASK-30 |
 | `outcomes.distribution` | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | Block | TASK-85 | TASK-30 |
-| `outcomes.classification` | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | Block | TASK-86, TASK-68 | TASK-35 |
+| `outcomes.classification` | P | P | P | P | P | P | P | P | P | P | P | P | P | Block | TASK-86, TASK-68, TASK-169 | TASK-35 |
 | `outcomes.dag` | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | Block | TASK-67, TASK-68 | TASK-24, TASK-25, TASK-26, TASK-27, TASK-28, TASK-29, TASK-31, TASK-35 |
 | `execution.dialect_equivalence` | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | Block | TASK-88, TASK-89 | TASK-33, TASK-36 |
 | `execution.dbt_fixture` | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | Block | TASK-89, TASK-91 | TASK-36 |

@@ -506,6 +506,7 @@ mod set_bags;
 mod set_trees;
 mod sets;
 mod signed_computed_bags;
+mod terminal_vectors;
 mod transactions;
 mod view_bags;
 mod window_bags;
@@ -613,6 +614,11 @@ pub use set_trees::{
 pub use signed_computed_bags::{
     physical_finite_signed_computed_bag_plan, PhysicalSignedComputedExact,
     PhysicalSignedComputedProof,
+};
+pub use terminal_vectors::{
+    physical_terminal_outcome_vectors_plan, PhysicalSourceRowVector,
+    PhysicalTerminalOutcomeVectorProof, PhysicalTerminalOutcomeVectors, PhysicalTerminalSummary,
+    TerminalAvailability, TerminalRowTruth,
 };
 pub(crate) use transactions::certify_duckdb_session_laws;
 pub use transactions::{

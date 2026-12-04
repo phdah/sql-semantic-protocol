@@ -1,0 +1,1379 @@
+{
+  "version": 1,
+  "owner": "TASK-169",
+  "parent": "TASK-86",
+  "created": "2026-12-04",
+  "frozen_before_semantic_changes": true,
+  "scope": "One complete closed-world physical source snapshot feeds every list of row-filtering terminals. Each source occurrence records one TRUE/FALSE/UNKNOWN cell per terminal, evaluated over the complete canonical predicate tree. Multi-source, grouped, windowed, set, join and CTE terminals are explicit Residual boundaries.",
+  "fixture_ids": [
+    "86-C169-P",
+    "86-C169-N"
+  ],
+  "original_parent_ac": [
+    2,
+    4,
+    9,
+    5,
+    6
+  ],
+  "original_child_ac_map": {
+    "1": "Immutable freeze of every named variant, fixture ID, SQL shape, exact source snapshot, native terminal bag, row vector, typed domain, dialect cell, adapter cell and vendor boundary.",
+    "2": "Finite listed mandatory families only: per-terminal membership, column identities, shared lineage and OR rejection semantics. Strongest sound whole-tree truth and whole-bag multiplicity preserved.",
+    "3": "Executable public-API DuckDB differential cases compare complete physical inputs, typed protocol claims and full terminal bags, including NULL, duplicate and counterexample rows.",
+    "4": "All 13 canonical dialect parser/equivalence cells plus direct SQL, compiled dbt and ODCS parity for available facts; named external limitations stay Residual/Impossible with review disposition.",
+    "5": "Final-head fmt, strict Clippy, full Rust tests/docs/no-default-features, dbt E2E, active schema/golden and parent AC mapping verified before Done. TASK-86 stays open."
+  },
+  "dependencies": [
+    "TASK-67",
+    "TASK-68",
+    "TASK-69",
+    "TASK-70",
+    "TASK-85"
+  ],
+  "dialects": [
+    "generic",
+    "mysql",
+    "postgresql",
+    "hive",
+    "sqlite",
+    "snowflake",
+    "redshift",
+    "mssql",
+    "clickhouse",
+    "bigquery",
+    "ansi",
+    "duckdb",
+    "databricks"
+  ],
+  "dialect_policy": "All 13 canonical parser dialects must analyze the same row-filtering SQL into the same sidecar vectors. A parser rejection, if any, is recorded as an explicit parser boundary; semantics are never gated on a dialect name.",
+  "typed_source_schema": [
+    {
+      "column": "a",
+      "type": "INTEGER",
+      "nullable": true
+    },
+    {
+      "column": "b",
+      "type": "INTEGER",
+      "nullable": true
+    }
+  ],
+  "oracle_policy": "Every mandatory case is executed through the public API for all 13 canonical dialects. Exact cases compare complete source rows, per-terminal requested/present counts, every per-row TRUE/FALSE/UNKNOWN cell, the complete emitted sidecar and an independent native DuckDB terminal bag. Impossible cases require a complete attested source that contradicts the requested row count. Residual cases emit a reason only.",
+  "vendor_boundary": "DuckDB is the only executed native engine. No vendor-native execution, session law, sql-tdg generation or consumer rendering claim is made. dbt and ODCS are metadata adapters over the same canonical facts.",
+  "adapter_policy": {
+    "sql": "mandatory_direct_public_api",
+    "dbt": "mandatory_compiled_manifest_plus_catalog_for_the_same_source_facts",
+    "odcs": "mandatory_when_the_same_physical_schema_facts_are_representable",
+    "native_vendor": "not_executed_except_duckdb",
+    "sql_tdg": "external_consumer_not_claimed"
+  },
+  "matrix": [
+    {
+      "id": "86-C169-P-vectors",
+      "fixture": "86-C169-P",
+      "family": "per-terminal membership and shared lineage",
+      "requirement": "mandatory",
+      "sql": [
+        "SELECT a AS a_out, b AS b_out FROM t WHERE a > 0 OR b > 0",
+        "SELECT a AS a_out, b AS b_out FROM t WHERE a > 0 AND b > 0"
+      ],
+      "source_snapshot": [
+        {
+          "row_id": "t#0",
+          "a": 1,
+          "b": 0
+        },
+        {
+          "row_id": "t#1",
+          "a": -1,
+          "b": 1
+        },
+        {
+          "row_id": "t#2",
+          "a": -1,
+          "b": 0
+        },
+        {
+          "row_id": "t#3",
+          "a": null,
+          "b": 0
+        },
+        {
+          "row_id": "t#4",
+          "a": 1,
+          "b": null
+        },
+        {
+          "row_id": "t#5",
+          "a": -1,
+          "b": 1
+        }
+      ],
+      "source_domains": {
+        "a": {
+          "type": "INTEGER",
+          "nullable": true,
+          "values": [
+            1,
+            -1,
+            null
+          ],
+          "contains_null": true,
+          "lower": -1,
+          "upper": 1,
+          "lower_inclusive": true,
+          "upper_inclusive": true
+        },
+        "b": {
+          "type": "INTEGER",
+          "nullable": true,
+          "values": [
+            0,
+            1,
+            null
+          ],
+          "contains_null": true,
+          "lower": 0,
+          "upper": 1,
+          "lower_inclusive": true,
+          "upper_inclusive": true
+        }
+      },
+      "terminals": [
+        {
+          "label": "or",
+          "sql": "SELECT a AS a_out, b AS b_out FROM t WHERE a > 0 OR b > 0",
+          "requested_rows": 4,
+          "present_rows": 4,
+          "expected_vectors": [
+            "true",
+            "true",
+            "false",
+            "unknown",
+            "true",
+            "true"
+          ],
+          "observed_duckdb_bag": [
+            {
+              "a_out": 1,
+              "b_out": 0
+            },
+            {
+              "a_out": -1,
+              "b_out": 1
+            },
+            {
+              "a_out": 1,
+              "b_out": null
+            },
+            {
+              "a_out": -1,
+              "b_out": 1
+            }
+          ],
+          "availability": "present"
+        },
+        {
+          "label": "and",
+          "sql": "SELECT a AS a_out, b AS b_out FROM t WHERE a > 0 AND b > 0",
+          "requested_rows": 0,
+          "present_rows": 0,
+          "expected_vectors": [
+            "false",
+            "false",
+            "false",
+            "false",
+            "unknown",
+            "false"
+          ],
+          "observed_duckdb_bag": [],
+          "availability": "proven_absent",
+          "absence_reason": "no_source_row_satisfies_predicate"
+        }
+      ],
+      "expected_classification": "Exact",
+      "classification_evidence": "T_or has four TRUE source occurrences; T_and has no TRUE occurrence on this complete bag, so its zero-row target is a proven non-empty-source absence.",
+      "typed_output_domains": {
+        "or": {
+          "a_out": {
+            "type": "INTEGER",
+            "values": [
+              1,
+              -1
+            ],
+            "contains_null": false,
+            "lower": -1,
+            "upper": 1,
+            "lower_inclusive": true,
+            "upper_inclusive": true
+          },
+          "b_out": {
+            "type": "INTEGER",
+            "values": [
+              0,
+              1,
+              null
+            ],
+            "contains_null": true,
+            "lower": 0,
+            "upper": 1,
+            "lower_inclusive": true,
+            "upper_inclusive": true
+          }
+        },
+        "and": {
+          "a_out": {
+            "type": "INTEGER",
+            "values": [],
+            "contains_null": false,
+            "lower": null,
+            "upper": null,
+            "lower_inclusive": false,
+            "upper_inclusive": false
+          },
+          "b_out": {
+            "type": "INTEGER",
+            "values": [],
+            "contains_null": false,
+            "lower": null,
+            "upper": null,
+            "lower_inclusive": false,
+            "upper_inclusive": false
+          }
+        }
+      },
+      "column_identities": {
+        "or": [
+          "t.a",
+          "t.b"
+        ],
+        "and": [
+          "t.a",
+          "t.b"
+        ]
+      },
+      "source_identity": {
+        "relation": "t",
+        "row_ids": [
+          "t#0",
+          "t#1",
+          "t#2",
+          "t#3",
+          "t#4",
+          "t#5"
+        ]
+      },
+      "known_present_case": "t#1 is a=-1, b=1: A=FALSE, B=TRUE, and the OR is present because the complete tree is TRUE. A single-branch falsification must never be reported as terminal nonmembership.",
+      "known_unknown_case": "t#3 is a=NULL, b=0: the OR is UNKNOWN, which is distinct from FALSE and rejected. It is not collapsed into NOT TRUE.",
+      "expected": "Exact",
+      "adapters": {
+        "sql": "verified_executable_public_api",
+        "dbt": "verified_compiled_manifest_plus_catalog",
+        "odcs": "verified_equivalent_physical_schema_when_feature_enabled",
+        "native_vendor": "not_executed",
+        "sql_tdg": "not_claimed"
+      },
+      "native_duckdb": {
+        "status": "required",
+        "engine": "DuckDB",
+        "run": "tests/task_169_terminal_outcome_vectors.rs",
+        "verified": true
+      },
+      "verification_suite": [
+        "tests/task_169_terminal_outcome_vectors.rs",
+        "tests/task_169_dialect_matrix.rs",
+        "tests/task_169_adapter_parity.rs",
+        "tests/task_169_acceptance_inventory.rs"
+      ],
+      "signed_off": true,
+      "dialect_cells": [
+        {
+          "dialect": "generic",
+          "expected_parser": "canonical_coupled_row_filter",
+          "expected_verdict": "Exact",
+          "verified": true,
+          "native_vendor": "not_executed"
+        },
+        {
+          "dialect": "mysql",
+          "expected_parser": "canonical_coupled_row_filter",
+          "expected_verdict": "Exact",
+          "verified": true,
+          "native_vendor": "not_executed"
+        },
+        {
+          "dialect": "postgresql",
+          "expected_parser": "canonical_coupled_row_filter",
+          "expected_verdict": "Exact",
+          "verified": true,
+          "native_vendor": "not_executed"
+        },
+        {
+          "dialect": "hive",
+          "expected_parser": "canonical_coupled_row_filter",
+          "expected_verdict": "Exact",
+          "verified": true,
+          "native_vendor": "not_executed"
+        },
+        {
+          "dialect": "sqlite",
+          "expected_parser": "canonical_coupled_row_filter",
+          "expected_verdict": "Exact",
+          "verified": true,
+          "native_vendor": "not_executed"
+        },
+        {
+          "dialect": "snowflake",
+          "expected_parser": "canonical_coupled_row_filter",
+          "expected_verdict": "Exact",
+          "verified": true,
+          "native_vendor": "not_executed"
+        },
+        {
+          "dialect": "redshift",
+          "expected_parser": "canonical_coupled_row_filter",
+          "expected_verdict": "Exact",
+          "verified": true,
+          "native_vendor": "not_executed"
+        },
+        {
+          "dialect": "mssql",
+          "expected_parser": "canonical_coupled_row_filter",
+          "expected_verdict": "Exact",
+          "verified": true,
+          "native_vendor": "not_executed"
+        },
+        {
+          "dialect": "clickhouse",
+          "expected_parser": "canonical_coupled_row_filter",
+          "expected_verdict": "Exact",
+          "verified": true,
+          "native_vendor": "not_executed"
+        },
+        {
+          "dialect": "bigquery",
+          "expected_parser": "canonical_coupled_row_filter",
+          "expected_verdict": "Exact",
+          "verified": true,
+          "native_vendor": "not_executed"
+        },
+        {
+          "dialect": "ansi",
+          "expected_parser": "canonical_coupled_row_filter",
+          "expected_verdict": "Exact",
+          "verified": true,
+          "native_vendor": "not_executed"
+        },
+        {
+          "dialect": "duckdb",
+          "expected_parser": "canonical_coupled_row_filter",
+          "expected_verdict": "Exact",
+          "verified": true,
+          "native_vendor": "not_executed"
+        },
+        {
+          "dialect": "databricks",
+          "expected_parser": "canonical_coupled_row_filter",
+          "expected_verdict": "Exact",
+          "verified": true,
+          "native_vendor": "not_executed"
+        }
+      ]
+    },
+    {
+      "id": "86-C169-P-columns",
+      "fixture": "86-C169-P",
+      "family": "column identities and shared lineage",
+      "requirement": "mandatory",
+      "sql": [
+        "SELECT a AS a_out, b AS b_out FROM t WHERE a > 0",
+        "SELECT a AS a_out, b AS b_out FROM t WHERE b > 0"
+      ],
+      "source_snapshot": [
+        {
+          "row_id": "t#0",
+          "a": 1,
+          "b": 0
+        },
+        {
+          "row_id": "t#1",
+          "a": -1,
+          "b": 1
+        },
+        {
+          "row_id": "t#2",
+          "a": -1,
+          "b": 0
+        },
+        {
+          "row_id": "t#3",
+          "a": null,
+          "b": 0
+        },
+        {
+          "row_id": "t#4",
+          "a": 1,
+          "b": null
+        },
+        {
+          "row_id": "t#5",
+          "a": -1,
+          "b": 1
+        }
+      ],
+      "source_domains": {
+        "a": {
+          "type": "INTEGER",
+          "nullable": true,
+          "values": [
+            1,
+            -1,
+            null
+          ],
+          "contains_null": true,
+          "lower": -1,
+          "upper": 1,
+          "lower_inclusive": true,
+          "upper_inclusive": true
+        },
+        "b": {
+          "type": "INTEGER",
+          "nullable": true,
+          "values": [
+            0,
+            1,
+            null
+          ],
+          "contains_null": true,
+          "lower": 0,
+          "upper": 1,
+          "lower_inclusive": true,
+          "upper_inclusive": true
+        }
+      },
+      "terminals": [
+        {
+          "label": "a",
+          "sql": "SELECT a AS a_out, b AS b_out FROM t WHERE a > 0",
+          "requested_rows": 2,
+          "present_rows": 2,
+          "expected_vectors": [
+            "true",
+            "false",
+            "false",
+            "unknown",
+            "true",
+            "false"
+          ],
+          "observed_duckdb_bag": [
+            {
+              "a_out": 1,
+              "b_out": 0
+            },
+            {
+              "a_out": 1,
+              "b_out": null
+            }
+          ],
+          "availability": "present"
+        },
+        {
+          "label": "b",
+          "sql": "SELECT a AS a_out, b AS b_out FROM t WHERE b > 0",
+          "requested_rows": 2,
+          "present_rows": 2,
+          "expected_vectors": [
+            "false",
+            "true",
+            "false",
+            "false",
+            "unknown",
+            "true"
+          ],
+          "observed_duckdb_bag": [
+            {
+              "a_out": -1,
+              "b_out": 1
+            },
+            {
+              "a_out": -1,
+              "b_out": 1
+            }
+          ],
+          "availability": "present"
+        }
+      ],
+      "expected_classification": "Exact",
+      "classification_evidence": "Both terminals read the same complete t bag, but each rejection is attributed to its own source column; the surviving bags differ and the duplicate t#1/t#5 occurrence is preserved for T_b.",
+      "typed_output_domains": {
+        "a": {
+          "a_out": {
+            "type": "INTEGER",
+            "values": [
+              1
+            ],
+            "contains_null": false,
+            "lower": 1,
+            "upper": 1,
+            "lower_inclusive": true,
+            "upper_inclusive": true
+          },
+          "b_out": {
+            "type": "INTEGER",
+            "values": [
+              0,
+              null
+            ],
+            "contains_null": true,
+            "lower": 0,
+            "upper": 0,
+            "lower_inclusive": true,
+            "upper_inclusive": true
+          }
+        },
+        "b": {
+          "a_out": {
+            "type": "INTEGER",
+            "values": [
+              -1
+            ],
+            "contains_null": false,
+            "lower": -1,
+            "upper": -1,
+            "lower_inclusive": true,
+            "upper_inclusive": true
+          },
+          "b_out": {
+            "type": "INTEGER",
+            "values": [
+              1
+            ],
+            "contains_null": false,
+            "lower": 1,
+            "upper": 1,
+            "lower_inclusive": true,
+            "upper_inclusive": true
+          }
+        }
+      },
+      "column_identities": {
+        "a": [
+          "t.a"
+        ],
+        "b": [
+          "t.b"
+        ]
+      },
+      "source_identity": {
+        "relation": "t",
+        "row_ids": [
+          "t#0",
+          "t#1",
+          "t#2",
+          "t#3",
+          "t#4",
+          "t#5"
+        ]
+      },
+      "known_present_case": "t#1 and t#5 are both b=1 and are separate complete source occurrences in the T_b bag; duplicate multiplicity is preserved.",
+      "known_unknown_case": "t#3 has a=NULL and is UNKNOWN for T_a; t#4 has b=NULL and is UNKNOWN for T_b.",
+      "expected": "Exact",
+      "adapters": {
+        "sql": "verified_executable_public_api",
+        "dbt": "verified_compiled_manifest_plus_catalog",
+        "odcs": "verified_equivalent_physical_schema_when_feature_enabled",
+        "native_vendor": "not_executed",
+        "sql_tdg": "not_claimed"
+      },
+      "native_duckdb": {
+        "status": "required",
+        "engine": "DuckDB",
+        "run": "tests/task_169_acceptance_inventory.rs",
+        "verified": true
+      },
+      "verification_suite": [
+        "tests/task_169_terminal_outcome_vectors.rs",
+        "tests/task_169_dialect_matrix.rs",
+        "tests/task_169_adapter_parity.rs",
+        "tests/task_169_acceptance_inventory.rs"
+      ],
+      "signed_off": true,
+      "dialect_cells": [
+        {
+          "dialect": "generic",
+          "expected_parser": "canonical_single_comparison_row_filter",
+          "expected_verdict": "Exact",
+          "verified": true,
+          "native_vendor": "not_executed"
+        },
+        {
+          "dialect": "mysql",
+          "expected_parser": "canonical_single_comparison_row_filter",
+          "expected_verdict": "Exact",
+          "verified": true,
+          "native_vendor": "not_executed"
+        },
+        {
+          "dialect": "postgresql",
+          "expected_parser": "canonical_single_comparison_row_filter",
+          "expected_verdict": "Exact",
+          "verified": true,
+          "native_vendor": "not_executed"
+        },
+        {
+          "dialect": "hive",
+          "expected_parser": "canonical_single_comparison_row_filter",
+          "expected_verdict": "Exact",
+          "verified": true,
+          "native_vendor": "not_executed"
+        },
+        {
+          "dialect": "sqlite",
+          "expected_parser": "canonical_single_comparison_row_filter",
+          "expected_verdict": "Exact",
+          "verified": true,
+          "native_vendor": "not_executed"
+        },
+        {
+          "dialect": "snowflake",
+          "expected_parser": "canonical_single_comparison_row_filter",
+          "expected_verdict": "Exact",
+          "verified": true,
+          "native_vendor": "not_executed"
+        },
+        {
+          "dialect": "redshift",
+          "expected_parser": "canonical_single_comparison_row_filter",
+          "expected_verdict": "Exact",
+          "verified": true,
+          "native_vendor": "not_executed"
+        },
+        {
+          "dialect": "mssql",
+          "expected_parser": "canonical_single_comparison_row_filter",
+          "expected_verdict": "Exact",
+          "verified": true,
+          "native_vendor": "not_executed"
+        },
+        {
+          "dialect": "clickhouse",
+          "expected_parser": "canonical_single_comparison_row_filter",
+          "expected_verdict": "Exact",
+          "verified": true,
+          "native_vendor": "not_executed"
+        },
+        {
+          "dialect": "bigquery",
+          "expected_parser": "canonical_single_comparison_row_filter",
+          "expected_verdict": "Exact",
+          "verified": true,
+          "native_vendor": "not_executed"
+        },
+        {
+          "dialect": "ansi",
+          "expected_parser": "canonical_single_comparison_row_filter",
+          "expected_verdict": "Exact",
+          "verified": true,
+          "native_vendor": "not_executed"
+        },
+        {
+          "dialect": "duckdb",
+          "expected_parser": "canonical_single_comparison_row_filter",
+          "expected_verdict": "Exact",
+          "verified": true,
+          "native_vendor": "not_executed"
+        },
+        {
+          "dialect": "databricks",
+          "expected_parser": "canonical_single_comparison_row_filter",
+          "expected_verdict": "Exact",
+          "verified": true,
+          "native_vendor": "not_executed"
+        }
+      ]
+    },
+    {
+      "id": "86-C169-N-impossible",
+      "fixture": "86-C169-N",
+      "family": "unreachable requested rows",
+      "requirement": "mandatory",
+      "sql": [
+        "SELECT a AS a_out, b AS b_out FROM t WHERE a > 0 OR b > 0"
+      ],
+      "source_snapshot": [
+        {
+          "row_id": "t#0",
+          "a": 1,
+          "b": 0
+        },
+        {
+          "row_id": "t#1",
+          "a": -1,
+          "b": 1
+        },
+        {
+          "row_id": "t#2",
+          "a": -1,
+          "b": 0
+        },
+        {
+          "row_id": "t#3",
+          "a": null,
+          "b": 0
+        },
+        {
+          "row_id": "t#4",
+          "a": 1,
+          "b": null
+        },
+        {
+          "row_id": "t#5",
+          "a": -1,
+          "b": 1
+        }
+      ],
+      "source_domains": {
+        "a": {
+          "type": "INTEGER",
+          "nullable": true,
+          "values": [
+            1,
+            -1,
+            null
+          ],
+          "contains_null": true,
+          "lower": -1,
+          "upper": 1,
+          "lower_inclusive": true,
+          "upper_inclusive": true
+        },
+        "b": {
+          "type": "INTEGER",
+          "nullable": true,
+          "values": [
+            0,
+            1,
+            null
+          ],
+          "contains_null": true,
+          "lower": 0,
+          "upper": 1,
+          "lower_inclusive": true,
+          "upper_inclusive": true
+        }
+      },
+      "terminals": [
+        {
+          "label": "or",
+          "sql": "SELECT a AS a_out, b AS b_out FROM t WHERE a > 0 OR b > 0",
+          "requested_rows": 5,
+          "present_rows": 4,
+          "expected_vectors": [
+            "true",
+            "true",
+            "false",
+            "unknown",
+            "true",
+            "true"
+          ],
+          "observed_duckdb_bag": [
+            {
+              "a_out": 1,
+              "b_out": 0
+            },
+            {
+              "a_out": -1,
+              "b_out": 1
+            },
+            {
+              "a_out": 1,
+              "b_out": null
+            },
+            {
+              "a_out": -1,
+              "b_out": 1
+            }
+          ]
+        }
+      ],
+      "expected_classification": "Impossible",
+      "expected_reason": "requested_rows_unreachable",
+      "classification_evidence": "The complete source yields exactly four TRUE occurrences, so a request for five output rows cannot be realized by changing an already attested source.",
+      "typed_output_domains": null,
+      "column_identities": {
+        "or": [
+          "t.a",
+          "t.b"
+        ]
+      },
+      "source_identity": {
+        "relation": "t",
+        "row_ids": [
+          "t#0",
+          "t#1",
+          "t#2",
+          "t#3",
+          "t#4",
+          "t#5"
+        ]
+      },
+      "known_present_case": "t#1 remains the A=FALSE, B=TRUE present occurrence in the observed terminal bag.",
+      "known_unknown_case": "t#3 remains UNKNOWN and rejected, not a fifth present row.",
+      "expected": "Impossible",
+      "adapters": {
+        "sql": "verified_executable_public_api",
+        "dbt": "verified_compiled_manifest_plus_catalog",
+        "odcs": "verified_equivalent_physical_schema_when_feature_enabled",
+        "native_vendor": "not_executed",
+        "sql_tdg": "not_claimed"
+      },
+      "native_duckdb": {
+        "status": "required",
+        "engine": "DuckDB",
+        "run": "tests/task_169_acceptance_inventory.rs",
+        "verified": true
+      },
+      "verification_suite": [
+        "tests/task_169_terminal_outcome_vectors.rs",
+        "tests/task_169_acceptance_inventory.rs"
+      ],
+      "signed_off": true,
+      "dialect_cells": [
+        {
+          "dialect": "generic",
+          "expected_parser": "canonical_coupled_row_filter",
+          "expected_verdict": "Impossible",
+          "verified": true,
+          "native_vendor": "not_executed"
+        },
+        {
+          "dialect": "mysql",
+          "expected_parser": "canonical_coupled_row_filter",
+          "expected_verdict": "Impossible",
+          "verified": true,
+          "native_vendor": "not_executed"
+        },
+        {
+          "dialect": "postgresql",
+          "expected_parser": "canonical_coupled_row_filter",
+          "expected_verdict": "Impossible",
+          "verified": true,
+          "native_vendor": "not_executed"
+        },
+        {
+          "dialect": "hive",
+          "expected_parser": "canonical_coupled_row_filter",
+          "expected_verdict": "Impossible",
+          "verified": true,
+          "native_vendor": "not_executed"
+        },
+        {
+          "dialect": "sqlite",
+          "expected_parser": "canonical_coupled_row_filter",
+          "expected_verdict": "Impossible",
+          "verified": true,
+          "native_vendor": "not_executed"
+        },
+        {
+          "dialect": "snowflake",
+          "expected_parser": "canonical_coupled_row_filter",
+          "expected_verdict": "Impossible",
+          "verified": true,
+          "native_vendor": "not_executed"
+        },
+        {
+          "dialect": "redshift",
+          "expected_parser": "canonical_coupled_row_filter",
+          "expected_verdict": "Impossible",
+          "verified": true,
+          "native_vendor": "not_executed"
+        },
+        {
+          "dialect": "mssql",
+          "expected_parser": "canonical_coupled_row_filter",
+          "expected_verdict": "Impossible",
+          "verified": true,
+          "native_vendor": "not_executed"
+        },
+        {
+          "dialect": "clickhouse",
+          "expected_parser": "canonical_coupled_row_filter",
+          "expected_verdict": "Impossible",
+          "verified": true,
+          "native_vendor": "not_executed"
+        },
+        {
+          "dialect": "bigquery",
+          "expected_parser": "canonical_coupled_row_filter",
+          "expected_verdict": "Impossible",
+          "verified": true,
+          "native_vendor": "not_executed"
+        },
+        {
+          "dialect": "ansi",
+          "expected_parser": "canonical_coupled_row_filter",
+          "expected_verdict": "Impossible",
+          "verified": true,
+          "native_vendor": "not_executed"
+        },
+        {
+          "dialect": "duckdb",
+          "expected_parser": "canonical_coupled_row_filter",
+          "expected_verdict": "Impossible",
+          "verified": true,
+          "native_vendor": "not_executed"
+        },
+        {
+          "dialect": "databricks",
+          "expected_parser": "canonical_coupled_row_filter",
+          "expected_verdict": "Impossible",
+          "verified": true,
+          "native_vendor": "not_executed"
+        }
+      ]
+    },
+    {
+      "id": "86-C169-N-absence",
+      "fixture": "86-C169-N",
+      "family": "closed-world empty source",
+      "requirement": "mandatory",
+      "sql": [
+        "SELECT a AS a_out, b AS b_out FROM t WHERE a > 0 OR b > 0",
+        "SELECT a AS a_out, b AS b_out FROM t WHERE a > 0 AND b > 0"
+      ],
+      "source_snapshot": [],
+      "source_domains": {
+        "a": {
+          "type": "INTEGER",
+          "nullable": true,
+          "values": [],
+          "contains_null": false,
+          "lower": null,
+          "upper": null,
+          "lower_inclusive": false,
+          "upper_inclusive": false
+        },
+        "b": {
+          "type": "INTEGER",
+          "nullable": true,
+          "values": [],
+          "contains_null": false,
+          "lower": null,
+          "upper": null,
+          "lower_inclusive": false,
+          "upper_inclusive": false
+        }
+      },
+      "terminals": [
+        {
+          "label": "or",
+          "sql": "SELECT a AS a_out, b AS b_out FROM t WHERE a > 0 OR b > 0",
+          "requested_rows": 0,
+          "present_rows": 0,
+          "expected_vectors": [],
+          "observed_duckdb_bag": [],
+          "availability": "proven_absent",
+          "absence_reason": "closed_world_empty_source"
+        },
+        {
+          "label": "and",
+          "sql": "SELECT a AS a_out, b AS b_out FROM t WHERE a > 0 AND b > 0",
+          "requested_rows": 0,
+          "present_rows": 0,
+          "expected_vectors": [],
+          "observed_duckdb_bag": [],
+          "availability": "proven_absent",
+          "absence_reason": "closed_world_empty_source"
+        }
+      ],
+      "expected_classification": "Exact",
+      "classification_evidence": "An empty closed-world source with a zero-row target is proven absence, never Impossible and never a fabricated FALSE or UNKNOWN row.",
+      "typed_output_domains": {
+        "or": {
+          "a_out": {
+            "type": "INTEGER",
+            "values": [],
+            "contains_null": false,
+            "lower": null,
+            "upper": null,
+            "lower_inclusive": false,
+            "upper_inclusive": false
+          },
+          "b_out": {
+            "type": "INTEGER",
+            "values": [],
+            "contains_null": false,
+            "lower": null,
+            "upper": null,
+            "lower_inclusive": false,
+            "upper_inclusive": false
+          }
+        },
+        "and": {
+          "a_out": {
+            "type": "INTEGER",
+            "values": [],
+            "contains_null": false,
+            "lower": null,
+            "upper": null,
+            "lower_inclusive": false,
+            "upper_inclusive": false
+          },
+          "b_out": {
+            "type": "INTEGER",
+            "values": [],
+            "contains_null": false,
+            "lower": null,
+            "upper": null,
+            "lower_inclusive": false,
+            "upper_inclusive": false
+          }
+        }
+      },
+      "column_identities": {
+        "or": [
+          "t.a",
+          "t.b"
+        ],
+        "and": [
+          "t.a",
+          "t.b"
+        ]
+      },
+      "source_identity": {
+        "relation": "t",
+        "row_ids": []
+      },
+      "known_present_case": "No source occurrence exists; absence is proven by the closed-world empty snapshot.",
+      "known_unknown_case": "No cell is fabricated for a missing occurrence.",
+      "expected": "Exact",
+      "adapters": {
+        "sql": "verified_executable_public_api",
+        "dbt": "verified_compiled_manifest_plus_catalog",
+        "odcs": "verified_equivalent_physical_schema_when_feature_enabled",
+        "native_vendor": "not_executed",
+        "sql_tdg": "not_claimed"
+      },
+      "native_duckdb": {
+        "status": "required",
+        "engine": "DuckDB",
+        "run": "tests/task_169_acceptance_inventory.rs",
+        "verified": true
+      },
+      "verification_suite": [
+        "tests/task_169_terminal_outcome_vectors.rs",
+        "tests/task_169_acceptance_inventory.rs"
+      ],
+      "signed_off": true,
+      "dialect_cells": [
+        {
+          "dialect": "generic",
+          "expected_parser": "canonical_coupled_row_filter",
+          "expected_verdict": "Exact",
+          "verified": true,
+          "native_vendor": "not_executed"
+        },
+        {
+          "dialect": "mysql",
+          "expected_parser": "canonical_coupled_row_filter",
+          "expected_verdict": "Exact",
+          "verified": true,
+          "native_vendor": "not_executed"
+        },
+        {
+          "dialect": "postgresql",
+          "expected_parser": "canonical_coupled_row_filter",
+          "expected_verdict": "Exact",
+          "verified": true,
+          "native_vendor": "not_executed"
+        },
+        {
+          "dialect": "hive",
+          "expected_parser": "canonical_coupled_row_filter",
+          "expected_verdict": "Exact",
+          "verified": true,
+          "native_vendor": "not_executed"
+        },
+        {
+          "dialect": "sqlite",
+          "expected_parser": "canonical_coupled_row_filter",
+          "expected_verdict": "Exact",
+          "verified": true,
+          "native_vendor": "not_executed"
+        },
+        {
+          "dialect": "snowflake",
+          "expected_parser": "canonical_coupled_row_filter",
+          "expected_verdict": "Exact",
+          "verified": true,
+          "native_vendor": "not_executed"
+        },
+        {
+          "dialect": "redshift",
+          "expected_parser": "canonical_coupled_row_filter",
+          "expected_verdict": "Exact",
+          "verified": true,
+          "native_vendor": "not_executed"
+        },
+        {
+          "dialect": "mssql",
+          "expected_parser": "canonical_coupled_row_filter",
+          "expected_verdict": "Exact",
+          "verified": true,
+          "native_vendor": "not_executed"
+        },
+        {
+          "dialect": "clickhouse",
+          "expected_parser": "canonical_coupled_row_filter",
+          "expected_verdict": "Exact",
+          "verified": true,
+          "native_vendor": "not_executed"
+        },
+        {
+          "dialect": "bigquery",
+          "expected_parser": "canonical_coupled_row_filter",
+          "expected_verdict": "Exact",
+          "verified": true,
+          "native_vendor": "not_executed"
+        },
+        {
+          "dialect": "ansi",
+          "expected_parser": "canonical_coupled_row_filter",
+          "expected_verdict": "Exact",
+          "verified": true,
+          "native_vendor": "not_executed"
+        },
+        {
+          "dialect": "duckdb",
+          "expected_parser": "canonical_coupled_row_filter",
+          "expected_verdict": "Exact",
+          "verified": true,
+          "native_vendor": "not_executed"
+        },
+        {
+          "dialect": "databricks",
+          "expected_parser": "canonical_coupled_row_filter",
+          "expected_verdict": "Exact",
+          "verified": true,
+          "native_vendor": "not_executed"
+        }
+      ]
+    },
+    {
+      "id": "86-C169-N-residual",
+      "fixture": "86-C169-N",
+      "family": "opaque predicate",
+      "requirement": "mandatory",
+      "sql": [
+        "SELECT a AS a_out, b AS b_out FROM t WHERE a > 0 OR opaque(b) = 1"
+      ],
+      "source_snapshot": [
+        {
+          "row_id": "t#0",
+          "a": 1,
+          "b": 0
+        },
+        {
+          "row_id": "t#1",
+          "a": -1,
+          "b": 1
+        },
+        {
+          "row_id": "t#2",
+          "a": -1,
+          "b": 0
+        },
+        {
+          "row_id": "t#3",
+          "a": null,
+          "b": 0
+        },
+        {
+          "row_id": "t#4",
+          "a": 1,
+          "b": null
+        },
+        {
+          "row_id": "t#5",
+          "a": -1,
+          "b": 1
+        }
+      ],
+      "source_domains": {
+        "a": {
+          "type": "INTEGER",
+          "nullable": true,
+          "values": [
+            1,
+            -1,
+            null
+          ],
+          "contains_null": true,
+          "lower": -1,
+          "upper": 1,
+          "lower_inclusive": true,
+          "upper_inclusive": true
+        },
+        "b": {
+          "type": "INTEGER",
+          "nullable": true,
+          "values": [
+            0,
+            1,
+            null
+          ],
+          "contains_null": true,
+          "lower": 0,
+          "upper": 1,
+          "lower_inclusive": true,
+          "upper_inclusive": true
+        }
+      },
+      "terminals": [
+        {
+          "label": "or_opaque",
+          "sql": "SELECT a AS a_out, b AS b_out FROM t WHERE a > 0 OR opaque(b) = 1",
+          "requested_rows": 4,
+          "present_rows": null,
+          "expected_vectors": null,
+          "observed_duckdb_bag": null
+        }
+      ],
+      "expected_classification": "Residual",
+      "expected_reason": "opaque predicate truth is not certified",
+      "classification_evidence": "The opaque function has no proven SQL truth law, so no complete-tree cell and no terminal bag can be emitted; partial cells would over-claim.",
+      "typed_output_domains": null,
+      "column_identities": {
+        "or_opaque": [
+          "t.a",
+          "t.b"
+        ]
+      },
+      "source_identity": {
+        "relation": "t",
+        "row_ids": [
+          "t#0",
+          "t#1",
+          "t#2",
+          "t#3",
+          "t#4",
+          "t#5"
+        ]
+      },
+      "known_present_case": "No presence claim is made for an unproved predicate branch.",
+      "known_unknown_case": "The opaque branch is not guessed to be FALSE.",
+      "expected": "Residual",
+      "adapters": {
+        "sql": "verified_executable_public_api",
+        "dbt": "verified_compiled_manifest_plus_catalog",
+        "odcs": "verified_equivalent_physical_schema_when_feature_enabled",
+        "native_vendor": "not_executed",
+        "sql_tdg": "not_claimed"
+      },
+      "native_duckdb": {
+        "status": "unavailable_opaque_sql_function",
+        "engine": "DuckDB",
+        "run": "tests/task_169_acceptance_inventory.rs",
+        "verified": false
+      },
+      "verification_suite": [
+        "tests/task_169_terminal_outcome_vectors.rs",
+        "tests/task_169_acceptance_inventory.rs"
+      ],
+      "signed_off": true,
+      "dialect_cells": [
+        {
+          "dialect": "generic",
+          "expected_parser": "canonical_residual_or_parser_residual",
+          "expected_verdict": "Residual",
+          "verified": true,
+          "native_vendor": "not_executed"
+        },
+        {
+          "dialect": "mysql",
+          "expected_parser": "canonical_residual_or_parser_residual",
+          "expected_verdict": "Residual",
+          "verified": true,
+          "native_vendor": "not_executed"
+        },
+        {
+          "dialect": "postgresql",
+          "expected_parser": "canonical_residual_or_parser_residual",
+          "expected_verdict": "Residual",
+          "verified": true,
+          "native_vendor": "not_executed"
+        },
+        {
+          "dialect": "hive",
+          "expected_parser": "canonical_residual_or_parser_residual",
+          "expected_verdict": "Residual",
+          "verified": true,
+          "native_vendor": "not_executed"
+        },
+        {
+          "dialect": "sqlite",
+          "expected_parser": "canonical_residual_or_parser_residual",
+          "expected_verdict": "Residual",
+          "verified": true,
+          "native_vendor": "not_executed"
+        },
+        {
+          "dialect": "snowflake",
+          "expected_parser": "canonical_residual_or_parser_residual",
+          "expected_verdict": "Residual",
+          "verified": true,
+          "native_vendor": "not_executed"
+        },
+        {
+          "dialect": "redshift",
+          "expected_parser": "canonical_residual_or_parser_residual",
+          "expected_verdict": "Residual",
+          "verified": true,
+          "native_vendor": "not_executed"
+        },
+        {
+          "dialect": "mssql",
+          "expected_parser": "canonical_residual_or_parser_residual",
+          "expected_verdict": "Residual",
+          "verified": true,
+          "native_vendor": "not_executed"
+        },
+        {
+          "dialect": "clickhouse",
+          "expected_parser": "canonical_residual_or_parser_residual",
+          "expected_verdict": "Residual",
+          "verified": true,
+          "native_vendor": "not_executed"
+        },
+        {
+          "dialect": "bigquery",
+          "expected_parser": "canonical_residual_or_parser_residual",
+          "expected_verdict": "Residual",
+          "verified": true,
+          "native_vendor": "not_executed"
+        },
+        {
+          "dialect": "ansi",
+          "expected_parser": "canonical_residual_or_parser_residual",
+          "expected_verdict": "Residual",
+          "verified": true,
+          "native_vendor": "not_executed"
+        },
+        {
+          "dialect": "duckdb",
+          "expected_parser": "canonical_residual_or_parser_residual",
+          "expected_verdict": "Residual",
+          "verified": true,
+          "native_vendor": "not_executed"
+        },
+        {
+          "dialect": "databricks",
+          "expected_parser": "canonical_residual_or_parser_residual",
+          "expected_verdict": "Residual",
+          "verified": true,
+          "native_vendor": "not_executed"
+        }
+      ]
+    }
+  ]
+}
