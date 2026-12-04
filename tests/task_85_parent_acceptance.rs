@@ -5,18 +5,16 @@
 #[path = "common/hash.rs"]
 mod hash;
 
+#[path = "common/task_85_freeze.rs"]
+mod task_85_freeze;
+
 use std::collections::{BTreeMap, BTreeSet};
 
 use serde_json::{json, Value};
+use task_85_freeze::{case, freeze};
 
 fn parse(text: &str) -> Value {
     serde_json::from_str(text).unwrap()
-}
-
-fn freeze() -> Value {
-    parse(include_str!(
-        "../docs/task-85-parent-acceptance-freeze.json"
-    ))
 }
 
 fn child_freezes() -> [Value; 4] {
@@ -207,10 +205,7 @@ fn parent_registry_preserves_every_child_case_and_parser_cell_without_reclassifi
         ])
     );
 
-    let fanout = parent_cases
-        .iter()
-        .find(|case| case["id"] == "85-PARENT-FANOUT-R")
-        .unwrap();
+    let fanout = case("85-PARENT-FANOUT-R");
     assert_eq!(
         fanout["conditional_release_disposition"]["source"],
         "docs/task-168-acceptance-freeze.json"

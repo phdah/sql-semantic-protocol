@@ -8,58 +8,22 @@ mod common;
 #[path = "common/dialects.rs"]
 mod dialects;
 
+#[path = "common/task_85_freeze.rs"]
+mod task_85_freeze;
+
+#[path = "common/task_85_output.rs"]
+mod task_85_output;
+
 use dialects::canonical_dialects;
 use duckdb::Connection;
 use serde_json::Value;
 use sql_semantic_protocol::{
     analyze_configured_inputs_with_catalog, dialect_from_name, physical_joint_distribution_plan,
     AnalysisBundle, ConfiguredSqlInput, ConstraintValue, OutcomeGoal, OutputDistribution,
-    OutputValueCount, RelationCatalog, RelationSchema, SchemaColumn, SqlInput, WitnessDirection,
-    WitnessObligation,
+    RelationCatalog, RelationSchema, SchemaColumn, SqlInput, WitnessDirection, WitnessObligation,
 };
-
-fn freeze() -> Value {
-    serde_json::from_str(include_str!(
-        "../docs/task-85-parent-acceptance-freeze.json"
-    ))
-    .expect("versioned TASK-85 parent freeze")
-}
-
-fn case(id: &str) -> Value {
-    freeze()["cases"]
-        .as_array()
-        .expect("parent freeze cases")
-        .iter()
-        .find(|case| case["id"] == id)
-        .unwrap_or_else(|| panic!("missing parent fixture {id}"))
-        .clone()
-}
-
-fn constraint_value(value: &Value) -> ConstraintValue {
-    if value.is_null() {
-        ConstraintValue::Null
-    } else {
-        ConstraintValue::Integer(value.as_i64().expect("frozen INTEGER value"))
-    }
-}
-
-fn distribution(column: &str, entries: &Value) -> OutputDistribution {
-    OutputDistribution::new(
-        column,
-        entries
-            .as_array()
-            .expect("frozen histogram buckets")
-            .iter()
-            .map(|entry| {
-                OutputValueCount::new(
-                    constraint_value(&entry["value"]),
-                    entry["rows"].as_u64().expect("frozen bucket rows"),
-                )
-            })
-            .collect(),
-    )
-    .unwrap()
-}
+use task_85_freeze::case;
+use task_85_output::distribution;
 
 fn goals(bundle: &AnalysisBundle, terminals: &[Value]) -> Vec<OutcomeGoal> {
     terminals
@@ -202,15 +166,41 @@ fn shared_source_proves_two_exact_terminals_across_thirteen_dialects() {
 }
 
 #[test]
-fn complete_histogram_exposes_duplicates_null_fraction_and_typed_domain() {
+fn complete_histogram_exposes_duplicates_null_fraction_and_typed_bounds() {
     let fixture = case("85-PARENT-SHARED-P");
     let terminal = &fixture["terminals"][0];
     let expected = &fixture["statistics"];
-    let distribution = distribution(
+    let statements = terminal_sql(&fixture["terminals"]);
+    let bundle = analyze(&fixture, &statements, "postgresql", true);
+    let targets = goals(
+        &bundle,
+        fixture["terminals"].as_array().expect("frozen terminals"),
+    );
+    let witness = physical_joint_distribution_plan(&bundle, &targets);
+    let WitnessDirection::Feasible(cases) = &witness else {
+        panic!("expected an exact shared-source proof, got {witness:?}");
+    };
+    let source = cases[0]
+        .obligations()
+        .iter()
+        .find_map(|obligation| match obligation {
+            WitnessObligation::OperatorPopulation {
+                witness: sql_semantic_protocol::OutcomeWitness::SourceRows { columns, .. },
+            } => columns.first(),
+            _ => None,
+        })
+        .expect("analyzer-derived source histogram");
+    let expected_distribution = distribution(
         terminal["column"].as_str().expect("frozen column"),
         &terminal["histogram"],
     );
-    let statistics = distribution.statistics().unwrap();
+    let derived = OutputDistribution::new(source.column(), source.values().to_vec()).unwrap();
+    assert_eq!(
+        derived.values(),
+        expected_distribution.values(),
+        "the analyzer source histogram must equal the frozen histogram"
+    );
+    let statistics = derived.statistics().unwrap();
     assert_eq!(statistics.rows(), expected["rows"].as_u64().unwrap());
     assert_eq!(
         statistics.distinct_non_null(),
@@ -232,7 +222,7 @@ fn complete_histogram_exposes_duplicates_null_fraction_and_typed_domain() {
             expected["null_fraction"]["denominator"].as_u64().unwrap()
         )
     );
-    let values = distribution
+    let values = derived
         .values()
         .iter()
         .filter_map(|entry| match entry.value() {
@@ -249,7 +239,7 @@ fn complete_histogram_exposes_duplicates_null_fraction_and_typed_domain() {
         Some(expected["non_null_upper"].as_i64().unwrap())
     );
     assert_eq!(
-        distribution
+        derived
             .values()
             .iter()
             .any(|entry| matches!(entry.value(), ConstraintValue::Null)),

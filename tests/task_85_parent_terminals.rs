@@ -7,36 +7,26 @@ mod common;
 #[path = "common/dialects.rs"]
 mod dialects;
 
+#[path = "common/task_85_freeze.rs"]
+mod task_85_freeze;
+
+#[path = "common/task_85_output.rs"]
+mod task_85_output;
+
 use dialects::canonical_dialects;
 use duckdb::Connection;
 use serde_json::Value;
 use sql_semantic_protocol::{
     analyze_configured_inputs_with_catalog, dialect_from_name, physical_joint_terminal_bag_plan,
     physical_joint_tuple_histogram_plan, physical_single_tuple_histogram_plan, AnalysisBundle,
-    ConfiguredSqlInput, ConstraintValue, LiteralValue, OutcomeGoal, OutputDistribution,
-    OutputValueCount, PhysicalJointOtherExact, PhysicalJointTerminalProof, PhysicalPageRow,
-    PhysicalSetColumnDomain, PhysicalSingleTupleExact, PhysicalSingleTupleProof,
-    PhysicalTupleBucket, PhysicalTupleHistogramGoal, PhysicalWriteRow, PhysicalWriteState,
-    RelationCatalog, RelationSchema, SchemaColumn, SqlInput, ValueDomain,
+    ConfiguredSqlInput, LiteralValue, OutcomeGoal, OutputDistribution, PhysicalJointOtherExact,
+    PhysicalJointTerminalProof, PhysicalPageRow, PhysicalSetColumnDomain, PhysicalSingleTupleExact,
+    PhysicalSingleTupleProof, PhysicalTupleBucket, PhysicalTupleHistogramGoal, PhysicalWriteRow,
+    PhysicalWriteState, RelationCatalog, RelationSchema, SchemaColumn, SqlInput, ValueDomain,
 };
 use std::collections::{BTreeMap, BTreeSet};
-
-fn freeze() -> Value {
-    serde_json::from_str(include_str!(
-        "../docs/task-85-parent-acceptance-freeze.json"
-    ))
-    .expect("versioned TASK-85 parent freeze")
-}
-
-fn case(id: &str) -> Value {
-    freeze()["cases"]
-        .as_array()
-        .expect("parent freeze cases")
-        .iter()
-        .find(|case| case["id"] == id)
-        .unwrap_or_else(|| panic!("missing parent fixture {id}"))
-        .clone()
-}
+use task_85_freeze::case;
+use task_85_output::{constraint_value, distribution};
 
 fn catalog() -> RelationCatalog {
     let schemas = ["l", "r"]
@@ -106,14 +96,6 @@ fn strings(value: &Value) -> Vec<String> {
         .collect()
 }
 
-fn constraint_value(value: &Value) -> ConstraintValue {
-    if value.is_null() {
-        ConstraintValue::Null
-    } else {
-        ConstraintValue::Integer(value.as_i64().expect("frozen INTEGER value"))
-    }
-}
-
 fn state(fixture: &Value, relation: &str) -> PhysicalWriteState {
     let rows = fixture["sources"][relation]
         .as_array()
@@ -132,24 +114,6 @@ fn sources(fixture: &Value, relations: &[&str]) -> Vec<PhysicalWriteState> {
         .iter()
         .map(|relation| state(fixture, relation))
         .collect()
-}
-
-fn distribution(column: &str, entries: &Value) -> OutputDistribution {
-    OutputDistribution::new(
-        column,
-        entries
-            .as_array()
-            .expect("frozen histogram buckets")
-            .iter()
-            .map(|entry| {
-                OutputValueCount::new(
-                    constraint_value(&entry["value"]),
-                    entry["rows"].as_u64().expect("frozen bucket rows"),
-                )
-            })
-            .collect(),
-    )
-    .unwrap()
 }
 
 fn histograms(value: &Value) -> Vec<OutputDistribution> {
@@ -288,6 +252,60 @@ fn assert_set_column_domain(domain: &PhysicalSetColumnDomain, expected: &Value, 
         .zip(finite.last())
         .map(|(lower, upper)| (*lower, *upper));
     assert_eq!(domain.bounds(), bounds, "{context}");
+}
+
+fn value_key(value: &Value) -> String {
+    if value.is_null() {
+        "NULL".to_string()
+    } else {
+        value.to_string()
+    }
+}
+
+fn marginal_counts(columns: &Value, buckets: &Value) -> BTreeMap<String, BTreeMap<String, u64>> {
+    let names = strings(columns);
+    let mut counts = names
+        .iter()
+        .map(|column| (column.clone(), BTreeMap::new()))
+        .collect::<BTreeMap<_, BTreeMap<String, u64>>>();
+    for bucket in buckets.as_array().expect("frozen tuple buckets") {
+        let rows = bucket["rows"].as_u64().expect("frozen bucket rows");
+        for (column, value) in names
+            .iter()
+            .zip(bucket["values"].as_array().expect("frozen tuple values"))
+        {
+            *counts
+                .get_mut(column)
+                .expect("known marginal column")
+                .entry(value_key(value))
+                .or_default() += rows;
+        }
+    }
+    counts
+}
+
+fn expected_marginals(marginals: &Value) -> BTreeMap<String, BTreeMap<String, u64>> {
+    marginals
+        .as_object()
+        .expect("frozen marginals")
+        .iter()
+        .map(|(column, entries)| {
+            (
+                column.clone(),
+                entries
+                    .as_array()
+                    .expect("frozen marginal entries")
+                    .iter()
+                    .map(|entry| {
+                        (
+                            value_key(&entry["value"]),
+                            entry["rows"].as_u64().expect("frozen marginal rows"),
+                        )
+                    })
+                    .collect(),
+            )
+        })
+        .collect()
 }
 
 fn row_ids(rows: &[PhysicalPageRow], survives: bool) -> Vec<String> {
@@ -506,6 +524,19 @@ fn correlated_window_tuple_histogram_matches_the_closed_bag() {
 #[test]
 fn wrong_window_pairs_with_identical_marginals_are_impossible() {
     let fixture = case("85-PARENT-TUPLE-N");
+    let closed = case("85-PARENT-TUPLE-P");
+    let columns = &fixture["tuple_goal"]["columns"];
+    let frozen_marginals = expected_marginals(&fixture["tuple_goal"]["marginals"]);
+    assert_eq!(
+        marginal_counts(columns, &fixture["tuple_goal"]["buckets"]),
+        frozen_marginals,
+        "the wrong pairs must preserve the frozen marginals"
+    );
+    assert_eq!(
+        marginal_counts(columns, &closed["tuple_goal"]["buckets"]),
+        frozen_marginals,
+        "the true closed window bag must carry the same marginals"
+    );
     let join_sql = fixture["join_sql"].as_str().expect("frozen join SQL");
     let other_sql = fixture["other_sql"].as_str().expect("frozen other SQL");
     let reason_contains = fixture["expected_reason_contains"]
