@@ -11,19 +11,19 @@ mod dialects;
 #[path = "common/hash.rs"]
 mod hash;
 
+#[path = "common/task_87_freeze.rs"]
+mod task_87_freeze;
+
 use std::collections::{BTreeMap, BTreeSet};
 
 use serde_json::Value;
 use sql_semantic_protocol::PROTOCOL_VERSION;
+use task_87_freeze::freeze as parent_freeze;
 
 const CHILD_TASKS: [&str; 4] = ["TASK-173", "TASK-174", "TASK-175", "TASK-176"];
 
 fn parse(text: &str) -> Value {
     serde_json::from_str(text).expect("valid JSON fixture")
-}
-
-fn parent_freeze() -> Value {
-    parse(include_str!("../docs/task-87-acceptance-freeze.json"))
 }
 
 fn coverage_manifest() -> Value {
@@ -159,6 +159,12 @@ fn parent_freeze_reconciles_every_child_case_and_parser_cell_without_reclassific
 
     let mut strengths = BTreeMap::new();
     for case in cases {
+        let id = case["id"].as_str().expect("fixture id");
+        assert_eq!(
+            task_87_freeze::case(id),
+            *case,
+            "{id}: shared freeze reader must return the frozen case"
+        );
         assert_eq!(case["requirement"], "mandatory");
         assert!(case["expected"].as_str().is_some());
         assert!(!case["parent_ac"]
@@ -346,6 +352,41 @@ fn parent_freeze_reconciles_every_child_case_and_parser_cell_without_reclassific
             adapter_counts.get(fixture).copied().unwrap_or(0),
             recorded_counts[fixture].as_u64().unwrap() as usize,
             "{fixture}: enumerated adapter cells"
+        );
+    }
+
+    // The declared case adapter list is the inventory of that fixture's adapter
+    // cells. Any extra or renamed adapter either way is drift and fails here
+    // before it can become claimed evidence.
+    let mut cell_adapters = BTreeMap::<String, BTreeSet<String>>::new();
+    for cell in adapter_cells {
+        let fixture = cell["fixture"].as_str().expect("adapter fixture");
+        let adapter = cell["adapter"].as_str().expect("adapter name");
+        assert!(
+            cell_adapters
+                .entry(fixture.to_string())
+                .or_default()
+                .insert(adapter.to_string()),
+            "{fixture}: duplicate adapter cell adapter {adapter}"
+        );
+    }
+    for case in cases {
+        let fixture = case["id"].as_str().expect("fixture id");
+        assert_eq!(
+            case["adapters"]
+                .as_array()
+                .expect("adapters")
+                .iter()
+                .map(|adapter| adapter.as_str().expect("adapter name"))
+                .collect::<BTreeSet<_>>()
+                .len(),
+            recorded_counts[fixture].as_u64().unwrap() as usize,
+            "{fixture}: declared adapter list length"
+        );
+        assert_eq!(
+            cell_adapters.get(fixture).cloned().unwrap_or_default(),
+            string_set(case, "adapters"),
+            "{fixture}: case adapters must match its adapter cells"
         );
     }
 

@@ -801,7 +801,6 @@
       "adapters": [
         "direct_sql",
         "dbt_manifest",
-        "dbt_catalog",
         "odcs"
       ],
       "classification": "Exact",
@@ -850,7 +849,6 @@
       "adapters": [
         "direct_sql",
         "dbt_manifest",
-        "dbt_catalog",
         "odcs"
       ],
       "bags": {
@@ -927,11 +925,11 @@
     },
     {
       "adapters": [
-        "dbt_manifest",
-        "dbt_catalog",
-        "dbt_relationship",
-        "odcs",
-        "odcs_conflict"
+        "dbt_manifest_missing_types",
+        "dbt_catalog_missing_constraint_schema",
+        "dbt_relationship_unresolved_target",
+        "odcs_unresolved_data_type",
+        "odcs_datatype_conflict"
       ],
       "classification": "Diagnostic",
       "diagnostics": [
@@ -990,8 +988,8 @@
     },
     {
       "adapters": [
-        "dbt_manifest",
-        "dbt_physical"
+        "dbt_manifest_unique_test",
+        "dbt_physical_residual"
       ],
       "bags": {
         "false_source_ordinals": [

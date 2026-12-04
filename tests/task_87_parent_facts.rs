@@ -2,7 +2,7 @@
 //! compiled SQL/dependencies/catalog/constraints and ODCS, with explicit
 //! fail-closed diagnostics and a recorded quoted-identity adapter boundary.
 
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::BTreeSet;
 
 use serde_json::{json, Value};
 use sql_semantic_protocol::{
@@ -11,60 +11,22 @@ use sql_semantic_protocol::{
     parse_dbt_manifest, physical_ordered_lifecycle_plan, to_bundle_json, AnalysisBundle,
     ComposedSemantics, ConfiguredSqlInput, ConstraintEnforcement, ConstraintSourceKind, DataType,
     DbtArtifactsError, LiteralValue, PhysicalOrderedLifecycleProof, PhysicalWriteRow,
-    PhysicalWriteState, RelationCatalog, RelationConstraint, RelationConstraintSet, RelationSchema,
-    SchemaColumn, SchemaSourceKind, SqlInput, ValueDomain,
+    RelationCatalog, RelationConstraint, RelationConstraintSet, RelationSchema, SchemaColumn,
+    SchemaSourceKind, SqlInput, ValueDomain,
 };
 
 const FILTER: &str = "SELECT k FROM raw.orders WHERE k >= 1";
 const QUOTED_FILTER: &str = "SELECT k FROM \"Analytics\".\"Orders\" WHERE k >= 1";
 const QUOTED_RELATION: &str = "\"Analytics\".\"Orders\"";
 
-fn parent_freeze() -> Value {
-    serde_json::from_str(include_str!("../docs/task-87-acceptance-freeze.json"))
-        .expect("frozen parent inventory")
-}
+#[path = "common/task_87_freeze.rs"]
+mod task_87_freeze;
 
-fn parent_case(id: &str) -> Value {
-    parent_freeze()["cases"]
-        .as_array()
-        .expect("parent cases")
-        .iter()
-        .find(|case| case["id"] == id)
-        .unwrap_or_else(|| panic!("missing parent fixture {id}"))
-        .clone()
-}
+#[path = "common/task_87_output.rs"]
+mod task_87_output;
 
-fn row(k: Option<i64>) -> PhysicalWriteRow {
-    PhysicalWriteRow::new(BTreeMap::from([(
-        "k".to_string(),
-        k.map_or(LiteralValue::Null, |value| {
-            LiteralValue::Number(value.to_string())
-        }),
-    )]))
-    .expect("one typed row")
-}
-
-fn source_state(relation: &str) -> PhysicalWriteState {
-    PhysicalWriteState::new(
-        relation,
-        vec![row(Some(1)), row(Some(1)), row(None), row(Some(0))],
-    )
-    .expect("complete four-row source")
-}
-
-fn assert_inclusive_lower_one(domain: &ValueDomain) {
-    let ValueDomain::Ranges(ranges) = domain else {
-        panic!("expected a provable range, got {domain:?}");
-    };
-    let [range] = ranges.ranges() else {
-        panic!("expected one range, got {domain:?}");
-    };
-    let lower = range.lower().expect(">= 1 retains a lower bound");
-    assert!(lower.inclusive());
-    assert_eq!(lower.value().value(), &LiteralValue::Number("1".into()));
-    assert!(range.upper().is_none(), "no upper bound is justified");
-    assert_eq!(domain.admits_null(), Some(false));
-}
+use task_87_freeze::{case as parent_case, freeze as parent_freeze};
+use task_87_output::{assert_inclusive_lower_one, duckdb_values, row, source_state};
 
 fn filter_domain(catalog: &RelationCatalog, dialect_name: &str, sql: &str) -> ValueDomain {
     let dialect = dialect_from_name(dialect_name).expect("public dialect");
@@ -454,14 +416,7 @@ fn direct_dbt_and_odcs_emit_one_canonical_read_fact_contract() {
              INSERT INTO raw.orders VALUES (1),(1),(NULL),(0);",
         )
         .expect("seed");
-    let values = |sql: &str| {
-        let mut statement = connection.prepare(sql).expect("prepare");
-        statement
-            .query_map([], |row| row.get::<_, Option<i32>>(0))
-            .expect("query")
-            .collect::<Result<Vec<_>, _>>()
-            .expect("rows")
-    };
+    let values = |sql: &str| duckdb_values(&connection, sql);
     assert_eq!(
         values("SELECT k FROM raw.orders ORDER BY k NULLS LAST"),
         vec![Some(0), Some(1), Some(1), None]

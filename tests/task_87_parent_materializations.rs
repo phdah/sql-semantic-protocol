@@ -2,67 +2,27 @@
 //! evidence keeps the same read facts while execution stays unattested; a
 //! duplicate under an unknown-enforcement unique test stays Residual.
 
-use std::collections::BTreeMap;
-
 use serde_json::{json, Value};
 use sql_semantic_protocol::{
     analyze_configured_inputs_with_catalog, analyze_dbt_manifest_with_schemas, analyze_inputs,
     dialect_from_name, parse_dbt_manifest, physical_closed_world_schema_plan,
     physical_ordered_lifecycle_plan, to_bundle_json, AnalysisBundle, ComposedSemantics,
-    ConfiguredSqlInput, ConstraintEnforcement, ConstraintSourceKind, LiteralValue,
-    PhysicalOrderedLifecycleProof, PhysicalWriteRow, PhysicalWriteState, PhysicalWriteStateGap,
-    PhysicalWriteStatePlan, ProducerExecution, ProducerMaterialization, RelationCatalog,
-    RelationConstraint, SqlInput, ValueDomain,
+    ConfiguredSqlInput, ConstraintEnforcement, ConstraintSourceKind, PhysicalOrderedLifecycleProof,
+    PhysicalWriteRow, PhysicalWriteState, PhysicalWriteStateGap, PhysicalWriteStatePlan,
+    ProducerExecution, ProducerMaterialization, RelationCatalog, RelationConstraint, SqlInput,
+    ValueDomain,
 };
 
 const FILTER: &str = "SELECT k FROM raw.orders WHERE k >= 1";
 
-fn parent_freeze() -> Value {
-    serde_json::from_str(include_str!("../docs/task-87-acceptance-freeze.json"))
-        .expect("frozen parent inventory")
-}
+#[path = "common/task_87_freeze.rs"]
+mod task_87_freeze;
 
-fn parent_case(id: &str) -> Value {
-    parent_freeze()["cases"]
-        .as_array()
-        .expect("parent cases")
-        .iter()
-        .find(|case| case["id"] == id)
-        .unwrap_or_else(|| panic!("missing parent fixture {id}"))
-        .clone()
-}
+#[path = "common/task_87_output.rs"]
+mod task_87_output;
 
-fn row(k: Option<i64>) -> PhysicalWriteRow {
-    PhysicalWriteRow::new(BTreeMap::from([(
-        "k".to_string(),
-        k.map_or(LiteralValue::Null, |value| {
-            LiteralValue::Number(value.to_string())
-        }),
-    )]))
-    .expect("one typed row")
-}
-
-fn source_state() -> PhysicalWriteState {
-    PhysicalWriteState::new(
-        "raw.orders",
-        vec![row(Some(1)), row(Some(1)), row(None), row(Some(0))],
-    )
-    .expect("complete four-row source")
-}
-
-fn assert_lower_bound(domain: &ValueDomain) {
-    let ValueDomain::Ranges(ranges) = domain else {
-        panic!("expected a typed range, got {domain:?}");
-    };
-    let [range] = ranges.ranges() else {
-        panic!("expected one range, got {domain:?}");
-    };
-    let lower = range.lower().expect("inclusive lower bound");
-    assert!(lower.inclusive());
-    assert_eq!(lower.value().value(), &LiteralValue::Number("1".into()));
-    assert!(range.upper().is_none());
-    assert_eq!(domain.admits_null(), Some(false));
-}
+use task_87_freeze::case as parent_case;
+use task_87_output::{assert_inclusive_lower_one, duckdb_values, row, source_state};
 
 fn domain(bundle: &AnalysisBundle) -> ValueDomain {
     let layer = bundle.layers().last().expect("one produced SELECT");
@@ -86,8 +46,8 @@ fn read_proof(
     let bundle = analyze_configured_inputs_with_catalog(&configured, catalog)
         .expect("typed filter must analyze");
     let bounded = domain(&bundle);
-    assert_lower_bound(&bounded);
-    let source = source_state();
+    assert_inclusive_lower_one(&bounded);
+    let source = source_state("raw.orders");
     let PhysicalOrderedLifecycleProof::Exact(exact) =
         physical_ordered_lifecycle_plan(&bundle, std::slice::from_ref(&source))
     else {
@@ -154,15 +114,6 @@ fn analyze(value: &Value) -> AnalysisBundle {
     let dialect = dialect_from_name("duckdb").expect("duckdb dialect");
     analyze_dbt_manifest_with_schemas(&manifest, "duckdb", dialect.as_ref())
         .expect("dbt materialization must analyze")
-}
-
-fn duckdb_values(connection: &duckdb::Connection, sql: &str) -> Vec<Option<i32>> {
-    let mut statement = connection.prepare(sql).expect("prepare");
-    statement
-        .query_map([], |row| row.get::<_, Option<i32>>(0))
-        .expect("query")
-        .collect::<Result<Vec<_>, _>>()
-        .expect("rows")
 }
 
 #[test]
