@@ -160,15 +160,13 @@ fn dbt_table_view_ephemeral_and_incremental_preserve_read_facts_and_unattested_e
     }
 
     let connection = duckdb::Connection::open_in_memory().expect("duckdb");
+    seed_orders(&connection);
     connection
         .execute_batch(
-            "CREATE SCHEMA raw;
-             CREATE TABLE raw.orders(k INTEGER);
-             INSERT INTO raw.orders VALUES (1),(1),(NULL),(0);
-             CREATE TABLE task87_table AS SELECT k FROM raw.orders WHERE k >= 1;
+            "CREATE TABLE task87_table AS SELECT k FROM raw.orders WHERE k >= 1;
              CREATE VIEW task87_view AS SELECT k FROM raw.orders WHERE k >= 1;",
         )
-        .expect("seed");
+        .expect("seed materializations");
     assert_eq!(
         duckdb_values(
             &connection,

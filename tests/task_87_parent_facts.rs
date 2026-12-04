@@ -6,12 +6,11 @@ use std::collections::BTreeSet;
 
 use serde_json::{json, Value};
 use sql_semantic_protocol::{
-    analyze_configured_inputs_with_catalog, analyze_dbt_artifacts,
-    analyze_dbt_manifest_with_schemas, analyze_inputs, dialect_from_name, parse_dbt_catalog,
-    parse_dbt_manifest, to_bundle_json, AnalysisBundle, ComposedSemantics, ConfiguredSqlInput,
+    analyze_dbt_artifacts, analyze_dbt_manifest_with_schemas, analyze_inputs, dialect_from_name,
+    parse_dbt_catalog, parse_dbt_manifest, to_bundle_json, AnalysisBundle, ComposedSemantics,
     ConstraintEnforcement, ConstraintSourceKind, DataType, DbtArtifactsError, LiteralValue,
     PhysicalWriteRow, RelationCatalog, RelationConstraint, RelationConstraintSet, RelationSchema,
-    SchemaColumn, SchemaSourceKind, SqlInput, ValueDomain,
+    SchemaColumn, SchemaSourceKind, SqlInput,
 };
 
 const QUOTED_FILTER: &str = "SELECT k FROM \"Analytics\".\"Orders\" WHERE k >= 1";
@@ -26,25 +25,8 @@ mod task_87_output;
 use task_87_freeze::{case as parent_case, freeze as parent_freeze};
 use task_87_output::{
     assert_inclusive_lower_one, direct_read_bundle, direct_read_catalog, duckdb_values,
-    exact_read_proof, row, seed_orders, FILTER,
+    exact_read_proof, filter_domain, row, seed_orders, FILTER,
 };
-
-fn filter_domain(catalog: &RelationCatalog, dialect_name: &str, sql: &str) -> ValueDomain {
-    let dialect = dialect_from_name(dialect_name).expect("public dialect");
-    let input = SqlInput::inline(sql);
-    let configured = [ConfiguredSqlInput::new(
-        "task87-filter",
-        &input,
-        dialect_name,
-        dialect.as_ref(),
-    )];
-    let bundle = analyze_configured_inputs_with_catalog(&configured, catalog)
-        .expect("typed filter must analyze");
-    let ComposedSemantics::Resolved(semantics) = bundle.layers()[0].composed_semantics() else {
-        panic!("typed filter must resolve for {dialect_name}");
-    };
-    semantics.output().columns()[0].domain().clone()
-}
 
 fn exact_read(
     catalog: &RelationCatalog,
