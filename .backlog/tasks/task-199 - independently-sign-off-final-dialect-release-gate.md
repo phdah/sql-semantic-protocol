@@ -5,8 +5,7 @@ status: To Do
 assignee: []
 created_date: '2026-12-03'
 updated_date: '2026-12-04'
-labels:
-  - blocked
+labels: []
 milestone: m-3
 dependencies:
   - TASK-215

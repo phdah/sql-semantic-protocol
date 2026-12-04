@@ -306,3 +306,48 @@ Default five-role vocabulary, applied as Backlog.md task labels. See
 
 Single-context: root `GLOSSARY.md`, `docs/adr/`, and existing `.backlog/decisions/`. See
 `docs/agents/domain.md`.
+
+<!-- ralph:start -->
+## Ralph
+
+This repository is driven by a Ralph loop. Host-side agents run
+`ralph agent-instructions` before setup or a loop job and read the guide it
+names. `ralph init` sets up the repository and host, and `ralph doctor` is the
+read-only diagnostic.
+
+The `ralph` binary is installed on the host only and is not available inside a
+lane sandbox. Sandbox lane agents never run `ralph`; they follow the kit
+`AGENTS.md` lane-safety rules, and this file's project rules win for code style,
+commands and domain rules.
+<!-- ralph:end -->
+
+<!-- ralph-project:start -->
+## Project
+
+Project name: sql-semantic-protocol
+Primary language: Rust (`rust`)
+
+This file is the target repository's project `AGENTS.md`. The project rules here win for code style, commands and domain rules. Inside a Ralph lane sandbox, the kit `AGENTS.md` lane-safety rules still apply.
+
+### Rust conventions and checks
+
+Use `cargo fmt` for formatting and `cargo clippy` for lints, and keep tests beside the module or under `tests/`.
+
+Run the repository's checks before opening a pull request:
+
+```text
+cargo fmt --check
+cargo clippy -- -D warnings
+cargo test
+```
+
+### Project skills
+
+Project-local OpenCode skills live under `.opencode/skills/`: `backlog`, `tdd`, `code-review`, `commit`, `pr`.
+<!-- ralph-project:end -->
+
+<!-- groma:start -->
+## Groma
+
+This project uses Groma. Before you scan, inspect, or curate architecture, or change files for a Backlog task, run `groma agent-instructions` and read the guide it names for that job. When it reports a first scan, ask the user whether they want you to curate the architecture. Do not edit Groma-owned architecture files directly.
+<!-- groma:end -->

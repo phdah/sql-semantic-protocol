@@ -1,0 +1,65 @@
+# Ralph loop config for this repository. Data only: no secrets, no host commands.
+name: sql-semantic-protocol
+base_branch: main
+branch_prefix: ralph
+
+# Autonomous by default. Set true to restore the human-gated stop rules.
+human_in_the_loop: false
+
+# models:          # optional; else RALPH_MODEL_LARGE / RALPH_MODEL_SMALL from the Ralph env file
+#   large: provider/model
+#   small: provider/model
+
+# Per-repository credentials. Select an env file (absolute or ~/$HOME/...) or a
+# named profile under $XDG_CONFIG_HOME/ralph/profiles/<name>.env. Never put a
+# token in this file: the token stays in a 0600 env file.
+# credentials:
+#   builder:
+#     profile: builder
+#   reviewer:
+#     token_file: ~/.config/ralph/reviewer-repo.env
+
+# Machine-specific model, tool and credential overrides live in
+# .ralph/loop.local.yaml, which is gitignored and never committed.
+
+# Development toolchains provisioned into each lane before it starts. Data only:
+# provider name to a pinned X.Y.Z version. Providers: rust, go, python (uv).
+# tools:
+#   rust: "1.100.1"
+#   go: "1.24.5"
+#   python: "3.12.8"
+# For a version the embedded catalog does not ship, run
+# `ralph tools pin <provider> <version>` to write .ralph/toolchains/.
+tools:
+  rust: "1.95.0"
+
+# Commands that must pass before a PR is published. Empty means the agent
+# discovers the repo's own lint, typecheck and test commands.
+checks:
+  - make check
+  - cargo clippy --all-targets --no-default-features -- -D warnings
+  - cargo test --no-default-features
+  - cargo doc --no-deps --no-default-features
+
+# Populate exactly one selector. Empty means every To Do ticket.
+selector:
+  milestone: m-3
+  labels: []
+  ids: []
+
+max_in_flight_prs: 1
+
+# Guardrails: stop after this many iterations and after this many consecutive
+# failed iterations. The same failure twice always stops the loop.
+max_iterations: 5
+max_consecutive_failures: 2
+
+# A ticket that stops (blocked or needs-human) this many times is skipped by
+# later builder runs, until its file in <state>/guard/stops is deleted.
+max_ticket_stops: 2
+
+pr_labels:
+  - ralph
+
+# Optional absolute path to an sbx kit. Defaults to the kit embedded in the ralph binary.
+# kit: /absolute/path/to/kit

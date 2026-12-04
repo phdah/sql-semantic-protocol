@@ -2,3 +2,5 @@ target/
 opencode.json
 /.agents/
 /skills-lock.json
+.ralph/loop.local.yaml
+.ralph/*.env

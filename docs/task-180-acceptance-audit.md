@@ -1,6 +1,6 @@
 # TASK-180: independent dialect gate acceptance audit
 
-Status: **In Progress, release blocked**. This is a bounded implementation PR, not TASK-88 or protocol 3.0.0 signoff.
+Status: **Bounded TASK-180 Done; global TASK-199 release gate open.** This is a bounded implementation PR, not TASK-88 or protocol 3.0.0 signoff.
 
 ## Frozen task-owned scope
 
@@ -25,7 +25,7 @@ Status: **In Progress, release blocked**. This is a bounded implementation PR, n
 - TASK-191 explicitly retains 116 original unsupported analyzer cells and 23 original native outcomes requiring complete classification/resolution. Review dispositions are **not** an implementation or native vendor attestation.
 - The original TASK-178 subset has 55 observed Unsupported, 27 parser rejections and 23 historical canonical drift cells. Twenty-two drift cells have a reviewed normalization overlay; one MSSQL LATERAL drift remains. See `docs/task-180-exception-and-gap-ledger.json` for the exact 13 affected SQL variants and their 105 exception cells. These must remain explicit until independently adjudicated, never converted into blanket Exact claims. The 55 original Unsupported cells are five write/DDL shapes (REPLACE INTO, INSERT OVERWRITE, IN-subquery UPDATE, IN-subquery DELETE and ALTER SET DEFAULT). Source-typed evidence can be stronger than raw SQL observations; do not infer permanent unimplemented status from a historical raw-SQL class alone.
 - All external native vendor execution claims remain unattested. Native DuckDB controls cannot substitute for BigQuery, Snowflake, MSSQL, etc.
-- No parent TASK-88 signoff, TASK-91 release approval, or task TASK-180 Done status is claimed.
+- No parent TASK-88 signoff, TASK-91 release approval, or global dialect-matrix certification is claimed.
 
 Independent Matt skill two-axis review, exact-head CI and consumer evidence are still required before changing the checklist or release flags.
 
@@ -65,7 +65,7 @@ TASK-180's original SQL suite now covers all **163** source variants with either
 
 Executable files: `tests/task_180_independent_dialect_gate.rs`, `tests/task_180_scalar_native.rs`, `tests/task_180_original_write_states.rs`, and `tests/task_180_live_canonical.rs`.
 
-`docs/task-180-final-signoff-evidence.json` must contain an independently reviewed record for every one of the 2,119 cells, all 481 vendor/session dispositions, final-head source and pinned-consumer CI and schema/golden checks before TASK-180 may become Done. The test gate rejects a state transition lacking that evidence. Native fixture reproducibility alone is not task-wide semantic approval.
+`docs/task-180-final-signoff-evidence.json` must contain an independently reviewed record for every one of the 2,119 cells, all 481 vendor/session dispositions, final-head source and pinned-consumer CI and schema/golden checks before TASK-199 may become Done. The test gate rejects a state transition lacking that evidence. Native fixture reproducibility alone is not task-wide semantic approval.
 
 ## Vendor/session live classification and acceptance safety
 
@@ -97,7 +97,7 @@ The independent completion gate now requires **2,119 distinct original cell appr
 
 A proposed `approved_cells[]` entry must now match the immutable task-owned freeze on original SQL, original case ID, dialect, semantic owner, feature, original canonical class, owner-reviewed oracle and adapter-review reference. The gate rejects cross-case substitutions even when every free-text evidence field is present. A historical parser rejection cannot be promoted directly to physical `Exact`; historical Unsupported/drift cells require a named independently reviewed exception resolution to advance beyond explicit `reviewed_conditional_residual`. The targeted negative test is `tests/task_180_independent_dialect_gate.rs::independently_reviewed_cell_provenance_cannot_be_substituted_or_upgraded`.
 
-This strengthens the gate but does **not** generate or approve the 2,119 independent semantic-cell reviews. AC #2/#5, unexecuted native-vendor conditions, independent strongest-sound proofs, final-head verification and pinned downstream consumer evidence continue to block TASK-180 Done.
+This strengthens the gate but does **not** generate or approve the 2,119 independent semantic-cell reviews. AC #2/#5, unexecuted native-vendor conditions, independent strongest-sound proofs, final-head verification and pinned downstream consumer evidence continue to block TASK-199 Done.
 
 
 ## Follow-up independent source-cell review and MSSQL semantic adjudication
@@ -153,3 +153,7 @@ inside that commit cannot attest it.
 PR #206 lands bounded preparation as TASK-180. [Exact scope split](task-180-scope-split.json) allocates 1,781 outstanding cells to TASK-200..212 and revalidation of 481 vendor dispositions to TASK-213..215. TASK-199 inherits unchanged AC #2/#5, all original release gates and exact-head consumer verification. No approval is added or weakened. The historical all-in-one audit remains evidence, not current PR scope.
 
 The historical TASK-180 evidence identifiers and global gate flag are retained; only the final backlog owner is transferred to TASK-199.
+
+## Current active schema reconciliation
+
+Main advanced while PR #206 was open. TASK-84 and TASK-85 now check the active schema digest. FNV-1a64 was independently recomputed on the merged schema: `bf72ccc77023590e` (main) becomes `c8e2cec50ba37cea` (PR #206). The only structural differences are adding the `set_default` enum value, literal `value` property, and corresponding required column/value conditional. The two active golden references are updated, preserving the prior digest; no other parent acceptance or release flag changes.

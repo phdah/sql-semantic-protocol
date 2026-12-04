@@ -1,0 +1,1852 @@
+{
+  "version": 1,
+  "owner": "TASK-84",
+  "kind": "parent-independent-closure-verification",
+  "scope": "Independently attest ordered DDL/DML/MERGE/read scripts, CREATE OR REPLACE overwrite, bounded MERGE and DELETE idempotence, DuckDB BEGIN/COMMIT/ROLLBACK with transactional DDL rollback, a post-commit read contradiction, the pinned savepoint boundary and unproved vendor/session laws. Child freezes remain authoritative for the 33 child cases, 13-dialect parser matrices and adapter parity.",
+  "fixture_ids": [
+    "84-PARENT-MIXED-P",
+    "84-PARENT-REPLACE-P",
+    "84-PARENT-IDEMPOTENT-P",
+    "84-PARENT-ROLLBACK-P",
+    "84-PARENT-FAILING-N",
+    "84-PARENT-SAVEPOINT-N",
+    "84-PARENT-SESSION-LAW-N"
+  ],
+  "protocol_shape": "unchanged_active_root_and_schema",
+  "emitted_protocol_shape_unchanged": true,
+  "protocol_schema_golden": {
+    "path": "schema/protocol.schema.json",
+    "fnv1a64": "c8e2cec50ba37cea",
+    "previous_fnv1a64": "bf72ccc77023590e",
+    "active_schema_update": "TASK-180 / PR #206: source-typed ALTER COLUMN SET DEFAULT; historical parent evidence and signoff unchanged",
+    "protocol_version": "2.0.3"
+  },
+  "child_inventory": {
+    "TASK-161": {
+      "freeze": "docs/task-161-acceptance-freeze.json",
+      "version": 2,
+      "fixture_ids": [
+        "84-C161-P",
+        "84-C161-N"
+      ],
+      "dialects": [
+        "generic",
+        "mysql",
+        "postgresql",
+        "hive",
+        "sqlite",
+        "snowflake",
+        "redshift",
+        "mssql",
+        "clickhouse",
+        "bigquery",
+        "ansi",
+        "duckdb",
+        "databricks"
+      ],
+      "parser_statement_cells": 351,
+      "parser_dialect_cells": 91,
+      "adapter_cells": 21,
+      "case_strengths": {
+        "Exact": 3,
+        "Impossible": 2,
+        "Residual": 2
+      },
+      "cases": [
+        {
+          "id": "84-C161-P-dml",
+          "classification": "Exact"
+        },
+        {
+          "id": "84-C161-P-merge",
+          "classification": "Exact"
+        },
+        {
+          "id": "84-C161-P-ddl",
+          "classification": "Exact"
+        },
+        {
+          "id": "84-C161-N-duplicate-column",
+          "classification": "Impossible"
+        },
+        {
+          "id": "84-C161-N-dropped-read",
+          "classification": "Impossible"
+        },
+        {
+          "id": "84-C161-N-unknown-producer",
+          "classification": "Residual"
+        },
+        {
+          "id": "84-C161-C-transaction",
+          "classification": "Residual"
+        }
+      ]
+    },
+    "TASK-162": {
+      "freeze": "docs/task-162-acceptance-freeze.json",
+      "version": 3,
+      "fixture_ids": [
+        "84-C162-P",
+        "84-C162-N"
+      ],
+      "dialects": [
+        "generic",
+        "mysql",
+        "postgresql",
+        "hive",
+        "sqlite",
+        "snowflake",
+        "redshift",
+        "mssql",
+        "clickhouse",
+        "bigquery",
+        "ansi",
+        "duckdb",
+        "databricks"
+      ],
+      "dialect_parser_cells": 91,
+      "case_strengths": {
+        "exact_required": 8,
+        "conditional": 2
+      },
+      "cases": [
+        {
+          "id": "84-C162-P-rollback",
+          "classification": "exact_required"
+        },
+        {
+          "id": "84-C162-P-commit",
+          "classification": "exact_required"
+        },
+        {
+          "id": "84-C162-N-commit-without-begin",
+          "classification": "exact_required"
+        },
+        {
+          "id": "84-C162-N-rollback-without-begin",
+          "classification": "exact_required"
+        },
+        {
+          "id": "84-C162-N-nested-begin",
+          "classification": "exact_required"
+        },
+        {
+          "id": "84-C162-N-savepoint",
+          "classification": "conditional"
+        },
+        {
+          "id": "84-C162-N-unproved-sql",
+          "classification": "exact_required"
+        },
+        {
+          "id": "84-C162-P-enforced-key",
+          "classification": "exact_required"
+        },
+        {
+          "id": "84-C162-N-unattested-key",
+          "classification": "exact_required"
+        },
+        {
+          "id": "84-C162-N-alter-default",
+          "classification": "conditional"
+        }
+      ]
+    },
+    "TASK-163": {
+      "freeze": "docs/task-163-acceptance-freeze.json",
+      "version": 3,
+      "fixture_ids": [
+        "84-C163-P",
+        "84-C163-N"
+      ],
+      "dialects": [
+        "generic",
+        "mysql",
+        "postgresql",
+        "hive",
+        "sqlite",
+        "snowflake",
+        "redshift",
+        "mssql",
+        "clickhouse",
+        "bigquery",
+        "ansi",
+        "duckdb",
+        "databricks"
+      ],
+      "dialect_parser_cells": 104,
+      "case_strengths": {
+        "mandatory": 3,
+        "conditional": 5
+      },
+      "cases": [
+        {
+          "id": "84-C163-P-transactional-ddl-rollback",
+          "mandatory": true,
+          "expected_proof": "Exact"
+        },
+        {
+          "id": "84-C163-P-drop-rollback",
+          "mandatory": true,
+          "expected_proof": "Exact"
+        },
+        {
+          "id": "84-C163-P-ddl-outside-transaction",
+          "mandatory": true,
+          "expected_proof": "Exact"
+        },
+        {
+          "id": "84-C163-N-temp-table-lifetime",
+          "mandatory": false,
+          "expected_proof": "Residual"
+        },
+        {
+          "id": "84-C163-N-deferred-fk",
+          "mandatory": false,
+          "expected_proof": "Residual"
+        },
+        {
+          "id": "84-C163-N-concurrent-isolation",
+          "mandatory": false,
+          "expected_proof": "Residual"
+        },
+        {
+          "id": "84-C163-N-vendor-implicit-commit",
+          "mandatory": false,
+          "expected_proof": "Residual"
+        },
+        {
+          "id": "84-C163-N-vendor-transaction-option",
+          "mandatory": false,
+          "expected_proof": "Residual"
+        }
+      ]
+    },
+    "TASK-164": {
+      "freeze": "docs/task-164-acceptance-freeze.json",
+      "version": 6,
+      "fixture_ids": [
+        "84-C164-P",
+        "84-C164-N"
+      ],
+      "dialects": [
+        "generic",
+        "mysql",
+        "postgresql",
+        "hive",
+        "sqlite",
+        "snowflake",
+        "redshift",
+        "mssql",
+        "clickhouse",
+        "bigquery",
+        "ansi",
+        "duckdb",
+        "databricks"
+      ],
+      "dialect_parser_cells": 598,
+      "case_strengths": {
+        "Exact": 5,
+        "Impossible": 1,
+        "Residual": 2
+      },
+      "cases": [
+        {
+          "id": "84-C164-P-mixed",
+          "classification": "Exact"
+        },
+        {
+          "id": "84-C164-P-null-duplicates",
+          "classification": "Exact"
+        },
+        {
+          "id": "84-C164-P-rollback",
+          "classification": "Exact"
+        },
+        {
+          "id": "84-C164-P-idempotent-merge",
+          "classification": "Exact"
+        },
+        {
+          "id": "84-C164-N-invalid-lifecycle",
+          "classification": "Impossible"
+        },
+        {
+          "id": "84-C164-N-savepoint",
+          "classification": "Residual"
+        },
+        {
+          "id": "84-C164-N-vendor-session",
+          "classification": "Residual"
+        },
+        {
+          "id": "84-C164-P-alter-default",
+          "classification": "Exact"
+        }
+      ]
+    }
+  },
+  "parent_ac_mapping": {
+    "1": [
+      "TASK-161",
+      "TASK-163",
+      "TASK-164"
+    ],
+    "2": [
+      "TASK-162",
+      "TASK-163",
+      "TASK-164"
+    ],
+    "3": [
+      "TASK-161",
+      "TASK-162",
+      "TASK-163",
+      "TASK-164"
+    ],
+    "4": [
+      "TASK-161",
+      "TASK-162",
+      "TASK-164"
+    ],
+    "5": [
+      "TASK-161",
+      "TASK-162",
+      "TASK-163",
+      "TASK-164"
+    ],
+    "6": [
+      "TASK-161",
+      "TASK-162",
+      "TASK-163",
+      "TASK-164"
+    ]
+  },
+  "cases": [
+    {
+      "id": "84-PARENT-MIXED-P",
+      "classification": "Exact",
+      "requirement": "mandatory",
+      "strategy": "physical_sequential_state_graph_plan",
+      "initial_catalog": [],
+      "program": [
+        "CREATE TABLE t (id INTEGER, v INTEGER)",
+        "CREATE TABLE s (id INTEGER, v INTEGER)",
+        "INSERT INTO t (id, v) VALUES (1, 10), (2, NULL), (2, NULL)",
+        "INSERT INTO s (id, v) VALUES (1, 30), (3, 50)",
+        "MERGE INTO t USING s ON t.id = s.id WHEN MATCHED THEN UPDATE SET v = s.v WHEN NOT MATCHED THEN INSERT (id, v) VALUES (s.id, s.v)",
+        "SELECT id, v FROM t WHERE v >= 20",
+        "UPDATE t SET v = 40 WHERE id = 2",
+        "DELETE FROM t WHERE v = 40",
+        "SELECT id, v FROM t",
+        "DROP TABLE s",
+        "SELECT id, v FROM t"
+      ],
+      "checkpoints": [
+        {
+          "t": []
+        },
+        {
+          "s": [],
+          "t": []
+        },
+        {
+          "s": [],
+          "t": [
+            {
+              "id": 1,
+              "v": 10
+            },
+            {
+              "id": 2,
+              "v": null
+            },
+            {
+              "id": 2,
+              "v": null
+            }
+          ]
+        },
+        {
+          "s": [
+            {
+              "id": 1,
+              "v": 30
+            },
+            {
+              "id": 3,
+              "v": 50
+            }
+          ],
+          "t": [
+            {
+              "id": 1,
+              "v": 10
+            },
+            {
+              "id": 2,
+              "v": null
+            },
+            {
+              "id": 2,
+              "v": null
+            }
+          ]
+        },
+        {
+          "s": [
+            {
+              "id": 1,
+              "v": 30
+            },
+            {
+              "id": 3,
+              "v": 50
+            }
+          ],
+          "t": [
+            {
+              "id": 1,
+              "v": 30
+            },
+            {
+              "id": 2,
+              "v": null
+            },
+            {
+              "id": 2,
+              "v": null
+            },
+            {
+              "id": 3,
+              "v": 50
+            }
+          ]
+        },
+        {
+          "s": [
+            {
+              "id": 1,
+              "v": 30
+            },
+            {
+              "id": 3,
+              "v": 50
+            }
+          ],
+          "t": [
+            {
+              "id": 1,
+              "v": 30
+            },
+            {
+              "id": 2,
+              "v": null
+            },
+            {
+              "id": 2,
+              "v": null
+            },
+            {
+              "id": 3,
+              "v": 50
+            }
+          ]
+        },
+        {
+          "s": [
+            {
+              "id": 1,
+              "v": 30
+            },
+            {
+              "id": 3,
+              "v": 50
+            }
+          ],
+          "t": [
+            {
+              "id": 1,
+              "v": 30
+            },
+            {
+              "id": 2,
+              "v": 40
+            },
+            {
+              "id": 2,
+              "v": 40
+            },
+            {
+              "id": 3,
+              "v": 50
+            }
+          ]
+        },
+        {
+          "s": [
+            {
+              "id": 1,
+              "v": 30
+            },
+            {
+              "id": 3,
+              "v": 50
+            }
+          ],
+          "t": [
+            {
+              "id": 1,
+              "v": 30
+            },
+            {
+              "id": 3,
+              "v": 50
+            }
+          ]
+        },
+        {
+          "s": [
+            {
+              "id": 1,
+              "v": 30
+            },
+            {
+              "id": 3,
+              "v": 50
+            }
+          ],
+          "t": [
+            {
+              "id": 1,
+              "v": 30
+            },
+            {
+              "id": 3,
+              "v": 50
+            }
+          ]
+        },
+        {
+          "t": [
+            {
+              "id": 1,
+              "v": 30
+            },
+            {
+              "id": 3,
+              "v": 50
+            }
+          ]
+        },
+        {
+          "t": [
+            {
+              "id": 1,
+              "v": 30
+            },
+            {
+              "id": 3,
+              "v": 50
+            }
+          ]
+        }
+      ],
+      "write_effects": [
+        {
+          "step": 0,
+          "inserted": 0,
+          "updated": 0,
+          "deleted": 0
+        },
+        {
+          "step": 1,
+          "inserted": 0,
+          "updated": 0,
+          "deleted": 0
+        },
+        {
+          "step": 2,
+          "inserted": 3,
+          "updated": 0,
+          "deleted": 0
+        },
+        {
+          "step": 3,
+          "inserted": 2,
+          "updated": 0,
+          "deleted": 0
+        },
+        {
+          "step": 4,
+          "inserted": 1,
+          "updated": 1,
+          "deleted": 0
+        },
+        {
+          "step": 6,
+          "inserted": 0,
+          "updated": 2,
+          "deleted": 0
+        },
+        {
+          "step": 7,
+          "inserted": 0,
+          "updated": 0,
+          "deleted": 2
+        },
+        {
+          "step": 9,
+          "inserted": 0,
+          "updated": 0,
+          "deleted": 2
+        }
+      ],
+      "reads": [
+        {
+          "step": 5,
+          "source_count": 4,
+          "rows": [
+            {
+              "id": 1,
+              "v": 30
+            },
+            {
+              "id": 3,
+              "v": 50
+            }
+          ],
+          "true_ordinals": [
+            0,
+            3
+          ],
+          "not_true_ordinals": [
+            1,
+            2
+          ],
+          "typed_domains": {
+            "id": {
+              "type": "INTEGER",
+              "frequencies": {
+                "1": 1,
+                "3": 1
+              },
+              "lower": 1,
+              "upper": 3,
+              "nullable": false,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            "v": {
+              "type": "INTEGER",
+              "frequencies": {
+                "30": 1,
+                "50": 1
+              },
+              "lower": 30,
+              "upper": 50,
+              "nullable": false,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            }
+          }
+        },
+        {
+          "step": 8,
+          "source_count": 2,
+          "rows": [
+            {
+              "id": 1,
+              "v": 30
+            },
+            {
+              "id": 3,
+              "v": 50
+            }
+          ],
+          "true_ordinals": [
+            0,
+            1
+          ],
+          "not_true_ordinals": [],
+          "typed_domains": {
+            "id": {
+              "type": "INTEGER",
+              "frequencies": {
+                "1": 1,
+                "3": 1
+              },
+              "lower": 1,
+              "upper": 3,
+              "nullable": false,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            "v": {
+              "type": "INTEGER",
+              "frequencies": {
+                "30": 1,
+                "50": 1
+              },
+              "lower": 30,
+              "upper": 50,
+              "nullable": false,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            }
+          }
+        },
+        {
+          "step": 10,
+          "source_count": 2,
+          "rows": [
+            {
+              "id": 1,
+              "v": 30
+            },
+            {
+              "id": 3,
+              "v": 50
+            }
+          ],
+          "true_ordinals": [
+            0,
+            1
+          ],
+          "not_true_ordinals": [],
+          "typed_domains": {
+            "id": {
+              "type": "INTEGER",
+              "frequencies": {
+                "1": 1,
+                "3": 1
+              },
+              "lower": 1,
+              "upper": 3,
+              "nullable": false,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            "v": {
+              "type": "INTEGER",
+              "frequencies": {
+                "30": 1,
+                "50": 1
+              },
+              "lower": 30,
+              "upper": 50,
+              "nullable": false,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            }
+          }
+        }
+      ],
+      "final_bags": {
+        "t": [
+          {
+            "id": 1,
+            "v": 30
+          },
+          {
+            "id": 3,
+            "v": 50
+          }
+        ]
+      },
+      "final_absent": [
+        "s"
+      ],
+      "final_typed_domains": {
+        "t": {
+          "id": {
+            "type": "INTEGER",
+            "frequencies": {
+              "1": 1,
+              "3": 1
+            },
+            "lower": 1,
+            "upper": 3,
+            "nullable": false,
+            "lower_inclusive": true,
+            "upper_inclusive": true
+          },
+          "v": {
+            "type": "INTEGER",
+            "frequencies": {
+              "30": 1,
+              "50": 1
+            },
+            "lower": 30,
+            "upper": 50,
+            "nullable": false,
+            "lower_inclusive": true,
+            "upper_inclusive": true
+          }
+        }
+      }
+    },
+    {
+      "id": "84-PARENT-REPLACE-P",
+      "classification": "Exact",
+      "requirement": "mandatory",
+      "strategy": "physical_sequential_state_graph_plan",
+      "initial_catalog": [],
+      "program": [
+        "CREATE TABLE t (id INTEGER, v INTEGER)",
+        "INSERT INTO t (id, v) VALUES (1, 10), (2, 20), (3, 30)",
+        "CREATE TABLE s (id INTEGER, v INTEGER)",
+        "INSERT INTO s (id, v) VALUES (7, 70), (8, NULL)",
+        "CREATE OR REPLACE TABLE t AS SELECT id, v FROM s",
+        "SELECT id, v FROM t WHERE v >= 70"
+      ],
+      "checkpoints": [
+        {
+          "t": []
+        },
+        {
+          "t": [
+            {
+              "id": 1,
+              "v": 10
+            },
+            {
+              "id": 2,
+              "v": 20
+            },
+            {
+              "id": 3,
+              "v": 30
+            }
+          ]
+        },
+        {
+          "s": [],
+          "t": [
+            {
+              "id": 1,
+              "v": 10
+            },
+            {
+              "id": 2,
+              "v": 20
+            },
+            {
+              "id": 3,
+              "v": 30
+            }
+          ]
+        },
+        {
+          "s": [
+            {
+              "id": 7,
+              "v": 70
+            },
+            {
+              "id": 8,
+              "v": null
+            }
+          ],
+          "t": [
+            {
+              "id": 1,
+              "v": 10
+            },
+            {
+              "id": 2,
+              "v": 20
+            },
+            {
+              "id": 3,
+              "v": 30
+            }
+          ]
+        },
+        {
+          "s": [
+            {
+              "id": 7,
+              "v": 70
+            },
+            {
+              "id": 8,
+              "v": null
+            }
+          ],
+          "t": [
+            {
+              "id": 7,
+              "v": 70
+            },
+            {
+              "id": 8,
+              "v": null
+            }
+          ]
+        },
+        {
+          "s": [
+            {
+              "id": 7,
+              "v": 70
+            },
+            {
+              "id": 8,
+              "v": null
+            }
+          ],
+          "t": [
+            {
+              "id": 7,
+              "v": 70
+            },
+            {
+              "id": 8,
+              "v": null
+            }
+          ]
+        }
+      ],
+      "write_effects": [
+        {
+          "step": 0,
+          "inserted": 0,
+          "updated": 0,
+          "deleted": 0
+        },
+        {
+          "step": 1,
+          "inserted": 3,
+          "updated": 0,
+          "deleted": 0
+        },
+        {
+          "step": 2,
+          "inserted": 0,
+          "updated": 0,
+          "deleted": 0
+        },
+        {
+          "step": 3,
+          "inserted": 2,
+          "updated": 0,
+          "deleted": 0
+        },
+        {
+          "step": 4,
+          "inserted": 2,
+          "updated": 0,
+          "deleted": 3
+        }
+      ],
+      "reads": [
+        {
+          "step": 5,
+          "source_count": 2,
+          "rows": [
+            {
+              "id": 7,
+              "v": 70
+            }
+          ],
+          "true_ordinals": [
+            0
+          ],
+          "not_true_ordinals": [
+            1
+          ],
+          "typed_domains": {
+            "id": {
+              "type": "INTEGER",
+              "frequencies": {
+                "7": 1
+              },
+              "lower": 7,
+              "upper": 7,
+              "nullable": false,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            "v": {
+              "type": "INTEGER",
+              "frequencies": {
+                "70": 1
+              },
+              "lower": 70,
+              "upper": 70,
+              "nullable": false,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            }
+          }
+        }
+      ],
+      "final_bags": {
+        "t": [
+          {
+            "id": 7,
+            "v": 70
+          },
+          {
+            "id": 8,
+            "v": null
+          }
+        ],
+        "s": [
+          {
+            "id": 7,
+            "v": 70
+          },
+          {
+            "id": 8,
+            "v": null
+          }
+        ]
+      },
+      "final_absent": [],
+      "final_typed_domains": {
+        "t": {
+          "id": {
+            "type": "INTEGER",
+            "frequencies": {
+              "7": 1,
+              "8": 1
+            },
+            "lower": 7,
+            "upper": 8,
+            "nullable": false,
+            "lower_inclusive": true,
+            "upper_inclusive": true
+          },
+          "v": {
+            "type": "INTEGER",
+            "frequencies": {
+              "70": 1,
+              "NULL": 1
+            },
+            "lower": 70,
+            "upper": 70,
+            "nullable": true,
+            "lower_inclusive": true,
+            "upper_inclusive": true
+          }
+        },
+        "s": {
+          "id": {
+            "type": "INTEGER",
+            "frequencies": {
+              "7": 1,
+              "8": 1
+            },
+            "lower": 7,
+            "upper": 8,
+            "nullable": false,
+            "lower_inclusive": true,
+            "upper_inclusive": true
+          },
+          "v": {
+            "type": "INTEGER",
+            "frequencies": {
+              "70": 1,
+              "NULL": 1
+            },
+            "lower": 70,
+            "upper": 70,
+            "nullable": true,
+            "lower_inclusive": true,
+            "upper_inclusive": true
+          }
+        }
+      }
+    },
+    {
+      "id": "84-PARENT-IDEMPOTENT-P",
+      "classification": "Exact",
+      "requirement": "mandatory",
+      "strategy": "physical_sequential_state_graph_plan",
+      "initial_catalog": [],
+      "program": [
+        "CREATE TABLE t (id INTEGER, v INTEGER)",
+        "INSERT INTO t (id, v) VALUES (1, 10), (2, 20)",
+        "CREATE TABLE s (id INTEGER, v INTEGER)",
+        "INSERT INTO s (id, v) VALUES (2, 20), (3, 30)",
+        "MERGE INTO t USING s ON t.id = s.id WHEN MATCHED THEN UPDATE SET v = s.v WHEN NOT MATCHED THEN INSERT (id, v) VALUES (s.id, s.v)",
+        "MERGE INTO t USING s ON t.id = s.id WHEN MATCHED THEN UPDATE SET v = s.v WHEN NOT MATCHED THEN INSERT (id, v) VALUES (s.id, s.v)",
+        "DELETE FROM t WHERE v = 999",
+        "DELETE FROM t WHERE v = 999"
+      ],
+      "fixed_point_steps": [
+        4,
+        5
+      ],
+      "checkpoints": [
+        {
+          "t": []
+        },
+        {
+          "t": [
+            {
+              "id": 1,
+              "v": 10
+            },
+            {
+              "id": 2,
+              "v": 20
+            }
+          ]
+        },
+        {
+          "s": [],
+          "t": [
+            {
+              "id": 1,
+              "v": 10
+            },
+            {
+              "id": 2,
+              "v": 20
+            }
+          ]
+        },
+        {
+          "s": [
+            {
+              "id": 2,
+              "v": 20
+            },
+            {
+              "id": 3,
+              "v": 30
+            }
+          ],
+          "t": [
+            {
+              "id": 1,
+              "v": 10
+            },
+            {
+              "id": 2,
+              "v": 20
+            }
+          ]
+        },
+        {
+          "s": [
+            {
+              "id": 2,
+              "v": 20
+            },
+            {
+              "id": 3,
+              "v": 30
+            }
+          ],
+          "t": [
+            {
+              "id": 1,
+              "v": 10
+            },
+            {
+              "id": 2,
+              "v": 20
+            },
+            {
+              "id": 3,
+              "v": 30
+            }
+          ]
+        },
+        {
+          "s": [
+            {
+              "id": 2,
+              "v": 20
+            },
+            {
+              "id": 3,
+              "v": 30
+            }
+          ],
+          "t": [
+            {
+              "id": 1,
+              "v": 10
+            },
+            {
+              "id": 2,
+              "v": 20
+            },
+            {
+              "id": 3,
+              "v": 30
+            }
+          ]
+        },
+        {
+          "s": [
+            {
+              "id": 2,
+              "v": 20
+            },
+            {
+              "id": 3,
+              "v": 30
+            }
+          ],
+          "t": [
+            {
+              "id": 1,
+              "v": 10
+            },
+            {
+              "id": 2,
+              "v": 20
+            },
+            {
+              "id": 3,
+              "v": 30
+            }
+          ]
+        },
+        {
+          "s": [
+            {
+              "id": 2,
+              "v": 20
+            },
+            {
+              "id": 3,
+              "v": 30
+            }
+          ],
+          "t": [
+            {
+              "id": 1,
+              "v": 10
+            },
+            {
+              "id": 2,
+              "v": 20
+            },
+            {
+              "id": 3,
+              "v": 30
+            }
+          ]
+        }
+      ],
+      "write_effects": [
+        {
+          "step": 0,
+          "inserted": 0,
+          "updated": 0,
+          "deleted": 0
+        },
+        {
+          "step": 1,
+          "inserted": 2,
+          "updated": 0,
+          "deleted": 0
+        },
+        {
+          "step": 2,
+          "inserted": 0,
+          "updated": 0,
+          "deleted": 0
+        },
+        {
+          "step": 3,
+          "inserted": 2,
+          "updated": 0,
+          "deleted": 0
+        },
+        {
+          "step": 4,
+          "inserted": 1,
+          "updated": 1,
+          "deleted": 0
+        },
+        {
+          "step": 5,
+          "inserted": 0,
+          "updated": 2,
+          "deleted": 0
+        },
+        {
+          "step": 6,
+          "inserted": 0,
+          "updated": 0,
+          "deleted": 0
+        },
+        {
+          "step": 7,
+          "inserted": 0,
+          "updated": 0,
+          "deleted": 0
+        }
+      ],
+      "reads": [],
+      "final_bags": {
+        "t": [
+          {
+            "id": 1,
+            "v": 10
+          },
+          {
+            "id": 2,
+            "v": 20
+          },
+          {
+            "id": 3,
+            "v": 30
+          }
+        ],
+        "s": [
+          {
+            "id": 2,
+            "v": 20
+          },
+          {
+            "id": 3,
+            "v": 30
+          }
+        ]
+      },
+      "final_absent": [],
+      "final_typed_domains": {
+        "t": {
+          "id": {
+            "type": "INTEGER",
+            "frequencies": {
+              "1": 1,
+              "2": 1,
+              "3": 1
+            },
+            "lower": 1,
+            "upper": 3,
+            "nullable": false,
+            "lower_inclusive": true,
+            "upper_inclusive": true
+          },
+          "v": {
+            "type": "INTEGER",
+            "frequencies": {
+              "10": 1,
+              "20": 1,
+              "30": 1
+            },
+            "lower": 10,
+            "upper": 30,
+            "nullable": false,
+            "lower_inclusive": true,
+            "upper_inclusive": true
+          }
+        },
+        "s": {
+          "id": {
+            "type": "INTEGER",
+            "frequencies": {
+              "2": 1,
+              "3": 1
+            },
+            "lower": 2,
+            "upper": 3,
+            "nullable": false,
+            "lower_inclusive": true,
+            "upper_inclusive": true
+          },
+          "v": {
+            "type": "INTEGER",
+            "frequencies": {
+              "20": 1,
+              "30": 1
+            },
+            "lower": 20,
+            "upper": 30,
+            "nullable": false,
+            "lower_inclusive": true,
+            "upper_inclusive": true
+          }
+        }
+      }
+    },
+    {
+      "id": "84-PARENT-ROLLBACK-P",
+      "classification": "Exact",
+      "requirement": "mandatory",
+      "strategy": "physical_duckdb_sql_transaction_plan_with_laws",
+      "required_laws": [
+        "duckdb_transactional_ddl_rollback"
+      ],
+      "initial_catalog": [],
+      "program": [
+        "CREATE TABLE t (id INTEGER, v INTEGER)",
+        "INSERT INTO t (id, v) VALUES (1, 10), (2, NULL)",
+        "BEGIN",
+        "CREATE TABLE u (id INTEGER, v INTEGER)",
+        "INSERT INTO u (id, v) VALUES (9, 90)",
+        "MERGE INTO t USING u ON t.id = u.id WHEN MATCHED THEN UPDATE SET v = u.v WHEN NOT MATCHED THEN INSERT (id, v) VALUES (u.id, u.v)",
+        "DELETE FROM t WHERE id = 2",
+        "ROLLBACK",
+        "BEGIN",
+        "UPDATE t SET v = 20 WHERE id = 1",
+        "INSERT INTO t (id, v) VALUES (3, 30)",
+        "COMMIT",
+        "SELECT id, v FROM t WHERE v >= 20",
+        "DROP TABLE t"
+      ],
+      "checkpoints": [
+        {
+          "t": []
+        },
+        {
+          "t": [
+            {
+              "id": 1,
+              "v": 10
+            },
+            {
+              "id": 2,
+              "v": null
+            }
+          ]
+        },
+        {
+          "t": [
+            {
+              "id": 1,
+              "v": 10
+            },
+            {
+              "id": 2,
+              "v": null
+            }
+          ]
+        },
+        {
+          "t": [
+            {
+              "id": 1,
+              "v": 10
+            },
+            {
+              "id": 2,
+              "v": null
+            }
+          ],
+          "u": []
+        },
+        {
+          "t": [
+            {
+              "id": 1,
+              "v": 10
+            },
+            {
+              "id": 2,
+              "v": null
+            }
+          ],
+          "u": [
+            {
+              "id": 9,
+              "v": 90
+            }
+          ]
+        },
+        {
+          "t": [
+            {
+              "id": 1,
+              "v": 10
+            },
+            {
+              "id": 2,
+              "v": null
+            },
+            {
+              "id": 9,
+              "v": 90
+            }
+          ],
+          "u": [
+            {
+              "id": 9,
+              "v": 90
+            }
+          ]
+        },
+        {
+          "t": [
+            {
+              "id": 1,
+              "v": 10
+            },
+            {
+              "id": 9,
+              "v": 90
+            }
+          ],
+          "u": [
+            {
+              "id": 9,
+              "v": 90
+            }
+          ]
+        },
+        {
+          "t": [
+            {
+              "id": 1,
+              "v": 10
+            },
+            {
+              "id": 2,
+              "v": null
+            }
+          ]
+        },
+        {
+          "t": [
+            {
+              "id": 1,
+              "v": 10
+            },
+            {
+              "id": 2,
+              "v": null
+            }
+          ]
+        },
+        {
+          "t": [
+            {
+              "id": 1,
+              "v": 20
+            },
+            {
+              "id": 2,
+              "v": null
+            }
+          ]
+        },
+        {
+          "t": [
+            {
+              "id": 1,
+              "v": 20
+            },
+            {
+              "id": 2,
+              "v": null
+            },
+            {
+              "id": 3,
+              "v": 30
+            }
+          ]
+        },
+        {
+          "t": [
+            {
+              "id": 1,
+              "v": 20
+            },
+            {
+              "id": 2,
+              "v": null
+            },
+            {
+              "id": 3,
+              "v": 30
+            }
+          ]
+        },
+        {
+          "t": [
+            {
+              "id": 1,
+              "v": 20
+            },
+            {
+              "id": 2,
+              "v": null
+            },
+            {
+              "id": 3,
+              "v": 30
+            }
+          ]
+        },
+        {}
+      ],
+      "write_effects": [
+        {
+          "step": 0,
+          "inserted": 0,
+          "updated": 0,
+          "deleted": 0
+        },
+        {
+          "step": 1,
+          "inserted": 2,
+          "updated": 0,
+          "deleted": 0
+        },
+        {
+          "step": 3,
+          "inserted": 0,
+          "updated": 0,
+          "deleted": 0
+        },
+        {
+          "step": 4,
+          "inserted": 1,
+          "updated": 0,
+          "deleted": 0
+        },
+        {
+          "step": 5,
+          "inserted": 1,
+          "updated": 0,
+          "deleted": 0
+        },
+        {
+          "step": 6,
+          "inserted": 0,
+          "updated": 0,
+          "deleted": 1
+        },
+        {
+          "step": 9,
+          "inserted": 0,
+          "updated": 1,
+          "deleted": 0
+        },
+        {
+          "step": 10,
+          "inserted": 1,
+          "updated": 0,
+          "deleted": 0
+        },
+        {
+          "step": 13,
+          "inserted": 0,
+          "updated": 0,
+          "deleted": 3
+        }
+      ],
+      "reads": [
+        {
+          "step": 12,
+          "source_count": 3,
+          "rows": [
+            {
+              "id": 1,
+              "v": 20
+            },
+            {
+              "id": 3,
+              "v": 30
+            }
+          ],
+          "true_ordinals": [
+            0,
+            2
+          ],
+          "not_true_ordinals": [
+            1
+          ],
+          "typed_domains": {
+            "id": {
+              "type": "INTEGER",
+              "frequencies": {
+                "1": 1,
+                "3": 1
+              },
+              "lower": 1,
+              "upper": 3,
+              "nullable": false,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            "v": {
+              "type": "INTEGER",
+              "frequencies": {
+                "20": 1,
+                "30": 1
+              },
+              "lower": 20,
+              "upper": 30,
+              "nullable": false,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            }
+          }
+        }
+      ],
+      "committed_bag": {
+        "t": [
+          {
+            "id": 1,
+            "v": 20
+          },
+          {
+            "id": 2,
+            "v": null
+          },
+          {
+            "id": 3,
+            "v": 30
+          }
+        ]
+      },
+      "committed_typed_domains": {
+        "t": {
+          "id": {
+            "type": "INTEGER",
+            "frequencies": {
+              "1": 1,
+              "2": 1,
+              "3": 1
+            },
+            "lower": 1,
+            "upper": 3,
+            "nullable": false,
+            "lower_inclusive": true,
+            "upper_inclusive": true
+          },
+          "v": {
+            "type": "INTEGER",
+            "frequencies": {
+              "20": 1,
+              "NULL": 1,
+              "30": 1
+            },
+            "lower": 20,
+            "upper": 30,
+            "nullable": true,
+            "lower_inclusive": true,
+            "upper_inclusive": true
+          }
+        }
+      },
+      "final_bags": {},
+      "final_absent": [
+        "t"
+      ],
+      "final_typed_domains": {}
+    },
+    {
+      "id": "84-PARENT-FAILING-N",
+      "classification": "Impossible",
+      "requirement": "mandatory",
+      "strategy": "physical_sequential_state_graph_plan",
+      "initial_catalog": [],
+      "program": [
+        "CREATE TABLE t (id INTEGER, v INTEGER)",
+        "INSERT INTO t (id, v) VALUES (1, 10)",
+        "DROP TABLE t",
+        "SELECT id, v FROM t"
+      ],
+      "native_program": [
+        "CREATE TABLE t (id INTEGER, v INTEGER)",
+        "INSERT INTO t (id, v) VALUES (1, 10)",
+        "BEGIN",
+        "DROP TABLE t",
+        "COMMIT",
+        "SELECT id, v FROM t"
+      ],
+      "expected_reason_contains": "dropped",
+      "transaction_plan_classification": "Residual",
+      "transaction_residual_step": 5,
+      "transaction_residual_reason_contains": "missing complete SELECT population",
+      "native_failure_statement": "SELECT id, v FROM t",
+      "native_outcome": "SELECT fails on the dropped table after COMMIT; no invented post-drop source bag"
+    },
+    {
+      "id": "84-PARENT-SAVEPOINT-N",
+      "classification": "Residual",
+      "requirement": "conditional",
+      "strategy": "physical_duckdb_sql_transaction_plan_with_laws",
+      "initial_catalog": [],
+      "program": [
+        "BEGIN",
+        "SAVEPOINT x",
+        "ROLLBACK TO SAVEPOINT x",
+        "RELEASE SAVEPOINT x"
+      ],
+      "expected_step_index": 1,
+      "expected_reason_contains": "TASK-162",
+      "native_boundary": "pinned DuckDB rejects SAVEPOINT, ROLLBACK TO SAVEPOINT and RELEASE SAVEPOINT",
+      "conditional_release_disposition": {
+        "source": "docs/task-162-acceptance-freeze.json",
+        "case_id": "84-C162-N-savepoint",
+        "owner": "TASK-162",
+        "classification": "Residual",
+        "review_status": "bounded_task_162_owner_directed_signoff_with_disclosed_author_account_exception",
+        "savepoint_executable_boundary": "tests/task_162_sql_frontend.rs verifies the pinned DuckDB engine rejects SAVEPOINT, ROLLBACK TO SAVEPOINT and RELEASE SAVEPOINT rather than inferring execution from parser AST"
+      }
+    },
+    {
+      "id": "84-PARENT-SESSION-LAW-N",
+      "classification": "Residual",
+      "requirement": "conditional",
+      "strategy": "physical_duckdb_sql_transaction_plan_with_laws",
+      "initial_catalog": [],
+      "program": [
+        "BEGIN",
+        "COMMIT"
+      ],
+      "expected_step_index": 0,
+      "laws": [
+        {
+          "law": "temporary_table_lifetime",
+          "reason_contains_law": true
+        },
+        {
+          "law": "deferred_foreign_key_checks",
+          "reason_contains_law": true
+        },
+        {
+          "law": "concurrent_isolation",
+          "reason_contains_law": true
+        },
+        {
+          "law": "vendor_implicit_ddl_commit",
+          "reason_contains_law": true
+        },
+        {
+          "law": "vendor_transaction_options",
+          "reason_contains_law": true
+        }
+      ],
+      "ddl_rollback_without_witness": {
+        "law": "duckdb_transactional_ddl_rollback",
+        "reason_contains": "script lacks a complete native DuckDB DDL rollback witness"
+      },
+      "expected_reason_contains": "TASK-163"
+    }
+  ],
+  "conditional_boundaries": [
+    {
+      "family": "SAVEPOINT, ROLLBACK TO SAVEPOINT and RELEASE SAVEPOINT",
+      "owner": "TASK-162",
+      "disposition": "conditional: pinned DuckDB support and an executable partial-rollback oracle are unavailable; never synthesize partial rollback"
+    },
+    {
+      "family": "temporary-table lifetime, deferred foreign-key checks, concurrent isolation, vendor implicit DDL commit and vendor transaction options",
+      "owner": "TASK-163",
+      "disposition": "conditional: parser acceptance is not engine/session proof; each law stays typed Residual"
+    },
+    {
+      "family": "post-COMMIT read of a relation dropped by the same transaction script",
+      "owner": "TASK-162/TASK-163",
+      "disposition": "the canonical DDL/read core is Impossible and native DuckDB errors; the transaction wrapper remains a typed Residual instead of fabricating a post-commit read proof"
+    }
+  ],
+  "verification_state": "pending_pr_head_ci_and_parent_review",
+  "independent_parent_signoff": false,
+  "release_gate": "TASK-91 retains independent release approval"
+}
