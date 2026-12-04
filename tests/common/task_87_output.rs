@@ -49,6 +49,18 @@ pub fn assert_inclusive_lower_one(domain: &ValueDomain) {
     assert_eq!(domain.admits_null(), Some(false));
 }
 
+/// Create the shared `raw.orders(k INTEGER)` schema and seed its four rows
+/// `(1, 1, NULL, 0)`.
+pub fn seed_orders(connection: &duckdb::Connection) {
+    connection
+        .execute_batch(
+            "CREATE SCHEMA raw;
+             CREATE TABLE raw.orders(k INTEGER);
+             INSERT INTO raw.orders VALUES (1),(1),(NULL),(0);",
+        )
+        .expect("seed raw.orders");
+}
+
 /// Analyze the direct-SQL `raw.orders(k INTEGER)` DDL into one bundle.
 pub fn direct_read_bundle() -> AnalysisBundle {
     let dialect = dialect_from_name("duckdb").expect("duckdb dialect");

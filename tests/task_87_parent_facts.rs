@@ -26,7 +26,7 @@ mod task_87_output;
 use task_87_freeze::{case as parent_case, freeze as parent_freeze};
 use task_87_output::{
     assert_inclusive_lower_one, direct_read_bundle, direct_read_catalog, duckdb_values,
-    exact_read_proof, row, FILTER,
+    exact_read_proof, row, seed_orders, FILTER,
 };
 
 fn filter_domain(catalog: &RelationCatalog, dialect_name: &str, sql: &str) -> ValueDomain {
@@ -379,13 +379,7 @@ fn direct_dbt_and_odcs_emit_one_canonical_read_fact_contract() {
     }
 
     let connection = duckdb::Connection::open_in_memory().expect("duckdb");
-    connection
-        .execute_batch(
-            "CREATE SCHEMA raw;
-             CREATE TABLE raw.orders(k INTEGER);
-             INSERT INTO raw.orders VALUES (1),(1),(NULL),(0);",
-        )
-        .expect("seed");
+    seed_orders(&connection);
     let values = |sql: &str| duckdb_values(&connection, sql);
     assert_eq!(
         values("SELECT k FROM raw.orders ORDER BY k NULLS LAST"),

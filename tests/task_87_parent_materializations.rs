@@ -6,9 +6,8 @@ use serde_json::{json, Value};
 use sql_semantic_protocol::{
     analyze_dbt_manifest_with_schemas, dialect_from_name, parse_dbt_manifest,
     physical_closed_world_schema_plan, to_bundle_json, AnalysisBundle, ConstraintEnforcement,
-    ConstraintSourceKind, PhysicalWriteRow, PhysicalWriteState, PhysicalWriteStateGap,
-    PhysicalWriteStatePlan, ProducerExecution, ProducerMaterialization, RelationCatalog,
-    RelationConstraint, ValueDomain,
+    ConstraintSourceKind, PhysicalWriteRow, PhysicalWriteStateGap, PhysicalWriteStatePlan,
+    ProducerExecution, ProducerMaterialization, RelationCatalog, RelationConstraint, ValueDomain,
 };
 
 #[path = "common/task_87_freeze.rs"]
@@ -20,7 +19,7 @@ mod task_87_output;
 use task_87_freeze::case as parent_case;
 use task_87_output::{
     assert_inclusive_lower_one, direct_read_catalog, duckdb_values, exact_read_proof, row,
-    source_state, FILTER,
+    seed_orders, source_state, FILTER,
 };
 
 fn read_proof(
@@ -266,11 +265,7 @@ fn duplicate_key_with_unknown_test_enforcement_stays_residual() {
         .iter()
         .all(|evidence| evidence.enforcement() == ConstraintEnforcement::Unknown));
 
-    let duplicate = PhysicalWriteState::new(
-        "raw.orders",
-        vec![row(Some(1)), row(Some(1)), row(None), row(Some(0))],
-    )
-    .expect("complete duplicate source");
+    let duplicate = source_state("raw.orders");
     match physical_closed_world_schema_plan(&bundle, std::slice::from_ref(&duplicate)) {
         PhysicalWriteStatePlan::Residual { gap, reason, .. } => {
             assert_eq!(gap, PhysicalWriteStateGap::UnprovedConstraint);
@@ -280,13 +275,7 @@ fn duplicate_key_with_unknown_test_enforcement_stays_residual() {
     }
 
     let connection = duckdb::Connection::open_in_memory().expect("duckdb");
-    connection
-        .execute_batch(
-            "CREATE SCHEMA raw;
-             CREATE TABLE raw.orders(k INTEGER);
-             INSERT INTO raw.orders VALUES (1),(1),(NULL),(0);",
-        )
-        .expect("seed");
+    seed_orders(&connection);
     assert_eq!(
         duckdb_values(&connection, "SELECT k FROM raw.orders WHERE NOT (k >= 1)"),
         vec![Some(0)]
