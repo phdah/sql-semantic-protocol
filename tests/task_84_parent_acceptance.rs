@@ -2,6 +2,9 @@
 //! coverage manifest and the four authoritative child inventories. Native
 //! script and transaction oracles live in the sibling parent test targets.
 
+#[path = "common/hash.rs"]
+mod hash;
+
 use std::collections::{BTreeMap, BTreeSet};
 
 use serde_json::Value;
@@ -384,12 +387,6 @@ fn child_manifest_signoff_flags_match_authoritative_child_freezes() {
     assert!(task_164.get("parent_signed_off").is_none());
 }
 
-fn fnv1a64(bytes: &[u8]) -> u64 {
-    bytes.iter().fold(0xcbf29ce484222325u64, |hash, byte| {
-        (hash ^ u64::from(*byte)).wrapping_mul(0x100000001b3)
-    })
-}
-
 #[test]
 fn active_protocol_schema_matches_the_recorded_golden_digest() {
     let freeze = freeze();
@@ -398,7 +395,7 @@ fn active_protocol_schema_matches_the_recorded_golden_digest() {
     let schema = include_bytes!("../schema/protocol.schema.json");
     assert_eq!(
         golden["fnv1a64"].as_str().unwrap(),
-        format!("{:016x}", fnv1a64(schema)),
+        format!("{:016x}", hash::fnv1a64(schema)),
         "the active protocol schema must match the recorded golden digest"
     );
     assert_eq!(

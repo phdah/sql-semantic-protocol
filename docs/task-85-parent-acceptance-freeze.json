@@ -1,0 +1,1740 @@
+{
+  "version": 1,
+  "owner": "TASK-85",
+  "kind": "parent-independent-closure-verification",
+  "scope": "Independently reconcile the six original TASK-85 acceptance criteria over the merged TASK-165..168 terminal cardinality and distribution work. The parent fixtures exercise only the documented public proof APIs for shared source bags, join/group/window/set terminals, correlated tuple histograms, pagination and QUALIFY. Child freezes remain authoritative for the 27 child cases, 351 parser cells and adapter evidence; this parent closure never reclassifies them.",
+  "fixture_ids": [
+    "85-PARENT-SHARED-P",
+    "85-PARENT-SHARED-N",
+    "85-PARENT-SHARED-R",
+    "85-PARENT-JOIN-P",
+    "85-PARENT-JOIN-N",
+    "85-PARENT-SET-P",
+    "85-PARENT-SET-D",
+    "85-PARENT-TUPLE-P",
+    "85-PARENT-TUPLE-N",
+    "85-PARENT-LIMIT-P",
+    "85-PARENT-SCHEMA-P",
+    "85-PARENT-FANOUT-R"
+  ],
+  "parent_parser_cells": 156,
+  "protocol_shape": "unchanged_active_root_and_schema",
+  "emitted_protocol_shape_unchanged": true,
+  "protocol_schema_golden": {
+    "path": "schema/protocol.schema.json",
+    "fnv1a64": "bf72ccc77023590e",
+    "protocol_version": "2.0.3"
+  },
+  "child_inventory": {
+    "TASK-165": {
+      "freeze": "docs/task-165-acceptance-freeze.json",
+      "version": 3,
+      "fixture_ids": [
+        "85-C165-P",
+        "85-C165-N"
+      ],
+      "dialects": [
+        "generic",
+        "mysql",
+        "postgresql",
+        "hive",
+        "sqlite",
+        "snowflake",
+        "redshift",
+        "mssql",
+        "clickhouse",
+        "bigquery",
+        "ansi",
+        "duckdb",
+        "databricks"
+      ],
+      "parser_cells": 104,
+      "mandatory_cases": 7,
+      "conditional_cases": 1,
+      "case_strengths": {
+        "Exact": 3,
+        "Impossible": 4,
+        "Residual": 1
+      },
+      "cases": [
+        {
+          "id": "85-C165-P-histogram",
+          "classification": "Exact",
+          "requirement": "mandatory"
+        },
+        {
+          "id": "85-C165-N-total",
+          "classification": "Impossible",
+          "requirement": "mandatory"
+        },
+        {
+          "id": "85-C165-N-distinct",
+          "classification": "Impossible",
+          "requirement": "mandatory"
+        },
+        {
+          "id": "85-C165-P-group",
+          "classification": "Exact",
+          "requirement": "mandatory"
+        },
+        {
+          "id": "85-C165-N-group",
+          "classification": "Impossible",
+          "requirement": "mandatory"
+        },
+        {
+          "id": "85-C165-P-zero",
+          "classification": "Exact",
+          "requirement": "mandatory"
+        },
+        {
+          "id": "85-C165-N-overflow",
+          "classification": "Impossible",
+          "requirement": "mandatory"
+        },
+        {
+          "id": "85-C165-C-unknown",
+          "classification": "Residual",
+          "requirement": "conditional"
+        }
+      ]
+    },
+    "TASK-166": {
+      "freeze": "docs/task-166-acceptance-freeze.json",
+      "version": 2,
+      "fixture_ids": [
+        "85-C166-P",
+        "85-C166-N"
+      ],
+      "dialects": [
+        "generic",
+        "mysql",
+        "postgresql",
+        "hive",
+        "sqlite",
+        "snowflake",
+        "redshift",
+        "mssql",
+        "clickhouse",
+        "bigquery",
+        "ansi",
+        "duckdb",
+        "databricks"
+      ],
+      "parser_cells": 78,
+      "mandatory_cases": 4,
+      "conditional_cases": 2,
+      "case_strengths": {
+        "Exact": 2,
+        "Impossible": 2,
+        "Residual": 2
+      },
+      "cases": [
+        {
+          "id": "85-C166-P-shared",
+          "classification": "Exact",
+          "requirement": "mandatory"
+        },
+        {
+          "id": "85-C166-P-null",
+          "classification": "Exact",
+          "requirement": "mandatory"
+        },
+        {
+          "id": "85-C166-N-upper",
+          "classification": "Impossible",
+          "requirement": "mandatory"
+        },
+        {
+          "id": "85-C166-N-histogram",
+          "classification": "Impossible",
+          "requirement": "mandatory"
+        },
+        {
+          "id": "85-C166-C-opaque",
+          "classification": "Residual",
+          "requirement": "conditional"
+        },
+        {
+          "id": "85-C166-C-missing-schema",
+          "classification": "Residual",
+          "requirement": "conditional"
+        }
+      ]
+    },
+    "TASK-167": {
+      "freeze": "docs/task-167-acceptance-freeze.json",
+      "version": 2,
+      "fixture_ids": [
+        "85-C167-P",
+        "85-C167-N"
+      ],
+      "dialects": [
+        "generic",
+        "mysql",
+        "postgresql",
+        "hive",
+        "sqlite",
+        "snowflake",
+        "redshift",
+        "mssql",
+        "clickhouse",
+        "bigquery",
+        "ansi",
+        "duckdb",
+        "databricks"
+      ],
+      "parser_cells": 78,
+      "mandatory_cases": 5,
+      "conditional_cases": 1,
+      "case_strengths": {
+        "Exact": 2,
+        "Impossible": 3,
+        "Residual": 1
+      },
+      "cases": [
+        {
+          "id": "85-C167-P-window",
+          "classification": "Exact",
+          "requirement": "mandatory"
+        },
+        {
+          "id": "85-C167-N-join-goal",
+          "classification": "Impossible",
+          "requirement": "mandatory"
+        },
+        {
+          "id": "85-C167-N-window-goal",
+          "classification": "Impossible",
+          "requirement": "mandatory"
+        },
+        {
+          "id": "85-C167-P-set",
+          "classification": "Exact",
+          "requirement": "mandatory"
+        },
+        {
+          "id": "85-C167-N-set-goal",
+          "classification": "Impossible",
+          "requirement": "mandatory"
+        },
+        {
+          "id": "85-C167-N-unsupported",
+          "classification": "Residual",
+          "requirement": "conditional"
+        }
+      ]
+    },
+    "TASK-168": {
+      "freeze": "docs/task-168-acceptance-freeze.json",
+      "version": 2,
+      "fixture_ids": [
+        "85-C168-P",
+        "85-C168-N"
+      ],
+      "dialects": [
+        "generic",
+        "mysql",
+        "postgresql",
+        "hive",
+        "sqlite",
+        "snowflake",
+        "redshift",
+        "mssql",
+        "clickhouse",
+        "bigquery",
+        "ansi",
+        "duckdb",
+        "databricks"
+      ],
+      "parser_cells": 91,
+      "mandatory_cases": 6,
+      "conditional_cases": 1,
+      "case_strengths": {
+        "Exact": 3,
+        "Impossible": 2,
+        "Residual": 2
+      },
+      "cases": [
+        {
+          "id": "85-C168-P-set-tuples",
+          "classification": "Exact",
+          "required": true
+        },
+        {
+          "id": "85-C168-N-set-correlation",
+          "classification": "Impossible",
+          "required": true
+        },
+        {
+          "id": "85-C168-P-window-null",
+          "classification": "Exact",
+          "required": true
+        },
+        {
+          "id": "85-C168-N-window-correlation",
+          "classification": "Impossible",
+          "required": true
+        },
+        {
+          "id": "85-C168-P-limit-fanout",
+          "classification": "Exact",
+          "required": true
+        },
+        {
+          "id": "85-C168-N-qualify-fanout",
+          "classification": "Residual",
+          "required": true
+        },
+        {
+          "id": "85-C168-R-opaque-collation",
+          "classification": "Residual",
+          "required": false
+        }
+      ]
+    }
+  },
+  "parent_ac_mapping": {
+    "1": [
+      "TASK-165",
+      "TASK-166",
+      "TASK-167",
+      "TASK-168"
+    ],
+    "2": [
+      "TASK-167",
+      "TASK-168"
+    ],
+    "3": [
+      "TASK-165",
+      "TASK-166",
+      "TASK-168"
+    ],
+    "4": [
+      "TASK-166",
+      "TASK-167",
+      "TASK-168"
+    ],
+    "5": [
+      "TASK-165",
+      "TASK-166",
+      "TASK-167",
+      "TASK-168"
+    ],
+    "6": [
+      "TASK-165",
+      "TASK-166",
+      "TASK-167",
+      "TASK-168"
+    ]
+  },
+  "cases": [
+    {
+      "id": "85-PARENT-SHARED-P",
+      "classification": "Exact",
+      "requirement": "mandatory",
+      "parent_ac": [
+        1,
+        3,
+        4,
+        5,
+        6
+      ],
+      "strategy": "physical_joint_distribution_plan",
+      "terminal_goal_order_independent": true,
+      "source": {
+        "relation": "t",
+        "column": "k",
+        "sql_type": "INTEGER",
+        "rows": [
+          1,
+          1,
+          2,
+          null
+        ]
+      },
+      "terminals": [
+        {
+          "id": "whole",
+          "column": "whole",
+          "sql": "SELECT k AS whole FROM t",
+          "rows": 4,
+          "histogram": [
+            {
+              "value": 1,
+              "rows": 2
+            },
+            {
+              "value": 2,
+              "rows": 1
+            },
+            {
+              "value": null,
+              "rows": 1
+            }
+          ]
+        },
+        {
+          "id": "filtered",
+          "column": "filtered",
+          "sql": "SELECT k AS filtered FROM t WHERE k = 1",
+          "rows": 2,
+          "histogram": [
+            {
+              "value": 1,
+              "rows": 2
+            }
+          ]
+        }
+      ],
+      "statistics": {
+        "rows": 4,
+        "distinct_non_null": 2,
+        "null_rows": 1,
+        "duplicate_rows": 1,
+        "null_fraction": {
+          "numerator": 1,
+          "denominator": 4
+        },
+        "non_null_lower": 1,
+        "non_null_upper": 2,
+        "nullable": true
+      },
+      "native_bags": {
+        "whole": [
+          1,
+          1,
+          2,
+          null
+        ],
+        "filtered": [
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "id": "85-PARENT-SHARED-N",
+      "classification": "Impossible",
+      "requirement": "mandatory",
+      "parent_ac": [
+        1,
+        3,
+        5,
+        6
+      ],
+      "strategy": "physical_joint_distribution_plan",
+      "source": {
+        "relation": "t",
+        "column": "k",
+        "sql_type": "INTEGER",
+        "rows": [
+          1,
+          1,
+          2,
+          null
+        ]
+      },
+      "conflict_terminals": [
+        {
+          "id": "whole",
+          "column": "whole",
+          "sql": "SELECT k AS whole FROM t",
+          "rows": 4,
+          "histogram": [
+            {
+              "value": 1,
+              "rows": 2
+            },
+            {
+              "value": 2,
+              "rows": 1
+            },
+            {
+              "value": null,
+              "rows": 1
+            }
+          ]
+        },
+        {
+          "id": "filtered",
+          "column": "filtered",
+          "sql": "SELECT k AS filtered FROM t WHERE k = 1",
+          "rows": 2,
+          "histogram": [
+            {
+              "value": 2,
+              "rows": 2
+            }
+          ]
+        }
+      ],
+      "joint_status": "Impossible",
+      "distinct": {
+        "sql": "SELECT DISTINCT k FROM t",
+        "column": "k",
+        "rows": 2,
+        "histogram": [
+          {
+            "value": 1,
+            "rows": 2
+          }
+        ],
+        "status": "Unsatisfiable",
+        "reason_contains": "DISTINCT permits at most one row per value, including NULL"
+      }
+    },
+    {
+      "id": "85-PARENT-SHARED-R",
+      "classification": "Residual",
+      "requirement": "mandatory",
+      "parent_ac": [
+        1,
+        3,
+        4,
+        6
+      ],
+      "strategy": "physical_joint_distribution_plan",
+      "source": {
+        "relation": "t",
+        "column": "k",
+        "sql_type": "INTEGER",
+        "rows": [
+          1,
+          1,
+          2,
+          null
+        ]
+      },
+      "terminals": [
+        {
+          "id": "whole",
+          "column": "whole",
+          "sql": "SELECT k AS whole FROM t",
+          "rows": 4,
+          "histogram": [
+            {
+              "value": 1,
+              "rows": 2
+            },
+            {
+              "value": 2,
+              "rows": 1
+            },
+            {
+              "value": null,
+              "rows": 1
+            }
+          ]
+        },
+        {
+          "id": "opaque",
+          "column": "filtered",
+          "sql": "SELECT k AS filtered FROM t WHERE opaque(k)",
+          "rows": 2,
+          "histogram": []
+        }
+      ],
+      "expected_reason_contains": "non_invertible_transformation"
+    },
+    {
+      "id": "85-PARENT-JOIN-P",
+      "classification": "Exact",
+      "requirement": "mandatory",
+      "parent_ac": [
+        1,
+        2,
+        4,
+        5,
+        6
+      ],
+      "strategy": "physical_joint_terminal_bag_plan",
+      "sources": {
+        "l": [
+          {
+            "id": "l0",
+            "k": 1,
+            "v": 10
+          },
+          {
+            "id": "l1",
+            "k": 1,
+            "v": 20
+          },
+          {
+            "id": "l2",
+            "k": 2,
+            "v": 30
+          },
+          {
+            "id": "l3",
+            "k": null,
+            "v": 40
+          }
+        ],
+        "r": [
+          {
+            "id": "r0",
+            "k": 1,
+            "v": 10
+          },
+          {
+            "id": "r1",
+            "k": 1,
+            "v": 20
+          }
+        ]
+      },
+      "join_sql": "SELECT l.k AS k, COUNT(*) AS n FROM l JOIN r ON l.k = r.k GROUP BY l.k HAVING COUNT(*) >= 2",
+      "other_sql": "SELECT k, COUNT(*) OVER (PARTITION BY k) AS copies FROM l",
+      "goals": [
+        {
+          "terminal": "join",
+          "rows": 1,
+          "groups": 1,
+          "histogram": {
+            "n": [
+              {
+                "value": 4,
+                "rows": 1
+              }
+            ]
+          }
+        },
+        {
+          "terminal": "window",
+          "rows": 4,
+          "histogram": {
+            "copies": [
+              {
+                "value": 1,
+                "rows": 2
+              },
+              {
+                "value": 2,
+                "rows": 2
+              }
+            ]
+          }
+        }
+      ],
+      "expected": {
+        "grouped_terminal": [
+          {
+            "k": 1,
+            "n": 4
+          }
+        ],
+        "selected_pairs": 4,
+        "rejected_pairs": 4,
+        "window_terminal": [
+          {
+            "k": 1,
+            "copies": 2
+          },
+          {
+            "k": 1,
+            "copies": 2
+          },
+          {
+            "k": 2,
+            "copies": 1
+          },
+          {
+            "k": null,
+            "copies": 1
+          }
+        ],
+        "domains": {
+          "grouped": {
+            "n": {
+              "values": [
+                4
+              ],
+              "nullable": false
+            }
+          },
+          "window": {
+            "k": {
+              "values": [
+                1,
+                2,
+                null
+              ],
+              "nullable": true
+            },
+            "copies": {
+              "values": [
+                1,
+                2
+              ],
+              "nullable": false
+            }
+          }
+        },
+        "snapshot_order_independent": true
+      }
+    },
+    {
+      "id": "85-PARENT-JOIN-N",
+      "classification": "Impossible",
+      "requirement": "mandatory",
+      "parent_ac": [
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "strategy": "physical_joint_terminal_bag_plan",
+      "sources": {
+        "l": [
+          {
+            "id": "l0",
+            "k": 1,
+            "v": 10
+          },
+          {
+            "id": "l1",
+            "k": 1,
+            "v": 20
+          },
+          {
+            "id": "l2",
+            "k": 2,
+            "v": 30
+          },
+          {
+            "id": "l3",
+            "k": null,
+            "v": 40
+          }
+        ],
+        "r": [
+          {
+            "id": "r0",
+            "k": 1,
+            "v": 10
+          },
+          {
+            "id": "r1",
+            "k": 1,
+            "v": 20
+          }
+        ]
+      },
+      "join_sql": "SELECT l.k AS k, COUNT(*) AS n FROM l JOIN r ON l.k = r.k GROUP BY l.k HAVING COUNT(*) >= 2",
+      "other_sql": "SELECT k, COUNT(*) OVER (PARTITION BY k) AS copies FROM l",
+      "goals": [
+        {
+          "terminal": "join",
+          "rows": 1,
+          "groups": 1,
+          "histogram": {
+            "n": [
+              {
+                "value": 5,
+                "rows": 1
+              }
+            ]
+          }
+        },
+        {
+          "terminal": "window",
+          "rows": 4,
+          "histogram": {
+            "copies": [
+              {
+                "value": 1,
+                "rows": 2
+              },
+              {
+                "value": 2,
+                "rows": 2
+              }
+            ]
+          }
+        }
+      ],
+      "expected_reason_contains": "requested terminal count or typed histogram contradicts the complete shared source bags"
+    },
+    {
+      "id": "85-PARENT-SET-P",
+      "classification": "Exact",
+      "requirement": "mandatory",
+      "parent_ac": [
+        1,
+        2,
+        4,
+        5,
+        6
+      ],
+      "strategy": "physical_joint_terminal_bag_plan",
+      "sources": {
+        "l": [
+          {
+            "id": "l0",
+            "k": 1,
+            "v": 10
+          },
+          {
+            "id": "l1",
+            "k": 1,
+            "v": 20
+          },
+          {
+            "id": "l2",
+            "k": 2,
+            "v": 30
+          },
+          {
+            "id": "l3",
+            "k": null,
+            "v": 40
+          }
+        ],
+        "r": [
+          {
+            "id": "r0",
+            "k": 1,
+            "v": 10
+          },
+          {
+            "id": "r1",
+            "k": 1,
+            "v": 20
+          }
+        ]
+      },
+      "join_sql": "SELECT l.k AS k, COUNT(*) AS n FROM l JOIN r ON l.k = r.k GROUP BY l.k HAVING COUNT(*) = 4",
+      "other_sql": "SELECT v FROM l UNION ALL SELECT v FROM r",
+      "goals": [
+        {
+          "terminal": "join",
+          "rows": 1,
+          "groups": 1,
+          "histogram": {
+            "n": [
+              {
+                "value": 4,
+                "rows": 1
+              }
+            ]
+          }
+        },
+        {
+          "terminal": "set",
+          "rows": 6,
+          "histogram": {
+            "v": [
+              {
+                "value": 10,
+                "rows": 2
+              },
+              {
+                "value": 20,
+                "rows": 2
+              },
+              {
+                "value": 30,
+                "rows": 1
+              },
+              {
+                "value": 40,
+                "rows": 1
+              }
+            ]
+          }
+        }
+      ],
+      "expected": {
+        "grouped_terminal": [
+          {
+            "k": 1,
+            "n": 4
+          }
+        ],
+        "selected_pairs": 4,
+        "rejected_pairs": 4,
+        "set_terminal": [
+          {
+            "v": 10
+          },
+          {
+            "v": 10
+          },
+          {
+            "v": 20
+          },
+          {
+            "v": 20
+          },
+          {
+            "v": 30
+          },
+          {
+            "v": 40
+          }
+        ],
+        "domains": {
+          "v": {
+            "values": [
+              10,
+              20,
+              30,
+              40
+            ],
+            "nullable": false
+          }
+        },
+        "snapshot_order_independent": true
+      }
+    },
+    {
+      "id": "85-PARENT-SET-D",
+      "classification": "Exact",
+      "requirement": "mandatory",
+      "parent_ac": [
+        1,
+        2,
+        4,
+        5,
+        6
+      ],
+      "strategy": "physical_joint_terminal_bag_plan",
+      "set_quantifier": "distinct",
+      "sources": {
+        "l": [
+          {
+            "id": "l0",
+            "k": 1,
+            "v": 10
+          },
+          {
+            "id": "l1",
+            "k": 1,
+            "v": 20
+          },
+          {
+            "id": "l2",
+            "k": 2,
+            "v": 30
+          },
+          {
+            "id": "l3",
+            "k": null,
+            "v": 40
+          }
+        ],
+        "r": [
+          {
+            "id": "r0",
+            "k": 1,
+            "v": 10
+          },
+          {
+            "id": "r1",
+            "k": 1,
+            "v": 20
+          }
+        ]
+      },
+      "join_sql": "SELECT l.k AS k, COUNT(*) AS n FROM l JOIN r ON l.k = r.k GROUP BY l.k HAVING COUNT(*) = 4",
+      "other_sql": "SELECT v FROM l UNION SELECT v FROM r",
+      "goals": [
+        {
+          "terminal": "join",
+          "rows": 1,
+          "groups": 1,
+          "histogram": {
+            "n": [
+              {
+                "value": 4,
+                "rows": 1
+              }
+            ]
+          }
+        },
+        {
+          "terminal": "set",
+          "rows": 4,
+          "histogram": {
+            "v": [
+              {
+                "value": 10,
+                "rows": 1
+              },
+              {
+                "value": 20,
+                "rows": 1
+              },
+              {
+                "value": 30,
+                "rows": 1
+              },
+              {
+                "value": 40,
+                "rows": 1
+              }
+            ]
+          }
+        }
+      ],
+      "expected": {
+        "grouped_terminal": [
+          {
+            "k": 1,
+            "n": 4
+          }
+        ],
+        "selected_pairs": 4,
+        "rejected_pairs": 4,
+        "set_terminal": [
+          {
+            "v": 10
+          },
+          {
+            "v": 20
+          },
+          {
+            "v": 30
+          },
+          {
+            "v": 40
+          }
+        ],
+        "domains": {
+          "v": {
+            "values": [
+              10,
+              20,
+              30,
+              40
+            ],
+            "nullable": false
+          }
+        },
+        "snapshot_order_independent": true
+      }
+    },
+    {
+      "id": "85-PARENT-TUPLE-P",
+      "classification": "Exact",
+      "requirement": "mandatory",
+      "parent_ac": [
+        1,
+        2,
+        4,
+        5,
+        6
+      ],
+      "strategy": "physical_joint_tuple_histogram_plan",
+      "sources": {
+        "l": [
+          {
+            "id": "l0",
+            "k": 1,
+            "v": 10
+          },
+          {
+            "id": "l1",
+            "k": 1,
+            "v": 20
+          },
+          {
+            "id": "l2",
+            "k": 2,
+            "v": 30
+          },
+          {
+            "id": "l3",
+            "k": null,
+            "v": 40
+          }
+        ],
+        "r": [
+          {
+            "id": "r0",
+            "k": 1,
+            "v": 10
+          },
+          {
+            "id": "r1",
+            "k": 1,
+            "v": 20
+          }
+        ]
+      },
+      "join_sql": "SELECT l.k AS k, COUNT(*) AS n FROM l JOIN r ON l.k = r.k GROUP BY l.k HAVING COUNT(*) >= 2",
+      "other_sql": "SELECT k, COUNT(*) OVER (PARTITION BY k) AS copies FROM l",
+      "goals": [
+        {
+          "terminal": "join",
+          "rows": 1,
+          "groups": 1,
+          "histogram": {
+            "n": [
+              {
+                "value": 4,
+                "rows": 1
+              }
+            ]
+          }
+        },
+        {
+          "terminal": "window",
+          "rows": 4,
+          "histogram": {
+            "copies": [
+              {
+                "value": 1,
+                "rows": 2
+              },
+              {
+                "value": 2,
+                "rows": 2
+              }
+            ]
+          }
+        }
+      ],
+      "tuple_goal": {
+        "terminal": "window",
+        "columns": [
+          "k",
+          "copies"
+        ],
+        "buckets": [
+          {
+            "values": [
+              1,
+              2
+            ],
+            "rows": 2
+          },
+          {
+            "values": [
+              2,
+              1
+            ],
+            "rows": 1
+          },
+          {
+            "values": [
+              null,
+              1
+            ],
+            "rows": 1
+          }
+        ]
+      },
+      "expected": {
+        "domains": {
+          "k": {
+            "values": [
+              1,
+              2,
+              null
+            ],
+            "nullable": true
+          },
+          "copies": {
+            "values": [
+              1,
+              2
+            ],
+            "nullable": false
+          }
+        },
+        "snapshot_order_independent": true
+      },
+      "expected_status": "Exact"
+    },
+    {
+      "id": "85-PARENT-TUPLE-N",
+      "classification": "Impossible",
+      "requirement": "mandatory",
+      "parent_ac": [
+        1,
+        3,
+        5,
+        6
+      ],
+      "strategy": "physical_joint_tuple_histogram_plan",
+      "sources": {
+        "l": [
+          {
+            "id": "l0",
+            "k": 1,
+            "v": 10
+          },
+          {
+            "id": "l1",
+            "k": 1,
+            "v": 20
+          },
+          {
+            "id": "l2",
+            "k": 2,
+            "v": 30
+          },
+          {
+            "id": "l3",
+            "k": null,
+            "v": 40
+          }
+        ],
+        "r": [
+          {
+            "id": "r0",
+            "k": 1,
+            "v": 10
+          },
+          {
+            "id": "r1",
+            "k": 1,
+            "v": 20
+          }
+        ]
+      },
+      "join_sql": "SELECT l.k AS k, COUNT(*) AS n FROM l JOIN r ON l.k = r.k GROUP BY l.k HAVING COUNT(*) >= 2",
+      "other_sql": "SELECT k, COUNT(*) OVER (PARTITION BY k) AS copies FROM l",
+      "goals": [
+        {
+          "terminal": "join",
+          "rows": 1,
+          "groups": 1,
+          "histogram": {
+            "n": [
+              {
+                "value": 4,
+                "rows": 1
+              }
+            ]
+          }
+        },
+        {
+          "terminal": "window",
+          "rows": 4,
+          "histogram": {
+            "copies": [
+              {
+                "value": 1,
+                "rows": 2
+              },
+              {
+                "value": 2,
+                "rows": 2
+              }
+            ]
+          }
+        }
+      ],
+      "tuple_goal": {
+        "terminal": "window",
+        "columns": [
+          "k",
+          "copies"
+        ],
+        "buckets": [
+          {
+            "values": [
+              1,
+              1
+            ],
+            "rows": 1
+          },
+          {
+            "values": [
+              1,
+              2
+            ],
+            "rows": 1
+          },
+          {
+            "values": [
+              2,
+              2
+            ],
+            "rows": 1
+          },
+          {
+            "values": [
+              null,
+              1
+            ],
+            "rows": 1
+          }
+        ],
+        "marginals": {
+          "k": [
+            {
+              "value": 1,
+              "rows": 2
+            },
+            {
+              "value": 2,
+              "rows": 1
+            },
+            {
+              "value": null,
+              "rows": 1
+            }
+          ],
+          "copies": [
+            {
+              "value": 1,
+              "rows": 2
+            },
+            {
+              "value": 2,
+              "rows": 2
+            }
+          ]
+        }
+      },
+      "expected_status": "Impossible",
+      "expected_reason_contains": "requested correlated tuple histogram contradicts the complete terminal bag"
+    },
+    {
+      "id": "85-PARENT-LIMIT-P",
+      "classification": "Exact",
+      "requirement": "mandatory",
+      "parent_ac": [
+        1,
+        2,
+        3,
+        5,
+        6
+      ],
+      "strategy": "physical_single_tuple_histogram_plan",
+      "snapshot_relative": "Impossible is relative to the supplied complete physical assignment, not an assertion about every possible source",
+      "sources": {
+        "l": [
+          {
+            "id": "l0",
+            "k": 1,
+            "v": 10
+          },
+          {
+            "id": "l1",
+            "k": 1,
+            "v": 20
+          },
+          {
+            "id": "l2",
+            "k": 2,
+            "v": 30
+          },
+          {
+            "id": "l3",
+            "k": null,
+            "v": 40
+          }
+        ]
+      },
+      "pages": [
+        {
+          "sql": "SELECT k, v FROM l ORDER BY v LIMIT 3",
+          "columns": [
+            "k",
+            "v"
+          ],
+          "buckets": [
+            {
+              "values": [
+                1,
+                10
+              ],
+              "rows": 1
+            },
+            {
+              "values": [
+                1,
+                20
+              ],
+              "rows": 1
+            },
+            {
+              "values": [
+                2,
+                30
+              ],
+              "rows": 1
+            }
+          ],
+          "selected_row_ids": [
+            "l#0",
+            "l#1",
+            "l#2"
+          ],
+          "rejected_row_ids": [
+            "l#3"
+          ],
+          "terminal": [
+            {
+              "k": 1,
+              "v": 10
+            },
+            {
+              "k": 1,
+              "v": 20
+            },
+            {
+              "k": 2,
+              "v": 30
+            }
+          ],
+          "domains": {
+            "k": {
+              "values": [
+                1,
+                2
+              ],
+              "nullable": false
+            },
+            "v": {
+              "values": [
+                10,
+                20,
+                30
+              ],
+              "nullable": false
+            }
+          }
+        },
+        {
+          "sql": "SELECT k, v FROM l ORDER BY v LIMIT 2 OFFSET 1",
+          "columns": [
+            "k",
+            "v"
+          ],
+          "buckets": [
+            {
+              "values": [
+                1,
+                20
+              ],
+              "rows": 1
+            },
+            {
+              "values": [
+                2,
+                30
+              ],
+              "rows": 1
+            }
+          ],
+          "selected_row_ids": [
+            "l#1",
+            "l#2"
+          ],
+          "rejected_row_ids": [
+            "l#0",
+            "l#3"
+          ],
+          "terminal": [
+            {
+              "k": 1,
+              "v": 20
+            },
+            {
+              "k": 2,
+              "v": 30
+            }
+          ],
+          "domains": {
+            "k": {
+              "values": [
+                1,
+                2
+              ],
+              "nullable": false
+            },
+            "v": {
+              "values": [
+                20,
+                30
+              ],
+              "nullable": false
+            }
+          }
+        }
+      ],
+      "wrong_tuple": {
+        "columns": [
+          "k",
+          "v"
+        ],
+        "buckets": [
+          {
+            "values": [
+              1,
+              10
+            ],
+            "rows": 1
+          },
+          {
+            "values": [
+              1,
+              30
+            ],
+            "rows": 1
+          }
+        ],
+        "expected_status": "Impossible",
+        "expected_reason_contains": "requested tuple histogram contradicts the complete page or QUALIFY bag"
+      }
+    },
+    {
+      "id": "85-PARENT-SCHEMA-P",
+      "classification": "Exact",
+      "requirement": "mandatory",
+      "parent_ac": [
+        2,
+        3,
+        5,
+        6
+      ],
+      "strategy": "physical_joint_terminal_bag_plan",
+      "enforced_constraints": [
+        {
+          "relation": "l",
+          "column": "v",
+          "kind": "not_null"
+        }
+      ],
+      "sources": {
+        "l": [
+          {
+            "id": "l0",
+            "k": 1,
+            "v": 10
+          },
+          {
+            "id": "l1",
+            "k": 1,
+            "v": 20
+          },
+          {
+            "id": "l2",
+            "k": 2,
+            "v": 30
+          },
+          {
+            "id": "l3",
+            "k": null,
+            "v": 40
+          }
+        ],
+        "r": [
+          {
+            "id": "r0",
+            "k": 1,
+            "v": 10
+          },
+          {
+            "id": "r1",
+            "k": 1,
+            "v": 20
+          }
+        ]
+      },
+      "join_sql": "SELECT l.k AS k, COUNT(*) AS n FROM l JOIN r ON l.k = r.k GROUP BY l.k HAVING COUNT(*) >= 2",
+      "other_sql": "SELECT k, COUNT(*) OVER (PARTITION BY k) AS copies FROM l",
+      "goals": [
+        {
+          "terminal": "join",
+          "rows": 1,
+          "groups": 1,
+          "histogram": {
+            "n": [
+              {
+                "value": 4,
+                "rows": 1
+              }
+            ]
+          }
+        },
+        {
+          "terminal": "window",
+          "rows": 4,
+          "histogram": {
+            "copies": [
+              {
+                "value": 1,
+                "rows": 2
+              },
+              {
+                "value": 2,
+                "rows": 2
+              }
+            ]
+          }
+        }
+      ],
+      "expected": {
+        "grouped_terminal": [
+          {
+            "k": 1,
+            "n": 4
+          }
+        ],
+        "window_rows": 4,
+        "snapshot_order_independent": true
+      },
+      "violating_sources": {
+        "l": [
+          {
+            "id": "l0",
+            "k": 1,
+            "v": 10
+          },
+          {
+            "id": "l1",
+            "k": 1,
+            "v": 20
+          },
+          {
+            "id": "l2",
+            "k": 2,
+            "v": 30
+          },
+          {
+            "id": "l3",
+            "k": null,
+            "v": null
+          }
+        ],
+        "r": [
+          {
+            "id": "r0",
+            "k": 1,
+            "v": 10
+          },
+          {
+            "id": "r1",
+            "k": 1,
+            "v": 20
+          }
+        ]
+      },
+      "expected_status": "Exact",
+      "expected_violation_reason_contains": "enforced NOT NULL violated",
+      "schema_constraint_boundary": "An enforced NOT NULL on a joined source is validated against the complete snapshot before either terminal is interpreted; a violating snapshot is Impossible with the stable constraint reason. Other constraint families (CHECK, UNIQUE, FOREIGN KEY) are not exercised by this parent fixture."
+    },
+    {
+      "id": "85-PARENT-FANOUT-R",
+      "classification": "Residual",
+      "requirement": "conditional",
+      "parent_ac": [
+        1,
+        2,
+        3,
+        6
+      ],
+      "strategy": "physical_single_tuple_histogram_plan",
+      "owner": "TASK-168",
+      "sources": {
+        "l": [
+          {
+            "id": "l0",
+            "k": 1,
+            "v": 10
+          },
+          {
+            "id": "l1",
+            "k": 1,
+            "v": 20
+          },
+          {
+            "id": "l2",
+            "k": 2,
+            "v": 30
+          },
+          {
+            "id": "l3",
+            "k": null,
+            "v": 40
+          }
+        ]
+      },
+      "sql": "SELECT k, v FROM l QUALIFY ROW_NUMBER() OVER (PARTITION BY k ORDER BY v) = 1",
+      "columns": [
+        "k",
+        "v"
+      ],
+      "buckets": [
+        {
+          "values": [
+            1,
+            10
+          ],
+          "rows": 1
+        },
+        {
+          "values": [
+            2,
+            30
+          ],
+          "rows": 1
+        },
+        {
+          "values": [
+            null,
+            40
+          ],
+          "rows": 1
+        }
+      ],
+      "expected_status": "Residual",
+      "expected_reason_contains": "rank query has no supported ranking function",
+      "native_diagnostic_bag": [
+        {
+          "k": 1,
+          "v": 10
+        },
+        {
+          "k": 2,
+          "v": 30
+        },
+        {
+          "k": null,
+          "v": 40
+        }
+      ],
+      "conditional_release_disposition": {
+        "source": "docs/task-168-acceptance-freeze.json",
+        "case_id": "85-C168-N-qualify-fanout",
+        "owner": "TASK-168",
+        "classification": "Residual",
+        "disposition": "This QUALIFY shape fails closed because the portable rank interpreter has no supported ranking function (`rank query has no supported ranking function`); implicit NULL/peer ordering is not the claimed failure path and the native DuckDB bag is diagnostic only"
+      }
+    }
+  ],
+  "conditional_boundaries": [
+    {
+      "family": "opaque comparison/function predicates over a shared source",
+      "owner": "TASK-166",
+      "disposition": "typed Residual with no fabricated source or terminal bag"
+    },
+    {
+      "family": "QUALIFY ranking predicate without a supported ranking function",
+      "owner": "TASK-168",
+      "disposition": "typed Residual through the unsupported-ranking path (`rank query has no supported ranking function`); native DuckDB output is diagnostic only and does not certify a portable order law"
+    },
+    {
+      "family": "schema constraints beyond enforced NOT NULL at a composed terminal seam",
+      "owner": "TASK-167, TASK-168 and the physical-realization constraint owner",
+      "disposition": "The parent `85-PARENT-SCHEMA-P` proves an enforced NOT NULL across a shared join/window witness (conforming Exact, violating Impossible with `enforced NOT NULL violated`). CHECK, UNIQUE and FOREIGN KEY families on a multi-source whole-source witness are not exercised by this parent closure and keep their existing child owner; TASK-91 retains the release disposition"
+    },
+    {
+      "family": "native engine behavior outside DuckDB",
+      "owner": "TASK-165..TASK-168",
+      "disposition": "parser acceptance is not engine proof; TASK-91 retains vendor/session release disposition"
+    }
+  ],
+  "verification_state": "pending_pr_head_ci_and_parent_review",
+  "independent_parent_signoff": false,
+  "release_gate": "TASK-91 retains independent release approval"
+}

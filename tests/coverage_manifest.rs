@@ -1,6 +1,9 @@
 //! Executable release-coverage manifest and conservative dialect/engine evidence.
 mod common;
 
+#[path = "common/dialects.rs"]
+mod dialects;
+
 use std::collections::BTreeSet;
 use std::path::PathBuf;
 
@@ -118,11 +121,7 @@ fn manifest_tracks_every_exposed_dialect_and_each_feature_cell() {
         .iter()
         .map(|dialect| required_string(dialect, "name"))
         .collect();
-    let exposed: BTreeSet<_> = common::DIALECTS
-        .iter()
-        .copied()
-        .filter(|name| *name != "postgres")
-        .collect();
+    let exposed: BTreeSet<_> = dialects::canonical_dialects().collect();
     assert_eq!(
         names, exposed,
         "dialect additions require an inventory update"

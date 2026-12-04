@@ -1019,6 +1019,62 @@
       "Fresh PR-head CI and independent parent review; TASK-91 retains independent release approval"
     ]
   },
+  "task_85_parent_cardinality_distribution_acceptance": {
+    "owner": "TASK-85",
+    "status": "parent_evidence_verified_pending_final_ci_and_parent_review",
+    "freeze": "docs/task-85-parent-acceptance-freeze.json",
+    "freeze_version": 1,
+    "fixture_ids": [
+      "85-PARENT-SHARED-P",
+      "85-PARENT-SHARED-N",
+      "85-PARENT-SHARED-R",
+      "85-PARENT-JOIN-P",
+      "85-PARENT-JOIN-N",
+      "85-PARENT-SET-P",
+      "85-PARENT-SET-D",
+      "85-PARENT-TUPLE-P",
+      "85-PARENT-TUPLE-N",
+      "85-PARENT-LIMIT-P",
+      "85-PARENT-SCHEMA-P",
+      "85-PARENT-FANOUT-R"
+    ],
+    "parent_ac": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "children": [
+      "TASK-165",
+      "TASK-166",
+      "TASK-167",
+      "TASK-168"
+    ],
+    "children_done_and_merged": true,
+    "child_cases_preserved": 27,
+    "parser_cells_preserved": 351,
+    "canonical_dialects": 13,
+    "parent_case_count": 12,
+    "parent_parser_cells": 156,
+    "shared_source_oracle": "tests/task_85_parent_shared.rs",
+    "cross_operator_oracle": "tests/task_85_parent_terminals.rs",
+    "parent_inventory_oracle": "tests/task_85_parent_acceptance.rs",
+    "acceptance_audit": "docs/task-85-parent-acceptance-audit.md",
+    "child_adapter_dialect_oracles_verified": true,
+    "child_matrix_reconciliation_verified": true,
+    "native_duckdb_verified": true,
+    "conditional_boundaries_accepted": true,
+    "implementation_and_protocol_shape_unchanged": true,
+    "parent_verification_complete": true,
+    "parent_signed_off": false,
+    "release_approved": false,
+    "release_gate": "TASK-91",
+    "remaining_gates": [
+      "Fresh PR-head CI and independent parent review; TASK-91 retains independent release approval"
+    ]
+  },
   "task_83_parent_ddl_closure_acceptance": {
     "owner": "TASK-83",
     "status": "done_owner_approved_exception",
