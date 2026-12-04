@@ -1,12 +1,11 @@
 ---
 id: TASK-87
 title: 'Ensure SQL, dbt, ODCS and schema evidence parity'
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-09'
-updated_date: '2026-12-04 18:07'
-labels:
-  - in-review
+updated_date: '2026-12-04 18:26'
+labels: []
 milestone: m-3
 dependencies:
   - TASK-66
@@ -37,14 +36,13 @@ New canonical semantics must flow through every source that can supply equivalen
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
-
 <!-- AC:BEGIN -->
-- [ ] #1 Map source of truth per fact: compiled model SQL, dependency graph, declared constraints/tests, catalog warehouse schema, ODCS schema evidence and direct SQL DDL.
-- [ ] #2 Implement same canonical typed evidence across adapters where available; report absent inputs or unsupported metadata as explicit diagnostics, not guessed contracts.
-- [ ] #3 Cover dbt ephemeral/view/table/incremental materialization evidence without treating SELECT-only manifests as executed stateful writes.
-- [ ] #4 Resolve schema-qualified identities, quoted names, model tests, FK-only sources, source/target types and cross-layer cardinality obligations.
-- [ ] #5 Add paired SQL/dbt/ODCS equivalence snapshots and adapter-specific inability/residual tests for new fields.
-- [ ] #6 Add unit, cross-dialect and differential tests proportional to the feature, including feasible/impossible/NULL/duplicate/residual cases, and update API, protocol JSON schema, docs and relevant adapter paths.
+- [x] #1 Map source of truth per fact: compiled model SQL, dependency graph, declared constraints/tests, catalog warehouse schema, ODCS schema evidence and direct SQL DDL.
+- [x] #2 Implement same canonical typed evidence across adapters where available; report absent inputs or unsupported metadata as explicit diagnostics, not guessed contracts.
+- [x] #3 Cover dbt ephemeral/view/table/incremental materialization evidence without treating SELECT-only manifests as executed stateful writes.
+- [x] #4 Resolve schema-qualified identities, quoted names, model tests, FK-only sources, source/target types and cross-layer cardinality obligations.
+- [x] #5 Add paired SQL/dbt/ODCS equivalence snapshots and adapter-specific inability/residual tests for new fields.
+- [x] #6 Add unit, cross-dialect and differential tests proportional to the feature, including feasible/impossible/NULL/duplicate/residual cases, and update API, protocol JSON schema, docs and relevant adapter paths.
 <!-- AC:END -->
 
 ## Implementation Plan
@@ -175,7 +173,15 @@ Review fix round 3 (2026-12-04, commit 987edaa on PR #210): answered the third c
 Review fix round 4 (2026-12-04, commit f922757 on PR #210): answered the fourth changes-requested review. (1) Standards blocking: replaced the remaining inlined DuckDB seed in the first task_87_parent_materializations test with tests/common/task_87_output.rs::seed_orders plus a second execute_batch holding only the task87_table and task87_view statements. (2) Non-blocking: moved filter_domain into tests/common/task_87_output.rs and reused it from exact_read_proof, removing the local duplicate in task_87_parent_facts.rs and pruning the now-unused imports. No src/schema/Cargo change, no test weakened or skipped. DuckDB prebuilt 1.5.6 copied from the host cache; nothing downloaded at runtime. Tester PASS on f922757: cargo fmt --check, make check, clippy -D warnings with and without default features, cargo test with and without default features, cargo doc --no-deps --no-default-features, the three TASK-87 targets (6/2/4) and regressions task_173_metadata_authority 13, task_174_materializations 9, task_175_adapter_boundaries 18, task_176_adapter_write_parity 11, coverage_manifest 11 all exit 0. Non-blocking residual: the plan parser/adapter bullet still shows the superseded FK-P 4 / QUOTED-P 4 counts; the freeze, audit, manifest and acceptance registry are authoritative at 31 adapter cells. parent_signed_off and release_approved stay false; TASK-91 retains the release gate. PR: https://github.com/phdah/sql-semantic-protocol/pull/210
 
 Review fix round 5 (2026-12-04, commit d79d58b on PR #210): answered the fifth changes-requested review. (1) Standards/Spec: renamed the 87-PARENT-ABSENT-N adapter cell and case adapter entry from `dbt_catalog_missing_constraint_schema` to `dbt_manifest_missing_constraint_schema`, because the evidence is the `analyze_dbt_manifest_with_schemas` path and requires no warehouse catalog; the parent adapter-cell total stays 31 and FK-P/QUOTED-P are untouched. (2) Standards/Spec: added `odcs_incomplete_source_schema` to the frozen 87-PARENT-ABSENT-N diagnostics and to docs/task-87-acceptance-audit.md, asserted it in the frozen-diagnostics check, and replaced the two loose ODCS `contains` assertions with a set-equality reconciliation between the observed `odcs_*` diagnostic codes and the frozen `odcs_*` codes (red first: the new frozen-diagnostics assertion failed before the freeze edit, then green). (3) Non-blocking: corrected the stale plan parser/adapter bullets in place (13 accepted quoted cells, no parser_rejected claims, observed untyped range outcome, FK-P 3 / QUOTED-P 3, 31 total) and updated the ABSENT-N fixture row. Tester PASS on d79d58b: cargo fmt --check, make check, clippy -D warnings with and without default features, cargo test with and without default features, cargo doc --no-deps --no-default-features, the three TASK-87 targets 6/2/4 under both feature sets, and regressions task_173_metadata_authority 13, task_174_materializations 9, task_175_adapter_boundaries 18, task_176_adapter_write_parity 11, coverage_manifest 11 all exit 0. No src/schema/Cargo change, no test weakened. PR label changes-requested cleared; ticket stays in-review. parent_signed_off and release_approved stay false; TASK-91 retains the release gate. PR: https://github.com/phdah/sql-semantic-protocol/pull/210
+
+Reviewer merge iteration 2026-12-04: both axes APPROVED and tester PASS on PR head fabfe5478211b3d01b38841ca393d7addcec7056; integration against origin/main clean; audit comment posted (https://github.com/phdah/sql-semantic-protocol/pull/210#issuecomment-7420421755). Marking Done with the PR link, all six acceptance criteria checked, and in-review removed as the merge bookkeeping. parent_signed_off and release_approved remain false; TASK-91 retains the release gate. PR: https://github.com/phdah/sql-semantic-protocol/pull/210
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+TASK-87 parent closure merged in PR #210: docs/task-87-acceptance-freeze.json v1 (10 parent fixtures, 130 executed parser cells across 13 dialects, 31 adapter cells, child inventory reconciliation), the three TASK-87 parent test targets over merged children TASK-173..176 (fact ownership, SQL/dbt/ODCS equivalence, materialization evidence with unattested execution, FK/key and quoted-identity parity, fail-closed diagnostics, duplicate-key Residual, impossible AC #6 child evidence), docs audit, coverage-manifest parent entry with parent_signed_off and release_approved false, and a code-map paragraph. No src, schema, protocol-wire or Cargo change. Checks green on both feature sets; TASK-91 remains the release gate.
+<!-- SECTION:FINAL_SUMMARY:END -->
 
 ## Reviewed finite acceptance contract (2026-10-16)
 
