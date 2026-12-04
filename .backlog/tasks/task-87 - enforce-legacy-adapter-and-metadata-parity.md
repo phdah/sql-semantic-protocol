@@ -4,8 +4,9 @@ title: 'Ensure SQL, dbt, ODCS and schema evidence parity'
 status: In Progress
 assignee: []
 created_date: '2026-10-09'
-updated_date: '2026-12-04 11:46'
-labels: []
+updated_date: '2026-12-04 13:43'
+labels:
+  - in-review
 milestone: m-3
 dependencies:
   - TASK-66
@@ -151,12 +152,17 @@ Protocol surface: no change. `schema/protocol.schema.json` stays byte-identical 
 - Feature-gating hygiene: no unused imports under `--no-default-features`; strict Clippy must stay green.
 - Child freeze shape drift (TASK-174 `variants`/`parser_equivalence_cells`) needs per-child normalizers that fail on count/id drift.
 - No split needed; the work is one bounded parent-evidence PR comparable to the TASK-85 parent closure.
+
+### Correction 2026-12-04 (review fix round)
+The fixture table above is superseded on two points by the frozen maps and the executed evidence: (1) FACTS-P maps to AC `1,2,4,6` and TABLE-P to `3,6`, not the stale columns shown in the table; the freeze `parent_ac` values are authoritative. (2) FK-P and QUOTED-P carry no `dbt_catalog` adapter cell because those fixtures have no catalog input. The parent adapter-cell total is 31 (was 33 in the first draft), and the AC #6 impossible case is registered as `87-PARENT-IMPOSSIBLE-CHILD`, child-owned TASK-176 evidence with `parent_reowned: false`, not a parent-reclassified fixture.
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
 
 <!-- SECTION:NOTES:BEGIN -->
 Agent-generated 2026-12-04: planner refined TASK-87 as a parent-closure iteration over merged children TASK-173..176. No description written (already present, kept verbatim), no acceptance criteria added (the six original ACs are sufficient; parent-closure obligations live in the frozen inventory), and the plan was written to the empty Implementation Plan field. Adopted assumptions: parent evidence only; cross-layer cardinality means FK plus referenced key metadata parity (numeric join cardinality stays TASK-85/88); 13 canonical dialects; ODCS feature-gated; no protocol wire/schema/version change; parent_signed_off stays false until independent parent review; TASK-91 remains the release gate. Selected from milestone m-3 by board order with all dependencies Done; 0 open ralph PRs (max_in_flight_prs 1). Groma: unmarked, no scan/curation step.
+
+PR #210 (https://github.com/phdah/sql-semantic-protocol/pull/210) opened on branch ralph/TASK-87-adapter-metadata-parity. Two implement-and-verify rounds plus one review fix round: round 1 coder+tester PASS; Standards review APPROVED, Spec review CHANGES_REQUESTED on AC #6 impossible registration and two non-executable dbt_catalog adapter cells; round 2 fix registered 87-PARENT-IMPOSSIBLE-CHILD (child TASK-176 evidence, parent_reowned false), dropped the two dbt_catalog cells, corrected adapter counts 33->31 across freeze/manifest/audit/code-map/acceptance test, and tester re-verified PASS. Evidence: cargo fmt --check, make check, clippy no-default-features/all-features with -D warnings, test no-default-features/all-features, cargo doc no-default-features, the three new targets (6/2/4) and task_173..176 plus coverage_manifest regressions all exit 0. Review was run once; no second review round. parent_signed_off and release_approved stay false; TASK-91 retains the release gate. All six original ACs are evidenced and await independent reviewer confirmation.
 <!-- SECTION:NOTES:END -->
 
 ## Reviewed finite acceptance contract (2026-10-16)
