@@ -618,7 +618,7 @@ pub use signed_computed_bags::{
 pub use terminal_vectors::{
     physical_terminal_outcome_vectors_plan, PhysicalSourceRowVector,
     PhysicalTerminalOutcomeVectorProof, PhysicalTerminalOutcomeVectors, PhysicalTerminalSummary,
-    TerminalAvailability, TerminalRowTruth,
+    TerminalAbsenceReason, TerminalAvailability, TerminalRowTruth,
 };
 pub(crate) use transactions::certify_duckdb_session_laws;
 pub use transactions::{

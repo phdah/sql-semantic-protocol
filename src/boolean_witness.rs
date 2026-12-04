@@ -177,23 +177,24 @@ impl BooleanRowConstraint {
 
     /// Evaluate this constraint for one complete source row with SQL three-valued logic.
     ///
-    /// Returns `None` only when a referenced source value cannot be represented as a
+    /// Only the columns this constraint actually references are read. Returns `None`
+    /// only when a referenced source value is missing or cannot be represented as a
     /// supported typed row scalar, so callers must fail closed instead of guessing.
+    /// Unreferenced values (including unsupported kinds) never affect the result.
     pub fn evaluate_row(&self, values: &BTreeMap<ColumnRef, LiteralValue>) -> Option<SqlTruth> {
-        let assignment = values
-            .iter()
-            .map(|(column, value)| {
-                let scalar = match value {
-                    LiteralValue::Null => None,
-                    LiteralValue::Number(number) => {
-                        Some(RowScalar::Integer(i128::from(number.parse::<i64>().ok()?)))
-                    }
-                    LiteralValue::Text(text) => Some(RowScalar::String(text.clone())),
-                    _ => return None,
-                };
-                Some((column.clone(), scalar))
-            })
-            .collect::<Option<BTreeMap<_, _>>>()?;
+        let mut assignment = BTreeMap::new();
+        for column in self.referenced_columns() {
+            let value = values.get(&column)?;
+            let scalar = match value {
+                LiteralValue::Null => None,
+                LiteralValue::Number(number) => {
+                    Some(RowScalar::Integer(i128::from(number.parse::<i64>().ok()?)))
+                }
+                LiteralValue::Text(text) => Some(RowScalar::String(text.clone())),
+                _ => return None,
+            };
+            assignment.insert(column, scalar);
+        }
         eval_joint_truth(self, &assignment)
     }
 
@@ -3970,6 +3971,51 @@ mod tests {
         assert_eq!(
             condition.evaluate_row(&row(&[("a", Some(1)), ("b", None)])),
             Some(SqlTruth::Unknown)
+        );
+    }
+
+    #[test]
+    fn evaluate_row_ignores_unsupported_unreferenced_values() {
+        let condition = comparison("a", ComparisonOperator::Gt, 0);
+        let mut values = row(&[("a", Some(1))]);
+        values.insert(
+            ColumnRef::new(Some("t".to_string()), "c".to_string()),
+            LiteralValue::Boolean(true),
+        );
+        assert_eq!(
+            condition.evaluate_row(&values),
+            Some(SqlTruth::True),
+            "an unsupported value outside the referenced set must not fail the proof"
+        );
+    }
+
+    #[test]
+    fn evaluate_row_fails_closed_for_missing_or_unsupported_referenced_values() {
+        let condition = comparison("a", ComparisonOperator::Gt, 0);
+        assert_eq!(
+            condition.evaluate_row(&row(&[])),
+            None,
+            "a missing referenced value must fail closed"
+        );
+        let mut unsupported = row(&[]);
+        unsupported.insert(
+            ColumnRef::new(Some("t".to_string()), "a".to_string()),
+            LiteralValue::Boolean(true),
+        );
+        assert_eq!(
+            condition.evaluate_row(&unsupported),
+            None,
+            "an unsupported referenced value must fail closed"
+        );
+        let mut out_of_range = row(&[]);
+        out_of_range.insert(
+            ColumnRef::new(Some("t".to_string()), "a".to_string()),
+            LiteralValue::Number("9223372036854775808".to_string()),
+        );
+        assert_eq!(
+            condition.evaluate_row(&out_of_range),
+            None,
+            "an out-of-i64 referenced value must fail closed"
         );
     }
 

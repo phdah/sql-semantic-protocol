@@ -18,6 +18,8 @@ const T_OR: &str = "SELECT a AS a_out, b AS b_out FROM warehouse.raw.t WHERE a >
 const T_AND: &str = "SELECT a AS a_out, b AS b_out FROM warehouse.raw.t WHERE a > 0 AND b > 0";
 const T_A: &str = "SELECT a AS a_out, b AS b_out FROM warehouse.raw.t WHERE a > 0";
 const T_B: &str = "SELECT a AS a_out, b AS b_out FROM warehouse.raw.t WHERE b > 0";
+const T_OPAQUE: &str =
+    "SELECT a AS a_out, b AS b_out FROM warehouse.raw.t WHERE a > 0 OR opaque(b) = 1";
 
 fn schema() -> RelationSchema {
     RelationSchema::new(
@@ -181,6 +183,10 @@ fn snapshot() -> PhysicalWriteState {
     .unwrap()
 }
 
+fn empty_snapshot() -> PhysicalWriteState {
+    PhysicalWriteState::new(RELATION, Vec::new()).unwrap()
+}
+
 fn layer_id(bundle: &AnalysisBundle, input_id: &str) -> String {
     bundle
         .layers()
@@ -191,48 +197,81 @@ fn layer_id(bundle: &AnalysisBundle, input_id: &str) -> String {
         .to_string()
 }
 
-fn signature(bundle: &AnalysisBundle, requested: &[(&str, u64)]) -> String {
+fn signature(
+    bundle: &AnalysisBundle,
+    requested: &[(&str, u64)],
+    snapshot: &PhysicalWriteState,
+) -> String {
     let goals = requested
         .iter()
         .map(|(input_id, rows)| {
             OutcomeGoal::new(layer_id(bundle, input_id), Some(*rows), None, Vec::new()).unwrap()
         })
         .collect::<Vec<_>>();
-    let proof = physical_terminal_outcome_vectors_plan(bundle, &goals, &[snapshot()]);
+    let proof =
+        physical_terminal_outcome_vectors_plan(bundle, &goals, std::slice::from_ref(snapshot));
     to_physical_terminal_outcome_vectors_json(bundle, &proof)
+}
+
+fn compare_case(
+    label: &str,
+    entries: &[(&str, &str)],
+    requests: &[(&str, u64)],
+    snapshot: &PhysicalWriteState,
+) {
+    let direct = self::direct(entries);
+    let dbt = self::dbt(entries);
+    let expected = signature(&direct, requests, snapshot);
+    assert_eq!(
+        signature(&dbt, requests, snapshot),
+        expected,
+        "{label}: compiled dbt manifest plus catalog"
+    );
+    #[cfg(feature = "odcs")]
+    {
+        let odcs = direct_over(&odcs_catalog(), entries);
+        assert_eq!(
+            signature(&odcs, requests, snapshot),
+            expected,
+            "{label}: ODCS physical schema"
+        );
+    }
 }
 
 #[test]
 fn sql_dbt_and_odcs_emit_identical_per_terminal_vector_sidecars() {
     let vector_entries = [("model.demo.and", T_AND), ("model.demo.or", T_OR)];
-    let vector_requests = [("model.demo.and", 0), ("model.demo.or", 4)];
-    let direct = direct(&vector_entries);
-    let dbt = dbt(&vector_entries);
-    let expected = signature(&direct, &vector_requests);
-    assert_eq!(signature(&dbt, &vector_requests), expected, "compiled dbt");
-    #[cfg(feature = "odcs")]
-    {
-        let odcs = direct_over(&odcs_catalog(), &vector_entries);
-        assert_eq!(signature(&odcs, &vector_requests), expected, "ODCS schema");
-    }
+    compare_case(
+        "86-C169-P-vectors",
+        &vector_entries,
+        &[("model.demo.and", 0), ("model.demo.or", 4)],
+        &snapshot(),
+    );
 
     let column_entries = [("model.demo.a", T_A), ("model.demo.b", T_B)];
-    let column_requests = [("model.demo.a", 2), ("model.demo.b", 2)];
-    let direct = self::direct(&column_entries);
-    let dbt = self::dbt(&column_entries);
-    let expected = signature(&direct, &column_requests);
-    assert_eq!(
-        signature(&dbt, &column_requests),
-        expected,
-        "compiled dbt columns"
+    compare_case(
+        "86-C169-P-columns",
+        &column_entries,
+        &[("model.demo.a", 2), ("model.demo.b", 2)],
+        &snapshot(),
     );
-    #[cfg(feature = "odcs")]
-    {
-        let odcs = direct_over(&odcs_catalog(), &column_entries);
-        assert_eq!(
-            signature(&odcs, &column_requests),
-            expected,
-            "ODCS column schema"
-        );
-    }
+
+    compare_case(
+        "86-C169-N-impossible",
+        &[("model.demo.or", T_OR)],
+        &[("model.demo.or", 5)],
+        &snapshot(),
+    );
+    compare_case(
+        "86-C169-N-absence",
+        &[("model.demo.and", T_AND), ("model.demo.or", T_OR)],
+        &[("model.demo.and", 0), ("model.demo.or", 0)],
+        &empty_snapshot(),
+    );
+    compare_case(
+        "86-C169-N-residual",
+        &[("model.demo.opaque", T_OPAQUE)],
+        &[("model.demo.opaque", 4)],
+        &snapshot(),
+    );
 }

@@ -28,7 +28,7 @@ fn row_values_to_value(values: &BTreeMap<ColumnRef, LiteralValue>) -> Value {
 fn availability_reason(availability: &TerminalAvailability) -> Value {
     availability
         .reason()
-        .map_or(Value::Null, |reason| json!(reason))
+        .map_or(Value::Null, |reason| json!(reason.as_str()))
 }
 
 fn terminal_to_value(terminal: &PhysicalTerminalSummary) -> Value {
@@ -43,6 +43,11 @@ fn terminal_to_value(terminal: &PhysicalTerminalSummary) -> Value {
             .referenced_source_columns()
             .iter()
             .map(column_ref_to_value)
+            .collect::<Vec<_>>(),
+        "source_domains": terminal
+            .source_domains()
+            .iter()
+            .map(column_domain_to_value)
             .collect::<Vec<_>>(),
         "output_columns": terminal.output_columns(),
         "output_domains": terminal

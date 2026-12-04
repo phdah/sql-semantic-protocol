@@ -13,7 +13,8 @@ use sql_semantic_protocol::{
     to_physical_terminal_outcome_vectors_json, AnalysisBundle, ConfiguredSqlInput, LiteralValue,
     OutcomeGoal, PhysicalSourceRowVector, PhysicalTerminalOutcomeVectorProof,
     PhysicalTerminalSummary, PhysicalWriteRow, PhysicalWriteState, RelationCatalog, RelationSchema,
-    SchemaColumn, SqlInput, SqlTruth, TerminalAvailability, TerminalRowTruth,
+    SchemaColumn, SqlInput, SqlTruth, TerminalAbsenceReason, TerminalAvailability,
+    TerminalRowTruth,
 };
 
 const T_OR: &str = "SELECT a AS a_out, b AS b_out FROM t WHERE a > 0 OR b > 0";
@@ -105,6 +106,14 @@ fn empty_snapshot() -> PhysicalWriteState {
     PhysicalWriteState::new("t", Vec::new()).unwrap()
 }
 
+fn row_with(a: LiteralValue, b: LiteralValue) -> PhysicalWriteRow {
+    PhysicalWriteRow::new(BTreeMap::from([("a".into(), a), ("b".into(), b)])).unwrap()
+}
+
+fn snapshot_named(relation: &str, rows: Vec<PhysicalWriteRow>) -> PhysicalWriteState {
+    PhysicalWriteState::new(relation, rows).unwrap()
+}
+
 fn column_names(columns: &[sql_semantic_protocol::ColumnRef]) -> Vec<(Option<String>, String)> {
     columns
         .iter()
@@ -173,7 +182,7 @@ fn exact_or_and_vectors_keep_true_false_unknown_distinct_per_ordinal() {
     assert_eq!(
         and_terminal.availability(),
         &TerminalAvailability::ProvenAbsent {
-            reason: "no_source_row_satisfies_predicate".to_string()
+            reason: TerminalAbsenceReason::NoSourceRowSatisfiesPredicate
         }
     );
 
@@ -360,7 +369,7 @@ fn sidecar_is_opt_in_and_root_document_is_byte_identical() {
 
 #[test]
 fn impossible_and_absence_and_residual_never_emit_partial_cells() {
-    // Unreachable requested rows on a fixed complete source are Impossible.
+    // A requested-row deficit on a fixed complete source is Impossible.
     let bundle = analyze(&[T_OR], "postgresql");
     let goals = [goal(&bundle, "task-169-0", 5)];
     let proof = physical_terminal_outcome_vectors_plan(&bundle, &goals, &[snapshot()]);
@@ -387,7 +396,7 @@ fn impossible_and_absence_and_residual_never_emit_partial_cells() {
     assert_eq!(
         terminal(&vectors, &id).availability(),
         &TerminalAvailability::ProvenAbsent {
-            reason: "closed_world_empty_source".to_string()
+            reason: TerminalAbsenceReason::ClosedWorldEmptySource
         }
     );
     assert!(vectors.rows().is_empty());
@@ -398,7 +407,8 @@ fn impossible_and_absence_and_residual_never_emit_partial_cells() {
     let proof = physical_terminal_outcome_vectors_plan(&opaque, &opaque_goals, &[snapshot()]);
     assert!(matches!(
         proof,
-        PhysicalTerminalOutcomeVectorProof::Residual { ref reason } if !reason.is_empty()
+        PhysicalTerminalOutcomeVectorProof::Residual { ref reason }
+            if reason == "terminal_boolean_witness_not_exact"
     ));
     let document: serde_json::Value =
         serde_json::from_str(&to_physical_terminal_outcome_vectors_json(&opaque, &proof)).unwrap();
@@ -408,4 +418,98 @@ fn impossible_and_absence_and_residual_never_emit_partial_cells() {
         .is_some_and(|reason| !reason.is_empty()));
     assert_eq!(document["terminals"], serde_json::json!([]));
     assert_eq!(document["rows"], serde_json::json!([]));
+}
+
+fn assert_residual_without_cells(
+    bundle: &AnalysisBundle,
+    goals: &[OutcomeGoal],
+    snapshot: &PhysicalWriteState,
+    expected: &str,
+) {
+    let proof =
+        physical_terminal_outcome_vectors_plan(bundle, goals, std::slice::from_ref(snapshot));
+    let PhysicalTerminalOutcomeVectorProof::Residual { ref reason } = proof else {
+        panic!("expected residual {expected}, got {proof:?}");
+    };
+    assert_eq!(reason, expected);
+    let document: serde_json::Value =
+        serde_json::from_str(&to_physical_terminal_outcome_vectors_json(bundle, &proof)).unwrap();
+    assert_eq!(document["status"], "residual");
+    assert_eq!(document["reason"], expected);
+    assert_eq!(document["terminals"], serde_json::json!([]));
+    assert_eq!(document["rows"], serde_json::json!([]));
+}
+
+#[test]
+fn a_surplus_requested_count_is_a_stable_residual_never_impossible() {
+    // The complete source yields four present occurrences; asking for fewer is
+    // not an impossibility claim, it is an exactness failure.
+    let bundle = analyze(&[T_OR], "postgresql");
+    let goals = [goal(&bundle, "task-169-0", 3)];
+    assert_residual_without_cells(
+        &bundle,
+        &goals,
+        &snapshot(),
+        "requested_rows_below_present_occurrences",
+    );
+}
+
+#[test]
+fn join_and_cte_terminals_fail_closed_with_a_stable_reason() {
+    let join = "SELECT t.a AS a_out, u.b AS b_out FROM t JOIN t AS u ON t.a = u.a WHERE t.a > 0";
+    let bundle = analyze(&[join], "postgresql");
+    let goals = [goal(&bundle, "task-169-0", 0)];
+    assert_residual_without_cells(
+        &bundle,
+        &goals,
+        &snapshot(),
+        "terminal_query_not_single_source_row_filter",
+    );
+
+    let cte = "WITH c AS (SELECT a, b FROM t) SELECT a AS a_out, b AS b_out FROM c WHERE a > 0";
+    let bundle = analyze(&[cte], "postgresql");
+    let goals = [goal(&bundle, "task-169-0", 0)];
+    assert_residual_without_cells(
+        &bundle,
+        &goals,
+        &snapshot(),
+        "terminal_query_not_single_source_row_filter",
+    );
+}
+
+#[test]
+fn a_mismatched_snapshot_relation_fails_closed() {
+    let bundle = analyze(&[T_OR], "postgresql");
+    let goals = [goal(&bundle, "task-169-0", 4)];
+    let mismatched = snapshot_named("u", vec![physical_row(Some(1), Some(0))]);
+    assert_residual_without_cells(
+        &bundle,
+        &goals,
+        &mismatched,
+        "terminal_query_source_mismatch",
+    );
+}
+
+#[test]
+fn unsupported_and_out_of_i64_source_scalars_fail_closed() {
+    let bundle = analyze(&[T_A], "postgresql");
+    let goals = [goal(&bundle, "task-169-0", 1)];
+
+    let boolean = snapshot_named(
+        "t",
+        vec![row_with(
+            LiteralValue::Boolean(true),
+            LiteralValue::Number("0".to_string()),
+        )],
+    );
+    assert_residual_without_cells(&bundle, &goals, &boolean, "unsupported_source_scalar");
+
+    let out_of_i64 = snapshot_named(
+        "t",
+        vec![row_with(
+            LiteralValue::Number("9223372036854775808".to_string()),
+            LiteralValue::Number("0".to_string()),
+        )],
+    );
+    assert_residual_without_cells(&bundle, &goals, &out_of_i64, "unsupported_source_scalar");
 }

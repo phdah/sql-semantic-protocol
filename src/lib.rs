@@ -251,7 +251,7 @@ pub use physical_realization::{
     PhysicalTypedPopulationPlan, PhysicalTypedValue, PhysicalTypedWriteRow,
     PhysicalTypedWriteState, PhysicalViewExact, PhysicalViewProof, PhysicalWriteColumnDomain,
     PhysicalWriteRow, PhysicalWriteState, PhysicalWriteStateGap, PhysicalWriteStatePlan,
-    PhysicalWriteTransition, TerminalAvailability, TerminalRowTruth,
+    PhysicalWriteTransition, TerminalAbsenceReason, TerminalAvailability, TerminalRowTruth,
 };
 pub use protocol::{
     AggregateArgument, AggregateFunctionExpression, Aggregation, BetweenPredicate,

@@ -39147,5 +39147,21 @@
     "blocker": "3002 unverified and 105 representative-only parser cells; comprehensive exact typed-domain, adapter, native oracle and consumer signoff not yet certified",
     "conditional_owner": "TASK-177",
     "release_disposition": "pending_independent_review"
-  }
+  },
+  "amendments": [
+    {
+      "date": "2026-12-04",
+      "kind": "owner_only_extension",
+      "task": "TASK-169",
+      "variants": [
+        "88-C177-V233",
+        "88-C177-V234",
+        "88-C177-V235"
+      ],
+      "fields": [
+        "protocol_owners"
+      ],
+      "rationale": "TASK-169 certifies the same canonical per-terminal outcome-vector variants. This extension adds a semantic owner only; it does not change variants, fixtures, evidence, boundaries or acceptance. The original frozen_date remains truthful."
+    }
+  ]
 }

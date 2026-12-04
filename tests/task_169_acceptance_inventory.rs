@@ -18,8 +18,8 @@ use sql_semantic_protocol::{
     physical_terminal_outcome_vectors_plan, to_bundle_json,
     to_physical_terminal_outcome_vectors_json, AnalysisBundle, ConfiguredSqlInput, LiteralValue,
     OutcomeGoal, PhysicalTerminalOutcomeVectorProof, PhysicalWriteRow, PhysicalWriteState,
-    ProtocolStatement, RelationCatalog, RelationSchema, SchemaColumn, SqlInput, SqlTruth,
-    TerminalAvailability, PROTOCOL_VERSION,
+    RelationCatalog, RelationSchema, SchemaColumn, SetMode, SqlInput, SqlTruth,
+    TerminalAbsenceReason, TerminalAvailability, ValueDomain, PROTOCOL_VERSION,
 };
 
 fn repo_path(relative: &str) -> PathBuf {
@@ -206,21 +206,6 @@ fn qualified_values(
         .collect()
 }
 
-fn query_statement<'a>(
-    bundle: &'a AnalysisBundle,
-    input_id: &str,
-) -> &'a sql_semantic_protocol::QueryStatement {
-    let input = bundle
-        .inputs()
-        .iter()
-        .find(|input| input.id() == input_id)
-        .expect("input");
-    match input.statements().first() {
-        Some(ProtocolStatement::Query(query)) => query,
-        other => panic!("expected query statement, got {other:?}"),
-    }
-}
-
 fn column_names(columns: &[sql_semantic_protocol::ColumnRef]) -> Vec<(Option<String>, String)> {
     columns
         .iter()
@@ -240,24 +225,100 @@ fn split_column(qualified: &str) -> (Option<String>, String) {
     }
 }
 
-fn check_domain(
+fn domain_key(column: &sql_semantic_protocol::ColumnRef) -> String {
+    match column.relation() {
+        Some(relation) => format!("{relation}.{}", column.name()),
+        None => column.name().to_string(),
+    }
+}
+
+/// Assert one emitted `ValueDomain` against its frozen descriptor. The frozen
+/// values were authored from SQL three-valued logic, never from this output.
+fn check_domain_descriptor(domain: &ValueDomain, frozen: &Value, case: &str, column: &str) {
+    let contains_null = frozen["contains_null"]
+        .as_bool()
+        .unwrap_or_else(|| panic!("{case}/{column}: contains_null"));
+    match (
+        frozen["kind"].as_str().unwrap_or_else(|| {
+            panic!("{case}/{column}: frozen domain kind");
+        }),
+        domain,
+    ) {
+        ("unbounded", ValueDomain::Unbounded) => {
+            assert_eq!(domain.admits_null(), Some(contains_null), "{case}/{column}");
+        }
+        ("ranges", ValueDomain::Ranges(ranges)) => {
+            assert_eq!(ranges.ranges().len(), 1, "{case}/{column}: one range");
+            let range = &ranges.ranges()[0];
+            match (range.lower(), frozen["lower"].as_i64()) {
+                (Some(bound), Some(value)) => {
+                    assert_eq!(
+                        bound.value().value(),
+                        &LiteralValue::Number(value.to_string()),
+                        "{case}/{column}: lower value"
+                    );
+                    assert_eq!(
+                        bound.inclusive(),
+                        frozen["lower_inclusive"].as_bool().unwrap(),
+                        "{case}/{column}: lower inclusivity"
+                    );
+                }
+                (None, None) => assert_eq!(frozen["lower_inclusive"], false),
+                _ => panic!("{case}/{column}: lower bound presence"),
+            }
+            match (range.upper(), frozen["upper"].as_i64()) {
+                (Some(bound), Some(value)) => {
+                    assert_eq!(
+                        bound.value().value(),
+                        &LiteralValue::Number(value.to_string()),
+                        "{case}/{column}: upper value"
+                    );
+                    assert_eq!(
+                        bound.inclusive(),
+                        frozen["upper_inclusive"].as_bool().unwrap(),
+                        "{case}/{column}: upper inclusivity"
+                    );
+                }
+                (None, None) => assert_eq!(frozen["upper_inclusive"], false),
+                _ => panic!("{case}/{column}: upper bound presence"),
+            }
+            assert_eq!(domain.admits_null(), Some(contains_null), "{case}/{column}");
+        }
+        ("set", ValueDomain::Set(set)) => {
+            assert_eq!(set.mode(), SetMode::Include, "{case}/{column}: include set");
+            check_set_values(set, frozen, case, column);
+        }
+        ("empty", ValueDomain::Empty) => {
+            assert_empty_domain(frozen, case, column);
+            assert_eq!(domain.admits_null(), Some(false), "{case}/{column}");
+        }
+        ("unknown", ValueDomain::Unknown(unknown)) => {
+            assert_eq!(
+                unknown.reason(),
+                frozen["reason"].as_str().unwrap(),
+                "{case}/{column}: unknown reason"
+            );
+            assert_eq!(domain.admits_null(), None, "{case}/{column}");
+        }
+        (kind, domain) => panic!("{case}/{column}: frozen {kind} does not match {domain:?}"),
+    }
+}
+
+fn check_set_values(
+    set: &sql_semantic_protocol::SetDomain,
     frozen: &Value,
-    observed: &[BTreeMap<String, LiteralValue>],
-    column: &str,
     case: &str,
+    column: &str,
 ) {
     let mut values = BTreeSet::new();
     let mut contains_null = false;
-    let mut signed = Vec::new();
-    for row in observed {
-        match row.get(column).expect("observed column") {
+    for literal in set.values() {
+        match literal.value() {
             LiteralValue::Null => contains_null = true,
             LiteralValue::Number(number) => {
-                let value = number.parse::<i64>().expect("signed integer");
-                signed.push(value);
-                values.insert(value);
+                values.insert(number.parse::<i64>().expect("signed integer"));
             }
-            other => panic!("{case}/{column}: unsupported observed value {other:?}"),
+            other => panic!("{case}/{column}: unsupported domain value {other:?}"),
         }
     }
     let expected_values = frozen["values"]
@@ -272,8 +333,8 @@ fn check_domain(
         frozen["contains_null"].as_bool().expect("contains_null"),
         "{case}/{column}: NULL membership"
     );
-    let lower = signed.iter().min().copied();
-    let upper = signed.iter().max().copied();
+    let lower = values.iter().next().copied();
+    let upper = values.iter().next_back().copied();
     assert_eq!(
         lower.map_or(Value::Null, |value| json!(value)),
         frozen["lower"],
@@ -288,11 +349,82 @@ fn check_domain(
     assert_eq!(frozen["upper_inclusive"], upper.is_some());
 }
 
+fn assert_empty_domain(frozen: &Value, case: &str, column: &str) {
+    assert_eq!(frozen["values"], json!([]), "{case}/{column}: empty values");
+    assert_eq!(frozen["contains_null"], false, "{case}/{column}: no NULL");
+    assert_eq!(frozen["lower"], Value::Null, "{case}/{column}: no lower");
+    assert_eq!(frozen["upper"], Value::Null, "{case}/{column}: no upper");
+    assert_eq!(frozen["lower_inclusive"], false, "{case}/{column}");
+    assert_eq!(frozen["upper_inclusive"], false, "{case}/{column}");
+}
+
+fn check_source_domains(
+    domains: &[sql_semantic_protocol::ColumnDomain],
+    expected: &Value,
+    case: &str,
+    label: &str,
+) {
+    let expected = expected
+        .as_object()
+        .unwrap_or_else(|| panic!("{case}/{label}: typed_source_domains"));
+    assert_eq!(
+        domains.len(),
+        expected.len(),
+        "{case}/{label}: every emitted source domain accounted for"
+    );
+    for (name, frozen) in expected {
+        let domain = domains
+            .iter()
+            .find(|domain| domain_key(domain.column()) == *name)
+            .unwrap_or_else(|| panic!("{case}/{label}: missing source domain {name}"));
+        check_domain_descriptor(domain.domain(), frozen, case, name);
+    }
+}
+
+fn check_output_domains(
+    domains: &[sql_semantic_protocol::ColumnDomain],
+    expected: &Value,
+    case: &str,
+    label: &str,
+) {
+    let expected = expected
+        .as_object()
+        .unwrap_or_else(|| panic!("{case}/{label}: typed_output_domains"));
+    assert_eq!(
+        domains.len(),
+        expected.len(),
+        "{case}/{label}: every emitted output domain accounted for"
+    );
+    for (name, frozen) in expected {
+        let domain = domains
+            .iter()
+            .find(|domain| domain.column().relation().is_none() && domain.column().name() == name)
+            .unwrap_or_else(|| panic!("{case}/{label}: missing output domain {name}"));
+        check_domain_descriptor(domain.domain(), frozen, case, name);
+    }
+}
+
 fn check_frozen_freeze(document: &Value) {
     assert_eq!(document["version"], 1);
     assert_eq!(document["owner"], "TASK-169");
     assert_eq!(document["parent"], "TASK-86");
     assert_eq!(document["frozen_before_semantic_changes"], true);
+    assert_eq!(document["frozen_basis_commit"], "a8c8eb0");
+    let amendments = document["amendments"].as_array().expect("amendments");
+    let count_amendment = amendments
+        .iter()
+        .find(|amendment| amendment["field"] == "requested_rows")
+        .expect("T_and requested_rows count amendment");
+    assert_eq!(count_amendment["case"], "86-C169-P-vectors");
+    assert_eq!(count_amendment["terminal"], "and");
+    assert_eq!(count_amendment["from"], 1);
+    assert_eq!(count_amendment["to"], 0);
+    assert!(count_amendment["date"]
+        .as_str()
+        .is_some_and(|date| !date.is_empty()));
+    assert!(count_amendment["rationale"]
+        .as_str()
+        .is_some_and(|rationale| !rationale.is_empty()));
     let fixtures = document["fixture_ids"].as_array().unwrap();
     assert_eq!(fixtures.len(), 2);
     assert_eq!(fixtures, &[json!("86-C169-P"), json!("86-C169-N")]);
@@ -358,6 +490,35 @@ fn check_frozen_freeze(document: &Value) {
             "{id}: bounded classification"
         );
         assert_eq!(case["expected"], case["expected_classification"], "{id}");
+        assert_eq!(
+            case["adapters"]["sql"], "verified_executable_public_api",
+            "{id}: direct SQL adapter"
+        );
+        assert_eq!(
+            case["adapters"]["dbt"], "verified_compiled_manifest_plus_catalog",
+            "{id}: dbt adapter"
+        );
+        assert_eq!(
+            case["adapters"]["odcs"], "verified_equivalent_physical_schema_when_feature_enabled",
+            "{id}: ODCS adapter"
+        );
+        assert!(
+            case["verification_suite"]
+                .as_array()
+                .unwrap()
+                .contains(&json!("tests/task_169_adapter_parity.rs")),
+            "{id}: adapter parity is an executing suite"
+        );
+        if case["expected"] == "Exact" {
+            assert!(
+                case["typed_source_domains"].is_object(),
+                "{id}: exact case needs per-terminal source domains"
+            );
+            assert!(
+                case["typed_output_domains"].is_object(),
+                "{id}: exact case needs output domains"
+            );
+        }
     }
 
     // AC #7: the A=FALSE, B=TRUE row is present and never negative.
@@ -469,6 +630,23 @@ fn check_schema() {
         schema["$defs"]["truth"]["properties"]["truth"]["enum"],
         json!(["true", "false", "unknown"])
     );
+    assert_eq!(
+        schema["$defs"]["terminal"]["properties"]["source_domains"]["items"]["$ref"],
+        "#/$defs/columnDomain"
+    );
+    assert_eq!(
+        schema["$defs"]["columnDomain"]["properties"]["domain"]["$ref"],
+        "https://raw.githubusercontent.com/phdah/sql-semantic-protocol/main/schema/protocol-v0.schema.json#/$defs/valueDomain"
+    );
+    let column_required = schema["$defs"]["columnRef"]["required"].as_array().unwrap();
+    assert!(!column_required.contains(&json!("relation")));
+    assert_eq!(
+        schema["$defs"]["columnRef"]["properties"]["relation"]["type"],
+        json!(["string", "null"])
+    );
+    let terminal_required = schema["$defs"]["terminal"]["required"].as_array().unwrap();
+    assert!(terminal_required.contains(&json!("source_domains")));
+    assert!(terminal_required.contains(&json!("output_domains")));
     let active_protocol = include_str!("../schema/protocol.schema.json");
     assert!(!active_protocol.contains("physical_terminal_outcome_vectors"));
     assert_eq!(PROTOCOL_VERSION, env!("CARGO_PKG_VERSION"));
@@ -604,24 +782,56 @@ fn execute_public_api(case: &Value, dialect: &str) {
                 if frozen["availability"] == "present" {
                     assert_eq!(summary.availability(), &TerminalAvailability::Present);
                 } else {
+                    let expected_reason = match frozen["absence_reason"].as_str().unwrap() {
+                        "closed_world_empty_source" => {
+                            TerminalAbsenceReason::ClosedWorldEmptySource
+                        }
+                        "no_source_row_satisfies_predicate" => {
+                            TerminalAbsenceReason::NoSourceRowSatisfiesPredicate
+                        }
+                        other => panic!("{id}: unknown frozen absence reason {other}"),
+                    };
                     assert_eq!(
                         summary.availability(),
                         &TerminalAvailability::ProvenAbsent {
-                            reason: frozen["absence_reason"].as_str().unwrap().to_string()
+                            reason: expected_reason
                         }
                     );
                 }
-                let query = query_statement(&bundle, &input_id);
-                assert_eq!(summary.output_domains(), query.column_domains());
-                assert_eq!(
-                    sidecar["terminals"][index]["output_domains"]
-                        .as_array()
-                        .unwrap()
-                        .len(),
-                    query.column_domains().len()
+                let label = frozen["label"].as_str().unwrap();
+                check_source_domains(
+                    summary.source_domains(),
+                    &case["typed_source_domains"][label],
+                    id,
+                    label,
                 );
+                check_output_domains(
+                    summary.output_domains(),
+                    &case["typed_output_domains"][label],
+                    id,
+                    label,
+                );
+                let emitted_domains = &sidecar["terminals"][index];
                 assert_eq!(
-                    sidecar["terminals"][index]["referenced_source_columns"],
+                    emitted_domains["source_domains"].as_array().unwrap().len(),
+                    summary.source_domains().len()
+                );
+                for (domain_index, domain) in summary.source_domains().iter().enumerate() {
+                    let emitted = &emitted_domains["source_domains"][domain_index]["column"];
+                    assert_eq!(emitted["name"], domain.column().name());
+                    assert_eq!(emitted["relation"], json!(domain.column().relation()));
+                }
+                assert_eq!(
+                    emitted_domains["output_domains"].as_array().unwrap().len(),
+                    summary.output_domains().len()
+                );
+                for (domain_index, domain) in summary.output_domains().iter().enumerate() {
+                    let emitted = &emitted_domains["output_domains"][domain_index]["column"];
+                    assert_eq!(emitted["name"], domain.column().name());
+                    assert!(emitted["relation"].is_null());
+                }
+                assert_eq!(
+                    emitted_domains["referenced_source_columns"],
                     json!(summary
                         .referenced_source_columns()
                         .iter()
@@ -688,9 +898,14 @@ fn execute_public_api(case: &Value, dialect: &str) {
                 panic!("{id}/{dialect}: expected residual, got {proof:?}");
             };
             assert!(!reason.is_empty());
-            assert!(sidecar["reason"]
-                .as_str()
-                .is_some_and(|value| !value.is_empty()));
+            if let Some(expected) = case["expected_reason"].as_str() {
+                assert_eq!(reason, expected, "{id}/{dialect}: stable residual reason");
+                assert_eq!(sidecar["reason"], expected);
+            } else {
+                assert!(sidecar["reason"]
+                    .as_str()
+                    .is_some_and(|value| !value.is_empty()));
+            }
             assert_eq!(sidecar["terminals"], json!([]));
             assert_eq!(sidecar["rows"], json!([]));
         }
@@ -769,27 +984,6 @@ fn native_duckdb(case: &Value) {
             "{}: complete native terminal bag",
             case["id"]
         );
-    }
-
-    // Independent observed-bag output domains for exact cases.
-    if case["expected_classification"] == "Exact" {
-        for terminal in case["terminals"].as_array().unwrap() {
-            let Some(observed) = terminal["observed_duckdb_bag"].as_array() else {
-                continue;
-            };
-            let mut observed = expected_rows(&Value::Array(observed.clone()));
-            observed.sort_by_key(|row| format!("{row:?}"));
-            let label = terminal["label"].as_str().unwrap();
-            let frozen = &case["typed_output_domains"][label];
-            for column in ["a_out", "b_out"] {
-                check_domain(
-                    &frozen[column],
-                    &observed,
-                    column,
-                    case["id"].as_str().unwrap(),
-                );
-            }
-        }
     }
 }
 

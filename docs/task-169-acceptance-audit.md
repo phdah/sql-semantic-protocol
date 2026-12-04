@@ -14,7 +14,7 @@ children and the original parent criteria pass independent signoff.
 | `86-C169-P-columns` | `86-C169-P` | Exact | Full source and both terminal bags | 13 | verified |
 | `86-C169-N-impossible` | `86-C169-N` | Impossible (`requested_rows_unreachable`) | Full observed source/bag | 13 | verified |
 | `86-C169-N-absence` | `86-C169-N` | Exact (`closed_world_empty_source`) | Full empty source/bags | 13 | verified |
-| `86-C169-N-residual` | `86-C169-N` | Residual (nonempty reason) | Not executed: opaque function | 13 | verified |
+| `86-C169-N-residual` | `86-C169-N` | Residual (`terminal_boolean_witness_not_exact`) | Not executed: opaque function | 13 | verified (all five cases) |
 
 The exact `P-vectors` rows are authored from SQL three-valued logic, not from
 the implementation. `t#1` is `a=-1, b=1`, so `a > 0 OR b > 0` is present through
@@ -34,6 +34,33 @@ consistent with both the authored vector and the `P` (exact) fixture. This is a
 count correction, not a semantic change: the terminal is reported as
 `proven_absent` with reason `no_source_row_satisfies_predicate`. The OR fixture,
 its four present rows, and the `A=FALSE,B=TRUE` present case are unchanged.
+
+The immutable basis is commit `a8c8eb0` (the plan commit carrying the
+planner-authored OR/AND vectors). The freeze records `frozen_basis_commit` and a
+dated `amendments` entry for the `T_and` count correction, so
+`frozen_before_semantic_changes` is reconciled to a named basis instead of a
+loose assertion.
+
+## Source domains versus output domains
+
+Each exact terminal carries two distinct domain maps. `source_domains` are the
+analysis layer's derived domains for the referenced source columns, keyed by a
+qualified source `ColumnRef` such as `t.a`. `output_domains` are derived from the
+complete realized terminal rows of the single closed-world snapshot, keyed by
+the unqualified output column name such as `a_out`, with exact non-NULL values,
+explicit NULL membership and the empty domain for an empty terminal. The
+output-domain claim is exact only because the snapshot is complete and
+closed-world; it is not a general unbounded-query guarantee. The acceptance
+inventory asserts both maps against the frozen typed expectations rather than
+copying `query.column_domains()` or a DuckDB bag.
+
+## Requested-row direction
+
+`Impossible` is reserved for a requested-row deficit
+(`present_rows < requested_rows`, reason `requested_rows_unreachable`). A
+requested count already surpassed by the complete source
+(`present_rows > requested_rows`) is a stable `Residual` exactness failure with
+reason `requested_rows_below_present_occurrences`. Both directions are tested.
 
 ## Child acceptance criteria mapping
 
@@ -55,10 +82,10 @@ its four present rows, and the `A=FALSE,B=TRUE` present case are unchanged.
   including NULL and duplicate occurrences.
 - **Child AC #4 (dialects/adapters):** `tests/task_169_dialect_matrix.rs`
   verifies all 13 canonical dialects against identical sidecars with no
-  dialect-gated semantics. `tests/task_169_adapter_parity.rs` verifies direct
-  SQL, compiled dbt manifest plus catalog, and ODCS physical schema parity when
-  the `odcs` feature is enabled. Only DuckDB is executed; no vendor-native or
-  sql-tdg claim is made.
+  dialect-gated semantics. `tests/task_169_adapter_parity.rs` drives **all five
+  frozen cases** through direct SQL, compiled dbt manifest plus catalog, and
+  (feature-gated) ODCS physical schema, asserting identical sidecars per case.
+  Only DuckDB is executed; no vendor-native or sql-tdg claim is made.
 - **Child AC #5 (final-head checks):** the loop runs `make check`,
   `cargo clippy --all-targets --no-default-features -- -D warnings`,
   `cargo test --no-default-features`, and
@@ -85,12 +112,21 @@ its four present rows, and the `A=FALSE,B=TRUE` present case are unchanged.
 
 - Multi-source, grouped, windowed, set, join and CTE terminals are explicit
   `Residual`; they are not silently evaluated as row filters.
+- A requested count already surpassed by the complete source is a stable
+  `Residual` exactness failure (`requested_rows_below_present_occurrences`), not
+  `Impossible`; `Impossible` is reserved for a deficit
+  (`requested_rows_unreachable`).
 - Opaque predicates, non-`i64` numeric literals, boolean/unsupported scalar
-  kinds, missing referenced columns and source-identity mismatches return the
-  whole proof `Residual`; no partial cells are emitted.
+  kinds, missing referenced columns, unsupported unqualified output projections
+  and source-identity mismatches return the whole proof `Residual` with stable
+  reasons; no partial cells are emitted.
 - `dbt` is an adapter over compiled model SQL plus authoritative catalog
   metadata; `ODCS` supplies physical schema facts. Neither asserts warehouse
   execution.
+- The TASK-177 parser artifacts retain the owner rows required by the drift
+  tests. Their top-level `amendments` records document the 2026-12-04
+  owner-only extension for variants V233-V235 and samples S233-S235 without
+  changing their truthful `frozen_date` or any acceptance evidence.
 - DuckDB is the only executed native engine. No vendor/session law, sql-tdg
   generation, scheduling or rendering oracle is claimed. TASK-86 parent signoff
   and TASK-91 release approval remain open.

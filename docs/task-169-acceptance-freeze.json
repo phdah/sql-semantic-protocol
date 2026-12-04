@@ -58,7 +58,7 @@
       "nullable": true
     }
   ],
-  "oracle_policy": "Every mandatory case is executed through the public API for all 13 canonical dialects. Exact cases compare complete source rows, per-terminal requested/present counts, every per-row TRUE/FALSE/UNKNOWN cell, the complete emitted sidecar and an independent native DuckDB terminal bag. Impossible cases require a complete attested source that contradicts the requested row count. Residual cases emit a reason only.",
+  "oracle_policy": "Every mandatory case is executed through the public API for all 13 canonical dialects. Exact cases compare complete source rows, per-terminal requested/present counts, every per-row TRUE/FALSE/UNKNOWN cell, the complete emitted sidecar and an independent native DuckDB terminal bag. Impossible cases require a complete attested source that contradicts the requested row count. Residual cases emit a reason only. A requested count already surpassed by the complete source is a stable Residual exactness failure (requested_rows_below_present_occurrences), never Impossible; Impossible is reserved for a requested-row deficit (requested_rows_unreachable).",
   "vendor_boundary": "DuckDB is the only executed native engine. No vendor-native execution, session law, sql-tdg generation or consumer rendering claim is made. dbt and ODCS are metadata adapters over the same canonical facts.",
   "adapter_policy": {
     "sql": "mandatory_direct_public_api",
@@ -109,36 +109,6 @@
           "b": 1
         }
       ],
-      "source_domains": {
-        "a": {
-          "type": "INTEGER",
-          "nullable": true,
-          "values": [
-            1,
-            -1,
-            null
-          ],
-          "contains_null": true,
-          "lower": -1,
-          "upper": 1,
-          "lower_inclusive": true,
-          "upper_inclusive": true
-        },
-        "b": {
-          "type": "INTEGER",
-          "nullable": true,
-          "values": [
-            0,
-            1,
-            null
-          ],
-          "contains_null": true,
-          "lower": 0,
-          "upper": 1,
-          "lower_inclusive": true,
-          "upper_inclusive": true
-        }
-      },
       "terminals": [
         {
           "label": "or",
@@ -205,7 +175,8 @@
             "lower": -1,
             "upper": 1,
             "lower_inclusive": true,
-            "upper_inclusive": true
+            "upper_inclusive": true,
+            "kind": "set"
           },
           "b_out": {
             "type": "INTEGER",
@@ -218,7 +189,8 @@
             "lower": 0,
             "upper": 1,
             "lower_inclusive": true,
-            "upper_inclusive": true
+            "upper_inclusive": true,
+            "kind": "set"
           }
         },
         "and": {
@@ -229,7 +201,8 @@
             "lower": null,
             "upper": null,
             "lower_inclusive": false,
-            "upper_inclusive": false
+            "upper_inclusive": false,
+            "kind": "empty"
           },
           "b_out": {
             "type": "INTEGER",
@@ -238,7 +211,8 @@
             "lower": null,
             "upper": null,
             "lower_inclusive": false,
-            "upper_inclusive": false
+            "upper_inclusive": false,
+            "kind": "empty"
           }
         }
       },
@@ -378,7 +352,37 @@
           "verified": true,
           "native_vendor": "not_executed"
         }
-      ]
+      ],
+      "typed_source_domains": {
+        "or": {
+          "t.a": {
+            "kind": "unbounded",
+            "contains_null": true
+          },
+          "t.b": {
+            "kind": "unbounded",
+            "contains_null": true
+          }
+        },
+        "and": {
+          "t.a": {
+            "kind": "ranges",
+            "contains_null": false,
+            "lower": 0,
+            "upper": null,
+            "lower_inclusive": false,
+            "upper_inclusive": false
+          },
+          "t.b": {
+            "kind": "ranges",
+            "contains_null": false,
+            "lower": 0,
+            "upper": null,
+            "lower_inclusive": false,
+            "upper_inclusive": false
+          }
+        }
+      }
     },
     {
       "id": "86-C169-P-columns",
@@ -421,36 +425,6 @@
           "b": 1
         }
       ],
-      "source_domains": {
-        "a": {
-          "type": "INTEGER",
-          "nullable": true,
-          "values": [
-            1,
-            -1,
-            null
-          ],
-          "contains_null": true,
-          "lower": -1,
-          "upper": 1,
-          "lower_inclusive": true,
-          "upper_inclusive": true
-        },
-        "b": {
-          "type": "INTEGER",
-          "nullable": true,
-          "values": [
-            0,
-            1,
-            null
-          ],
-          "contains_null": true,
-          "lower": 0,
-          "upper": 1,
-          "lower_inclusive": true,
-          "upper_inclusive": true
-        }
-      },
       "terminals": [
         {
           "label": "a",
@@ -516,7 +490,8 @@
             "lower": 1,
             "upper": 1,
             "lower_inclusive": true,
-            "upper_inclusive": true
+            "upper_inclusive": true,
+            "kind": "set"
           },
           "b_out": {
             "type": "INTEGER",
@@ -528,7 +503,8 @@
             "lower": 0,
             "upper": 0,
             "lower_inclusive": true,
-            "upper_inclusive": true
+            "upper_inclusive": true,
+            "kind": "set"
           }
         },
         "b": {
@@ -541,7 +517,8 @@
             "lower": -1,
             "upper": -1,
             "lower_inclusive": true,
-            "upper_inclusive": true
+            "upper_inclusive": true,
+            "kind": "set"
           },
           "b_out": {
             "type": "INTEGER",
@@ -552,7 +529,8 @@
             "lower": 1,
             "upper": 1,
             "lower_inclusive": true,
-            "upper_inclusive": true
+            "upper_inclusive": true,
+            "kind": "set"
           }
         }
       },
@@ -690,7 +668,29 @@
           "verified": true,
           "native_vendor": "not_executed"
         }
-      ]
+      ],
+      "typed_source_domains": {
+        "a": {
+          "t.a": {
+            "kind": "ranges",
+            "contains_null": false,
+            "lower": 0,
+            "upper": null,
+            "lower_inclusive": false,
+            "upper_inclusive": false
+          }
+        },
+        "b": {
+          "t.b": {
+            "kind": "ranges",
+            "contains_null": false,
+            "lower": 0,
+            "upper": null,
+            "lower_inclusive": false,
+            "upper_inclusive": false
+          }
+        }
+      }
     },
     {
       "id": "86-C169-N-impossible",
@@ -732,36 +732,6 @@
           "b": 1
         }
       ],
-      "source_domains": {
-        "a": {
-          "type": "INTEGER",
-          "nullable": true,
-          "values": [
-            1,
-            -1,
-            null
-          ],
-          "contains_null": true,
-          "lower": -1,
-          "upper": 1,
-          "lower_inclusive": true,
-          "upper_inclusive": true
-        },
-        "b": {
-          "type": "INTEGER",
-          "nullable": true,
-          "values": [
-            0,
-            1,
-            null
-          ],
-          "contains_null": true,
-          "lower": 0,
-          "upper": 1,
-          "lower_inclusive": true,
-          "upper_inclusive": true
-        }
-      },
       "terminals": [
         {
           "label": "or",
@@ -834,8 +804,9 @@
         "verified": true
       },
       "verification_suite": [
-        "tests/task_169_terminal_outcome_vectors.rs",
-        "tests/task_169_acceptance_inventory.rs"
+        "tests/task_169_acceptance_inventory.rs",
+        "tests/task_169_adapter_parity.rs",
+        "tests/task_169_terminal_outcome_vectors.rs"
       ],
       "signed_off": true,
       "dialect_cells": [
@@ -930,7 +901,8 @@
           "verified": true,
           "native_vendor": "not_executed"
         }
-      ]
+      ],
+      "typed_source_domains": null
     },
     {
       "id": "86-C169-N-absence",
@@ -942,28 +914,6 @@
         "SELECT a AS a_out, b AS b_out FROM t WHERE a > 0 AND b > 0"
       ],
       "source_snapshot": [],
-      "source_domains": {
-        "a": {
-          "type": "INTEGER",
-          "nullable": true,
-          "values": [],
-          "contains_null": false,
-          "lower": null,
-          "upper": null,
-          "lower_inclusive": false,
-          "upper_inclusive": false
-        },
-        "b": {
-          "type": "INTEGER",
-          "nullable": true,
-          "values": [],
-          "contains_null": false,
-          "lower": null,
-          "upper": null,
-          "lower_inclusive": false,
-          "upper_inclusive": false
-        }
-      },
       "terminals": [
         {
           "label": "or",
@@ -997,7 +947,8 @@
             "lower": null,
             "upper": null,
             "lower_inclusive": false,
-            "upper_inclusive": false
+            "upper_inclusive": false,
+            "kind": "empty"
           },
           "b_out": {
             "type": "INTEGER",
@@ -1006,7 +957,8 @@
             "lower": null,
             "upper": null,
             "lower_inclusive": false,
-            "upper_inclusive": false
+            "upper_inclusive": false,
+            "kind": "empty"
           }
         },
         "and": {
@@ -1017,7 +969,8 @@
             "lower": null,
             "upper": null,
             "lower_inclusive": false,
-            "upper_inclusive": false
+            "upper_inclusive": false,
+            "kind": "empty"
           },
           "b_out": {
             "type": "INTEGER",
@@ -1026,7 +979,8 @@
             "lower": null,
             "upper": null,
             "lower_inclusive": false,
-            "upper_inclusive": false
+            "upper_inclusive": false,
+            "kind": "empty"
           }
         }
       },
@@ -1061,8 +1015,9 @@
         "verified": true
       },
       "verification_suite": [
-        "tests/task_169_terminal_outcome_vectors.rs",
-        "tests/task_169_acceptance_inventory.rs"
+        "tests/task_169_acceptance_inventory.rs",
+        "tests/task_169_adapter_parity.rs",
+        "tests/task_169_terminal_outcome_vectors.rs"
       ],
       "signed_off": true,
       "dialect_cells": [
@@ -1157,7 +1112,37 @@
           "verified": true,
           "native_vendor": "not_executed"
         }
-      ]
+      ],
+      "typed_source_domains": {
+        "or": {
+          "t.a": {
+            "kind": "unbounded",
+            "contains_null": true
+          },
+          "t.b": {
+            "kind": "unbounded",
+            "contains_null": true
+          }
+        },
+        "and": {
+          "t.a": {
+            "kind": "ranges",
+            "contains_null": false,
+            "lower": 0,
+            "upper": null,
+            "lower_inclusive": false,
+            "upper_inclusive": false
+          },
+          "t.b": {
+            "kind": "ranges",
+            "contains_null": false,
+            "lower": 0,
+            "upper": null,
+            "lower_inclusive": false,
+            "upper_inclusive": false
+          }
+        }
+      }
     },
     {
       "id": "86-C169-N-residual",
@@ -1199,36 +1184,6 @@
           "b": 1
         }
       ],
-      "source_domains": {
-        "a": {
-          "type": "INTEGER",
-          "nullable": true,
-          "values": [
-            1,
-            -1,
-            null
-          ],
-          "contains_null": true,
-          "lower": -1,
-          "upper": 1,
-          "lower_inclusive": true,
-          "upper_inclusive": true
-        },
-        "b": {
-          "type": "INTEGER",
-          "nullable": true,
-          "values": [
-            0,
-            1,
-            null
-          ],
-          "contains_null": true,
-          "lower": 0,
-          "upper": 1,
-          "lower_inclusive": true,
-          "upper_inclusive": true
-        }
-      },
       "terminals": [
         {
           "label": "or_opaque",
@@ -1240,8 +1195,8 @@
         }
       ],
       "expected_classification": "Residual",
-      "expected_reason": "opaque predicate truth is not certified",
-      "classification_evidence": "The opaque function has no proven SQL truth law, so no complete-tree cell and no terminal bag can be emitted; partial cells would over-claim.",
+      "expected_reason": "terminal_boolean_witness_not_exact",
+      "classification_evidence": "The opaque function has no proven SQL truth law, so the canonical witness is not exact and returns the stable Residual reason terminal_boolean_witness_not_exact; no complete-tree cell and no terminal bag can be emitted.",
       "typed_output_domains": null,
       "column_identities": {
         "or_opaque": [
@@ -1277,8 +1232,9 @@
         "verified": false
       },
       "verification_suite": [
-        "tests/task_169_terminal_outcome_vectors.rs",
-        "tests/task_169_acceptance_inventory.rs"
+        "tests/task_169_acceptance_inventory.rs",
+        "tests/task_169_adapter_parity.rs",
+        "tests/task_169_terminal_outcome_vectors.rs"
       ],
       "signed_off": true,
       "dialect_cells": [
@@ -1373,7 +1329,21 @@
           "verified": true,
           "native_vendor": "not_executed"
         }
-      ]
+      ],
+      "typed_source_domains": null
+    }
+  ],
+  "frozen_basis_commit": "a8c8eb0",
+  "amendments": [
+    {
+      "date": "2026-12-04",
+      "case": "86-C169-P-vectors",
+      "terminal": "and",
+      "field": "requested_rows",
+      "from": 1,
+      "to": 0,
+      "rationale": "The planner-authored AND vector contains no TRUE occurrence. Requesting one row would contradict the derived three-valued vector and misclassify the positive fixture as Impossible; 0 is the exact closed-world count.",
+      "classification": "count_correction_not_semantic_change"
     }
   ]
 }

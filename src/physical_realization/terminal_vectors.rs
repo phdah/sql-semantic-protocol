@@ -13,7 +13,37 @@ use crate::boolean_witness::{
     BooleanRowConstraint, BooleanWitness, BooleanWitnessDirection, SqlTruth,
 };
 use crate::outcome_goals::OutcomeGoal;
-use crate::protocol::{ColumnDomain, ColumnRef, LiteralValue};
+use crate::protocol::{
+    ColumnDomain, ColumnRef, LiteralExpression, LiteralType, LiteralValue, SetMode, ValueDomain,
+};
+
+/// Stable fail-closed reasons shared by the vector plan and its tests.
+mod reason {
+    pub(super) const SNAPSHOT_COUNT: &str = "requires_exactly_one_closed_world_snapshot";
+    pub(super) const EMPTY_GOALS: &str = "requires_at_least_one_terminal_goal";
+    pub(super) const GOAL_NOT_EXACT: &str = "terminal_goal_not_exact_row_target";
+    pub(super) const DUPLICATE_LAYER: &str = "terminal_goal_layer_ids_not_distinct";
+    pub(super) const LAYER_MISSING: &str = "terminal_layer_not_in_bundle";
+    pub(super) const NO_QUERY: &str = "terminal_layer_has_no_supported_query";
+    pub(super) const NOT_ROW_FILTER: &str = "terminal_query_not_single_source_row_filter";
+    pub(super) const SOURCE_COUNT: &str = "terminal_query_not_single_source";
+    pub(super) const SOURCE_MISMATCH: &str = "terminal_query_source_mismatch";
+    pub(super) const SCHEMA_MISSING: &str = "terminal_source_schema_missing";
+    pub(super) const WITNESS_MISSING: &str = "terminal_boolean_witness_missing";
+    pub(super) const WITNESS_NOT_EXACT: &str = "terminal_boolean_witness_not_exact";
+    pub(super) const WITNESS_NO_COLUMNS: &str = "terminal_boolean_witness_has_no_columns";
+    pub(super) const OTHER_SOURCE: &str = "terminal_predicate_references_other_source";
+    pub(super) const MAPPING_FAILED: &str = "terminal_predicate_column_mapping_failed";
+    pub(super) const OUTPUT_NOT_COPY: &str = "terminal_output_column_is_not_plain_source_copy";
+    pub(super) const OUTPUT_OTHER_SOURCE: &str = "terminal_output_source_not_in_snapshot";
+    pub(super) const OUTPUT_VALUE_MISSING: &str = "terminal_output_source_value_missing";
+    pub(super) const UNSUPPORTED_SOURCE_SCALAR: &str = "unsupported_source_scalar";
+    pub(super) const WITNESS_CONTRADICTION: &str = "witness_direction_contradiction";
+    pub(super) const MISSING_REQUESTED: &str = "terminal_goal_missing_requested_rows";
+    pub(super) const SURPLUS: &str = "requested_rows_below_present_occurrences";
+}
+
+const IMPOSSIBLE_DEFICIT: &str = "requested_rows_unreachable";
 
 /// One exact per-row outcome vector, or a traceable failure boundary.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -66,6 +96,7 @@ pub struct PhysicalTerminalSummary {
     present_rows: u64,
     availability: TerminalAvailability,
     referenced_source_columns: Vec<ColumnRef>,
+    source_domains: Vec<ColumnDomain>,
     output_columns: Vec<String>,
     output_domains: Vec<ColumnDomain>,
 }
@@ -106,9 +137,37 @@ impl PhysicalTerminalSummary {
         &self.output_columns
     }
 
-    /// Strongest derived output domains, copied without recomputation.
+    /// Domains derived for the referenced source columns by the analysis layer.
+    pub fn source_domains(&self) -> &[ColumnDomain] {
+        &self.source_domains
+    }
+
+    /// Exact domains of the complete realized terminal output rows.
+    ///
+    /// These are exact only because the single snapshot is complete and
+    /// closed-world: every value that can survive is observed. They are not a
+    /// general unbounded-query guarantee.
     pub fn output_domains(&self) -> &[ColumnDomain] {
         &self.output_domains
+    }
+}
+
+/// Stable spelling of a proven terminal absence.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum TerminalAbsenceReason {
+    /// The complete closed-world snapshot has no source occurrence at all.
+    ClosedWorldEmptySource,
+    /// The complete source has occurrences, but none satisfies the predicate.
+    NoSourceRowSatisfiesPredicate,
+}
+
+impl TerminalAbsenceReason {
+    /// Stable protocol discriminator.
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            Self::ClosedWorldEmptySource => "closed_world_empty_source",
+            Self::NoSourceRowSatisfiesPredicate => "no_source_row_satisfies_predicate",
+        }
     }
 }
 
@@ -120,7 +179,7 @@ pub enum TerminalAvailability {
     /// A closed-world source proves the terminal has no surviving occurrence.
     ProvenAbsent {
         /// Stable machine-readable absence reason.
-        reason: String,
+        reason: TerminalAbsenceReason,
     },
 }
 
@@ -134,10 +193,10 @@ impl TerminalAvailability {
     }
 
     /// Absence reason, or `None` when the terminal is present.
-    pub fn reason(&self) -> Option<&str> {
+    pub fn reason(&self) -> Option<TerminalAbsenceReason> {
         match self {
             Self::Present => None,
-            Self::ProvenAbsent { reason } => Some(reason),
+            Self::ProvenAbsent { reason } => Some(*reason),
         }
     }
 }
@@ -198,13 +257,24 @@ fn impossible(reason: impl Into<String>) -> PhysicalTerminalOutcomeVectorProof {
     }
 }
 
+fn literal_expression(value: &LiteralValue) -> LiteralExpression {
+    let literal_type = match value {
+        LiteralValue::Null => LiteralType::Null,
+        LiteralValue::Boolean(_) => LiteralType::Boolean,
+        LiteralValue::Number(_) => LiteralType::Integer,
+        LiteralValue::Text(_) => LiteralType::String,
+    };
+    LiteralExpression::new(literal_type, value.clone())
+}
+
 struct TerminalPlan<'a> {
     goal: &'a OutcomeGoal,
     witness: BooleanWitness,
     condition: BooleanRowConstraint,
     referenced_source_columns: Vec<ColumnRef>,
+    source_domains: Vec<ColumnDomain>,
     output_columns: Vec<String>,
-    output_domains: Vec<ColumnDomain>,
+    output_sources: Vec<ColumnRef>,
 }
 
 fn terminal_plan<'a>(
@@ -217,30 +287,22 @@ fn terminal_plan<'a>(
         .iter()
         .find(|layer| layer.id() == goal.layer_id())
     else {
-        return Err(residual(
-            "terminal layer identity is not present in the bundle",
-        ));
+        return Err(residual(reason::LAYER_MISSING));
     };
     let Some(query) = query_for(bundle, layer) else {
-        return Err(residual("terminal layer has no supported query"));
+        return Err(residual(reason::NO_QUERY));
     };
     if !query.diagnostics().is_empty()
         || !query.filter_only_row_shape()
         || !query.joins().is_empty()
     {
-        return Err(residual(
-            "terminal query is not a single-source row-filtering shape",
-        ));
+        return Err(residual(reason::NOT_ROW_FILTER));
     }
     let [source] = query.sources() else {
-        return Err(residual(
-            "terminal query must read exactly one physical source",
-        ));
+        return Err(residual(reason::SOURCE_COUNT));
     };
     if source.name() != snapshot.relation() {
-        return Err(residual(
-            "terminal query source does not match the supplied snapshot",
-        ));
+        return Err(residual(reason::SOURCE_MISMATCH));
     }
     let witness = match query.boolean_witness() {
         Some(witness) => witness.clone(),
@@ -250,9 +312,7 @@ fn terminal_plan<'a>(
                 .iter()
                 .find(|schema| schema.relation() == snapshot.relation())
             else {
-                return Err(residual(
-                    "terminal scalar witness requires an authoritative source schema",
-                ));
+                return Err(residual(reason::SCHEMA_MISSING));
             };
             let Some(witness) = crate::boolean_witness::analyze_physical_scalar(
                 query.predicates().where_predicate(),
@@ -269,28 +329,24 @@ fn terminal_plan<'a>(
                         .flatten()
                 },
             ) else {
-                return Err(residual("terminal query has no typed boolean row witness"));
+                return Err(residual(reason::WITNESS_MISSING));
             };
             witness
         }
     };
     let condition = witness.condition();
     if !condition.is_exact() {
-        return Err(residual("terminal boolean witness is not exact"));
+        return Err(residual(reason::WITNESS_NOT_EXACT));
     }
     let referenced = condition.referenced_columns();
     if referenced.is_empty() {
-        return Err(residual(
-            "terminal boolean witness references no source columns",
-        ));
+        return Err(residual(reason::WITNESS_NO_COLUMNS));
     }
     let mut mapping = BTreeMap::new();
     for column in &referenced {
         match column.relation() {
             Some(relation) if relation != snapshot.relation() => {
-                return Err(residual(
-                    "terminal predicate references another physical source",
-                ));
+                return Err(residual(reason::OTHER_SOURCE));
             }
             Some(_) => {
                 mapping.insert(column.clone(), column.clone());
@@ -307,25 +363,34 @@ fn terminal_plan<'a>(
         }
     }
     let Some(condition) = condition.mapped_columns(&mapping) else {
-        return Err(residual(
-            "terminal predicate columns cannot be qualified to the snapshot",
-        ));
+        return Err(residual(reason::MAPPING_FAILED));
     };
     let mut referenced_source_columns = mapping.values().cloned().collect::<Vec<_>>();
     referenced_source_columns.sort();
     referenced_source_columns.dedup();
+    let mut output_columns = Vec::new();
+    let mut output_sources = Vec::new();
+    for column in query.output().columns() {
+        let Some(source) = column.plain_copy_source() else {
+            return Err(residual(reason::OUTPUT_NOT_COPY));
+        };
+        if source.relation() != snapshot.relation() {
+            return Err(residual(reason::OUTPUT_OTHER_SOURCE));
+        }
+        output_columns.push(column.name().to_string());
+        output_sources.push(ColumnRef::new(
+            Some(source.relation().to_string()),
+            source.column().to_string(),
+        ));
+    }
     Ok(TerminalPlan {
         goal,
         witness,
         condition,
         referenced_source_columns,
-        output_columns: query
-            .output()
-            .columns()
-            .iter()
-            .map(|column| column.name().to_string())
-            .collect(),
-        output_domains: query.column_domains().to_vec(),
+        source_domains: query.column_domains().to_vec(),
+        output_columns,
+        output_sources,
     })
 }
 
@@ -334,27 +399,28 @@ fn terminal_plan<'a>(
 /// The bounded contract is exactly one complete closed-world snapshot feeding
 /// row-filtering terminals. Multi-source, grouped, windowed, set, join and CTE
 /// terminals, unsupported scalars and unproved predicates return `Residual`.
-/// Impossible requested row counts are only reported after every source
-/// occurrence was evaluated, so a single FALSE branch can never masquerade as a
-/// negative terminal.
+/// `Impossible` is reserved for a requested-row deficit; a requested count
+/// already surpassed by the complete source is a `Residual` exactness failure.
+/// Counts are only compared after every source occurrence was evaluated, so a
+/// single FALSE branch can never masquerade as a negative terminal.
 pub fn physical_terminal_outcome_vectors_plan(
     bundle: &AnalysisBundle,
     goals: &[OutcomeGoal],
     snapshots: &[PhysicalWriteState],
 ) -> PhysicalTerminalOutcomeVectorProof {
     let [snapshot] = snapshots else {
-        return residual("TASK-169 requires exactly one complete physical source snapshot");
+        return residual(reason::SNAPSHOT_COUNT);
     };
     if goals.is_empty() {
-        return residual("TASK-169 requires at least one terminal goal");
+        return residual(reason::EMPTY_GOALS);
     }
     let mut layer_ids = BTreeSet::new();
     for goal in goals {
         if !layer_ids.insert(goal.layer_id()) {
-            return residual("terminal goals require distinct layer identities");
+            return residual(reason::DUPLICATE_LAYER);
         }
         if goal.rows().is_none() || goal.groups().is_some() || !goal.distributions().is_empty() {
-            return residual("terminal goals require only exact row targets");
+            return residual(reason::GOAL_NOT_EXACT);
         }
     }
 
@@ -366,6 +432,14 @@ pub fn physical_terminal_outcome_vectors_plan(
             Ok(plan) => plans.push(plan),
             Err(proof) => return proof,
         }
+    }
+
+    let mut requested_rows = Vec::with_capacity(plans.len());
+    for plan in &plans {
+        let Some(requested) = plan.goal.rows() else {
+            return residual(reason::MISSING_REQUESTED);
+        };
+        requested_rows.push(requested);
     }
 
     let mut present_rows = vec![0_u64; plans.len()];
@@ -384,7 +458,7 @@ pub fn physical_terminal_outcome_vectors_plan(
         let mut truths = Vec::with_capacity(plans.len());
         for (index, plan) in plans.iter().enumerate() {
             let Some(truth) = plan.condition.evaluate_row(&values) else {
-                return residual("unsupported_source_scalar");
+                return residual(reason::UNSUPPORTED_SOURCE_SCALAR);
             };
             if truth == SqlTruth::True {
                 present_rows[index] += 1;
@@ -408,19 +482,49 @@ pub fn physical_terminal_outcome_vectors_plan(
             BooleanWitnessDirection::Impossible
         ) && present_rows[index] > 0
         {
-            return residual("witness_direction_contradiction");
+            return residual(reason::WITNESS_CONTRADICTION);
         }
         if matches!(plan.witness.rejected(), BooleanWitnessDirection::Impossible)
             && total_rows > present_rows[index]
         {
-            return residual("witness_direction_contradiction");
+            return residual(reason::WITNESS_CONTRADICTION);
         }
-        let Some(requested) = plan.goal.rows() else {
-            return residual("terminal goals require exact requested rows");
-        };
-        if present_rows[index] != requested {
-            return impossible("requested_rows_unreachable");
+        if present_rows[index] < requested_rows[index] {
+            return impossible(IMPOSSIBLE_DEFICIT);
         }
+        if present_rows[index] > requested_rows[index] {
+            return residual(reason::SURPLUS);
+        }
+    }
+
+    // Exact output domains from the complete realized terminal rows. This is
+    // exact only because the snapshot is complete and closed-world; it is not
+    // a general unbounded-query guarantee.
+    let mut output_domains = Vec::with_capacity(plans.len());
+    for (index, plan) in plans.iter().enumerate() {
+        let mut domains = Vec::with_capacity(plan.output_columns.len());
+        for (name, source) in plan.output_columns.iter().zip(&plan.output_sources) {
+            let mut literals = Vec::new();
+            for row in &rows {
+                if row.truths[index].truth != SqlTruth::True {
+                    continue;
+                }
+                let Some(value) = row.values.get(source) else {
+                    return residual(reason::OUTPUT_VALUE_MISSING);
+                };
+                literals.push(literal_expression(value));
+            }
+            let domain = if literals.is_empty() {
+                ValueDomain::Empty
+            } else {
+                ValueDomain::set(SetMode::Include, literals)
+            };
+            domains.push(ColumnDomain::new(
+                ColumnRef::new(None, name.clone()),
+                domain,
+            ));
+        }
+        output_domains.push(domains);
     }
 
     let empty_source = snapshot.rows().is_empty();
@@ -430,24 +534,25 @@ pub fn physical_terminal_outcome_vectors_plan(
         .map(|(index, plan)| {
             let availability = if empty_source {
                 TerminalAvailability::ProvenAbsent {
-                    reason: "closed_world_empty_source".to_string(),
+                    reason: TerminalAbsenceReason::ClosedWorldEmptySource,
                 }
             } else if present_rows[index] > 0 {
                 TerminalAvailability::Present
             } else {
                 TerminalAvailability::ProvenAbsent {
-                    reason: "no_source_row_satisfies_predicate".to_string(),
+                    reason: TerminalAbsenceReason::NoSourceRowSatisfiesPredicate,
                 }
             };
             PhysicalTerminalSummary {
                 terminal_id: plan.goal.layer_id().to_string(),
                 source_relation: snapshot.relation().to_string(),
-                requested_rows: plan.goal.rows().unwrap_or(0),
+                requested_rows: requested_rows[index],
                 present_rows: present_rows[index],
                 availability,
                 referenced_source_columns: plan.referenced_source_columns.clone(),
+                source_domains: plan.source_domains.clone(),
                 output_columns: plan.output_columns.clone(),
-                output_domains: plan.output_domains.clone(),
+                output_domains: output_domains[index].clone(),
             }
         })
         .collect();

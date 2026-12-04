@@ -123,6 +123,7 @@
         "availability",
         "absence_reason",
         "referenced_source_columns",
+        "source_domains",
         "output_columns",
         "output_domains"
       ],
@@ -161,6 +162,13 @@
             "$ref": "#/$defs/columnRef"
           }
         },
+        "source_domains": {
+          "type": "array",
+          "description": "Domains derived for the referenced source columns by the analysis layer. Keys are qualified source columns.",
+          "items": {
+            "$ref": "#/$defs/columnDomain"
+          }
+        },
         "output_columns": {
           "type": "array",
           "items": {
@@ -170,6 +178,7 @@
         },
         "output_domains": {
           "type": "array",
+          "description": "Exact domains of the complete realized terminal output rows for this single closed-world snapshot. Keys are unqualified output column names. Exact only because the snapshot is complete; not a general unbounded-query guarantee.",
           "items": {
             "$ref": "#/$defs/columnDomain"
           }
@@ -223,12 +232,14 @@
       "type": "object",
       "additionalProperties": false,
       "required": [
-        "relation",
         "name"
       ],
       "properties": {
         "relation": {
-          "type": "string",
+          "type": [
+            "string",
+            "null"
+          ],
           "minLength": 1
         },
         "name": {
@@ -249,8 +260,7 @@
           "$ref": "#/$defs/columnRef"
         },
         "domain": {
-          "type": "object",
-          "description": "Canonical ValueDomain serialization owned by the active protocol schema."
+          "$ref": "https://raw.githubusercontent.com/phdah/sql-semantic-protocol/main/schema/protocol-v0.schema.json#/$defs/valueDomain"
         }
       }
     },
