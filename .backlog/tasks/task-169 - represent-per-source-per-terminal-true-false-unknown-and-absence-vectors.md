@@ -4,7 +4,7 @@ title: Represent per-source per-terminal TRUE FALSE UNKNOWN and absence vectors
 status: In Progress
 assignee: []
 created_date: '2026-10-17'
-updated_date: '2026-12-04 02:51'
+updated_date: '2026-12-04 04:19'
 labels: []
 milestone: m-3
 dependencies:
@@ -256,12 +256,18 @@ make dbt-e2e
 - `tests/coverage_manifest.rs` requires `fixture_tested` cells to carry nonempty `fixture_ids`, `canonical: "fixture_tested"`, `oracle: "fixture_duckdb_only"` only for DuckDB, `positive/negative` unchanged, and the matching `docs/coverage.md` row.
 - The sidecar must not appear in the root document; assert `to_bundle_json` is byte-identical before and after the change.
 - No new crates, no `unsafe`, and `cargo test --no-default-features` must compile the ODCS-gated test path.
+
+### Amendment 2026-12-04 (round 2 review)
+
+The `T_and` line above says `requested rows 1`; the exact reading is 0. No source row satisfies `a > 0 AND b > 0` in the frozen bag (the rows are FALSE or UNKNOWN only), so `T_and` is 0 present / 0 requested with availability `proven_absent` and reason `no_source_row_satisfies_predicate`. The freeze, tests and `docs/task-169-acceptance-audit.md` use 0 consistently.
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
 
 <!-- SECTION:NOTES:BEGIN -->
 Agent-generated 2026-12-04: appended acceptance criteria #6 (opt-in evidence sidecar, root schema/version/output unchanged) and #7 (per-row cells evaluated over the complete canonical predicate tree, with `A=FALSE,B=TRUE` present and never negative), adopted the planner's recommended answers (sidecar not root field, single closed-world snapshot with explicit Residual boundaries, distinct FALSE and UNKNOWN cells, immutable freeze plus separate verification record, fixture-tested manifest cells only), and appended the `## Agent plan (2026-12-04)` Implementation Plan section.
+
+Agent-generated 2026-12-04 (round 2): both review axes returned CHANGES_REQUESTED. Fix round 2 addresses output-vs-source domains, frozen domain assertions, adapter over-claim for the N cases, missing fail-closed cases, surplus classification, freeze basis/amendment, residual reason traceability, evaluate_row scope, the validated requested-rows value, typed absence reason and the task-177 amendment record. The plan is amended so the AND terminal's exact request is 0, matching the freeze and audit.
 <!-- SECTION:NOTES:END -->
 
 ## Bounded planning scope
