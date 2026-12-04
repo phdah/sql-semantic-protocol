@@ -3603,7 +3603,8 @@
       "canonical_evidence": "not_certified",
       "semantic_owner": [
         "TASK-86",
-        "TASK-68"
+        "TASK-68",
+        "TASK-169"
       ],
       "adapter_evidence": "not_certified",
       "engine_execution": "not_certified",
@@ -3619,7 +3620,8 @@
       "canonical_evidence": "not_certified",
       "semantic_owner": [
         "TASK-86",
-        "TASK-68"
+        "TASK-68",
+        "TASK-169"
       ],
       "adapter_evidence": "not_certified",
       "engine_execution": "not_certified",
@@ -3635,7 +3637,8 @@
       "canonical_evidence": "not_certified",
       "semantic_owner": [
         "TASK-86",
-        "TASK-68"
+        "TASK-68",
+        "TASK-169"
       ],
       "adapter_evidence": "not_certified",
       "engine_execution": "not_certified",
@@ -3900,6 +3903,22 @@
       "adapter_evidence": "not_certified",
       "engine_execution": "not_certified",
       "boundary": "Parser acceptance alone does not prove semantic outcome or engine execution"
+    }
+  ],
+  "amendments": [
+    {
+      "date": "2026-12-04",
+      "kind": "owner_only_extension",
+      "task": "TASK-169",
+      "cases": [
+        "88-C177-S233",
+        "88-C177-S234",
+        "88-C177-S235"
+      ],
+      "fields": [
+        "semantic_owner"
+      ],
+      "rationale": "TASK-169 certifies the same canonical per-terminal outcome-vector samples. This extension adds a semantic owner only; it does not change sample SQL, classification or evidence. No frozen_date field is mutated."
     }
   ]
 }

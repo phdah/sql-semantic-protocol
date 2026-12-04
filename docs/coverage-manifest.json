@@ -13604,7 +13604,8 @@
       "output_cardinality": "unverified",
       "protocol_tasks": [
         "TASK-86",
-        "TASK-68"
+        "TASK-68",
+        "TASK-169"
       ],
       "tdg_tasks": [
         "TASK-35"
@@ -13613,121 +13614,121 @@
       "exclusion": null,
       "dialects": {
         "ansi": {
-          "parse": "unverified",
-          "canonical": "unverified",
+          "parse": "fixture_tested",
+          "canonical": "fixture_tested",
           "positive": "not_end_to_end_proven",
           "negative": "not_end_to_end_proven",
           "cardinality": "unverified",
           "oracle": "unverified",
-          "fixture_ids": []
+          "fixture_ids": ["86-C169-P", "86-C169-N"]
         },
         "bigquery": {
-          "parse": "unverified",
-          "canonical": "unverified",
+          "parse": "fixture_tested",
+          "canonical": "fixture_tested",
           "positive": "not_end_to_end_proven",
           "negative": "not_end_to_end_proven",
           "cardinality": "unverified",
           "oracle": "unverified",
-          "fixture_ids": []
+          "fixture_ids": ["86-C169-P", "86-C169-N"]
         },
         "clickhouse": {
-          "parse": "unverified",
-          "canonical": "unverified",
+          "parse": "fixture_tested",
+          "canonical": "fixture_tested",
           "positive": "not_end_to_end_proven",
           "negative": "not_end_to_end_proven",
           "cardinality": "unverified",
           "oracle": "unverified",
-          "fixture_ids": []
+          "fixture_ids": ["86-C169-P", "86-C169-N"]
         },
         "databricks": {
-          "parse": "unverified",
-          "canonical": "unverified",
+          "parse": "fixture_tested",
+          "canonical": "fixture_tested",
           "positive": "not_end_to_end_proven",
           "negative": "not_end_to_end_proven",
           "cardinality": "unverified",
           "oracle": "unverified",
-          "fixture_ids": []
+          "fixture_ids": ["86-C169-P", "86-C169-N"]
         },
         "duckdb": {
-          "parse": "unverified",
-          "canonical": "unverified",
+          "parse": "fixture_tested",
+          "canonical": "fixture_tested",
           "positive": "not_end_to_end_proven",
           "negative": "not_end_to_end_proven",
           "cardinality": "unverified",
-          "oracle": "unverified",
-          "fixture_ids": []
+          "oracle": "fixture_duckdb_only",
+          "fixture_ids": ["86-C169-P", "86-C169-N"]
         },
         "generic": {
-          "parse": "unverified",
-          "canonical": "unverified",
+          "parse": "fixture_tested",
+          "canonical": "fixture_tested",
           "positive": "not_end_to_end_proven",
           "negative": "not_end_to_end_proven",
           "cardinality": "unverified",
           "oracle": "unverified",
-          "fixture_ids": []
+          "fixture_ids": ["86-C169-P", "86-C169-N"]
         },
         "hive": {
-          "parse": "unverified",
-          "canonical": "unverified",
+          "parse": "fixture_tested",
+          "canonical": "fixture_tested",
           "positive": "not_end_to_end_proven",
           "negative": "not_end_to_end_proven",
           "cardinality": "unverified",
           "oracle": "unverified",
-          "fixture_ids": []
+          "fixture_ids": ["86-C169-P", "86-C169-N"]
         },
         "mssql": {
-          "parse": "unverified",
-          "canonical": "unverified",
+          "parse": "fixture_tested",
+          "canonical": "fixture_tested",
           "positive": "not_end_to_end_proven",
           "negative": "not_end_to_end_proven",
           "cardinality": "unverified",
           "oracle": "unverified",
-          "fixture_ids": []
+          "fixture_ids": ["86-C169-P", "86-C169-N"]
         },
         "mysql": {
-          "parse": "unverified",
-          "canonical": "unverified",
+          "parse": "fixture_tested",
+          "canonical": "fixture_tested",
           "positive": "not_end_to_end_proven",
           "negative": "not_end_to_end_proven",
           "cardinality": "unverified",
           "oracle": "unverified",
-          "fixture_ids": []
+          "fixture_ids": ["86-C169-P", "86-C169-N"]
         },
         "postgresql": {
-          "parse": "unverified",
-          "canonical": "unverified",
+          "parse": "fixture_tested",
+          "canonical": "fixture_tested",
           "positive": "not_end_to_end_proven",
           "negative": "not_end_to_end_proven",
           "cardinality": "unverified",
           "oracle": "unverified",
-          "fixture_ids": []
+          "fixture_ids": ["86-C169-P", "86-C169-N"]
         },
         "redshift": {
-          "parse": "unverified",
-          "canonical": "unverified",
+          "parse": "fixture_tested",
+          "canonical": "fixture_tested",
           "positive": "not_end_to_end_proven",
           "negative": "not_end_to_end_proven",
           "cardinality": "unverified",
           "oracle": "unverified",
-          "fixture_ids": []
+          "fixture_ids": ["86-C169-P", "86-C169-N"]
         },
         "snowflake": {
-          "parse": "unverified",
-          "canonical": "unverified",
+          "parse": "fixture_tested",
+          "canonical": "fixture_tested",
           "positive": "not_end_to_end_proven",
           "negative": "not_end_to_end_proven",
           "cardinality": "unverified",
           "oracle": "unverified",
-          "fixture_ids": []
+          "fixture_ids": ["86-C169-P", "86-C169-N"]
         },
         "sqlite": {
-          "parse": "unverified",
-          "canonical": "unverified",
+          "parse": "fixture_tested",
+          "canonical": "fixture_tested",
           "positive": "not_end_to_end_proven",
           "negative": "not_end_to_end_proven",
           "cardinality": "unverified",
           "oracle": "unverified",
-          "fixture_ids": []
+          "fixture_ids": ["86-C169-P", "86-C169-N"]
         }
       },
       "variant_overrides": {}
@@ -15963,6 +15964,46 @@
       5
     ],
     "owner_signoff_date": "2026-11-04"
+  },
+  "task_169_terminal_outcome_vectors": {
+    "owner": "TASK-169",
+    "parent": "TASK-86",
+    "status": "task_169_implementation_complete_pending_review_and_merge",
+    "freeze": "docs/task-169-acceptance-freeze.json",
+    "freeze_version": 1,
+    "verification": "docs/task-169-acceptance-verification.json",
+    "acceptance_audit": "docs/task-169-acceptance-audit.md",
+    "fixture_ids": [
+      "86-C169-P",
+      "86-C169-N"
+    ],
+    "original_parent_ac": [
+      2,
+      4,
+      9,
+      5,
+      6
+    ],
+    "original_child_ac_map": {
+      "1": "immutable versioned freeze with 13 dialect cells per mandatory case",
+      "2": "finite bounded families with whole-tree three-valued row truth",
+      "3": "public-API DuckDB differential full-bag cases",
+      "4": "13 dialect parser/equivalence and SQL/dbt/ODCS adapter parity",
+      "5": "final-head checks and independent parent-AC signoff map"
+    },
+    "canonical_dialects": 13,
+    "parser_cells": 65,
+    "native_engine_attested": "DuckDB only",
+    "source_of_truth": "src/physical_realization/terminal_vectors.rs",
+    "typed_evidence_emission": "src/emission/terminal_outcomes.rs::to_physical_terminal_outcome_vectors_json",
+    "sidecar_schema": "schema/terminal-outcome-vectors.schema.json",
+    "active_root_unchanged": true,
+    "protocol_version_unchanged": true,
+    "root_to_bundle_json_unchanged": true,
+    "parent_task86_signoff": false,
+    "dbt_odcs_parity_verified": true,
+    "native_duckdb_verified": true,
+    "mandatory_cells_verified": true
   },
   "task_173_metadata_authority_acceptance": {
     "owner": "TASK-173",

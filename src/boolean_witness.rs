@@ -166,7 +166,39 @@ impl BooleanRowConstraint {
         columns.contains(column)
     }
 
-    fn mapped_columns(&self, mapped: &BTreeMap<ColumnRef, ColumnRef>) -> Option<Self> {
+    /// Return every source column referenced by this constraint, sorted and duplicated-free.
+    pub fn referenced_columns(&self) -> Vec<ColumnRef> {
+        let mut columns = Vec::new();
+        self.columns(&mut columns);
+        columns.sort();
+        columns.dedup();
+        columns
+    }
+
+    /// Evaluate this constraint for one complete source row with SQL three-valued logic.
+    ///
+    /// Only the columns this constraint actually references are read. Returns `None`
+    /// only when a referenced source value is missing or cannot be represented as a
+    /// supported typed row scalar, so callers must fail closed instead of guessing.
+    /// Unreferenced values (including unsupported kinds) never affect the result.
+    pub fn evaluate_row(&self, values: &BTreeMap<ColumnRef, LiteralValue>) -> Option<SqlTruth> {
+        let mut assignment = BTreeMap::new();
+        for column in self.referenced_columns() {
+            let value = values.get(&column)?;
+            let scalar = match value {
+                LiteralValue::Null => None,
+                LiteralValue::Number(number) => {
+                    Some(RowScalar::Integer(i128::from(number.parse::<i64>().ok()?)))
+                }
+                LiteralValue::Text(text) => Some(RowScalar::String(text.clone())),
+                _ => return None,
+            };
+            assignment.insert(column, scalar);
+        }
+        eval_joint_truth(self, &assignment)
+    }
+
+    pub(crate) fn mapped_columns(&self, mapped: &BTreeMap<ColumnRef, ColumnRef>) -> Option<Self> {
         match self {
             Self::All(items) => Some(Self::All(BooleanOperands::new(
                 items
@@ -2481,14 +2513,27 @@ fn signed_integer_literal(expression: &Expression) -> Option<i64> {
     i64::try_from(number(expression)?).ok()
 }
 
+/// SQL three-valued truth for one canonical row constraint.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
-enum SqlTruth {
+pub enum SqlTruth {
+    /// SQL TRUE; WHERE selects the row.
     True,
+    /// SQL FALSE; WHERE rejects the row.
     False,
+    /// SQL UNKNOWN; WHERE rejects the row but it is distinct from FALSE.
     Unknown,
 }
 
 impl SqlTruth {
+    /// Stable protocol spelling.
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            Self::True => "true",
+            Self::False => "false",
+            Self::Unknown => "unknown",
+        }
+    }
+
     fn and(self, other: Self) -> Self {
         match (self, other) {
             (Self::False, _) | (_, Self::False) => Self::False,
@@ -3851,5 +3896,145 @@ mod tests {
                 )
             );
         }
+    }
+
+    fn comparison(
+        column: &str,
+        operator: ComparisonOperator,
+        literal: i64,
+    ) -> BooleanRowConstraint {
+        BooleanRowConstraint::IntegerComparison {
+            column: ColumnRef::new(Some("t".to_string()), column.to_string()),
+            operator,
+            literal,
+        }
+    }
+
+    fn row(values: &[(&str, Option<i64>)]) -> BTreeMap<ColumnRef, LiteralValue> {
+        values
+            .iter()
+            .map(|(name, value)| {
+                (
+                    ColumnRef::new(Some("t".to_string()), (*name).to_string()),
+                    value.map_or(LiteralValue::Null, |value| {
+                        LiteralValue::Number(value.to_string())
+                    }),
+                )
+            })
+            .collect()
+    }
+
+    #[test]
+    fn evaluate_row_uses_sql_three_valued_or_not_branch_falsification() {
+        let condition = BooleanRowConstraint::Any(
+            BooleanOperands::new(vec![
+                comparison("a", ComparisonOperator::Gt, 0),
+                comparison("b", ComparisonOperator::Gt, 0),
+            ])
+            .expect("two OR branches"),
+        );
+        assert_eq!(
+            condition.evaluate_row(&row(&[("a", Some(-1)), ("b", Some(1))])),
+            Some(SqlTruth::True),
+            "A=FALSE, B=TRUE is present, not a single-branch negative"
+        );
+        assert_eq!(
+            condition.evaluate_row(&row(&[("a", Some(-1)), ("b", Some(0))])),
+            Some(SqlTruth::False)
+        );
+        assert_eq!(
+            condition.evaluate_row(&row(&[("a", None), ("b", Some(0))])),
+            Some(SqlTruth::Unknown),
+            "NULL OR FALSE keeps UNKNOWN distinct from FALSE"
+        );
+        assert_eq!(
+            condition.evaluate_row(&row(&[("a", Some(1)), ("b", None)])),
+            Some(SqlTruth::True),
+            "TRUE OR NULL is TRUE"
+        );
+    }
+
+    #[test]
+    fn evaluate_row_keeps_null_and_false_distinct_under_and() {
+        let condition = BooleanRowConstraint::All(
+            BooleanOperands::new(vec![
+                comparison("a", ComparisonOperator::Gt, 0),
+                comparison("b", ComparisonOperator::Gt, 0),
+            ])
+            .expect("two AND branches"),
+        );
+        assert_eq!(
+            condition.evaluate_row(&row(&[("a", None), ("b", Some(0))])),
+            Some(SqlTruth::False),
+            "NULL AND FALSE is FALSE"
+        );
+        assert_eq!(
+            condition.evaluate_row(&row(&[("a", Some(1)), ("b", None)])),
+            Some(SqlTruth::Unknown)
+        );
+    }
+
+    #[test]
+    fn evaluate_row_ignores_unsupported_unreferenced_values() {
+        let condition = comparison("a", ComparisonOperator::Gt, 0);
+        let mut values = row(&[("a", Some(1))]);
+        values.insert(
+            ColumnRef::new(Some("t".to_string()), "c".to_string()),
+            LiteralValue::Boolean(true),
+        );
+        assert_eq!(
+            condition.evaluate_row(&values),
+            Some(SqlTruth::True),
+            "an unsupported value outside the referenced set must not fail the proof"
+        );
+    }
+
+    #[test]
+    fn evaluate_row_fails_closed_for_missing_or_unsupported_referenced_values() {
+        let condition = comparison("a", ComparisonOperator::Gt, 0);
+        assert_eq!(
+            condition.evaluate_row(&row(&[])),
+            None,
+            "a missing referenced value must fail closed"
+        );
+        let mut unsupported = row(&[]);
+        unsupported.insert(
+            ColumnRef::new(Some("t".to_string()), "a".to_string()),
+            LiteralValue::Boolean(true),
+        );
+        assert_eq!(
+            condition.evaluate_row(&unsupported),
+            None,
+            "an unsupported referenced value must fail closed"
+        );
+        let mut out_of_range = row(&[]);
+        out_of_range.insert(
+            ColumnRef::new(Some("t".to_string()), "a".to_string()),
+            LiteralValue::Number("9223372036854775808".to_string()),
+        );
+        assert_eq!(
+            condition.evaluate_row(&out_of_range),
+            None,
+            "an out-of-i64 referenced value must fail closed"
+        );
+    }
+
+    #[test]
+    fn referenced_columns_are_sorted_and_duplicate_free() {
+        let condition = BooleanRowConstraint::Any(
+            BooleanOperands::new(vec![
+                comparison("b", ComparisonOperator::Gt, 0),
+                comparison("a", ComparisonOperator::Gt, 0),
+                comparison("b", ComparisonOperator::Lt, 5),
+            ])
+            .expect("three OR branches"),
+        );
+        assert_eq!(
+            condition.referenced_columns(),
+            vec![
+                ColumnRef::new(Some("t".to_string()), "a".to_string()),
+                ColumnRef::new(Some("t".to_string()), "b".to_string()),
+            ]
+        );
     }
 }
