@@ -1,11 +1,12 @@
 ---
 id: TASK-171
 title: Specify seeded reachability and global compatibility
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-10-17'
-updated_date: '2026-12-04 22:33'
-labels: []
+updated_date: '2026-12-04 23:57'
+labels:
+  - in-review
 milestone: m-3
 dependencies:
   - TASK-170
@@ -203,6 +204,8 @@ No ticket split. One module, one sidecar, one schema and a 3-case matrix fit one
 
 <!-- SECTION:NOTES:BEGIN -->
 Agent-generated 2026-12-04: planner refinement. Added acceptance criteria #6 and #7 (seeded sidecar contract and joint compatibility classification). Description kept verbatim. Added the `## Implementation Plan` section with the bounded 3-case matrix, TDD seams, checks, adopted assumptions and risks. No ticket split: TASK-172 retains multi-source and project-wide composition; TASK-86 stays open.
+
+Agent-generated 2026-12-04: published PR https://github.com/phdah/sql-semantic-protocol/pull/212 on `ralph/task-171-seeded-reachability` (head 71f4628). Final-head evidence: `cargo fmt --check` exit 0; `cargo clippy --all-targets --no-default-features -- -D warnings` exit 0; `cargo clippy --all-targets --all-features -- -D warnings` exit 0; `cargo test --no-default-features` exit 0; `cargo test` 2435 passed, 0 failed, 14 ignored (dbt E2E); `cargo doc --no-deps --no-default-features` exit 0 with 4 pre-existing warnings in `src/constructive/types.rs`; TASK-171 targets 19 passed; TASK-170 regressions plus manifest/emission/version/queue contracts 42 passed. `make check` reached only its 30 GiB disk guard (28.3 GiB free) and every wrapped component passed when run directly. `make dbt-e2e` is a recorded conditional boundary (dbt executable absent, release gate TASK-91). Review: Spec APPROVED; Standards CHANGES_REQUESTED, all actionable findings fixed in 71f4628 (board-status finding rejected: the board is orchestrator-owned). The freeze records a `pre_implementation_discrepancies` correction: N/T2 row `(NULL,1)` is UNKNOWN under 3VL. TASK-86 and TASK-91 remain open.
 <!-- SECTION:NOTES:END -->
 
 ## Bounded planning scope
