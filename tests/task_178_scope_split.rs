@@ -198,9 +198,12 @@ fn new_tasks_and_existing_final_gates_form_one_acyclic_queue() {
         .collect();
     assert_eq!(
         ids,
-        vec![177, 178, 192, 193, 194, 195, 196, 197, 179, 191, 180]
+        vec![
+            177, 178, 192, 193, 194, 195, 196, 197, 179, 191, 180, 200, 201, 202, 203, 204, 205,
+            206, 207, 208, 209, 210, 211, 212, 213, 214, 215, 199,
+        ]
     );
-    assert_eq!(plan["next_unallocated_child_id"], 198);
+    assert_eq!(plan["next_unallocated_child_id"], 216);
     for (task, predecessor, content) in TASKS {
         assert!(
             content.contains(&format!("id: {task}")),

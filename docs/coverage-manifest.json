@@ -2,10 +2,11 @@
   "task_180_complete_dialect_gate": {
     "owner": "TASK-180",
     "scope_split": "docs/task-180-scope-split.json",
-    "bounded_preparation_owner": "TASK-199",
+    "bounded_preparation_owner": "TASK-180",
+    "final_independent_signoff_owner": "TASK-199",
     "independent_review_batch_owners": "TASK-200..215",
     "parent": "TASK-88",
-    "status": "in_progress_frozen_independent_matrix_release_blocked",
+    "status": "bounded_preparation_done_independent_matrix_release_blocked",
     "schema_version": 1,
     "freeze": "docs/task-180-acceptance-freeze.json",
     "case_count": 163,

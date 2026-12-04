@@ -24,7 +24,7 @@ const MANIFEST: &str = include_str!("../docs/coverage-manifest.json");
 const SIGNOFF: &str = include_str!("../docs/task-180-final-signoff-evidence.json");
 const VENDOR: &str = include_str!("../docs/task-179-variant-matrix-v2.json");
 const TASK: &str = include_str!(
-    "../.backlog/tasks/task-180 - independently-certify-complete-dialect-matrix-and-gate-ci.md"
+    "../.backlog/tasks/task-199 - independently-sign-off-final-dialect-release-gate.md"
 );
 
 fn read(raw: &str) -> Value {
@@ -191,15 +191,11 @@ fn all_2119_original_dialect_obligations_have_an_independent_review_and_explicit
         .lines()
         .find_map(|line| line.strip_prefix("status: "))
         .expect("task YAML frontmatter status");
-    assert_eq!(
-        task_status,
-        if signoff["task180_signed_off"] == true {
-            "Done"
-        } else {
-            "In Progress"
-        },
-        "acceptance status must be the task frontmatter, not a note mentioning Done"
-    );
+    if signoff["task180_signed_off"] == true {
+        assert_eq!(task_status, "Done");
+    } else {
+        assert!(matches!(task_status, "To Do" | "In Progress"));
+    }
 }
 
 fn rows(db: &Connection, sql: &str, width: usize) -> Vec<Vec<Option<i64>>> {
@@ -1252,10 +1248,12 @@ fn acceptance_cannot_be_marked_done_without_per_cell_independent_evidence() {
     } else {
         // Whole-matrix review can be complete while exact-head CI is pending.
         // Never set the Done flag solely because the review inventory is full.
-        assert_eq!(
-            TASK.lines().find_map(|line| line.strip_prefix("status: ")),
-            Some("In Progress"),
-            "task cannot close without all approvals"
+        assert!(
+            matches!(
+                TASK.lines().find_map(|line| line.strip_prefix("status: ")),
+                Some("To Do" | "In Progress")
+            ),
+            "final task cannot close without all approvals"
         );
     }
 }

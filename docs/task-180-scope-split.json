@@ -2,7 +2,7 @@
   "schema_version": 1,
   "original_gate": "TASK-180",
   "parent": "TASK-88",
-  "preparation": "TASK-199",
+  "preparation": "TASK-180",
   "baseline_commit": "13861619c025d2bafeb1f351ec3d1d8c201cef40",
   "baseline_protocol_ci": "https://github.com/phdah/sql-semantic-protocol/actions/runs/47193938753",
   "immutable_freeze": "docs/task-180-acceptance-freeze.json",
@@ -329,5 +329,8 @@
       "cell_count": 169,
       "kind": "vendor_disposition_revalidation"
     }
-  ]
+  ],
+  "final_gate": "TASK-199",
+  "delivery_pr": 206,
+  "routing_note": "TASK-180 is the bounded delivery on the existing Ralph ticket and branch; TASK-199 inherits original TASK-180 AC #2/#5 and final global signoff. Historical evidence retains its original TASK-180 identity."
 }

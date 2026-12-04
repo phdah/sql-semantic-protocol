@@ -355,8 +355,8 @@ fn physical_aliased_self_join_count_plan(
     // ON may reverse operands, but its instances must be the two SQL aliases.
     let aliases = [left.alias()?, right.alias()?];
     if !((a.relation() == Some(aliases[0]) && b.relation() == Some(aliases[1]))
-        || (a.relation() == Some(aliases[1]) && b.relation() == Some(aliases[0])))
-        && !(a.relation() == Some(left.name()) && b.relation() == Some(left.name()))
+        || (a.relation() == Some(aliases[1]) && b.relation() == Some(aliases[0]))
+        || (a.relation() == Some(left.name()) && b.relation() == Some(left.name())))
     {
         return None;
     }

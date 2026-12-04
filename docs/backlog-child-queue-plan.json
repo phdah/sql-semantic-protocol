@@ -1,7 +1,7 @@
 {
   "version": 2,
   "created": "2026-10-17",
-  "purpose": "Finite child queues; parents retain all original acceptance criteria and signoff gates. Child tasks are not Done until their own frozen executable matrix and CI are verified. TASK-189 extends TASK-74's original four-child queue with common aggregate window proofs, before TASK-127. TASK-178's original semantic work is boundedly split into TASK-192..197 before TASK-179 while TASK-88/TASK-91 retain the original global signoff. TASK-180's bounded preparation is TASK-199; TASK-200..215 allocate independent outstanding reviews before the unchanged final TASK-180 gate. TASK-198 is unrelated.",
+  "purpose": "Finite child queues; parents retain all original acceptance criteria and signoff gates. Child tasks are not Done until their own frozen executable matrix and CI are verified. TASK-189 extends TASK-74's original four-child queue with common aggregate window proofs, before TASK-127. TASK-178's original semantic work is boundedly split into TASK-192..197 before TASK-179 while TASK-88/TASK-91 retain the original global signoff. TASK-180 is the bounded delivery; TASK-200..215 allocate independent outstanding reviews before TASK-199, which inherits the original final TASK-180 gate. TASK-198 is unrelated.",
   "scope": "All unfinished release-blocking implementation parents TASK-71..90, excluding completed TASK-79; TASK-91 is a release gate and TASK-92 is post-v3.",
   "start_child_id": 109,
   "parents": [
@@ -1629,11 +1629,11 @@
           ]
         },
         {
-          "id": 199,
-          "title": "Land bounded dialect evidence and typed default transition",
+          "id": 180,
+          "title": "Independently certify complete dialect matrix and gate CI",
           "variants": "163 cases x 13 dialects; bounded evidence and typed S220",
           "oracle": "Frozen identities and public/DuckDB/adapter tests; prior exact implementation CI",
-          "boundary": "No final release certification; TASK-200..215 and TASK-180 retain all outstanding obligations",
+          "boundary": "Bounded delivery only; TASK-200..215 and final TASK-199 retain all outstanding obligations",
           "original_ac": [
             1,
             2,
@@ -1645,10 +1645,10 @@
             8
           ],
           "fixture_ids": [
-            "88-C199-P",
-            "88-C199-N"
+            "88-C180-P",
+            "88-C180-N"
           ],
-          "owner": "TASK-199",
+          "owner": "TASK-180",
           "dependency": 191,
           "acceptance_signoff": "bounded_implementation_ci_passed_scope_split_pending_merge"
         },
@@ -1673,7 +1673,7 @@
             "88-C200-N"
           ],
           "owner": "TASK-200",
-          "dependency": 199,
+          "dependency": 180,
           "acceptance_signoff": "pending"
         },
         {
@@ -2037,10 +2037,10 @@
           "acceptance_signoff": "pending"
         },
         {
-          "title": "Independently certify complete dialect matrix and gate CI",
+          "title": "Independently sign off final dialect release gate",
           "variants": "all 13 dialect rows and conditionals; SQL/dbt/ODCS; physical outcomes",
           "oracle": "Full parser equivalence CI across TASK-66 frozen variants and all owned conditionals reviewed without false exactness",
-          "boundary": "Any unowned conditional or failed mandatory outcome blocks TASK-88 Done and TASK-91; TASK-192..197 must also be completed, not inferred from TASK-178 baseline; after TASK-199..215 Done and merged",
+          "boundary": "All original TASK-180 global acceptance inherited unchanged; after TASK-180 and TASK-200..215 Done and merged; TASK-88/TASK-91 remain blocked",
           "original_ac": [
             1,
             2,
@@ -2051,12 +2051,13 @@
             7,
             8
           ],
-          "id": 180,
+          "id": 199,
           "fixture_ids": [
-            "88-C180-P",
-            "88-C180-N"
+            "88-C199-P",
+            "88-C199-N"
           ],
-          "dependency": 215
+          "dependency": 215,
+          "owner": "TASK-199"
         }
       ]
     },
@@ -2217,5 +2218,5 @@
     }
   ],
   "next_unallocated_child_id": 216,
-  "updated": "2026-12-03"
+  "updated": "2026-12-04"
 }

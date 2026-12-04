@@ -103,7 +103,10 @@ fn task_88_child_queue_preserves_a_non_circular_final_acceptance_gate() {
         .collect();
     assert_eq!(
         children,
-        [177, 178, 192, 193, 194, 195, 196, 197, 179, 191, 180]
+        [
+            177, 178, 192, 193, 194, 195, 196, 197, 179, 191, 180, 200, 201, 202, 203, 204, 205,
+            206, 207, 208, 209, 210, 211, 212, 213, 214, 215, 199,
+        ]
     );
     assert_eq!(
         parent["phases"][0]["scoped_status"],
@@ -114,4 +117,7 @@ fn task_88_child_queue_preserves_a_non_circular_final_acceptance_gate() {
         serde_json::json!(["88-C191-P", "88-C191-N"])
     );
     assert_eq!(parent["phases"][10]["id"], 180);
+    assert_eq!(parent["phases"][26]["id"], 215);
+    assert_eq!(parent["phases"][27]["id"], 199);
+    assert_eq!(parent["phases"][27]["dependency"], 215);
 }

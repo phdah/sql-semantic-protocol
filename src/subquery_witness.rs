@@ -275,8 +275,8 @@ fn derive(
     if inner == outer_source.name() {
         return residual("repeated_physical_relation_requires_distinct_instance_evidence");
     }
-    if !subquery.row_shape_preserves_candidates()
-        && !(matches!(
+    if !(subquery.row_shape_preserves_candidates()
+        || matches!(
             kind,
             SubqueryMembershipKind::Exists | SubqueryMembershipKind::NotExists
         ) && subquery.grouped_exists_equivalent())
