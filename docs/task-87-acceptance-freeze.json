@@ -1,0 +1,3350 @@
+{
+  "ac_to_child": {
+    "1": [
+      "TASK-173",
+      "TASK-174",
+      "TASK-175",
+      "TASK-176"
+    ],
+    "2": [
+      "TASK-173",
+      "TASK-174",
+      "TASK-175",
+      "TASK-176"
+    ],
+    "3": [
+      "TASK-174",
+      "TASK-176"
+    ],
+    "4": [
+      "TASK-173",
+      "TASK-175",
+      "TASK-176"
+    ],
+    "5": [
+      "TASK-173",
+      "TASK-174",
+      "TASK-175",
+      "TASK-176"
+    ],
+    "6": [
+      "TASK-173",
+      "TASK-174",
+      "TASK-175",
+      "TASK-176"
+    ]
+  },
+  "ac_to_fixture": {
+    "1": [
+      "87-PARENT-FACTS-P",
+      "87-PARENT-FK-P"
+    ],
+    "2": [
+      "87-PARENT-ABSENT-N",
+      "87-PARENT-EQUIV-P",
+      "87-PARENT-FACTS-P",
+      "87-PARENT-FK-P",
+      "87-PARENT-QUOTED-P"
+    ],
+    "3": [
+      "87-PARENT-EPHEMERAL-P",
+      "87-PARENT-INCR-R",
+      "87-PARENT-TABLE-P",
+      "87-PARENT-VIEW-P"
+    ],
+    "4": [
+      "87-PARENT-ABSENT-N",
+      "87-PARENT-FACTS-P",
+      "87-PARENT-FK-P",
+      "87-PARENT-QUOTED-P"
+    ],
+    "5": [
+      "87-PARENT-ABSENT-N",
+      "87-PARENT-DUP-R",
+      "87-PARENT-EQUIV-P",
+      "87-PARENT-INCR-R",
+      "87-PARENT-QUOTED-P"
+    ],
+    "6": [
+      "87-PARENT-ABSENT-N",
+      "87-PARENT-DUP-R",
+      "87-PARENT-EPHEMERAL-P",
+      "87-PARENT-EQUIV-P",
+      "87-PARENT-FACTS-P",
+      "87-PARENT-FK-P",
+      "87-PARENT-INCR-R",
+      "87-PARENT-QUOTED-P",
+      "87-PARENT-TABLE-P",
+      "87-PARENT-VIEW-P"
+    ]
+  },
+  "adapter_cell_counts": {
+    "87-PARENT-ABSENT-N": 5,
+    "87-PARENT-DUP-R": 2,
+    "87-PARENT-EPHEMERAL-P": 2,
+    "87-PARENT-EQUIV-P": 3,
+    "87-PARENT-FACTS-P": 7,
+    "87-PARENT-FK-P": 4,
+    "87-PARENT-INCR-R": 2,
+    "87-PARENT-QUOTED-P": 4,
+    "87-PARENT-TABLE-P": 2,
+    "87-PARENT-VIEW-P": 2
+  },
+  "adapter_cells": [
+    {
+      "adapter": "direct_sql",
+      "expected_status": "canonical_equivalent",
+      "fixture": "87-PARENT-FACTS-P",
+      "id": "87-PARENT-FACTS-P::direct_sql",
+      "native_execution_claim": false,
+      "verification": "tests/task_87_parent_facts.rs"
+    },
+    {
+      "adapter": "dbt_compiled",
+      "expected_status": "canonical_equivalent",
+      "fixture": "87-PARENT-FACTS-P",
+      "id": "87-PARENT-FACTS-P::dbt_compiled",
+      "native_execution_claim": false,
+      "verification": "tests/task_87_parent_facts.rs"
+    },
+    {
+      "adapter": "dbt_dependencies",
+      "expected_status": "canonical_equivalent",
+      "fixture": "87-PARENT-FACTS-P",
+      "id": "87-PARENT-FACTS-P::dbt_dependencies",
+      "native_execution_claim": false,
+      "verification": "tests/task_87_parent_facts.rs"
+    },
+    {
+      "adapter": "dbt_catalog",
+      "expected_status": "canonical_authority",
+      "fixture": "87-PARENT-FACTS-P",
+      "id": "87-PARENT-FACTS-P::dbt_catalog",
+      "native_execution_claim": false,
+      "verification": "tests/task_87_parent_facts.rs"
+    },
+    {
+      "adapter": "dbt_constraint",
+      "expected_status": "canonical_authority_unknown_enforcement",
+      "fixture": "87-PARENT-FACTS-P",
+      "id": "87-PARENT-FACTS-P::dbt_constraint",
+      "native_execution_claim": false,
+      "verification": "tests/task_87_parent_facts.rs"
+    },
+    {
+      "adapter": "dbt_test",
+      "expected_status": "canonical_authority_unknown_enforcement",
+      "fixture": "87-PARENT-FACTS-P",
+      "id": "87-PARENT-FACTS-P::dbt_test",
+      "native_execution_claim": false,
+      "verification": "tests/task_87_parent_facts.rs"
+    },
+    {
+      "adapter": "odcs",
+      "expected_status": "canonical_equivalent",
+      "fixture": "87-PARENT-FACTS-P",
+      "id": "87-PARENT-FACTS-P::odcs",
+      "native_execution_claim": false,
+      "verification": "tests/task_87_parent_facts.rs"
+    },
+    {
+      "adapter": "direct_sql",
+      "expected_status": "canonical_equivalent",
+      "fixture": "87-PARENT-EQUIV-P",
+      "id": "87-PARENT-EQUIV-P::direct_sql",
+      "native_execution_claim": false,
+      "verification": "tests/task_87_parent_facts.rs"
+    },
+    {
+      "adapter": "dbt_manifest",
+      "expected_status": "canonical_equivalent",
+      "fixture": "87-PARENT-EQUIV-P",
+      "id": "87-PARENT-EQUIV-P::dbt_manifest",
+      "native_execution_claim": false,
+      "verification": "tests/task_87_parent_facts.rs"
+    },
+    {
+      "adapter": "odcs",
+      "expected_status": "canonical_equivalent",
+      "fixture": "87-PARENT-EQUIV-P",
+      "id": "87-PARENT-EQUIV-P::odcs",
+      "native_execution_claim": false,
+      "verification": "tests/task_87_parent_facts.rs"
+    },
+    {
+      "adapter": "direct_sql",
+      "expected_status": "canonical_read_equivalent",
+      "fixture": "87-PARENT-TABLE-P",
+      "id": "87-PARENT-TABLE-P::direct_sql",
+      "native_execution_claim": false,
+      "verification": "tests/task_87_parent_materializations.rs"
+    },
+    {
+      "adapter": "dbt_manifest",
+      "expected_status": "canonical_read_equivalent_execution_unattested",
+      "fixture": "87-PARENT-TABLE-P",
+      "id": "87-PARENT-TABLE-P::dbt_manifest",
+      "native_execution_claim": false,
+      "verification": "tests/task_87_parent_materializations.rs"
+    },
+    {
+      "adapter": "direct_sql",
+      "expected_status": "canonical_read_equivalent",
+      "fixture": "87-PARENT-VIEW-P",
+      "id": "87-PARENT-VIEW-P::direct_sql",
+      "native_execution_claim": false,
+      "verification": "tests/task_87_parent_materializations.rs"
+    },
+    {
+      "adapter": "dbt_manifest",
+      "expected_status": "canonical_read_equivalent_execution_unattested",
+      "fixture": "87-PARENT-VIEW-P",
+      "id": "87-PARENT-VIEW-P::dbt_manifest",
+      "native_execution_claim": false,
+      "verification": "tests/task_87_parent_materializations.rs"
+    },
+    {
+      "adapter": "direct_sql",
+      "expected_status": "canonical_read_equivalent",
+      "fixture": "87-PARENT-EPHEMERAL-P",
+      "id": "87-PARENT-EPHEMERAL-P::direct_sql",
+      "native_execution_claim": false,
+      "verification": "tests/task_87_parent_materializations.rs"
+    },
+    {
+      "adapter": "dbt_manifest",
+      "expected_status": "canonical_read_equivalent_execution_unattested",
+      "fixture": "87-PARENT-EPHEMERAL-P",
+      "id": "87-PARENT-EPHEMERAL-P::dbt_manifest",
+      "native_execution_claim": false,
+      "verification": "tests/task_87_parent_materializations.rs"
+    },
+    {
+      "adapter": "direct_sql",
+      "expected_status": "canonical_read_equivalent",
+      "fixture": "87-PARENT-INCR-R",
+      "id": "87-PARENT-INCR-R::direct_sql",
+      "native_execution_claim": false,
+      "verification": "tests/task_87_parent_materializations.rs"
+    },
+    {
+      "adapter": "dbt_manifest",
+      "expected_status": "canonical_read_equivalent_execution_unattested",
+      "fixture": "87-PARENT-INCR-R",
+      "id": "87-PARENT-INCR-R::dbt_manifest",
+      "native_execution_claim": false,
+      "verification": "tests/task_87_parent_materializations.rs"
+    },
+    {
+      "adapter": "direct_sql",
+      "expected_status": "canonical_equivalent",
+      "fixture": "87-PARENT-FK-P",
+      "id": "87-PARENT-FK-P::direct_sql",
+      "native_execution_claim": false,
+      "verification": "tests/task_87_parent_facts.rs"
+    },
+    {
+      "adapter": "dbt_manifest",
+      "expected_status": "canonical_equivalent",
+      "fixture": "87-PARENT-FK-P",
+      "id": "87-PARENT-FK-P::dbt_manifest",
+      "native_execution_claim": false,
+      "verification": "tests/task_87_parent_facts.rs"
+    },
+    {
+      "adapter": "dbt_catalog",
+      "expected_status": "canonical_authority",
+      "fixture": "87-PARENT-FK-P",
+      "id": "87-PARENT-FK-P::dbt_catalog",
+      "native_execution_claim": false,
+      "verification": "tests/task_87_parent_facts.rs"
+    },
+    {
+      "adapter": "odcs",
+      "expected_status": "canonical_equivalent",
+      "fixture": "87-PARENT-FK-P",
+      "id": "87-PARENT-FK-P::odcs",
+      "native_execution_claim": false,
+      "verification": "tests/task_87_parent_facts.rs"
+    },
+    {
+      "adapter": "direct_sql",
+      "expected_status": "canonical_equivalent",
+      "fixture": "87-PARENT-QUOTED-P",
+      "id": "87-PARENT-QUOTED-P::direct_sql",
+      "native_execution_claim": false,
+      "verification": "tests/task_87_parent_facts.rs"
+    },
+    {
+      "adapter": "dbt_manifest",
+      "expected_status": "canonical_equivalent",
+      "fixture": "87-PARENT-QUOTED-P",
+      "id": "87-PARENT-QUOTED-P::dbt_manifest",
+      "native_execution_claim": false,
+      "verification": "tests/task_87_parent_facts.rs"
+    },
+    {
+      "adapter": "dbt_catalog",
+      "expected_status": "canonical_equivalent",
+      "fixture": "87-PARENT-QUOTED-P",
+      "id": "87-PARENT-QUOTED-P::dbt_catalog",
+      "native_execution_claim": false,
+      "verification": "tests/task_87_parent_facts.rs"
+    },
+    {
+      "adapter": "odcs",
+      "expected_status": "not_representable",
+      "fixture": "87-PARENT-QUOTED-P",
+      "id": "87-PARENT-QUOTED-P::odcs",
+      "native_execution_claim": false,
+      "reason": "ODCS physicalName has no portable identifier-quoting declaration; exact quoted spelling is preserved but no cross-dialect quoted-identity equivalence is claimed",
+      "verification": "tests/task_87_parent_facts.rs"
+    },
+    {
+      "adapter": "dbt_manifest_missing_types",
+      "expected_status": "explicit_diagnostic",
+      "fixture": "87-PARENT-ABSENT-N",
+      "id": "87-PARENT-ABSENT-N::dbt_manifest_missing_types",
+      "native_execution_claim": false,
+      "verification": "tests/task_87_parent_facts.rs"
+    },
+    {
+      "adapter": "dbt_catalog_missing_constraint_schema",
+      "expected_status": "explicit_diagnostic",
+      "fixture": "87-PARENT-ABSENT-N",
+      "id": "87-PARENT-ABSENT-N::dbt_catalog_missing_constraint_schema",
+      "native_execution_claim": false,
+      "verification": "tests/task_87_parent_facts.rs"
+    },
+    {
+      "adapter": "dbt_relationship_unresolved_target",
+      "expected_status": "explicit_diagnostic",
+      "fixture": "87-PARENT-ABSENT-N",
+      "id": "87-PARENT-ABSENT-N::dbt_relationship_unresolved_target",
+      "native_execution_claim": false,
+      "verification": "tests/task_87_parent_facts.rs"
+    },
+    {
+      "adapter": "odcs_unresolved_data_type",
+      "expected_status": "explicit_diagnostic",
+      "fixture": "87-PARENT-ABSENT-N",
+      "id": "87-PARENT-ABSENT-N::odcs_unresolved_data_type",
+      "native_execution_claim": false,
+      "verification": "tests/task_87_parent_facts.rs"
+    },
+    {
+      "adapter": "odcs_datatype_conflict",
+      "expected_status": "explicit_error",
+      "fixture": "87-PARENT-ABSENT-N",
+      "id": "87-PARENT-ABSENT-N::odcs_datatype_conflict",
+      "native_execution_claim": false,
+      "verification": "tests/task_87_parent_facts.rs"
+    },
+    {
+      "adapter": "dbt_manifest_unique_test",
+      "expected_status": "residual_not_exact",
+      "fixture": "87-PARENT-DUP-R",
+      "id": "87-PARENT-DUP-R::dbt_manifest_unique_test",
+      "native_execution_claim": false,
+      "verification": "tests/task_87_parent_materializations.rs"
+    },
+    {
+      "adapter": "dbt_physical_residual",
+      "expected_status": "residual_not_exact",
+      "fixture": "87-PARENT-DUP-R",
+      "id": "87-PARENT-DUP-R::dbt_physical_residual",
+      "native_execution_claim": false,
+      "verification": "tests/task_87_parent_materializations.rs"
+    }
+  ],
+  "canonical_dialects": [
+    "generic",
+    "mysql",
+    "postgresql",
+    "hive",
+    "sqlite",
+    "snowflake",
+    "redshift",
+    "mssql",
+    "clickhouse",
+    "bigquery",
+    "ansi",
+    "duckdb",
+    "databricks"
+  ],
+  "cases": [
+    {
+      "adapters": [
+        "direct_sql",
+        "dbt_compiled",
+        "dbt_dependencies",
+        "dbt_catalog",
+        "dbt_constraint",
+        "dbt_test",
+        "odcs"
+      ],
+      "bags": {
+        "false_source_ordinals": [
+          3
+        ],
+        "rejected_source_ordinals": [
+          2,
+          3
+        ],
+        "source": [
+          1,
+          1,
+          null,
+          0
+        ],
+        "source_ordinals": [
+          "raw.orders#0",
+          "raw.orders#1",
+          "raw.orders#2",
+          "raw.orders#3"
+        ],
+        "terminal": [
+          1,
+          1
+        ],
+        "true_source_ordinals": [
+          0,
+          1
+        ],
+        "unknown_source_ordinals": [
+          2
+        ]
+      },
+      "classification": "Exact",
+      "expected": "catalog BIGINT wins over the manifest INTEGER declaration; compiled SQL wins over raw_code; one dependency edge; dbt constraint and dbt test keep distinct provenance with unknown enforcement; ODCS and direct DDL provide equivalent typed source facts",
+      "id": "87-PARENT-FACTS-P",
+      "parent_ac": [
+        1,
+        2,
+        4,
+        6
+      ],
+      "requirement": "mandatory",
+      "source": {
+        "catalog_type": "BIGINT",
+        "column": "k",
+        "manifest_declared_type": "INTEGER",
+        "relation": "raw.orders",
+        "rows": [
+          1,
+          1,
+          null,
+          0
+        ]
+      },
+      "sql": "SELECT k FROM raw.orders WHERE k >= 1",
+      "typed_outcome": {
+        "admits_null": false,
+        "description": "[1, +inf), SQL NULL not admitted",
+        "kind": "ranges",
+        "lower": {
+          "inclusive": true,
+          "value": 1
+        },
+        "upper": null
+      }
+    },
+    {
+      "adapters": [
+        "direct_sql",
+        "dbt_manifest",
+        "odcs"
+      ],
+      "bags": {
+        "false_source_ordinals": [
+          3
+        ],
+        "rejected_source_ordinals": [
+          2,
+          3
+        ],
+        "source": [
+          1,
+          1,
+          null,
+          0
+        ],
+        "source_ordinals": [
+          "raw.orders#0",
+          "raw.orders#1",
+          "raw.orders#2",
+          "raw.orders#3"
+        ],
+        "terminal": [
+          1,
+          1
+        ],
+        "true_source_ordinals": [
+          0,
+          1
+        ],
+        "unknown_source_ordinals": [
+          2
+        ]
+      },
+      "classification": "Exact",
+      "expected": "direct DDL, dbt manifest plus catalog and ODCS emit one canonical identity, column, SignedInteger{bits:Some(32)}, output domain and complete read bag; only provenance and authority source differ",
+      "id": "87-PARENT-EQUIV-P",
+      "parent_ac": [
+        2,
+        5,
+        6
+      ],
+      "requirement": "mandatory",
+      "source": {
+        "column": "k",
+        "relation": "raw.orders",
+        "rows": [
+          1,
+          1,
+          null,
+          0
+        ],
+        "sql_type": "INTEGER"
+      },
+      "sql": "SELECT k FROM raw.orders WHERE k >= 1",
+      "typed_outcome": {
+        "admits_null": false,
+        "description": "[1, +inf), SQL NULL not admitted",
+        "kind": "ranges",
+        "lower": {
+          "inclusive": true,
+          "value": 1
+        },
+        "upper": null
+      }
+    },
+    {
+      "adapters": [
+        "direct_sql",
+        "dbt_manifest"
+      ],
+      "bags": {
+        "false_source_ordinals": [
+          3
+        ],
+        "rejected_source_ordinals": [
+          2,
+          3
+        ],
+        "source": [
+          1,
+          1,
+          null,
+          0
+        ],
+        "source_ordinals": [
+          "raw.orders#0",
+          "raw.orders#1",
+          "raw.orders#2",
+          "raw.orders#3"
+        ],
+        "terminal": [
+          1,
+          1
+        ],
+        "true_source_ordinals": [
+          0,
+          1
+        ],
+        "unknown_source_ordinals": [
+          2
+        ]
+      },
+      "classification": "Exact",
+      "execution": "unattested",
+      "expected": "dbt table model declares a physical table and CTAS intent without attesting an executed write; read facts equal direct SQL",
+      "id": "87-PARENT-TABLE-P",
+      "materialization": "table",
+      "parent_ac": [
+        3,
+        6
+      ],
+      "producer_kind": "physical_table",
+      "producer_relation": "analytics.filtered",
+      "requirement": "mandatory",
+      "source": {
+        "column": "k",
+        "relation": "raw.orders",
+        "rows": [
+          1,
+          1,
+          null,
+          0
+        ],
+        "sql_type": "INTEGER"
+      },
+      "sql": "SELECT k FROM raw.orders WHERE k >= 1",
+      "statement_intent": "create_table",
+      "typed_outcome": {
+        "admits_null": false,
+        "description": "[1, +inf), SQL NULL not admitted",
+        "kind": "ranges",
+        "lower": {
+          "inclusive": true,
+          "value": 1
+        },
+        "upper": null
+      }
+    },
+    {
+      "adapters": [
+        "direct_sql",
+        "dbt_manifest"
+      ],
+      "bags": {
+        "false_source_ordinals": [
+          3
+        ],
+        "rejected_source_ordinals": [
+          2,
+          3
+        ],
+        "source": [
+          1,
+          1,
+          null,
+          0
+        ],
+        "source_ordinals": [
+          "raw.orders#0",
+          "raw.orders#1",
+          "raw.orders#2",
+          "raw.orders#3"
+        ],
+        "terminal": [
+          1,
+          1
+        ],
+        "true_source_ordinals": [
+          0,
+          1
+        ],
+        "unknown_source_ordinals": [
+          2
+        ]
+      },
+      "classification": "Exact",
+      "execution": "unattested",
+      "expected": "dbt view model declares a named logical view and CREATE VIEW intent without an executed read claim; read facts equal direct SQL",
+      "id": "87-PARENT-VIEW-P",
+      "materialization": "view",
+      "parent_ac": [
+        3,
+        6
+      ],
+      "producer_kind": "logical_view",
+      "producer_relation": "analytics.filtered",
+      "requirement": "mandatory",
+      "source": {
+        "column": "k",
+        "relation": "raw.orders",
+        "rows": [
+          1,
+          1,
+          null,
+          0
+        ],
+        "sql_type": "INTEGER"
+      },
+      "sql": "SELECT k FROM raw.orders WHERE k >= 1",
+      "statement_intent": "create_view",
+      "typed_outcome": {
+        "admits_null": false,
+        "description": "[1, +inf), SQL NULL not admitted",
+        "kind": "ranges",
+        "lower": {
+          "inclusive": true,
+          "value": 1
+        },
+        "upper": null
+      }
+    },
+    {
+      "adapters": [
+        "direct_sql",
+        "dbt_manifest"
+      ],
+      "bags": {
+        "false_source_ordinals": [
+          3
+        ],
+        "rejected_source_ordinals": [
+          2,
+          3
+        ],
+        "source": [
+          1,
+          1,
+          null,
+          0
+        ],
+        "source_ordinals": [
+          "raw.orders#0",
+          "raw.orders#1",
+          "raw.orders#2",
+          "raw.orders#3"
+        ],
+        "terminal": [
+          1,
+          1
+        ],
+        "true_source_ordinals": [
+          0,
+          1
+        ],
+        "unknown_source_ordinals": [
+          2
+        ]
+      },
+      "classification": "Exact",
+      "execution": "unattested",
+      "expected": "dbt ephemeral model is an inline SELECT with no invented relation and no materialized write; read facts equal direct SQL",
+      "id": "87-PARENT-EPHEMERAL-P",
+      "materialization": "ephemeral",
+      "parent_ac": [
+        3,
+        6
+      ],
+      "producer_kind": "inline",
+      "producer_relation": null,
+      "requirement": "mandatory",
+      "source": {
+        "column": "k",
+        "relation": "raw.orders",
+        "rows": [
+          1,
+          1,
+          null,
+          0
+        ],
+        "sql_type": "INTEGER"
+      },
+      "sql": "SELECT k FROM raw.orders WHERE k >= 1",
+      "statement_intent": null,
+      "typed_outcome": {
+        "admits_null": false,
+        "description": "[1, +inf), SQL NULL not admitted",
+        "kind": "ranges",
+        "lower": {
+          "inclusive": true,
+          "value": 1
+        },
+        "upper": null
+      }
+    },
+    {
+      "adapters": [
+        "direct_sql",
+        "dbt_manifest"
+      ],
+      "bags": {
+        "false_source_ordinals": [
+          3
+        ],
+        "rejected_source_ordinals": [
+          2,
+          3
+        ],
+        "source": [
+          1,
+          1,
+          null,
+          0
+        ],
+        "source_ordinals": [
+          "raw.orders#0",
+          "raw.orders#1",
+          "raw.orders#2",
+          "raw.orders#3"
+        ],
+        "terminal": [
+          1,
+          1
+        ],
+        "true_source_ordinals": [
+          0,
+          1
+        ],
+        "unknown_source_ordinals": [
+          2
+        ]
+      },
+      "classification": "Residual",
+      "execution": "unattested",
+      "expected": "dbt incremental model retains a named relation and query-only surrogate but no evaluated target state, append or conditional mutation; the DuckDB SELECT read surrogate is diagnostic only",
+      "id": "87-PARENT-INCR-R",
+      "materialization": "incremental",
+      "parent_ac": [
+        3,
+        5,
+        6
+      ],
+      "producer_kind": "incremental",
+      "producer_relation": "analytics.filtered",
+      "requirement": "mandatory",
+      "source": {
+        "column": "k",
+        "relation": "raw.orders",
+        "rows": [
+          1,
+          1,
+          null,
+          0
+        ],
+        "sql_type": "INTEGER"
+      },
+      "sql": "SELECT k FROM raw.orders WHERE k >= 1",
+      "statement_intent": "query_only_read_surrogate",
+      "typed_outcome": {
+        "admits_null": false,
+        "description": "[1, +inf), SQL NULL not admitted",
+        "kind": "ranges",
+        "lower": {
+          "inclusive": true,
+          "value": 1
+        },
+        "upper": null
+      }
+    },
+    {
+      "adapters": [
+        "direct_sql",
+        "dbt_manifest",
+        "dbt_catalog",
+        "odcs"
+      ],
+      "classification": "Exact",
+      "constraints": {
+        "enforcement": "unknown",
+        "foreign_key": {
+          "columns": [
+            "parent_id"
+          ],
+          "referenced_columns": [
+            "id"
+          ],
+          "referenced_relation": "raw.parents"
+        },
+        "referenced_primary_key": {
+          "columns": [
+            "id"
+          ]
+        }
+      },
+      "expected": "direct DDL, dbt relationships test plus parent declared primary key and ODCS relationship plus parent primaryKey agree on the FK and referenced key, local and referenced SignedInteger{bits:Some(32)} types and unknown enforcement; no numeric join cardinality is claimed",
+      "id": "87-PARENT-FK-P",
+      "parent_ac": [
+        1,
+        2,
+        4,
+        6
+      ],
+      "requirement": "mandatory",
+      "source": {
+        "column": "parent_id",
+        "referenced_column": "id",
+        "referenced_relation": "raw.parents",
+        "referenced_type": "INTEGER",
+        "relation": "raw.orders",
+        "sql_type": "INTEGER"
+      },
+      "sql": null,
+      "typed_outcome": {
+        "enforcement": "Residual",
+        "metadata_scope": "foreign_key_and_referenced_primary_key",
+        "numeric_join_cardinality": "not_represented"
+      }
+    },
+    {
+      "adapters": [
+        "direct_sql",
+        "dbt_manifest",
+        "dbt_catalog",
+        "odcs"
+      ],
+      "bags": {
+        "false_source_ordinals": [
+          3
+        ],
+        "rejected_source_ordinals": [
+          2,
+          3
+        ],
+        "source": [
+          1,
+          1,
+          null,
+          0
+        ],
+        "source_ordinals": [
+          "raw.orders#0",
+          "raw.orders#1",
+          "raw.orders#2",
+          "raw.orders#3"
+        ],
+        "terminal": [
+          1,
+          1
+        ],
+        "true_source_ordinals": [
+          0,
+          1
+        ],
+        "unknown_source_ordinals": [
+          2
+        ]
+      },
+      "classification": "Exact",
+      "dialects": [
+        "postgresql",
+        "duckdb"
+      ],
+      "expected": "direct SQL and dbt resolve the quoted schema-qualified identity on postgresql and duckdb without collapsing it onto an unquoted alias; ODCS records its quoting boundary instead of a guessed equivalence",
+      "id": "87-PARENT-QUOTED-P",
+      "odcs_boundary": "An explicitly quoted physicalName string is preserved exactly, but ODCS has no portable identifier-quoting declaration; an unquoted spelling is dialect-folded and must never be guessed equal to the quoted identity",
+      "odcs_status": "not_representable",
+      "parent_ac": [
+        2,
+        4,
+        5,
+        6
+      ],
+      "quoted_relation": "\"Analytics\".\"Orders\"",
+      "requirement": "mandatory",
+      "source": {
+        "column": "k",
+        "relation": "\"Analytics\".\"Orders\"",
+        "rows": [
+          1,
+          1,
+          null,
+          0
+        ],
+        "sql_type": "INTEGER"
+      },
+      "sql": "SELECT k FROM \"Analytics\".\"Orders\" WHERE k >= 1",
+      "typed_outcome": {
+        "admits_null": false,
+        "description": "[1, +inf), SQL NULL not admitted",
+        "kind": "ranges",
+        "lower": {
+          "inclusive": true,
+          "value": 1
+        },
+        "upper": null
+      }
+    },
+    {
+      "adapters": [
+        "dbt_manifest",
+        "dbt_catalog",
+        "dbt_relationship",
+        "odcs",
+        "odcs_conflict"
+      ],
+      "classification": "Diagnostic",
+      "diagnostics": [
+        {
+          "code": "MissingDeclaredColumnTypes",
+          "columns": [
+            "k"
+          ],
+          "relation": "raw.orders"
+        },
+        {
+          "code": "MissingConstraintSchema",
+          "columns": [
+            "id"
+          ],
+          "relation": "raw.parents"
+        },
+        {
+          "code": "unresolved_relationship_target",
+          "fabricated_foreign_keys": 0
+        },
+        {
+          "code": "odcs_unresolved_data_type",
+          "fabricated_schemas": 0
+        },
+        {
+          "code": "OdcsError::DatatypeConflict",
+          "column": "k",
+          "relation": "raw.orders"
+        }
+      ],
+      "expected": "unavailable warehouse introspection, missing declared types, missing FK-only types and unresolved targets fail closed with named diagnostics and no fabricated type, key or contract; ODCS conflicts return the typed conflict error",
+      "id": "87-PARENT-ABSENT-N",
+      "parent_ac": [
+        2,
+        4,
+        5,
+        6
+      ],
+      "requirement": "mandatory",
+      "source": {
+        "column": "k",
+        "relation": "raw.orders",
+        "rows": [
+          1,
+          1,
+          null,
+          0
+        ]
+      },
+      "sql": "SELECT k FROM raw.orders WHERE k >= 1",
+      "typed_outcome": {
+        "metadata_scope": "explicit_absence",
+        "proof": "failed_closed"
+      }
+    },
+    {
+      "adapters": [
+        "dbt_manifest",
+        "dbt_physical"
+      ],
+      "bags": {
+        "false_source_ordinals": [
+          3
+        ],
+        "rejected_source_ordinals": [
+          2,
+          3
+        ],
+        "source": [
+          1,
+          1,
+          null,
+          0
+        ],
+        "source_ordinals": [
+          "raw.orders#0",
+          "raw.orders#1",
+          "raw.orders#2",
+          "raw.orders#3"
+        ],
+        "terminal": [
+          1,
+          1
+        ],
+        "true_source_ordinals": [
+          0,
+          1
+        ],
+        "unknown_source_ordinals": [
+          2
+        ]
+      },
+      "classification": "Residual",
+      "expected": "duplicate k = 1 under a declared unique dbt test with unknown enforcement remains Residual rather than Exact; FALSE ordinal 3 and UNKNOWN ordinal 2 stay explicit and no enforcement is fabricated",
+      "id": "87-PARENT-DUP-R",
+      "parent_ac": [
+        5,
+        6
+      ],
+      "requirement": "mandatory",
+      "source": {
+        "column": "k",
+        "relation": "raw.orders",
+        "rows": [
+          1,
+          1,
+          null,
+          0
+        ],
+        "sql_type": "INTEGER"
+      },
+      "sql": "SELECT k FROM raw.orders WHERE k >= 1",
+      "typed_outcome": {
+        "gap": "UnprovedConstraint",
+        "kind": "residual",
+        "reason": "constraint enforcement not attested"
+      }
+    }
+  ],
+  "child_inventory": {
+    "TASK-173": {
+      "adapter_cell_count": 24,
+      "adapter_cell_field": "adapter_cells",
+      "case_count": 8,
+      "case_field": "cases",
+      "case_ids": [
+        "87-C173-P-dbt-compiled",
+        "87-C173-P-dbt-catalog",
+        "87-C173-P-dbt-manifest-fallback",
+        "87-C173-P-dbt-constraints",
+        "87-C173-P-odcs-physical",
+        "87-C173-P-direct-ddl",
+        "87-C173-N-no-catalog-no-declaration",
+        "87-C173-N-odcs-no-types"
+      ],
+      "dialects": [
+        "generic",
+        "mysql",
+        "postgresql",
+        "hive",
+        "sqlite",
+        "snowflake",
+        "redshift",
+        "mssql",
+        "clickhouse",
+        "bigquery",
+        "ansi",
+        "duckdb",
+        "databricks"
+      ],
+      "fixture_ids": [
+        "87-C173-P",
+        "87-C173-N"
+      ],
+      "freeze": "docs/task-173-acceptance-freeze.json",
+      "parser_cell_count": 104,
+      "parser_cell_field": "dialect_cells",
+      "version": 2
+    },
+    "TASK-174": {
+      "adapter_cell_count": 20,
+      "adapter_cell_field": "adapter_cells",
+      "case_count": 7,
+      "case_field": "variants",
+      "case_ids": [
+        "87-C174-P-view",
+        "87-C174-P-table",
+        "87-C174-P-ephemeral",
+        "87-C174-P-inline",
+        "87-C174-N-incremental",
+        "87-C174-N-unknown",
+        "87-C174-N-uncompiled-inline"
+      ],
+      "dialects": [
+        "generic",
+        "mysql",
+        "postgresql",
+        "hive",
+        "sqlite",
+        "snowflake",
+        "redshift",
+        "mssql",
+        "clickhouse",
+        "bigquery",
+        "ansi",
+        "duckdb",
+        "databricks"
+      ],
+      "fixture_ids": [
+        "87-C174-P",
+        "87-C174-N"
+      ],
+      "freeze": "docs/task-174-acceptance-freeze.json",
+      "parser_cell_count": 65,
+      "parser_cell_field": "parser_equivalence_cells",
+      "version": 1
+    },
+    "TASK-175": {
+      "adapter_cell_count": 19,
+      "adapter_cell_field": "adapter_cells",
+      "case_count": 8,
+      "case_field": "cases",
+      "case_ids": [
+        "87-C175-P-quoted-qualified",
+        "87-C175-P-fk-only",
+        "87-C175-P-tests",
+        "87-C175-P-canonical-parity",
+        "87-C175-N-missing-relationship-target",
+        "87-C175-N-missing-declared-fk-target",
+        "87-C175-N-untyped-fk-source",
+        "87-C175-N-ambiguous-quoted-alias"
+      ],
+      "dialects": [
+        "generic",
+        "mysql",
+        "postgresql",
+        "hive",
+        "sqlite",
+        "snowflake",
+        "redshift",
+        "mssql",
+        "clickhouse",
+        "bigquery",
+        "ansi",
+        "duckdb",
+        "databricks"
+      ],
+      "fixture_ids": [
+        "87-C175-P",
+        "87-C175-N"
+      ],
+      "freeze": "docs/task-175-acceptance-freeze.json",
+      "parser_cell_count": 78,
+      "parser_cell_field": "dialect_cells",
+      "version": 2
+    },
+    "TASK-176": {
+      "adapter_cell_count": 15,
+      "adapter_cell_field": "adapter_cells",
+      "case_count": 8,
+      "case_field": "cases",
+      "case_ids": [
+        "87-C176-P-table",
+        "87-C176-P-view",
+        "87-C176-P-ephemeral",
+        "87-C176-P-incremental",
+        "87-C176-P-write",
+        "87-C176-N-null-unknown",
+        "87-C176-N-unattested-write",
+        "87-C176-N-vendor-session"
+      ],
+      "dialects": [
+        "generic",
+        "mysql",
+        "postgresql",
+        "hive",
+        "sqlite",
+        "snowflake",
+        "redshift",
+        "mssql",
+        "clickhouse",
+        "bigquery",
+        "ansi",
+        "duckdb",
+        "databricks"
+      ],
+      "fixture_ids": [
+        "87-C176-P",
+        "87-C176-N"
+      ],
+      "freeze": "docs/task-176-acceptance-freeze.json",
+      "parser_cell_count": 65,
+      "parser_cell_field": "parser_cells",
+      "version": 2
+    }
+  },
+  "conditional_boundaries": [
+    {
+      "classification": "Residual",
+      "id": "87-PARENT-INCR-R",
+      "owner": "TASK-174 and TASK-176",
+      "reason": "An incremental manifest declares a target relation and a compiled SELECT but never proves an executed target state, strategy, append or conditional mutation. The DuckDB SELECT read surrogate is diagnostic only.",
+      "release_disposition": "TASK-91 retains the native execution release decision"
+    },
+    {
+      "classification": "Residual enforcement",
+      "id": "87-PARENT-FK-P",
+      "owner": "TASK-175 and TASK-85/TASK-88",
+      "reason": "Declared SQL DDL, dbt relationships/primary-key metadata and ODCS relationships/primaryKey agree on the FK and referenced key, but none independently proves warehouse enforcement. The protocol has no numeric join-cardinality representation.",
+      "release_disposition": "FK and key parity is Exact metadata; enforcement and numeric join cardinality stay Residual"
+    },
+    {
+      "classification": "Explicit adapter boundary",
+      "id": "87-PARENT-QUOTED-P",
+      "owner": "TASK-175",
+      "reason": "ODCS physicalName has no portable identifier-quoting declaration. An explicitly quoted string is preserved exactly, but an unquoted spelling is dialect-folded and must never be guessed equal to the quoted identity.",
+      "release_disposition": "ODCS records not_representable for portable quoted-identity equivalence"
+    },
+    {
+      "classification": "Diagnostic",
+      "id": "87-PARENT-ABSENT-N",
+      "owner": "TASK-173 and TASK-175",
+      "reason": "Unavailable warehouse introspection, missing declared types, missing FK-only types, unresolved relationship targets and datatype conflicts fail closed with named diagnostics and no fabricated type, key or contract.",
+      "release_disposition": "Explicit diagnostics are the required outcome; no guessed contract"
+    },
+    {
+      "classification": "Residual",
+      "id": "87-PARENT-DUP-R",
+      "owner": "TASK-173 and TASK-174",
+      "reason": "A declared unique test without attested enforcement cannot make a duplicate complete source Exact.",
+      "release_disposition": "The physical duplicate remains Residual; no enforcement is fabricated"
+    },
+    {
+      "classification": "Unclaimed",
+      "id": "87-PARENT-NATIVE-VENDOR",
+      "owner": "TASK-87 children",
+      "reason": "Only DuckDB native source and terminal bags are executed; parser equivalence across 13 dialects is not vendor runtime proof.",
+      "release_disposition": "TASK-91 retains the vendor/session release disposition"
+    }
+  ],
+  "created": "2026-12-04",
+  "emitted_protocol_shape_unchanged": true,
+  "fixture_ids": [
+    "87-PARENT-FACTS-P",
+    "87-PARENT-EQUIV-P",
+    "87-PARENT-TABLE-P",
+    "87-PARENT-VIEW-P",
+    "87-PARENT-EPHEMERAL-P",
+    "87-PARENT-INCR-R",
+    "87-PARENT-FK-P",
+    "87-PARENT-QUOTED-P",
+    "87-PARENT-ABSENT-N",
+    "87-PARENT-DUP-R"
+  ],
+  "frozen_before_parent_tests": true,
+  "independent_parent_signoff": false,
+  "kind": "parent-independent-closure-verification",
+  "original_acceptance_criteria": [
+    {
+      "number": 1,
+      "text": "Map source of truth per fact: compiled model SQL, dependency graph, declared constraints/tests, catalog warehouse schema, ODCS schema evidence and direct SQL DDL."
+    },
+    {
+      "number": 2,
+      "text": "Implement same canonical typed evidence across adapters where available; report absent inputs or unsupported metadata as explicit diagnostics, not guessed contracts."
+    },
+    {
+      "number": 3,
+      "text": "Cover dbt ephemeral/view/table/incremental materialization evidence without treating SELECT-only manifests as executed stateful writes."
+    },
+    {
+      "number": 4,
+      "text": "Resolve schema-qualified identities, quoted names, model tests, FK-only sources, source/target types and cross-layer cardinality obligations."
+    },
+    {
+      "number": 5,
+      "text": "Add paired SQL/dbt/ODCS equivalence snapshots and adapter-specific inability/residual tests for new fields."
+    },
+    {
+      "number": 6,
+      "text": "Add unit, cross-dialect and differential tests proportional to the feature, including feasible/impossible/NULL/duplicate/residual cases, and update API, protocol JSON schema, docs and relevant adapter paths."
+    }
+  ],
+  "owner": "TASK-87",
+  "parent_adapter_cells": 33,
+  "parent_case_count": 10,
+  "parent_parser_cells": 130,
+  "parent_signed_off": false,
+  "parser_cells": [
+    {
+      "catalog": "typed_integer",
+      "dialect": "generic",
+      "expected": "accepted_canonical_equal",
+      "expected_admits_null": false,
+      "expected_lower": {
+        "inclusive": true,
+        "value": 1
+      },
+      "expected_relation": "raw.orders",
+      "expected_upper": null,
+      "fixture": "87-PARENT-FACTS-P",
+      "id": "87-PARENT-FACTS-P::generic",
+      "owner": "TASK-87",
+      "sql": "SELECT k FROM raw.orders WHERE k >= 1"
+    },
+    {
+      "catalog": "typed_integer",
+      "dialect": "mysql",
+      "expected": "accepted_canonical_equal",
+      "expected_admits_null": false,
+      "expected_lower": {
+        "inclusive": true,
+        "value": 1
+      },
+      "expected_relation": "raw.orders",
+      "expected_upper": null,
+      "fixture": "87-PARENT-FACTS-P",
+      "id": "87-PARENT-FACTS-P::mysql",
+      "owner": "TASK-87",
+      "sql": "SELECT k FROM raw.orders WHERE k >= 1"
+    },
+    {
+      "catalog": "typed_integer",
+      "dialect": "postgresql",
+      "expected": "accepted_canonical_equal",
+      "expected_admits_null": false,
+      "expected_lower": {
+        "inclusive": true,
+        "value": 1
+      },
+      "expected_relation": "raw.orders",
+      "expected_upper": null,
+      "fixture": "87-PARENT-FACTS-P",
+      "id": "87-PARENT-FACTS-P::postgresql",
+      "owner": "TASK-87",
+      "sql": "SELECT k FROM raw.orders WHERE k >= 1"
+    },
+    {
+      "catalog": "typed_integer",
+      "dialect": "hive",
+      "expected": "accepted_canonical_equal",
+      "expected_admits_null": false,
+      "expected_lower": {
+        "inclusive": true,
+        "value": 1
+      },
+      "expected_relation": "raw.orders",
+      "expected_upper": null,
+      "fixture": "87-PARENT-FACTS-P",
+      "id": "87-PARENT-FACTS-P::hive",
+      "owner": "TASK-87",
+      "sql": "SELECT k FROM raw.orders WHERE k >= 1"
+    },
+    {
+      "catalog": "typed_integer",
+      "dialect": "sqlite",
+      "expected": "accepted_canonical_equal",
+      "expected_admits_null": false,
+      "expected_lower": {
+        "inclusive": true,
+        "value": 1
+      },
+      "expected_relation": "raw.orders",
+      "expected_upper": null,
+      "fixture": "87-PARENT-FACTS-P",
+      "id": "87-PARENT-FACTS-P::sqlite",
+      "owner": "TASK-87",
+      "sql": "SELECT k FROM raw.orders WHERE k >= 1"
+    },
+    {
+      "catalog": "typed_integer",
+      "dialect": "snowflake",
+      "expected": "accepted_canonical_equal",
+      "expected_admits_null": false,
+      "expected_lower": {
+        "inclusive": true,
+        "value": 1
+      },
+      "expected_relation": "raw.orders",
+      "expected_upper": null,
+      "fixture": "87-PARENT-FACTS-P",
+      "id": "87-PARENT-FACTS-P::snowflake",
+      "owner": "TASK-87",
+      "sql": "SELECT k FROM raw.orders WHERE k >= 1"
+    },
+    {
+      "catalog": "typed_integer",
+      "dialect": "redshift",
+      "expected": "accepted_canonical_equal",
+      "expected_admits_null": false,
+      "expected_lower": {
+        "inclusive": true,
+        "value": 1
+      },
+      "expected_relation": "raw.orders",
+      "expected_upper": null,
+      "fixture": "87-PARENT-FACTS-P",
+      "id": "87-PARENT-FACTS-P::redshift",
+      "owner": "TASK-87",
+      "sql": "SELECT k FROM raw.orders WHERE k >= 1"
+    },
+    {
+      "catalog": "typed_integer",
+      "dialect": "mssql",
+      "expected": "accepted_canonical_equal",
+      "expected_admits_null": false,
+      "expected_lower": {
+        "inclusive": true,
+        "value": 1
+      },
+      "expected_relation": "raw.orders",
+      "expected_upper": null,
+      "fixture": "87-PARENT-FACTS-P",
+      "id": "87-PARENT-FACTS-P::mssql",
+      "owner": "TASK-87",
+      "sql": "SELECT k FROM raw.orders WHERE k >= 1"
+    },
+    {
+      "catalog": "typed_integer",
+      "dialect": "clickhouse",
+      "expected": "accepted_canonical_equal",
+      "expected_admits_null": false,
+      "expected_lower": {
+        "inclusive": true,
+        "value": 1
+      },
+      "expected_relation": "raw.orders",
+      "expected_upper": null,
+      "fixture": "87-PARENT-FACTS-P",
+      "id": "87-PARENT-FACTS-P::clickhouse",
+      "owner": "TASK-87",
+      "sql": "SELECT k FROM raw.orders WHERE k >= 1"
+    },
+    {
+      "catalog": "typed_integer",
+      "dialect": "bigquery",
+      "expected": "accepted_canonical_equal",
+      "expected_admits_null": false,
+      "expected_lower": {
+        "inclusive": true,
+        "value": 1
+      },
+      "expected_relation": "raw.orders",
+      "expected_upper": null,
+      "fixture": "87-PARENT-FACTS-P",
+      "id": "87-PARENT-FACTS-P::bigquery",
+      "owner": "TASK-87",
+      "sql": "SELECT k FROM raw.orders WHERE k >= 1"
+    },
+    {
+      "catalog": "typed_integer",
+      "dialect": "ansi",
+      "expected": "accepted_canonical_equal",
+      "expected_admits_null": false,
+      "expected_lower": {
+        "inclusive": true,
+        "value": 1
+      },
+      "expected_relation": "raw.orders",
+      "expected_upper": null,
+      "fixture": "87-PARENT-FACTS-P",
+      "id": "87-PARENT-FACTS-P::ansi",
+      "owner": "TASK-87",
+      "sql": "SELECT k FROM raw.orders WHERE k >= 1"
+    },
+    {
+      "catalog": "typed_integer",
+      "dialect": "duckdb",
+      "expected": "accepted_canonical_equal",
+      "expected_admits_null": false,
+      "expected_lower": {
+        "inclusive": true,
+        "value": 1
+      },
+      "expected_relation": "raw.orders",
+      "expected_upper": null,
+      "fixture": "87-PARENT-FACTS-P",
+      "id": "87-PARENT-FACTS-P::duckdb",
+      "owner": "TASK-87",
+      "sql": "SELECT k FROM raw.orders WHERE k >= 1"
+    },
+    {
+      "catalog": "typed_integer",
+      "dialect": "databricks",
+      "expected": "accepted_canonical_equal",
+      "expected_admits_null": false,
+      "expected_lower": {
+        "inclusive": true,
+        "value": 1
+      },
+      "expected_relation": "raw.orders",
+      "expected_upper": null,
+      "fixture": "87-PARENT-FACTS-P",
+      "id": "87-PARENT-FACTS-P::databricks",
+      "owner": "TASK-87",
+      "sql": "SELECT k FROM raw.orders WHERE k >= 1"
+    },
+    {
+      "catalog": "typed_integer",
+      "dialect": "generic",
+      "expected": "accepted_canonical_equal",
+      "expected_admits_null": false,
+      "expected_lower": {
+        "inclusive": true,
+        "value": 1
+      },
+      "expected_relation": "raw.orders",
+      "expected_upper": null,
+      "fixture": "87-PARENT-EQUIV-P",
+      "id": "87-PARENT-EQUIV-P::generic",
+      "owner": "TASK-87",
+      "sql": "SELECT k FROM raw.orders WHERE k >= 1"
+    },
+    {
+      "catalog": "typed_integer",
+      "dialect": "mysql",
+      "expected": "accepted_canonical_equal",
+      "expected_admits_null": false,
+      "expected_lower": {
+        "inclusive": true,
+        "value": 1
+      },
+      "expected_relation": "raw.orders",
+      "expected_upper": null,
+      "fixture": "87-PARENT-EQUIV-P",
+      "id": "87-PARENT-EQUIV-P::mysql",
+      "owner": "TASK-87",
+      "sql": "SELECT k FROM raw.orders WHERE k >= 1"
+    },
+    {
+      "catalog": "typed_integer",
+      "dialect": "postgresql",
+      "expected": "accepted_canonical_equal",
+      "expected_admits_null": false,
+      "expected_lower": {
+        "inclusive": true,
+        "value": 1
+      },
+      "expected_relation": "raw.orders",
+      "expected_upper": null,
+      "fixture": "87-PARENT-EQUIV-P",
+      "id": "87-PARENT-EQUIV-P::postgresql",
+      "owner": "TASK-87",
+      "sql": "SELECT k FROM raw.orders WHERE k >= 1"
+    },
+    {
+      "catalog": "typed_integer",
+      "dialect": "hive",
+      "expected": "accepted_canonical_equal",
+      "expected_admits_null": false,
+      "expected_lower": {
+        "inclusive": true,
+        "value": 1
+      },
+      "expected_relation": "raw.orders",
+      "expected_upper": null,
+      "fixture": "87-PARENT-EQUIV-P",
+      "id": "87-PARENT-EQUIV-P::hive",
+      "owner": "TASK-87",
+      "sql": "SELECT k FROM raw.orders WHERE k >= 1"
+    },
+    {
+      "catalog": "typed_integer",
+      "dialect": "sqlite",
+      "expected": "accepted_canonical_equal",
+      "expected_admits_null": false,
+      "expected_lower": {
+        "inclusive": true,
+        "value": 1
+      },
+      "expected_relation": "raw.orders",
+      "expected_upper": null,
+      "fixture": "87-PARENT-EQUIV-P",
+      "id": "87-PARENT-EQUIV-P::sqlite",
+      "owner": "TASK-87",
+      "sql": "SELECT k FROM raw.orders WHERE k >= 1"
+    },
+    {
+      "catalog": "typed_integer",
+      "dialect": "snowflake",
+      "expected": "accepted_canonical_equal",
+      "expected_admits_null": false,
+      "expected_lower": {
+        "inclusive": true,
+        "value": 1
+      },
+      "expected_relation": "raw.orders",
+      "expected_upper": null,
+      "fixture": "87-PARENT-EQUIV-P",
+      "id": "87-PARENT-EQUIV-P::snowflake",
+      "owner": "TASK-87",
+      "sql": "SELECT k FROM raw.orders WHERE k >= 1"
+    },
+    {
+      "catalog": "typed_integer",
+      "dialect": "redshift",
+      "expected": "accepted_canonical_equal",
+      "expected_admits_null": false,
+      "expected_lower": {
+        "inclusive": true,
+        "value": 1
+      },
+      "expected_relation": "raw.orders",
+      "expected_upper": null,
+      "fixture": "87-PARENT-EQUIV-P",
+      "id": "87-PARENT-EQUIV-P::redshift",
+      "owner": "TASK-87",
+      "sql": "SELECT k FROM raw.orders WHERE k >= 1"
+    },
+    {
+      "catalog": "typed_integer",
+      "dialect": "mssql",
+      "expected": "accepted_canonical_equal",
+      "expected_admits_null": false,
+      "expected_lower": {
+        "inclusive": true,
+        "value": 1
+      },
+      "expected_relation": "raw.orders",
+      "expected_upper": null,
+      "fixture": "87-PARENT-EQUIV-P",
+      "id": "87-PARENT-EQUIV-P::mssql",
+      "owner": "TASK-87",
+      "sql": "SELECT k FROM raw.orders WHERE k >= 1"
+    },
+    {
+      "catalog": "typed_integer",
+      "dialect": "clickhouse",
+      "expected": "accepted_canonical_equal",
+      "expected_admits_null": false,
+      "expected_lower": {
+        "inclusive": true,
+        "value": 1
+      },
+      "expected_relation": "raw.orders",
+      "expected_upper": null,
+      "fixture": "87-PARENT-EQUIV-P",
+      "id": "87-PARENT-EQUIV-P::clickhouse",
+      "owner": "TASK-87",
+      "sql": "SELECT k FROM raw.orders WHERE k >= 1"
+    },
+    {
+      "catalog": "typed_integer",
+      "dialect": "bigquery",
+      "expected": "accepted_canonical_equal",
+      "expected_admits_null": false,
+      "expected_lower": {
+        "inclusive": true,
+        "value": 1
+      },
+      "expected_relation": "raw.orders",
+      "expected_upper": null,
+      "fixture": "87-PARENT-EQUIV-P",
+      "id": "87-PARENT-EQUIV-P::bigquery",
+      "owner": "TASK-87",
+      "sql": "SELECT k FROM raw.orders WHERE k >= 1"
+    },
+    {
+      "catalog": "typed_integer",
+      "dialect": "ansi",
+      "expected": "accepted_canonical_equal",
+      "expected_admits_null": false,
+      "expected_lower": {
+        "inclusive": true,
+        "value": 1
+      },
+      "expected_relation": "raw.orders",
+      "expected_upper": null,
+      "fixture": "87-PARENT-EQUIV-P",
+      "id": "87-PARENT-EQUIV-P::ansi",
+      "owner": "TASK-87",
+      "sql": "SELECT k FROM raw.orders WHERE k >= 1"
+    },
+    {
+      "catalog": "typed_integer",
+      "dialect": "duckdb",
+      "expected": "accepted_canonical_equal",
+      "expected_admits_null": false,
+      "expected_lower": {
+        "inclusive": true,
+        "value": 1
+      },
+      "expected_relation": "raw.orders",
+      "expected_upper": null,
+      "fixture": "87-PARENT-EQUIV-P",
+      "id": "87-PARENT-EQUIV-P::duckdb",
+      "owner": "TASK-87",
+      "sql": "SELECT k FROM raw.orders WHERE k >= 1"
+    },
+    {
+      "catalog": "typed_integer",
+      "dialect": "databricks",
+      "expected": "accepted_canonical_equal",
+      "expected_admits_null": false,
+      "expected_lower": {
+        "inclusive": true,
+        "value": 1
+      },
+      "expected_relation": "raw.orders",
+      "expected_upper": null,
+      "fixture": "87-PARENT-EQUIV-P",
+      "id": "87-PARENT-EQUIV-P::databricks",
+      "owner": "TASK-87",
+      "sql": "SELECT k FROM raw.orders WHERE k >= 1"
+    },
+    {
+      "catalog": "typed_integer",
+      "dialect": "generic",
+      "expected": "accepted_canonical_equal",
+      "expected_admits_null": false,
+      "expected_lower": {
+        "inclusive": true,
+        "value": 1
+      },
+      "expected_relation": "raw.orders",
+      "expected_upper": null,
+      "fixture": "87-PARENT-TABLE-P",
+      "id": "87-PARENT-TABLE-P::generic",
+      "owner": "TASK-87",
+      "sql": "SELECT k FROM raw.orders WHERE k >= 1"
+    },
+    {
+      "catalog": "typed_integer",
+      "dialect": "mysql",
+      "expected": "accepted_canonical_equal",
+      "expected_admits_null": false,
+      "expected_lower": {
+        "inclusive": true,
+        "value": 1
+      },
+      "expected_relation": "raw.orders",
+      "expected_upper": null,
+      "fixture": "87-PARENT-TABLE-P",
+      "id": "87-PARENT-TABLE-P::mysql",
+      "owner": "TASK-87",
+      "sql": "SELECT k FROM raw.orders WHERE k >= 1"
+    },
+    {
+      "catalog": "typed_integer",
+      "dialect": "postgresql",
+      "expected": "accepted_canonical_equal",
+      "expected_admits_null": false,
+      "expected_lower": {
+        "inclusive": true,
+        "value": 1
+      },
+      "expected_relation": "raw.orders",
+      "expected_upper": null,
+      "fixture": "87-PARENT-TABLE-P",
+      "id": "87-PARENT-TABLE-P::postgresql",
+      "owner": "TASK-87",
+      "sql": "SELECT k FROM raw.orders WHERE k >= 1"
+    },
+    {
+      "catalog": "typed_integer",
+      "dialect": "hive",
+      "expected": "accepted_canonical_equal",
+      "expected_admits_null": false,
+      "expected_lower": {
+        "inclusive": true,
+        "value": 1
+      },
+      "expected_relation": "raw.orders",
+      "expected_upper": null,
+      "fixture": "87-PARENT-TABLE-P",
+      "id": "87-PARENT-TABLE-P::hive",
+      "owner": "TASK-87",
+      "sql": "SELECT k FROM raw.orders WHERE k >= 1"
+    },
+    {
+      "catalog": "typed_integer",
+      "dialect": "sqlite",
+      "expected": "accepted_canonical_equal",
+      "expected_admits_null": false,
+      "expected_lower": {
+        "inclusive": true,
+        "value": 1
+      },
+      "expected_relation": "raw.orders",
+      "expected_upper": null,
+      "fixture": "87-PARENT-TABLE-P",
+      "id": "87-PARENT-TABLE-P::sqlite",
+      "owner": "TASK-87",
+      "sql": "SELECT k FROM raw.orders WHERE k >= 1"
+    },
+    {
+      "catalog": "typed_integer",
+      "dialect": "snowflake",
+      "expected": "accepted_canonical_equal",
+      "expected_admits_null": false,
+      "expected_lower": {
+        "inclusive": true,
+        "value": 1
+      },
+      "expected_relation": "raw.orders",
+      "expected_upper": null,
+      "fixture": "87-PARENT-TABLE-P",
+      "id": "87-PARENT-TABLE-P::snowflake",
+      "owner": "TASK-87",
+      "sql": "SELECT k FROM raw.orders WHERE k >= 1"
+    },
+    {
+      "catalog": "typed_integer",
+      "dialect": "redshift",
+      "expected": "accepted_canonical_equal",
+      "expected_admits_null": false,
+      "expected_lower": {
+        "inclusive": true,
+        "value": 1
+      },
+      "expected_relation": "raw.orders",
+      "expected_upper": null,
+      "fixture": "87-PARENT-TABLE-P",
+      "id": "87-PARENT-TABLE-P::redshift",
+      "owner": "TASK-87",
+      "sql": "SELECT k FROM raw.orders WHERE k >= 1"
+    },
+    {
+      "catalog": "typed_integer",
+      "dialect": "mssql",
+      "expected": "accepted_canonical_equal",
+      "expected_admits_null": false,
+      "expected_lower": {
+        "inclusive": true,
+        "value": 1
+      },
+      "expected_relation": "raw.orders",
+      "expected_upper": null,
+      "fixture": "87-PARENT-TABLE-P",
+      "id": "87-PARENT-TABLE-P::mssql",
+      "owner": "TASK-87",
+      "sql": "SELECT k FROM raw.orders WHERE k >= 1"
+    },
+    {
+      "catalog": "typed_integer",
+      "dialect": "clickhouse",
+      "expected": "accepted_canonical_equal",
+      "expected_admits_null": false,
+      "expected_lower": {
+        "inclusive": true,
+        "value": 1
+      },
+      "expected_relation": "raw.orders",
+      "expected_upper": null,
+      "fixture": "87-PARENT-TABLE-P",
+      "id": "87-PARENT-TABLE-P::clickhouse",
+      "owner": "TASK-87",
+      "sql": "SELECT k FROM raw.orders WHERE k >= 1"
+    },
+    {
+      "catalog": "typed_integer",
+      "dialect": "bigquery",
+      "expected": "accepted_canonical_equal",
+      "expected_admits_null": false,
+      "expected_lower": {
+        "inclusive": true,
+        "value": 1
+      },
+      "expected_relation": "raw.orders",
+      "expected_upper": null,
+      "fixture": "87-PARENT-TABLE-P",
+      "id": "87-PARENT-TABLE-P::bigquery",
+      "owner": "TASK-87",
+      "sql": "SELECT k FROM raw.orders WHERE k >= 1"
+    },
+    {
+      "catalog": "typed_integer",
+      "dialect": "ansi",
+      "expected": "accepted_canonical_equal",
+      "expected_admits_null": false,
+      "expected_lower": {
+        "inclusive": true,
+        "value": 1
+      },
+      "expected_relation": "raw.orders",
+      "expected_upper": null,
+      "fixture": "87-PARENT-TABLE-P",
+      "id": "87-PARENT-TABLE-P::ansi",
+      "owner": "TASK-87",
+      "sql": "SELECT k FROM raw.orders WHERE k >= 1"
+    },
+    {
+      "catalog": "typed_integer",
+      "dialect": "duckdb",
+      "expected": "accepted_canonical_equal",
+      "expected_admits_null": false,
+      "expected_lower": {
+        "inclusive": true,
+        "value": 1
+      },
+      "expected_relation": "raw.orders",
+      "expected_upper": null,
+      "fixture": "87-PARENT-TABLE-P",
+      "id": "87-PARENT-TABLE-P::duckdb",
+      "owner": "TASK-87",
+      "sql": "SELECT k FROM raw.orders WHERE k >= 1"
+    },
+    {
+      "catalog": "typed_integer",
+      "dialect": "databricks",
+      "expected": "accepted_canonical_equal",
+      "expected_admits_null": false,
+      "expected_lower": {
+        "inclusive": true,
+        "value": 1
+      },
+      "expected_relation": "raw.orders",
+      "expected_upper": null,
+      "fixture": "87-PARENT-TABLE-P",
+      "id": "87-PARENT-TABLE-P::databricks",
+      "owner": "TASK-87",
+      "sql": "SELECT k FROM raw.orders WHERE k >= 1"
+    },
+    {
+      "catalog": "typed_integer",
+      "dialect": "generic",
+      "expected": "accepted_canonical_equal",
+      "expected_admits_null": false,
+      "expected_lower": {
+        "inclusive": true,
+        "value": 1
+      },
+      "expected_relation": "raw.orders",
+      "expected_upper": null,
+      "fixture": "87-PARENT-VIEW-P",
+      "id": "87-PARENT-VIEW-P::generic",
+      "owner": "TASK-87",
+      "sql": "SELECT k FROM raw.orders WHERE k >= 1"
+    },
+    {
+      "catalog": "typed_integer",
+      "dialect": "mysql",
+      "expected": "accepted_canonical_equal",
+      "expected_admits_null": false,
+      "expected_lower": {
+        "inclusive": true,
+        "value": 1
+      },
+      "expected_relation": "raw.orders",
+      "expected_upper": null,
+      "fixture": "87-PARENT-VIEW-P",
+      "id": "87-PARENT-VIEW-P::mysql",
+      "owner": "TASK-87",
+      "sql": "SELECT k FROM raw.orders WHERE k >= 1"
+    },
+    {
+      "catalog": "typed_integer",
+      "dialect": "postgresql",
+      "expected": "accepted_canonical_equal",
+      "expected_admits_null": false,
+      "expected_lower": {
+        "inclusive": true,
+        "value": 1
+      },
+      "expected_relation": "raw.orders",
+      "expected_upper": null,
+      "fixture": "87-PARENT-VIEW-P",
+      "id": "87-PARENT-VIEW-P::postgresql",
+      "owner": "TASK-87",
+      "sql": "SELECT k FROM raw.orders WHERE k >= 1"
+    },
+    {
+      "catalog": "typed_integer",
+      "dialect": "hive",
+      "expected": "accepted_canonical_equal",
+      "expected_admits_null": false,
+      "expected_lower": {
+        "inclusive": true,
+        "value": 1
+      },
+      "expected_relation": "raw.orders",
+      "expected_upper": null,
+      "fixture": "87-PARENT-VIEW-P",
+      "id": "87-PARENT-VIEW-P::hive",
+      "owner": "TASK-87",
+      "sql": "SELECT k FROM raw.orders WHERE k >= 1"
+    },
+    {
+      "catalog": "typed_integer",
+      "dialect": "sqlite",
+      "expected": "accepted_canonical_equal",
+      "expected_admits_null": false,
+      "expected_lower": {
+        "inclusive": true,
+        "value": 1
+      },
+      "expected_relation": "raw.orders",
+      "expected_upper": null,
+      "fixture": "87-PARENT-VIEW-P",
+      "id": "87-PARENT-VIEW-P::sqlite",
+      "owner": "TASK-87",
+      "sql": "SELECT k FROM raw.orders WHERE k >= 1"
+    },
+    {
+      "catalog": "typed_integer",
+      "dialect": "snowflake",
+      "expected": "accepted_canonical_equal",
+      "expected_admits_null": false,
+      "expected_lower": {
+        "inclusive": true,
+        "value": 1
+      },
+      "expected_relation": "raw.orders",
+      "expected_upper": null,
+      "fixture": "87-PARENT-VIEW-P",
+      "id": "87-PARENT-VIEW-P::snowflake",
+      "owner": "TASK-87",
+      "sql": "SELECT k FROM raw.orders WHERE k >= 1"
+    },
+    {
+      "catalog": "typed_integer",
+      "dialect": "redshift",
+      "expected": "accepted_canonical_equal",
+      "expected_admits_null": false,
+      "expected_lower": {
+        "inclusive": true,
+        "value": 1
+      },
+      "expected_relation": "raw.orders",
+      "expected_upper": null,
+      "fixture": "87-PARENT-VIEW-P",
+      "id": "87-PARENT-VIEW-P::redshift",
+      "owner": "TASK-87",
+      "sql": "SELECT k FROM raw.orders WHERE k >= 1"
+    },
+    {
+      "catalog": "typed_integer",
+      "dialect": "mssql",
+      "expected": "accepted_canonical_equal",
+      "expected_admits_null": false,
+      "expected_lower": {
+        "inclusive": true,
+        "value": 1
+      },
+      "expected_relation": "raw.orders",
+      "expected_upper": null,
+      "fixture": "87-PARENT-VIEW-P",
+      "id": "87-PARENT-VIEW-P::mssql",
+      "owner": "TASK-87",
+      "sql": "SELECT k FROM raw.orders WHERE k >= 1"
+    },
+    {
+      "catalog": "typed_integer",
+      "dialect": "clickhouse",
+      "expected": "accepted_canonical_equal",
+      "expected_admits_null": false,
+      "expected_lower": {
+        "inclusive": true,
+        "value": 1
+      },
+      "expected_relation": "raw.orders",
+      "expected_upper": null,
+      "fixture": "87-PARENT-VIEW-P",
+      "id": "87-PARENT-VIEW-P::clickhouse",
+      "owner": "TASK-87",
+      "sql": "SELECT k FROM raw.orders WHERE k >= 1"
+    },
+    {
+      "catalog": "typed_integer",
+      "dialect": "bigquery",
+      "expected": "accepted_canonical_equal",
+      "expected_admits_null": false,
+      "expected_lower": {
+        "inclusive": true,
+        "value": 1
+      },
+      "expected_relation": "raw.orders",
+      "expected_upper": null,
+      "fixture": "87-PARENT-VIEW-P",
+      "id": "87-PARENT-VIEW-P::bigquery",
+      "owner": "TASK-87",
+      "sql": "SELECT k FROM raw.orders WHERE k >= 1"
+    },
+    {
+      "catalog": "typed_integer",
+      "dialect": "ansi",
+      "expected": "accepted_canonical_equal",
+      "expected_admits_null": false,
+      "expected_lower": {
+        "inclusive": true,
+        "value": 1
+      },
+      "expected_relation": "raw.orders",
+      "expected_upper": null,
+      "fixture": "87-PARENT-VIEW-P",
+      "id": "87-PARENT-VIEW-P::ansi",
+      "owner": "TASK-87",
+      "sql": "SELECT k FROM raw.orders WHERE k >= 1"
+    },
+    {
+      "catalog": "typed_integer",
+      "dialect": "duckdb",
+      "expected": "accepted_canonical_equal",
+      "expected_admits_null": false,
+      "expected_lower": {
+        "inclusive": true,
+        "value": 1
+      },
+      "expected_relation": "raw.orders",
+      "expected_upper": null,
+      "fixture": "87-PARENT-VIEW-P",
+      "id": "87-PARENT-VIEW-P::duckdb",
+      "owner": "TASK-87",
+      "sql": "SELECT k FROM raw.orders WHERE k >= 1"
+    },
+    {
+      "catalog": "typed_integer",
+      "dialect": "databricks",
+      "expected": "accepted_canonical_equal",
+      "expected_admits_null": false,
+      "expected_lower": {
+        "inclusive": true,
+        "value": 1
+      },
+      "expected_relation": "raw.orders",
+      "expected_upper": null,
+      "fixture": "87-PARENT-VIEW-P",
+      "id": "87-PARENT-VIEW-P::databricks",
+      "owner": "TASK-87",
+      "sql": "SELECT k FROM raw.orders WHERE k >= 1"
+    },
+    {
+      "catalog": "typed_integer",
+      "dialect": "generic",
+      "expected": "accepted_canonical_equal",
+      "expected_admits_null": false,
+      "expected_lower": {
+        "inclusive": true,
+        "value": 1
+      },
+      "expected_relation": "raw.orders",
+      "expected_upper": null,
+      "fixture": "87-PARENT-EPHEMERAL-P",
+      "id": "87-PARENT-EPHEMERAL-P::generic",
+      "owner": "TASK-87",
+      "sql": "SELECT k FROM raw.orders WHERE k >= 1"
+    },
+    {
+      "catalog": "typed_integer",
+      "dialect": "mysql",
+      "expected": "accepted_canonical_equal",
+      "expected_admits_null": false,
+      "expected_lower": {
+        "inclusive": true,
+        "value": 1
+      },
+      "expected_relation": "raw.orders",
+      "expected_upper": null,
+      "fixture": "87-PARENT-EPHEMERAL-P",
+      "id": "87-PARENT-EPHEMERAL-P::mysql",
+      "owner": "TASK-87",
+      "sql": "SELECT k FROM raw.orders WHERE k >= 1"
+    },
+    {
+      "catalog": "typed_integer",
+      "dialect": "postgresql",
+      "expected": "accepted_canonical_equal",
+      "expected_admits_null": false,
+      "expected_lower": {
+        "inclusive": true,
+        "value": 1
+      },
+      "expected_relation": "raw.orders",
+      "expected_upper": null,
+      "fixture": "87-PARENT-EPHEMERAL-P",
+      "id": "87-PARENT-EPHEMERAL-P::postgresql",
+      "owner": "TASK-87",
+      "sql": "SELECT k FROM raw.orders WHERE k >= 1"
+    },
+    {
+      "catalog": "typed_integer",
+      "dialect": "hive",
+      "expected": "accepted_canonical_equal",
+      "expected_admits_null": false,
+      "expected_lower": {
+        "inclusive": true,
+        "value": 1
+      },
+      "expected_relation": "raw.orders",
+      "expected_upper": null,
+      "fixture": "87-PARENT-EPHEMERAL-P",
+      "id": "87-PARENT-EPHEMERAL-P::hive",
+      "owner": "TASK-87",
+      "sql": "SELECT k FROM raw.orders WHERE k >= 1"
+    },
+    {
+      "catalog": "typed_integer",
+      "dialect": "sqlite",
+      "expected": "accepted_canonical_equal",
+      "expected_admits_null": false,
+      "expected_lower": {
+        "inclusive": true,
+        "value": 1
+      },
+      "expected_relation": "raw.orders",
+      "expected_upper": null,
+      "fixture": "87-PARENT-EPHEMERAL-P",
+      "id": "87-PARENT-EPHEMERAL-P::sqlite",
+      "owner": "TASK-87",
+      "sql": "SELECT k FROM raw.orders WHERE k >= 1"
+    },
+    {
+      "catalog": "typed_integer",
+      "dialect": "snowflake",
+      "expected": "accepted_canonical_equal",
+      "expected_admits_null": false,
+      "expected_lower": {
+        "inclusive": true,
+        "value": 1
+      },
+      "expected_relation": "raw.orders",
+      "expected_upper": null,
+      "fixture": "87-PARENT-EPHEMERAL-P",
+      "id": "87-PARENT-EPHEMERAL-P::snowflake",
+      "owner": "TASK-87",
+      "sql": "SELECT k FROM raw.orders WHERE k >= 1"
+    },
+    {
+      "catalog": "typed_integer",
+      "dialect": "redshift",
+      "expected": "accepted_canonical_equal",
+      "expected_admits_null": false,
+      "expected_lower": {
+        "inclusive": true,
+        "value": 1
+      },
+      "expected_relation": "raw.orders",
+      "expected_upper": null,
+      "fixture": "87-PARENT-EPHEMERAL-P",
+      "id": "87-PARENT-EPHEMERAL-P::redshift",
+      "owner": "TASK-87",
+      "sql": "SELECT k FROM raw.orders WHERE k >= 1"
+    },
+    {
+      "catalog": "typed_integer",
+      "dialect": "mssql",
+      "expected": "accepted_canonical_equal",
+      "expected_admits_null": false,
+      "expected_lower": {
+        "inclusive": true,
+        "value": 1
+      },
+      "expected_relation": "raw.orders",
+      "expected_upper": null,
+      "fixture": "87-PARENT-EPHEMERAL-P",
+      "id": "87-PARENT-EPHEMERAL-P::mssql",
+      "owner": "TASK-87",
+      "sql": "SELECT k FROM raw.orders WHERE k >= 1"
+    },
+    {
+      "catalog": "typed_integer",
+      "dialect": "clickhouse",
+      "expected": "accepted_canonical_equal",
+      "expected_admits_null": false,
+      "expected_lower": {
+        "inclusive": true,
+        "value": 1
+      },
+      "expected_relation": "raw.orders",
+      "expected_upper": null,
+      "fixture": "87-PARENT-EPHEMERAL-P",
+      "id": "87-PARENT-EPHEMERAL-P::clickhouse",
+      "owner": "TASK-87",
+      "sql": "SELECT k FROM raw.orders WHERE k >= 1"
+    },
+    {
+      "catalog": "typed_integer",
+      "dialect": "bigquery",
+      "expected": "accepted_canonical_equal",
+      "expected_admits_null": false,
+      "expected_lower": {
+        "inclusive": true,
+        "value": 1
+      },
+      "expected_relation": "raw.orders",
+      "expected_upper": null,
+      "fixture": "87-PARENT-EPHEMERAL-P",
+      "id": "87-PARENT-EPHEMERAL-P::bigquery",
+      "owner": "TASK-87",
+      "sql": "SELECT k FROM raw.orders WHERE k >= 1"
+    },
+    {
+      "catalog": "typed_integer",
+      "dialect": "ansi",
+      "expected": "accepted_canonical_equal",
+      "expected_admits_null": false,
+      "expected_lower": {
+        "inclusive": true,
+        "value": 1
+      },
+      "expected_relation": "raw.orders",
+      "expected_upper": null,
+      "fixture": "87-PARENT-EPHEMERAL-P",
+      "id": "87-PARENT-EPHEMERAL-P::ansi",
+      "owner": "TASK-87",
+      "sql": "SELECT k FROM raw.orders WHERE k >= 1"
+    },
+    {
+      "catalog": "typed_integer",
+      "dialect": "duckdb",
+      "expected": "accepted_canonical_equal",
+      "expected_admits_null": false,
+      "expected_lower": {
+        "inclusive": true,
+        "value": 1
+      },
+      "expected_relation": "raw.orders",
+      "expected_upper": null,
+      "fixture": "87-PARENT-EPHEMERAL-P",
+      "id": "87-PARENT-EPHEMERAL-P::duckdb",
+      "owner": "TASK-87",
+      "sql": "SELECT k FROM raw.orders WHERE k >= 1"
+    },
+    {
+      "catalog": "typed_integer",
+      "dialect": "databricks",
+      "expected": "accepted_canonical_equal",
+      "expected_admits_null": false,
+      "expected_lower": {
+        "inclusive": true,
+        "value": 1
+      },
+      "expected_relation": "raw.orders",
+      "expected_upper": null,
+      "fixture": "87-PARENT-EPHEMERAL-P",
+      "id": "87-PARENT-EPHEMERAL-P::databricks",
+      "owner": "TASK-87",
+      "sql": "SELECT k FROM raw.orders WHERE k >= 1"
+    },
+    {
+      "catalog": "typed_integer",
+      "dialect": "generic",
+      "expected": "accepted_canonical_equal",
+      "expected_admits_null": false,
+      "expected_lower": {
+        "inclusive": true,
+        "value": 1
+      },
+      "expected_relation": "raw.orders",
+      "expected_upper": null,
+      "fixture": "87-PARENT-INCR-R",
+      "id": "87-PARENT-INCR-R::generic",
+      "owner": "TASK-87",
+      "sql": "SELECT k FROM raw.orders WHERE k >= 1"
+    },
+    {
+      "catalog": "typed_integer",
+      "dialect": "mysql",
+      "expected": "accepted_canonical_equal",
+      "expected_admits_null": false,
+      "expected_lower": {
+        "inclusive": true,
+        "value": 1
+      },
+      "expected_relation": "raw.orders",
+      "expected_upper": null,
+      "fixture": "87-PARENT-INCR-R",
+      "id": "87-PARENT-INCR-R::mysql",
+      "owner": "TASK-87",
+      "sql": "SELECT k FROM raw.orders WHERE k >= 1"
+    },
+    {
+      "catalog": "typed_integer",
+      "dialect": "postgresql",
+      "expected": "accepted_canonical_equal",
+      "expected_admits_null": false,
+      "expected_lower": {
+        "inclusive": true,
+        "value": 1
+      },
+      "expected_relation": "raw.orders",
+      "expected_upper": null,
+      "fixture": "87-PARENT-INCR-R",
+      "id": "87-PARENT-INCR-R::postgresql",
+      "owner": "TASK-87",
+      "sql": "SELECT k FROM raw.orders WHERE k >= 1"
+    },
+    {
+      "catalog": "typed_integer",
+      "dialect": "hive",
+      "expected": "accepted_canonical_equal",
+      "expected_admits_null": false,
+      "expected_lower": {
+        "inclusive": true,
+        "value": 1
+      },
+      "expected_relation": "raw.orders",
+      "expected_upper": null,
+      "fixture": "87-PARENT-INCR-R",
+      "id": "87-PARENT-INCR-R::hive",
+      "owner": "TASK-87",
+      "sql": "SELECT k FROM raw.orders WHERE k >= 1"
+    },
+    {
+      "catalog": "typed_integer",
+      "dialect": "sqlite",
+      "expected": "accepted_canonical_equal",
+      "expected_admits_null": false,
+      "expected_lower": {
+        "inclusive": true,
+        "value": 1
+      },
+      "expected_relation": "raw.orders",
+      "expected_upper": null,
+      "fixture": "87-PARENT-INCR-R",
+      "id": "87-PARENT-INCR-R::sqlite",
+      "owner": "TASK-87",
+      "sql": "SELECT k FROM raw.orders WHERE k >= 1"
+    },
+    {
+      "catalog": "typed_integer",
+      "dialect": "snowflake",
+      "expected": "accepted_canonical_equal",
+      "expected_admits_null": false,
+      "expected_lower": {
+        "inclusive": true,
+        "value": 1
+      },
+      "expected_relation": "raw.orders",
+      "expected_upper": null,
+      "fixture": "87-PARENT-INCR-R",
+      "id": "87-PARENT-INCR-R::snowflake",
+      "owner": "TASK-87",
+      "sql": "SELECT k FROM raw.orders WHERE k >= 1"
+    },
+    {
+      "catalog": "typed_integer",
+      "dialect": "redshift",
+      "expected": "accepted_canonical_equal",
+      "expected_admits_null": false,
+      "expected_lower": {
+        "inclusive": true,
+        "value": 1
+      },
+      "expected_relation": "raw.orders",
+      "expected_upper": null,
+      "fixture": "87-PARENT-INCR-R",
+      "id": "87-PARENT-INCR-R::redshift",
+      "owner": "TASK-87",
+      "sql": "SELECT k FROM raw.orders WHERE k >= 1"
+    },
+    {
+      "catalog": "typed_integer",
+      "dialect": "mssql",
+      "expected": "accepted_canonical_equal",
+      "expected_admits_null": false,
+      "expected_lower": {
+        "inclusive": true,
+        "value": 1
+      },
+      "expected_relation": "raw.orders",
+      "expected_upper": null,
+      "fixture": "87-PARENT-INCR-R",
+      "id": "87-PARENT-INCR-R::mssql",
+      "owner": "TASK-87",
+      "sql": "SELECT k FROM raw.orders WHERE k >= 1"
+    },
+    {
+      "catalog": "typed_integer",
+      "dialect": "clickhouse",
+      "expected": "accepted_canonical_equal",
+      "expected_admits_null": false,
+      "expected_lower": {
+        "inclusive": true,
+        "value": 1
+      },
+      "expected_relation": "raw.orders",
+      "expected_upper": null,
+      "fixture": "87-PARENT-INCR-R",
+      "id": "87-PARENT-INCR-R::clickhouse",
+      "owner": "TASK-87",
+      "sql": "SELECT k FROM raw.orders WHERE k >= 1"
+    },
+    {
+      "catalog": "typed_integer",
+      "dialect": "bigquery",
+      "expected": "accepted_canonical_equal",
+      "expected_admits_null": false,
+      "expected_lower": {
+        "inclusive": true,
+        "value": 1
+      },
+      "expected_relation": "raw.orders",
+      "expected_upper": null,
+      "fixture": "87-PARENT-INCR-R",
+      "id": "87-PARENT-INCR-R::bigquery",
+      "owner": "TASK-87",
+      "sql": "SELECT k FROM raw.orders WHERE k >= 1"
+    },
+    {
+      "catalog": "typed_integer",
+      "dialect": "ansi",
+      "expected": "accepted_canonical_equal",
+      "expected_admits_null": false,
+      "expected_lower": {
+        "inclusive": true,
+        "value": 1
+      },
+      "expected_relation": "raw.orders",
+      "expected_upper": null,
+      "fixture": "87-PARENT-INCR-R",
+      "id": "87-PARENT-INCR-R::ansi",
+      "owner": "TASK-87",
+      "sql": "SELECT k FROM raw.orders WHERE k >= 1"
+    },
+    {
+      "catalog": "typed_integer",
+      "dialect": "duckdb",
+      "expected": "accepted_canonical_equal",
+      "expected_admits_null": false,
+      "expected_lower": {
+        "inclusive": true,
+        "value": 1
+      },
+      "expected_relation": "raw.orders",
+      "expected_upper": null,
+      "fixture": "87-PARENT-INCR-R",
+      "id": "87-PARENT-INCR-R::duckdb",
+      "owner": "TASK-87",
+      "sql": "SELECT k FROM raw.orders WHERE k >= 1"
+    },
+    {
+      "catalog": "typed_integer",
+      "dialect": "databricks",
+      "expected": "accepted_canonical_equal",
+      "expected_admits_null": false,
+      "expected_lower": {
+        "inclusive": true,
+        "value": 1
+      },
+      "expected_relation": "raw.orders",
+      "expected_upper": null,
+      "fixture": "87-PARENT-INCR-R",
+      "id": "87-PARENT-INCR-R::databricks",
+      "owner": "TASK-87",
+      "sql": "SELECT k FROM raw.orders WHERE k >= 1"
+    },
+    {
+      "catalog": "typed_integer",
+      "dialect": "generic",
+      "expected": "accepted_canonical_equal",
+      "expected_admits_null": false,
+      "expected_lower": {
+        "inclusive": true,
+        "value": 1
+      },
+      "expected_relation": "raw.orders",
+      "expected_upper": null,
+      "fixture": "87-PARENT-FK-P",
+      "id": "87-PARENT-FK-P::generic",
+      "owner": "TASK-87",
+      "sql": "SELECT k FROM raw.orders WHERE k >= 1"
+    },
+    {
+      "catalog": "typed_integer",
+      "dialect": "mysql",
+      "expected": "accepted_canonical_equal",
+      "expected_admits_null": false,
+      "expected_lower": {
+        "inclusive": true,
+        "value": 1
+      },
+      "expected_relation": "raw.orders",
+      "expected_upper": null,
+      "fixture": "87-PARENT-FK-P",
+      "id": "87-PARENT-FK-P::mysql",
+      "owner": "TASK-87",
+      "sql": "SELECT k FROM raw.orders WHERE k >= 1"
+    },
+    {
+      "catalog": "typed_integer",
+      "dialect": "postgresql",
+      "expected": "accepted_canonical_equal",
+      "expected_admits_null": false,
+      "expected_lower": {
+        "inclusive": true,
+        "value": 1
+      },
+      "expected_relation": "raw.orders",
+      "expected_upper": null,
+      "fixture": "87-PARENT-FK-P",
+      "id": "87-PARENT-FK-P::postgresql",
+      "owner": "TASK-87",
+      "sql": "SELECT k FROM raw.orders WHERE k >= 1"
+    },
+    {
+      "catalog": "typed_integer",
+      "dialect": "hive",
+      "expected": "accepted_canonical_equal",
+      "expected_admits_null": false,
+      "expected_lower": {
+        "inclusive": true,
+        "value": 1
+      },
+      "expected_relation": "raw.orders",
+      "expected_upper": null,
+      "fixture": "87-PARENT-FK-P",
+      "id": "87-PARENT-FK-P::hive",
+      "owner": "TASK-87",
+      "sql": "SELECT k FROM raw.orders WHERE k >= 1"
+    },
+    {
+      "catalog": "typed_integer",
+      "dialect": "sqlite",
+      "expected": "accepted_canonical_equal",
+      "expected_admits_null": false,
+      "expected_lower": {
+        "inclusive": true,
+        "value": 1
+      },
+      "expected_relation": "raw.orders",
+      "expected_upper": null,
+      "fixture": "87-PARENT-FK-P",
+      "id": "87-PARENT-FK-P::sqlite",
+      "owner": "TASK-87",
+      "sql": "SELECT k FROM raw.orders WHERE k >= 1"
+    },
+    {
+      "catalog": "typed_integer",
+      "dialect": "snowflake",
+      "expected": "accepted_canonical_equal",
+      "expected_admits_null": false,
+      "expected_lower": {
+        "inclusive": true,
+        "value": 1
+      },
+      "expected_relation": "raw.orders",
+      "expected_upper": null,
+      "fixture": "87-PARENT-FK-P",
+      "id": "87-PARENT-FK-P::snowflake",
+      "owner": "TASK-87",
+      "sql": "SELECT k FROM raw.orders WHERE k >= 1"
+    },
+    {
+      "catalog": "typed_integer",
+      "dialect": "redshift",
+      "expected": "accepted_canonical_equal",
+      "expected_admits_null": false,
+      "expected_lower": {
+        "inclusive": true,
+        "value": 1
+      },
+      "expected_relation": "raw.orders",
+      "expected_upper": null,
+      "fixture": "87-PARENT-FK-P",
+      "id": "87-PARENT-FK-P::redshift",
+      "owner": "TASK-87",
+      "sql": "SELECT k FROM raw.orders WHERE k >= 1"
+    },
+    {
+      "catalog": "typed_integer",
+      "dialect": "mssql",
+      "expected": "accepted_canonical_equal",
+      "expected_admits_null": false,
+      "expected_lower": {
+        "inclusive": true,
+        "value": 1
+      },
+      "expected_relation": "raw.orders",
+      "expected_upper": null,
+      "fixture": "87-PARENT-FK-P",
+      "id": "87-PARENT-FK-P::mssql",
+      "owner": "TASK-87",
+      "sql": "SELECT k FROM raw.orders WHERE k >= 1"
+    },
+    {
+      "catalog": "typed_integer",
+      "dialect": "clickhouse",
+      "expected": "accepted_canonical_equal",
+      "expected_admits_null": false,
+      "expected_lower": {
+        "inclusive": true,
+        "value": 1
+      },
+      "expected_relation": "raw.orders",
+      "expected_upper": null,
+      "fixture": "87-PARENT-FK-P",
+      "id": "87-PARENT-FK-P::clickhouse",
+      "owner": "TASK-87",
+      "sql": "SELECT k FROM raw.orders WHERE k >= 1"
+    },
+    {
+      "catalog": "typed_integer",
+      "dialect": "bigquery",
+      "expected": "accepted_canonical_equal",
+      "expected_admits_null": false,
+      "expected_lower": {
+        "inclusive": true,
+        "value": 1
+      },
+      "expected_relation": "raw.orders",
+      "expected_upper": null,
+      "fixture": "87-PARENT-FK-P",
+      "id": "87-PARENT-FK-P::bigquery",
+      "owner": "TASK-87",
+      "sql": "SELECT k FROM raw.orders WHERE k >= 1"
+    },
+    {
+      "catalog": "typed_integer",
+      "dialect": "ansi",
+      "expected": "accepted_canonical_equal",
+      "expected_admits_null": false,
+      "expected_lower": {
+        "inclusive": true,
+        "value": 1
+      },
+      "expected_relation": "raw.orders",
+      "expected_upper": null,
+      "fixture": "87-PARENT-FK-P",
+      "id": "87-PARENT-FK-P::ansi",
+      "owner": "TASK-87",
+      "sql": "SELECT k FROM raw.orders WHERE k >= 1"
+    },
+    {
+      "catalog": "typed_integer",
+      "dialect": "duckdb",
+      "expected": "accepted_canonical_equal",
+      "expected_admits_null": false,
+      "expected_lower": {
+        "inclusive": true,
+        "value": 1
+      },
+      "expected_relation": "raw.orders",
+      "expected_upper": null,
+      "fixture": "87-PARENT-FK-P",
+      "id": "87-PARENT-FK-P::duckdb",
+      "owner": "TASK-87",
+      "sql": "SELECT k FROM raw.orders WHERE k >= 1"
+    },
+    {
+      "catalog": "typed_integer",
+      "dialect": "databricks",
+      "expected": "accepted_canonical_equal",
+      "expected_admits_null": false,
+      "expected_lower": {
+        "inclusive": true,
+        "value": 1
+      },
+      "expected_relation": "raw.orders",
+      "expected_upper": null,
+      "fixture": "87-PARENT-FK-P",
+      "id": "87-PARENT-FK-P::databricks",
+      "owner": "TASK-87",
+      "sql": "SELECT k FROM raw.orders WHERE k >= 1"
+    },
+    {
+      "catalog": "quoted_identity",
+      "dialect": "generic",
+      "expected": "accepted_canonical_equal",
+      "expected_admits_null": false,
+      "expected_lower": {
+        "inclusive": true,
+        "value": 1
+      },
+      "expected_relation": "\"Analytics\".\"Orders\"",
+      "expected_upper": null,
+      "fixture": "87-PARENT-QUOTED-P",
+      "id": "87-PARENT-QUOTED-P::generic",
+      "owner": "TASK-87",
+      "sql": "SELECT k FROM \"Analytics\".\"Orders\" WHERE k >= 1"
+    },
+    {
+      "catalog": "quoted_identity",
+      "dialect": "mysql",
+      "expected": "accepted_canonical_equal",
+      "expected_admits_null": false,
+      "expected_lower": {
+        "inclusive": true,
+        "value": 1
+      },
+      "expected_relation": "\"Analytics\".\"Orders\"",
+      "expected_upper": null,
+      "fixture": "87-PARENT-QUOTED-P",
+      "id": "87-PARENT-QUOTED-P::mysql",
+      "owner": "TASK-87",
+      "sql": "SELECT k FROM \"Analytics\".\"Orders\" WHERE k >= 1"
+    },
+    {
+      "catalog": "quoted_identity",
+      "dialect": "postgresql",
+      "expected": "accepted_canonical_equal",
+      "expected_admits_null": false,
+      "expected_lower": {
+        "inclusive": true,
+        "value": 1
+      },
+      "expected_relation": "\"Analytics\".\"Orders\"",
+      "expected_upper": null,
+      "fixture": "87-PARENT-QUOTED-P",
+      "id": "87-PARENT-QUOTED-P::postgresql",
+      "owner": "TASK-87",
+      "sql": "SELECT k FROM \"Analytics\".\"Orders\" WHERE k >= 1"
+    },
+    {
+      "catalog": "quoted_identity",
+      "dialect": "hive",
+      "expected": "accepted_canonical_equal",
+      "expected_admits_null": false,
+      "expected_lower": {
+        "inclusive": true,
+        "value": 1
+      },
+      "expected_relation": "\"Analytics\".\"Orders\"",
+      "expected_upper": null,
+      "fixture": "87-PARENT-QUOTED-P",
+      "id": "87-PARENT-QUOTED-P::hive",
+      "owner": "TASK-87",
+      "sql": "SELECT k FROM \"Analytics\".\"Orders\" WHERE k >= 1"
+    },
+    {
+      "catalog": "quoted_identity",
+      "dialect": "sqlite",
+      "expected": "accepted_canonical_equal",
+      "expected_admits_null": false,
+      "expected_lower": {
+        "inclusive": true,
+        "value": 1
+      },
+      "expected_relation": "\"Analytics\".\"Orders\"",
+      "expected_upper": null,
+      "fixture": "87-PARENT-QUOTED-P",
+      "id": "87-PARENT-QUOTED-P::sqlite",
+      "owner": "TASK-87",
+      "sql": "SELECT k FROM \"Analytics\".\"Orders\" WHERE k >= 1"
+    },
+    {
+      "catalog": "quoted_identity",
+      "dialect": "snowflake",
+      "expected": "accepted_canonical_equal",
+      "expected_admits_null": false,
+      "expected_lower": {
+        "inclusive": true,
+        "value": 1
+      },
+      "expected_relation": "\"Analytics\".\"Orders\"",
+      "expected_upper": null,
+      "fixture": "87-PARENT-QUOTED-P",
+      "id": "87-PARENT-QUOTED-P::snowflake",
+      "owner": "TASK-87",
+      "sql": "SELECT k FROM \"Analytics\".\"Orders\" WHERE k >= 1"
+    },
+    {
+      "catalog": "quoted_identity",
+      "dialect": "redshift",
+      "expected": "accepted_canonical_equal",
+      "expected_admits_null": false,
+      "expected_lower": {
+        "inclusive": true,
+        "value": 1
+      },
+      "expected_relation": "\"Analytics\".\"Orders\"",
+      "expected_upper": null,
+      "fixture": "87-PARENT-QUOTED-P",
+      "id": "87-PARENT-QUOTED-P::redshift",
+      "owner": "TASK-87",
+      "sql": "SELECT k FROM \"Analytics\".\"Orders\" WHERE k >= 1"
+    },
+    {
+      "catalog": "quoted_identity",
+      "dialect": "mssql",
+      "expected": "accepted_canonical_equal",
+      "expected_admits_null": false,
+      "expected_lower": {
+        "inclusive": true,
+        "value": 1
+      },
+      "expected_relation": "\"Analytics\".\"Orders\"",
+      "expected_upper": null,
+      "fixture": "87-PARENT-QUOTED-P",
+      "id": "87-PARENT-QUOTED-P::mssql",
+      "owner": "TASK-87",
+      "sql": "SELECT k FROM \"Analytics\".\"Orders\" WHERE k >= 1"
+    },
+    {
+      "catalog": "quoted_identity",
+      "dialect": "clickhouse",
+      "expected": "accepted_canonical_equal",
+      "expected_admits_null": false,
+      "expected_lower": {
+        "inclusive": true,
+        "value": 1
+      },
+      "expected_relation": "\"Analytics\".\"Orders\"",
+      "expected_upper": null,
+      "fixture": "87-PARENT-QUOTED-P",
+      "id": "87-PARENT-QUOTED-P::clickhouse",
+      "owner": "TASK-87",
+      "sql": "SELECT k FROM \"Analytics\".\"Orders\" WHERE k >= 1"
+    },
+    {
+      "catalog": "quoted_identity",
+      "dialect": "bigquery",
+      "expected": "accepted_canonical_equal",
+      "expected_admits_null": false,
+      "expected_lower": {
+        "inclusive": true,
+        "value": 1
+      },
+      "expected_relation": "\"Analytics\".\"Orders\"",
+      "expected_upper": null,
+      "fixture": "87-PARENT-QUOTED-P",
+      "id": "87-PARENT-QUOTED-P::bigquery",
+      "owner": "TASK-87",
+      "sql": "SELECT k FROM \"Analytics\".\"Orders\" WHERE k >= 1"
+    },
+    {
+      "catalog": "quoted_identity",
+      "dialect": "ansi",
+      "expected": "accepted_canonical_equal",
+      "expected_admits_null": false,
+      "expected_lower": {
+        "inclusive": true,
+        "value": 1
+      },
+      "expected_relation": "\"Analytics\".\"Orders\"",
+      "expected_upper": null,
+      "fixture": "87-PARENT-QUOTED-P",
+      "id": "87-PARENT-QUOTED-P::ansi",
+      "owner": "TASK-87",
+      "sql": "SELECT k FROM \"Analytics\".\"Orders\" WHERE k >= 1"
+    },
+    {
+      "catalog": "quoted_identity",
+      "dialect": "duckdb",
+      "expected": "accepted_canonical_equal",
+      "expected_admits_null": false,
+      "expected_lower": {
+        "inclusive": true,
+        "value": 1
+      },
+      "expected_relation": "\"Analytics\".\"Orders\"",
+      "expected_upper": null,
+      "fixture": "87-PARENT-QUOTED-P",
+      "id": "87-PARENT-QUOTED-P::duckdb",
+      "owner": "TASK-87",
+      "sql": "SELECT k FROM \"Analytics\".\"Orders\" WHERE k >= 1"
+    },
+    {
+      "catalog": "quoted_identity",
+      "dialect": "databricks",
+      "expected": "accepted_canonical_equal",
+      "expected_admits_null": false,
+      "expected_lower": {
+        "inclusive": true,
+        "value": 1
+      },
+      "expected_relation": "\"Analytics\".\"Orders\"",
+      "expected_upper": null,
+      "fixture": "87-PARENT-QUOTED-P",
+      "id": "87-PARENT-QUOTED-P::databricks",
+      "owner": "TASK-87",
+      "sql": "SELECT k FROM \"Analytics\".\"Orders\" WHERE k >= 1"
+    },
+    {
+      "catalog": "untyped",
+      "dialect": "generic",
+      "expected": "accepted_canonical_equal",
+      "expected_diagnostic": "MissingDeclaredColumnTypes",
+      "expected_domain": "unresolved_source_schema_explicit",
+      "fixture": "87-PARENT-ABSENT-N",
+      "id": "87-PARENT-ABSENT-N::generic",
+      "owner": "TASK-87",
+      "sql": "SELECT k FROM raw.orders WHERE k >= 1"
+    },
+    {
+      "catalog": "untyped",
+      "dialect": "mysql",
+      "expected": "accepted_canonical_equal",
+      "expected_diagnostic": "MissingDeclaredColumnTypes",
+      "expected_domain": "unresolved_source_schema_explicit",
+      "fixture": "87-PARENT-ABSENT-N",
+      "id": "87-PARENT-ABSENT-N::mysql",
+      "owner": "TASK-87",
+      "sql": "SELECT k FROM raw.orders WHERE k >= 1"
+    },
+    {
+      "catalog": "untyped",
+      "dialect": "postgresql",
+      "expected": "accepted_canonical_equal",
+      "expected_diagnostic": "MissingDeclaredColumnTypes",
+      "expected_domain": "unresolved_source_schema_explicit",
+      "fixture": "87-PARENT-ABSENT-N",
+      "id": "87-PARENT-ABSENT-N::postgresql",
+      "owner": "TASK-87",
+      "sql": "SELECT k FROM raw.orders WHERE k >= 1"
+    },
+    {
+      "catalog": "untyped",
+      "dialect": "hive",
+      "expected": "accepted_canonical_equal",
+      "expected_diagnostic": "MissingDeclaredColumnTypes",
+      "expected_domain": "unresolved_source_schema_explicit",
+      "fixture": "87-PARENT-ABSENT-N",
+      "id": "87-PARENT-ABSENT-N::hive",
+      "owner": "TASK-87",
+      "sql": "SELECT k FROM raw.orders WHERE k >= 1"
+    },
+    {
+      "catalog": "untyped",
+      "dialect": "sqlite",
+      "expected": "accepted_canonical_equal",
+      "expected_diagnostic": "MissingDeclaredColumnTypes",
+      "expected_domain": "unresolved_source_schema_explicit",
+      "fixture": "87-PARENT-ABSENT-N",
+      "id": "87-PARENT-ABSENT-N::sqlite",
+      "owner": "TASK-87",
+      "sql": "SELECT k FROM raw.orders WHERE k >= 1"
+    },
+    {
+      "catalog": "untyped",
+      "dialect": "snowflake",
+      "expected": "accepted_canonical_equal",
+      "expected_diagnostic": "MissingDeclaredColumnTypes",
+      "expected_domain": "unresolved_source_schema_explicit",
+      "fixture": "87-PARENT-ABSENT-N",
+      "id": "87-PARENT-ABSENT-N::snowflake",
+      "owner": "TASK-87",
+      "sql": "SELECT k FROM raw.orders WHERE k >= 1"
+    },
+    {
+      "catalog": "untyped",
+      "dialect": "redshift",
+      "expected": "accepted_canonical_equal",
+      "expected_diagnostic": "MissingDeclaredColumnTypes",
+      "expected_domain": "unresolved_source_schema_explicit",
+      "fixture": "87-PARENT-ABSENT-N",
+      "id": "87-PARENT-ABSENT-N::redshift",
+      "owner": "TASK-87",
+      "sql": "SELECT k FROM raw.orders WHERE k >= 1"
+    },
+    {
+      "catalog": "untyped",
+      "dialect": "mssql",
+      "expected": "accepted_canonical_equal",
+      "expected_diagnostic": "MissingDeclaredColumnTypes",
+      "expected_domain": "unresolved_source_schema_explicit",
+      "fixture": "87-PARENT-ABSENT-N",
+      "id": "87-PARENT-ABSENT-N::mssql",
+      "owner": "TASK-87",
+      "sql": "SELECT k FROM raw.orders WHERE k >= 1"
+    },
+    {
+      "catalog": "untyped",
+      "dialect": "clickhouse",
+      "expected": "accepted_canonical_equal",
+      "expected_diagnostic": "MissingDeclaredColumnTypes",
+      "expected_domain": "unresolved_source_schema_explicit",
+      "fixture": "87-PARENT-ABSENT-N",
+      "id": "87-PARENT-ABSENT-N::clickhouse",
+      "owner": "TASK-87",
+      "sql": "SELECT k FROM raw.orders WHERE k >= 1"
+    },
+    {
+      "catalog": "untyped",
+      "dialect": "bigquery",
+      "expected": "accepted_canonical_equal",
+      "expected_diagnostic": "MissingDeclaredColumnTypes",
+      "expected_domain": "unresolved_source_schema_explicit",
+      "fixture": "87-PARENT-ABSENT-N",
+      "id": "87-PARENT-ABSENT-N::bigquery",
+      "owner": "TASK-87",
+      "sql": "SELECT k FROM raw.orders WHERE k >= 1"
+    },
+    {
+      "catalog": "untyped",
+      "dialect": "ansi",
+      "expected": "accepted_canonical_equal",
+      "expected_diagnostic": "MissingDeclaredColumnTypes",
+      "expected_domain": "unresolved_source_schema_explicit",
+      "fixture": "87-PARENT-ABSENT-N",
+      "id": "87-PARENT-ABSENT-N::ansi",
+      "owner": "TASK-87",
+      "sql": "SELECT k FROM raw.orders WHERE k >= 1"
+    },
+    {
+      "catalog": "untyped",
+      "dialect": "duckdb",
+      "expected": "accepted_canonical_equal",
+      "expected_diagnostic": "MissingDeclaredColumnTypes",
+      "expected_domain": "unresolved_source_schema_explicit",
+      "fixture": "87-PARENT-ABSENT-N",
+      "id": "87-PARENT-ABSENT-N::duckdb",
+      "owner": "TASK-87",
+      "sql": "SELECT k FROM raw.orders WHERE k >= 1"
+    },
+    {
+      "catalog": "untyped",
+      "dialect": "databricks",
+      "expected": "accepted_canonical_equal",
+      "expected_diagnostic": "MissingDeclaredColumnTypes",
+      "expected_domain": "unresolved_source_schema_explicit",
+      "fixture": "87-PARENT-ABSENT-N",
+      "id": "87-PARENT-ABSENT-N::databricks",
+      "owner": "TASK-87",
+      "sql": "SELECT k FROM raw.orders WHERE k >= 1"
+    },
+    {
+      "catalog": "typed_integer",
+      "dialect": "generic",
+      "expected": "accepted_canonical_equal",
+      "expected_admits_null": false,
+      "expected_lower": {
+        "inclusive": true,
+        "value": 1
+      },
+      "expected_relation": "raw.orders",
+      "expected_upper": null,
+      "fixture": "87-PARENT-DUP-R",
+      "id": "87-PARENT-DUP-R::generic",
+      "owner": "TASK-87",
+      "sql": "SELECT k FROM raw.orders WHERE k >= 1"
+    },
+    {
+      "catalog": "typed_integer",
+      "dialect": "mysql",
+      "expected": "accepted_canonical_equal",
+      "expected_admits_null": false,
+      "expected_lower": {
+        "inclusive": true,
+        "value": 1
+      },
+      "expected_relation": "raw.orders",
+      "expected_upper": null,
+      "fixture": "87-PARENT-DUP-R",
+      "id": "87-PARENT-DUP-R::mysql",
+      "owner": "TASK-87",
+      "sql": "SELECT k FROM raw.orders WHERE k >= 1"
+    },
+    {
+      "catalog": "typed_integer",
+      "dialect": "postgresql",
+      "expected": "accepted_canonical_equal",
+      "expected_admits_null": false,
+      "expected_lower": {
+        "inclusive": true,
+        "value": 1
+      },
+      "expected_relation": "raw.orders",
+      "expected_upper": null,
+      "fixture": "87-PARENT-DUP-R",
+      "id": "87-PARENT-DUP-R::postgresql",
+      "owner": "TASK-87",
+      "sql": "SELECT k FROM raw.orders WHERE k >= 1"
+    },
+    {
+      "catalog": "typed_integer",
+      "dialect": "hive",
+      "expected": "accepted_canonical_equal",
+      "expected_admits_null": false,
+      "expected_lower": {
+        "inclusive": true,
+        "value": 1
+      },
+      "expected_relation": "raw.orders",
+      "expected_upper": null,
+      "fixture": "87-PARENT-DUP-R",
+      "id": "87-PARENT-DUP-R::hive",
+      "owner": "TASK-87",
+      "sql": "SELECT k FROM raw.orders WHERE k >= 1"
+    },
+    {
+      "catalog": "typed_integer",
+      "dialect": "sqlite",
+      "expected": "accepted_canonical_equal",
+      "expected_admits_null": false,
+      "expected_lower": {
+        "inclusive": true,
+        "value": 1
+      },
+      "expected_relation": "raw.orders",
+      "expected_upper": null,
+      "fixture": "87-PARENT-DUP-R",
+      "id": "87-PARENT-DUP-R::sqlite",
+      "owner": "TASK-87",
+      "sql": "SELECT k FROM raw.orders WHERE k >= 1"
+    },
+    {
+      "catalog": "typed_integer",
+      "dialect": "snowflake",
+      "expected": "accepted_canonical_equal",
+      "expected_admits_null": false,
+      "expected_lower": {
+        "inclusive": true,
+        "value": 1
+      },
+      "expected_relation": "raw.orders",
+      "expected_upper": null,
+      "fixture": "87-PARENT-DUP-R",
+      "id": "87-PARENT-DUP-R::snowflake",
+      "owner": "TASK-87",
+      "sql": "SELECT k FROM raw.orders WHERE k >= 1"
+    },
+    {
+      "catalog": "typed_integer",
+      "dialect": "redshift",
+      "expected": "accepted_canonical_equal",
+      "expected_admits_null": false,
+      "expected_lower": {
+        "inclusive": true,
+        "value": 1
+      },
+      "expected_relation": "raw.orders",
+      "expected_upper": null,
+      "fixture": "87-PARENT-DUP-R",
+      "id": "87-PARENT-DUP-R::redshift",
+      "owner": "TASK-87",
+      "sql": "SELECT k FROM raw.orders WHERE k >= 1"
+    },
+    {
+      "catalog": "typed_integer",
+      "dialect": "mssql",
+      "expected": "accepted_canonical_equal",
+      "expected_admits_null": false,
+      "expected_lower": {
+        "inclusive": true,
+        "value": 1
+      },
+      "expected_relation": "raw.orders",
+      "expected_upper": null,
+      "fixture": "87-PARENT-DUP-R",
+      "id": "87-PARENT-DUP-R::mssql",
+      "owner": "TASK-87",
+      "sql": "SELECT k FROM raw.orders WHERE k >= 1"
+    },
+    {
+      "catalog": "typed_integer",
+      "dialect": "clickhouse",
+      "expected": "accepted_canonical_equal",
+      "expected_admits_null": false,
+      "expected_lower": {
+        "inclusive": true,
+        "value": 1
+      },
+      "expected_relation": "raw.orders",
+      "expected_upper": null,
+      "fixture": "87-PARENT-DUP-R",
+      "id": "87-PARENT-DUP-R::clickhouse",
+      "owner": "TASK-87",
+      "sql": "SELECT k FROM raw.orders WHERE k >= 1"
+    },
+    {
+      "catalog": "typed_integer",
+      "dialect": "bigquery",
+      "expected": "accepted_canonical_equal",
+      "expected_admits_null": false,
+      "expected_lower": {
+        "inclusive": true,
+        "value": 1
+      },
+      "expected_relation": "raw.orders",
+      "expected_upper": null,
+      "fixture": "87-PARENT-DUP-R",
+      "id": "87-PARENT-DUP-R::bigquery",
+      "owner": "TASK-87",
+      "sql": "SELECT k FROM raw.orders WHERE k >= 1"
+    },
+    {
+      "catalog": "typed_integer",
+      "dialect": "ansi",
+      "expected": "accepted_canonical_equal",
+      "expected_admits_null": false,
+      "expected_lower": {
+        "inclusive": true,
+        "value": 1
+      },
+      "expected_relation": "raw.orders",
+      "expected_upper": null,
+      "fixture": "87-PARENT-DUP-R",
+      "id": "87-PARENT-DUP-R::ansi",
+      "owner": "TASK-87",
+      "sql": "SELECT k FROM raw.orders WHERE k >= 1"
+    },
+    {
+      "catalog": "typed_integer",
+      "dialect": "duckdb",
+      "expected": "accepted_canonical_equal",
+      "expected_admits_null": false,
+      "expected_lower": {
+        "inclusive": true,
+        "value": 1
+      },
+      "expected_relation": "raw.orders",
+      "expected_upper": null,
+      "fixture": "87-PARENT-DUP-R",
+      "id": "87-PARENT-DUP-R::duckdb",
+      "owner": "TASK-87",
+      "sql": "SELECT k FROM raw.orders WHERE k >= 1"
+    },
+    {
+      "catalog": "typed_integer",
+      "dialect": "databricks",
+      "expected": "accepted_canonical_equal",
+      "expected_admits_null": false,
+      "expected_lower": {
+        "inclusive": true,
+        "value": 1
+      },
+      "expected_relation": "raw.orders",
+      "expected_upper": null,
+      "fixture": "87-PARENT-DUP-R",
+      "id": "87-PARENT-DUP-R::databricks",
+      "owner": "TASK-87",
+      "sql": "SELECT k FROM raw.orders WHERE k >= 1"
+    }
+  ],
+  "protocol_schema_golden": {
+    "fnv1a64": "c8e2cec50ba37cea",
+    "path": "schema/protocol.schema.json",
+    "protocol_version": "2.0.3"
+  },
+  "protocol_shape": "unchanged_active_root_and_schema",
+  "release_approved": false,
+  "release_gate": "TASK-91",
+  "remaining_gates": [
+    "Fresh PR-head CI and independent parent review; TASK-91 retains independent release approval"
+  ],
+  "scope": "Independently reconcile the six original TASK-87 acceptance criteria over the merged TASK-173..176 metadata ownership, dbt materialization, qualified/FK identity and paired adapter work. Parent fixtures exercise only public API evidence; child freezes remain authoritative for 31 child cases, 312 parser cells and 78 adapter cells and are never reclassified.",
+  "verification_state": "pending_pr_head_ci_and_parent_review",
+  "version": 1
+}
