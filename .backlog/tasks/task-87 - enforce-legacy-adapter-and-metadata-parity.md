@@ -1,13 +1,13 @@
 ---
 id: TASK-87
-title: Ensure SQL, dbt, ODCS and schema evidence parity
-status: To Do
+title: 'Ensure SQL, dbt, ODCS and schema evidence parity'
+status: In Progress
 assignee: []
 created_date: '2026-10-09'
-updated_date: '2026-10-09'
+updated_date: '2026-12-04 11:46'
 labels: []
 milestone: m-3
-dependencies: 
+dependencies:
   - TASK-66
   - TASK-68
   - TASK-79
@@ -19,10 +19,10 @@ dependencies:
   - TASK-174
   - TASK-175
   - TASK-176
-references: 
-  - 'TASK-27'
-  - 'TASK-35'
-  - 'TASK-57'
+references:
+  - TASK-27
+  - TASK-35
+  - TASK-57
 priority: high
 type: feature
 ---
@@ -46,6 +46,118 @@ New canonical semantics must flow through every source that can supply equivalen
 - [ ] #6 Add unit, cross-dialect and differential tests proportional to the feature, including feasible/impossible/NULL/duplicate/residual cases, and update API, protocol JSON schema, docs and relevant adapter paths.
 <!-- AC:END -->
 
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+## Agent plan (2026-12-04)
+
+### Interpretation
+TASK-87 is a parent closure over the merged children TASK-173, TASK-174, TASK-175 and TASK-176 (all Done, merged on main). This iteration delivers the missing parent-level closure evidence, not new adapter behavior:
+1. `docs/task-87-acceptance-freeze.json` v1, frozen before the parent tests: 10 parent fixtures, 130 parent parser cells, enumerated adapter cells, typed expected outcomes, the four child inventories reconciled without reclassification, the six original AC text, AC-to-child and AC-to-fixture maps, conditional boundaries, schema golden, `independent_parent_signoff: false`.
+2. `tests/task_87_parent_facts.rs`: public-API oracle for fact ownership, SQL/dbt/ODCS equivalence, FK/key metadata parity, quoted identity, fail-closed diagnostics.
+3. `tests/task_87_parent_materializations.rs`: table, view, ephemeral, incremental evidence plus the residual duplicate-key case.
+4. `tests/task_87_parent_acceptance.rs`: fail-closed registry (child freeze reconciliation, manifest consistency, original AC text, schema golden, refusal to claim parent signoff or release approval prematurely).
+5. `docs/task-87-acceptance-audit.md`: prerequisites, AC crosswalk, fixtures, child reconciliation, boundaries, disclosed child process exceptions, protocol shape, signoff state.
+6. `docs/coverage-manifest.json`: one new flat entry `task_87_parent_metadata_parity_acceptance` with `parent_verification_complete: true`, `parent_signed_off: false`, `release_approved: false`, `release_gate: "TASK-91"`, non-empty `remaining_gates`. Do not rewrite child entries or child freezes.
+7. `docs/code-map.md`: one TASK-87 parent-closure paragraph next to the TASK-173..176 rows.
+
+No `src/` change expected, no schema/protocol wire change, no version bump, no new dependency, no child-freeze edit. If a parent fixture exposes a real divergence, fix the canonical owner (`src/dbt.rs`, `src/odcs.rs`, `src/relation.rs`, `src/constraints.rs`) with a failing test first; never weaken the fixture.
+
+### Assumptions
+1. Parent closure, not child reimplementation; child freezes remain authoritative.
+2. "Cross-layer cardinality obligations" (AC #4) means canonical FK plus referenced primary/unique key metadata parity across direct SQL, dbt and ODCS. The protocol has no numeric join-cardinality representation; record that numeric join cardinality remains TASK-85/TASK-88 scope.
+3. The 13 dialects are `tests/common/dialects.rs::canonical_dialects()`; `postgres` is an alias of `postgresql`.
+4. ODCS is a default feature: ODCS cells run under `make check`/default features and are `#[cfg(feature = "odcs")]` gated so `--no-default-features` stays green.
+5. No protocol wire/schema/Cargo/version change expected. Active protocol 2.0.3; schema golden FNV-1a64 stays `c8e2cec50ba37cea`.
+6. Same-account child review exceptions are disclosed, not repaired; the parent audit never claims an independent second human review. The Ralph reviewer merge is the independent parent review in this workflow.
+7. Ticket reaches Done after the new evidence and full checks are green on the PR head, with `parent_signed_off: false` and `release_approved: false` in the manifest; TASK-91 remains the release gate.
+
+### Frozen parent fixtures (10)
+| Fixture | Outcome | Adapters | Typed expectation | Seam | AC |
+| --- | --- | --- | --- | --- | --- |
+| 87-PARENT-FACTS-P | Exact | direct DDL, dbt compiled SQL/deps/constraint/test, catalog type, ODCS | One relation `raw.orders`; catalog BIGINT wins over manifest INTEGER; compiled code wins over raw_code; one dependency edge; `dbt_constraint`/`dbt_test` provenance with unknown enforcement; ODCS `external_metadata`; DDL `sql_ddl`; output `k` range inclusive lower 1, no upper, `admits_null == Some(false)`; Exact bag `[1,1]` | task_87_parent_facts::compiled_sql_catalog_constraints_and_odcs_keep_one_fact_contract_with_distinct_provenance | 1,2,5,6 |
+| 87-PARENT-EQUIV-P | Exact | direct DDL, dbt manifest+catalog, ODCS | Identical identity, column, type `SignedInteger{bits: Some(32)}`, domain `[1, +inf)` inclusive non-null, Exact bag `[1,1]`, TRUE `[0,1]`, FALSE `[3]`, UNKNOWN `[2]`; only provenance/authority differ | task_87_parent_facts::direct_dbt_and_odcs_emit_one_canonical_read_fact_contract | 2,5,6 |
+| 87-PARENT-TABLE-P | Exact, execution Unattested | dbt table model | `physical_table`, relation `analytics.filtered`, `unattested`, `create_table` intent, read facts equal direct SQL | task_87_parent_materializations | 3,5 |
+| 87-PARENT-VIEW-P | Exact, execution Unattested | dbt view model | `logical_view`, relation present, `create_view` intent, same read facts | task_87_parent_materializations | 3,5 |
+| 87-PARENT-EPHEMERAL-P | Exact, execution Unattested | dbt ephemeral model | `inline`, relation absent, no CREATE, same read facts, no materialized write | task_87_parent_materializations | 3 |
+| 87-PARENT-INCR-R | Residual execution, Exact read surrogate | dbt incremental model | `incremental`, relation present, `unattested`, no conditional mutation/append, no executed target state; DuckDB read surrogate diagnostic for SELECT only | task_87_parent_materializations | 3,5 |
+| 87-PARENT-FK-P | Exact metadata, enforcement Residual | direct DDL, dbt relationships test + parent constraint, ODCS relationship + parent PK | Identical FK `(raw.orders.parent_id) -> (raw.parents.id)`, identical parent PK `(id)`, identical local/referenced types, all enforcement unknown, no numeric join cardinality claimed | task_87_parent_facts::cross_layer_key_and_source_target_type_metadata_match_across_sql_dbt_and_odcs | 1,2,4,5 |
+| 87-PARENT-QUOTED-P | Exact where representable, explicit ODCS boundary | direct SQL, dbt source relation, ODCS physicalName | `"Analytics"."Orders"` resolves to one canonical identity through direct SQL and dbt on postgresql and duckdb; quoted variant not collapsed; ODCS records `not_representable`, never a guessed equivalence | task_87_parent_facts::quoted_qualified_identity_matches_and_odcs_records_its_boundary | 2,4,5 |
+| 87-PARENT-ABSENT-N | Diagnostic, fail closed | dbt manifest/catalog/relationship, ODCS | `MissingDeclaredColumnTypes { relation: "raw.orders", columns: ["k"] }`; `MissingConstraintSchema`; `unresolved_relationship_target` with no fabricated FK; ODCS `odcs_unresolved_data_type`; ODCS conflict returns `OdcsError::DatatypeConflict` | task_87_parent_facts::absent_types_targets_and_conflicts_fail_closed_with_named_diagnostics | 2,5 |
+| 87-PARENT-DUP-R | Residual | dbt unique test, complete DuckDB source | Duplicate `k = 1` under a declared unique test with unknown enforcement stays Residual, not Exact; FALSE `[3]`, UNKNOWN `[2]` preserved; no fabricated enforcement | task_87_parent_materializations::duplicate_key_with_unknown_test_enforcement_stays_residual | 5,6 |
+
+Totals: 10 fixtures (7 Exact, 2 Residual, 1 Diagnostic). Only DuckDB is executed; no vendor runtime claim.
+
+### Parser and adapter cells
+- Each fixture gets 13 cells `<fixture-id>::<dialect>` over the canonical dialect list, 10 x 13 = 130. Nine fixtures use `SELECT k FROM raw.orders WHERE k >= 1` expected `accepted_canonical_equal`; `87-PARENT-QUOTED-P` uses the quoted shape and freezes each dialect's observed classification, including explicit `parser_rejected` cells; `87-PARENT-ABSENT-N` uses the portable filter with an untyped source and expects the named diagnostic. The registry asserts `parent_parser_cells.len() == case_count * 13` and unique ids.
+- Adapter cells freeze the exact enumerated ids per fixture: FACTS-P 7, EQUIV-P 3, TABLE/VIEW/EPHEMERAL/INCR 2 each (8), FK-P 4, QUOTED-P 4, ABSENT-N 5, DUP-R 2. The registry asserts count equals the enumerated list length; no cell counts as evidence until green.
+
+### AC map
+- #1 -> FACTS-P (all fact owners) + FK-P key metadata; child TASK-173.
+- #2 -> EQUIV-P, FK-P, QUOTED-P, ABSENT-N, FACTS-P.
+- #3 -> TABLE-P, VIEW-P, EPHEMERAL-P, INCR-R; child TASK-174/176.
+- #4 -> QUOTED-P, FK-P, FACTS-P tests, ABSENT-N unresolved target; child TASK-175.
+- #5 -> EQUIV-P, INCR-R, QUOTED-P, ABSENT-N, DUP-R; child TASK-197 exhaustive parity as cross-family evidence.
+- #6 -> all 10 fixtures, 130 parser cells, adapter cells, schema golden assertion.
+
+### TDD seams (in order)
+1. `tests/task_87_parent_acceptance.rs::parent_freeze_reconciles_every_child_case_and_parser_cell_without_reclassification` (first red: missing freeze/manifest entry; reconciles 31 child cases, 312 parser cells, 78 adapter cells with per-child normalizers for `cases`/`variants` and `dialect_cells`/`parser_equivalence_cells`).
+2. `task_87_parent_facts.rs::compiled_sql_catalog_constraints_and_odcs_keep_one_fact_contract_with_distinct_provenance`.
+3. `task_87_parent_facts.rs::direct_dbt_and_odcs_emit_one_canonical_read_fact_contract` (assert canonical projection, not provenance).
+4. `task_87_parent_facts.rs::cross_layer_key_and_source_target_type_metadata_match_across_sql_dbt_and_odcs`.
+5. `task_87_parent_facts.rs::quoted_qualified_identity_matches_and_odcs_records_its_boundary`.
+6. `task_87_parent_facts.rs::absent_types_targets_and_conflicts_fail_closed_with_named_diagnostics`.
+7. `task_87_parent_materializations.rs::dbt_table_view_ephemeral_and_incremental_preserve_read_facts_and_unattested_execution`.
+8. `task_87_parent_materializations.rs::duplicate_key_with_unknown_test_enforcement_stays_residual`.
+9. `task_87_parent_acceptance.rs::parent_signoff_cannot_be_claimed_before_final_ci_and_release_approval`.
+10. `task_87_parent_acceptance.rs::active_protocol_schema_matches_recorded_golden_digest`.
+11. Registry guard: the ticket still contains the exact six frozen AC lines.
+
+Each semantic fixture is a characterization test over merged child behavior. A red fixture is a discovered defect: fix the canonical owner with a failing unit test first, or stop blocked with the exact cell; never weaken the fixture.
+
+### Files
+| File | Change |
+| --- | --- |
+| `docs/task-87-acceptance-freeze.json` | New v1 parent inventory |
+| `tests/task_87_parent_facts.rs` | New |
+| `tests/task_87_parent_materializations.rs` | New |
+| `tests/task_87_parent_acceptance.rs` | New |
+| `docs/task-87-acceptance-audit.md` | New |
+| `docs/coverage-manifest.json` | Add parent entry; child entries untouched |
+| `docs/code-map.md` | Add TASK-87 parent paragraph |
+| `.backlog/tasks/task-87 - ...` | Status/AC/plan/notes/PR via backlog tools |
+| `src/*` | Only for a discovered defect, failing test first |
+
+Protocol surface: no change. `schema/protocol.schema.json` stays byte-identical at digest `c8e2cec50ba37cea`, version 2.0.3, no Cargo change. No `docs/protocol.md` or `docs/adapters.md` duplication.
+
+### Checks
+`cargo fmt --check`; `make check`; `cargo clippy --all-targets --no-default-features -- -D warnings`; `cargo test --no-default-features`; `cargo doc --no-deps --no-default-features`; `cargo clippy --all-targets --all-features -- -D warnings`; `cargo test --all-features`; the three new targets; regression targets task_173..176 and coverage_manifest (optionally task_196/197 parity targets).
+
+### Open questions and adopted answers
+1. Parent-evidence PR over merged children, not reimplementation. Adopted.
+2. AC #4 does not require numeric join-cardinality inference; assert FK+key metadata basis and record the numeric boundary. Adopted.
+3. New `task-87-acceptance-freeze.json` v1; child freezes immutable. Adopted.
+4. Do not set `parent_signed_off: true` or flip child `parent_closed`; record verification complete with non-empty remaining gates. Adopted.
+5. Check parent ACs and mark Done only after new targets and full checks are green on the final head with the PR URL recorded. Adopted.
+6. ODCS cells gated by `#[cfg(feature = "odcs")]`; both feature sets must pass. Adopted.
+7. A real divergence stops the fixture round: failing test at the canonical owner, fix, or blocked with the cell and reason. Adopted.
+8. Freeze each dialect's observed quoted-fixture classification, including explicit parser rejections; no parser change. Adopted.
+9. No full emitted-document snapshot; assert the documented canonical projection plus provenance. Adopted.
+10. A schema digest mismatch stops the iteration; never update the golden to match an accidental change. Adopted.
+
+### Risks and stop conditions
+- DuckDB build dependency: the lane may lack `target/duckdb-download`; copy the pinned 1.5.6 prebuilt from `/run/sandbox/source/target/duckdb-download`; never download at runtime. If unavailable, stop blocked with `duckdb-prebuilt`.
+- A real parity defect or a requirement for new numeric cardinality/wire semantics is a blocked or scope finding, not a fixture weakening.
+- Feature-gating hygiene: no unused imports under `--no-default-features`; strict Clippy must stay green.
+- Child freeze shape drift (TASK-174 `variants`/`parser_equivalence_cells`) needs per-child normalizers that fail on count/id drift.
+- No split needed; the work is one bounded parent-evidence PR comparable to the TASK-85 parent closure.
+<!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Agent-generated 2026-12-04: planner refined TASK-87 as a parent-closure iteration over merged children TASK-173..176. No description written (already present, kept verbatim), no acceptance criteria added (the six original ACs are sufficient; parent-closure obligations live in the frozen inventory), and the plan was written to the empty Implementation Plan field. Adopted assumptions: parent evidence only; cross-layer cardinality means FK plus referenced key metadata parity (numeric join cardinality stays TASK-85/88); 13 canonical dialects; ODCS feature-gated; no protocol wire/schema/version change; parent_signed_off stays false until independent parent review; TASK-91 remains the release gate. Selected from milestone m-3 by board order with all dependencies Done; 0 open ralph PRs (max_in_flight_prs 1). Groma: unmarked, no scan/curation step.
+<!-- SECTION:NOTES:END -->
 
 ## Reviewed finite acceptance contract (2026-10-16)
 
