@@ -1,11 +1,12 @@
 ---
 id: TASK-170
 title: Enumerate all constructive rejection alternatives with provenance
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-10-17'
-updated_date: '2026-12-04 18:51'
-labels: []
+updated_date: '2026-12-04 20:46'
+labels:
+  - in-review
 milestone: m-3
 dependencies:
   - TASK-169
@@ -110,6 +111,8 @@ Shared fixtures: new `tests/common/task_170.rs` reusing `tests/common/task_169.r
 
 <!-- SECTION:NOTES:BEGIN -->
 Agent-generated 2026-12-04: added acceptance criteria #6 (opt-in sidecar and unchanged root/version) and #7 (complete feasible/impossible/residual enumeration, no single-arm OR falsification); wrote the Implementation Plan section with the freeze-first bounded matrix, module/emitter/schema design, TDD seams, checks and adopted answers.
+
+PR #211 https://github.com/phdah/sql-semantic-protocol/pull/211 opened from `ralph/task-170-constructive-rejection-alternatives` (commits 9ed6d15 plan, 3639a5b implementation, a2b8f5a standards fix). Checks: `cargo fmt --check`, strict Clippy (no-default-features and all-features), `cargo test --no-default-features`, `cargo test`, `cargo doc --no-deps --no-default-features`, targeted TASK-170/TASK-169 suites, `advanced_target_validation`, `coverage_manifest`, `backlog_queue_contracts`, `emission_contract` and `version_contract` all exit 0. `make check` skipped on its 30 GiB disk guard with all components run directly; `make dbt-e2e` skipped because dbt is absent (not installed), while compiled dbt manifest+catalog parity executed in `tests/task_170_adapter_parity.rs`. One standards fix round aligned sidecar sample value encoding with `schema/rejection-alternatives.schema.json` and added a real emitted-sidecar schema conformance test. TASK-86 and TASK-91 remain open.
 <!-- SECTION:NOTES:END -->
 
 ## Bounded planning scope
