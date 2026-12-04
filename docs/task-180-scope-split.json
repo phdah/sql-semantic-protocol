@@ -1,0 +1,336 @@
+{
+  "schema_version": 1,
+  "original_gate": "TASK-180",
+  "parent": "TASK-88",
+  "preparation": "TASK-180",
+  "baseline_commit": "13861619c025d2bafeb1f351ec3d1d8c201cef40",
+  "baseline_protocol_ci": "https://github.com/phdah/sql-semantic-protocol/actions/runs/47193938753",
+  "immutable_freeze": "docs/task-180-acceptance-freeze.json",
+  "existing_approved_cells": 338,
+  "outstanding_original_cells": 1781,
+  "vendor_dispositions_to_revalidate": 481,
+  "release_approved": false,
+  "batches": [
+    {
+      "task": "TASK-200",
+      "owner": "TASK-192",
+      "source": "docs/task-180-pending-review-task-192.json",
+      "case_ids": [
+        "88-C177-S020",
+        "88-C177-S021",
+        "88-C177-S022",
+        "88-C177-S023",
+        "88-C177-S024",
+        "88-C177-S025",
+        "88-C177-S026",
+        "88-C177-S033",
+        "88-C177-S034",
+        "88-C177-S035",
+        "88-C177-S036"
+      ],
+      "cell_count": 143,
+      "kind": "original_independent_review"
+    },
+    {
+      "task": "TASK-201",
+      "owner": "TASK-192",
+      "source": "docs/task-180-pending-review-task-192.json",
+      "case_ids": [
+        "88-C177-S037",
+        "88-C177-S038",
+        "88-C177-S039",
+        "88-C177-S040",
+        "88-C177-S041",
+        "88-C177-S042",
+        "88-C177-S179"
+      ],
+      "cell_count": 91,
+      "kind": "original_independent_review"
+    },
+    {
+      "task": "TASK-202",
+      "owner": "TASK-193",
+      "source": "docs/task-180-pending-review-task-193.json",
+      "case_ids": [
+        "88-C177-S043",
+        "88-C177-S044",
+        "88-C177-S045",
+        "88-C177-S046",
+        "88-C177-S047",
+        "88-C177-S048",
+        "88-C177-S049",
+        "88-C177-S050",
+        "88-C177-S051",
+        "88-C177-S052",
+        "88-C177-S053",
+        "88-C177-S054"
+      ],
+      "cell_count": 156,
+      "kind": "original_independent_review"
+    },
+    {
+      "task": "TASK-203",
+      "owner": "TASK-193",
+      "source": "docs/task-180-pending-review-task-193.json",
+      "case_ids": [
+        "88-C177-S055",
+        "88-C177-S056",
+        "88-C177-S057",
+        "88-C177-S058",
+        "88-C177-S059",
+        "88-C177-S060",
+        "88-C177-S061",
+        "88-C177-S062",
+        "88-C177-S063",
+        "88-C177-S064",
+        "88-C177-S065",
+        "88-C177-S152"
+      ],
+      "cell_count": 156,
+      "kind": "original_independent_review"
+    },
+    {
+      "task": "TASK-204",
+      "owner": "TASK-194",
+      "source": "docs/task-180-pending-review-task-194.json",
+      "case_ids": [
+        "88-C177-S066",
+        "88-C177-S067",
+        "88-C177-S068",
+        "88-C177-S069",
+        "88-C177-S070",
+        "88-C177-S071",
+        "88-C177-S072",
+        "88-C177-S073",
+        "88-C177-S074",
+        "88-C177-S075",
+        "88-C177-S076"
+      ],
+      "cell_count": 143,
+      "kind": "original_independent_review"
+    },
+    {
+      "task": "TASK-205",
+      "owner": "TASK-194",
+      "source": "docs/task-180-pending-review-task-194.json",
+      "case_ids": [
+        "88-C177-S077",
+        "88-C177-S078",
+        "88-C177-S079",
+        "88-C177-S080",
+        "88-C177-S081",
+        "88-C177-S082",
+        "88-C177-S083",
+        "88-C177-S084",
+        "88-C177-S085",
+        "88-C177-S087"
+      ],
+      "cell_count": 130,
+      "kind": "original_independent_review"
+    },
+    {
+      "task": "TASK-206",
+      "owner": "TASK-195",
+      "source": "docs/task-180-pending-review-task-195.json",
+      "case_ids": [
+        "88-C177-S100",
+        "88-C177-S101",
+        "88-C177-S104",
+        "88-C177-S106",
+        "88-C177-S107",
+        "88-C177-S108",
+        "88-C177-S109",
+        "88-C177-S110",
+        "88-C177-S111",
+        "88-C177-S112"
+      ],
+      "cell_count": 130,
+      "kind": "original_independent_review"
+    },
+    {
+      "task": "TASK-207",
+      "owner": "TASK-195",
+      "source": "docs/task-180-pending-review-task-195.json",
+      "case_ids": [
+        "88-C177-S113",
+        "88-C177-S114",
+        "88-C177-S115",
+        "88-C177-S116",
+        "88-C177-S117",
+        "88-C177-S118",
+        "88-C177-S119",
+        "88-C177-S120",
+        "88-C177-S121",
+        "88-C177-S122",
+        "88-C177-S123",
+        "88-C177-S124"
+      ],
+      "cell_count": 156,
+      "kind": "original_independent_review"
+    },
+    {
+      "task": "TASK-208",
+      "owner": "TASK-195",
+      "source": "docs/task-180-pending-review-task-195.json",
+      "case_ids": [
+        "88-C177-S154",
+        "88-C177-S155",
+        "88-C177-S156",
+        "88-C177-S157",
+        "88-C177-S158",
+        "88-C177-S159",
+        "88-C177-S160",
+        "88-C177-S161",
+        "88-C177-S162",
+        "88-C177-S163",
+        "88-C177-S164",
+        "88-C177-S165",
+        "88-C177-S166",
+        "88-C177-S167"
+      ],
+      "cell_count": 182,
+      "kind": "original_independent_review"
+    },
+    {
+      "task": "TASK-209",
+      "owner": "TASK-196",
+      "source": "docs/task-180-pending-review-task-196.json",
+      "case_ids": [
+        "88-C177-S183",
+        "88-C177-S184",
+        "88-C177-S185",
+        "88-C177-S186",
+        "88-C177-S187",
+        "88-C177-S188",
+        "88-C177-S189",
+        "88-C177-S190",
+        "88-C177-S191",
+        "88-C177-S192",
+        "88-C177-S193"
+      ],
+      "cell_count": 143,
+      "kind": "original_independent_review"
+    },
+    {
+      "task": "TASK-210",
+      "owner": "TASK-196",
+      "source": "docs/task-180-pending-review-task-196.json",
+      "case_ids": [
+        "88-C177-S194",
+        "88-C177-S195",
+        "88-C177-S196",
+        "88-C177-S197",
+        "88-C177-S198",
+        "88-C177-S199",
+        "88-C177-S200",
+        "88-C177-S201",
+        "88-C177-S202"
+      ],
+      "cell_count": 117,
+      "kind": "original_independent_review"
+    },
+    {
+      "task": "TASK-211",
+      "owner": "TASK-196",
+      "source": "docs/task-180-pending-review-task-196.json",
+      "case_ids": [
+        "88-C177-S203",
+        "88-C177-S204",
+        "88-C177-S205",
+        "88-C177-S206",
+        "88-C177-S207",
+        "88-C177-S208",
+        "88-C177-S209",
+        "88-C177-S210"
+      ],
+      "cell_count": 104,
+      "kind": "original_independent_review"
+    },
+    {
+      "task": "TASK-212",
+      "owner": "TASK-196",
+      "source": "docs/task-180-pending-review-task-196.json",
+      "case_ids": [
+        "88-C177-S211",
+        "88-C177-S212",
+        "88-C177-S213",
+        "88-C177-S214",
+        "88-C177-S215",
+        "88-C177-S216",
+        "88-C177-S217",
+        "88-C177-S218",
+        "88-C177-S219",
+        "88-C177-S220"
+      ],
+      "cell_count": 130,
+      "kind": "original_independent_review"
+    },
+    {
+      "task": "TASK-213",
+      "owner": "TASK-179",
+      "source": "docs/task-180-vendor-residual-decisions.json",
+      "case_ids": [
+        "88-C179-001",
+        "88-C179-002",
+        "88-C179-003",
+        "88-C179-004",
+        "88-C179-005",
+        "88-C179-006",
+        "88-C179-007",
+        "88-C179-008",
+        "88-C179-009",
+        "88-C179-010",
+        "88-C179-011",
+        "88-C179-012"
+      ],
+      "cell_count": 156,
+      "kind": "vendor_disposition_revalidation"
+    },
+    {
+      "task": "TASK-214",
+      "owner": "TASK-179",
+      "source": "docs/task-180-vendor-residual-decisions.json",
+      "case_ids": [
+        "88-C179-013",
+        "88-C179-014",
+        "88-C179-015",
+        "88-C179-016",
+        "88-C179-017",
+        "88-C179-018",
+        "88-C179-019",
+        "88-C179-020",
+        "88-C179-021",
+        "88-C179-022",
+        "88-C179-023",
+        "88-C179-024"
+      ],
+      "cell_count": 156,
+      "kind": "vendor_disposition_revalidation"
+    },
+    {
+      "task": "TASK-215",
+      "owner": "TASK-179",
+      "source": "docs/task-180-vendor-residual-decisions.json",
+      "case_ids": [
+        "88-C179-025",
+        "88-C179-026",
+        "88-C179-027",
+        "88-C179-028",
+        "88-C179-029",
+        "88-C179-030",
+        "88-C179-031",
+        "88-C179-032",
+        "88-C179-033",
+        "88-C179-034",
+        "88-C179-035",
+        "88-C179-036",
+        "88-C179-037"
+      ],
+      "cell_count": 169,
+      "kind": "vendor_disposition_revalidation"
+    }
+  ],
+  "final_gate": "TASK-199",
+  "delivery_pr": 206,
+  "routing_note": "TASK-180 is the bounded delivery on the existing Ralph ticket and branch; TASK-199 inherits original TASK-180 AC #2/#5 and final global signoff. Historical evidence retains its original TASK-180 identity."
+}

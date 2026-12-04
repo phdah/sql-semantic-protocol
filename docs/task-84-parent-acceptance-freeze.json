@@ -16,7 +16,9 @@
   "emitted_protocol_shape_unchanged": true,
   "protocol_schema_golden": {
     "path": "schema/protocol.schema.json",
-    "fnv1a64": "bf72ccc77023590e",
+    "fnv1a64": "c8e2cec50ba37cea",
+    "previous_fnv1a64": "bf72ccc77023590e",
+    "active_schema_update": "TASK-180 / PR #206: source-typed ALTER COLUMN SET DEFAULT; historical parent evidence and signoff unchanged",
     "protocol_version": "2.0.3"
   },
   "child_inventory": {

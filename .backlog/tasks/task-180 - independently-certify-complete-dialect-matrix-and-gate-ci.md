@@ -1,16 +1,17 @@
 ---
 id: TASK-180
 title: Independently certify complete dialect matrix and gate CI
-status: To Do
+status: Done
 assignee: []
 created_date: '2026-10-17'
-updated_date: '2026-11-09'
+updated_date: '2026-12-04'
 labels: []
 milestone: m-3
 dependencies:
   - TASK-191
 references:
   - TASK-88
+  - TASK-199
   - TASK-66
 priority: high
 type: feature
@@ -19,46 +20,33 @@ type: feature
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
-**TASK-88 original child 5/5, unchanged final independent gate after the expanded child queue.** Independently certify complete dialect matrix and gate CI. Implement this scope in its own PR against `main` after dependencies merge. Preserve original TASK-88 AC for separate parent signoff. Never create parent-child dependency cycles.
+Land PR #206's existing bounded implementation and evidence infrastructure without certifying the entire release matrix. Maintainer-requested scope split; TASK-199 inherits the original TASK-180 AC #2/#5 and final release gate. No production behavior is removed, no candidate promoted, and no release flag is enabled.
 <!-- SECTION:DESCRIPTION:END -->
 
-## Bounded planning scope
+## Bounded fixture IDs and evidence gates
 
-- **Stable fixture IDs:** `88-C180-P`, `88-C180-N`.
-- **Finite variants:** all 13 dialect rows and conditionals; SQL/dbt/ODCS; physical outcomes.
-- **Independent oracle/verification baseline:** Full parser equivalence CI across TASK-66 frozen variants and all owned conditionals reviewed without false exactness.
-- **Conditional/external evidence boundary:** Any unowned conditional or failed mandatory outcome blocks TASK-88 Done and TASK-91. Owner TASK-180; release disposition pending review.
-- **Original parent AC:** #1, #2, #3, #4, #5, #6, #7, #8.
+- fixture IDs: `88-C180-P`, `88-C180-N`; reuse immutable 163-case/13-dialect acceptance freeze.
+- DuckDB source/terminal differential evidence and explicit Residual/Impossible boundaries; SQL/dbt/ODCS evidence as available.
+- Scope and exact follow-up cell ownership: [scope split](../../docs/task-180-scope-split.json); linked from `docs/coverage-manifest.json`.
 
 ## Acceptance Criteria
 
 <!-- AC:BEGIN -->
-- [ ] #1 Before implementing, freeze all named variants and fixture IDs in a task-owned versioned acceptance matrix linked from `docs/coverage-manifest.json`: SQL shape, dialect/parser equivalence, typed output domains (NULL/inclusive-exclusive), exact source and terminal snapshots, TRUE/NOT TRUE/Impossible/Residual proof, source identities, adapter and external-engine evidence. Unverified mandatory cells block Done.
-- [ ] #2 Implement only the finite listed mandatory families and their stated oracle behavior, preserving strongest sound value domains, cross-source correlation, whole-bag multiplicity, complete downstream outputs and deterministic canonical proof. Do not infer independent witness conjunction, silently discard data, or rely on sql-tdg reparsing.
-- [ ] #3 Add executable, public-API DuckDB differential cases for positive and rejected or impossible directions, including fixed NULL/duplicate or counterexample scenarios. Compare complete physical inputs, emitted typed protocol claims and full terminal bags/replay artifacts, not only parsing or generated expectations.
-- [ ] #4 Check the 13 project dialect parser/equivalence cases where meaningful and direct SQL/dbt/ODCS parity for available facts. Record named vendor/session or external consumer limitations, exact evidence required, stable Residual/Impossible classification and explicit review disposition. No unexecuted native-engine claim.
-- [ ] #5 Verify final-head fmt, strict Clippy, full Rust tests/docs/no-default-features, dbt E2E, active schema/golden and relevant pinned sql-tdg tests. Independently sign off each frozen mandatory cell and its mapped parent AC before Done/merge; TASK-88 stays open until all children and original AC pass.
+- [x] #1 Freeze and reconcile all 2,119 original identities, preserving immutable original source SQL, owner/adapter references and complete candidate coverage without asserting final certification.
+- [x] #2 Land the source-typed S220 SET DEFAULT canonical schema transition and future omitted-column default, including supported literal types, raw untyped Unsupported behavior, public wire schema, documentation and tests; preserve all other explicit semantic gaps.
+- [x] #3 Land executable public-API/native DuckDB differential fixtures and fail-closed regression gates covering the bounded evidence, including NULL, duplicates, negative and impossible paths.
+- [x] #4 Preserve 13-dialect and representable adapter checks, all 338 existing approvals, 1,781 outstanding original cells and 481 bounded vendor dispositions without native vendor claims. Allocate all outstanding cells to smaller tasks; TASK-199, TASK-88 and TASK-91 remain blocked.
+- [x] #5 Record successful bounded implementation CI at `13861619c025d2bafeb1f351ec3d1d8c201cef40` ([CI](https://github.com/phdah/sql-semantic-protocol/actions/runs/47193938753)) and the existing independent review of original AC #1/#3/#4 plus builder standards fix round. Require fresh passing repository CI before the maintainer manually merges this bounded PR; full exact-head pinned consumer/release certification belongs to TASK-199, not this bounded preparation.
 <!-- AC:END -->
 
-## Next
+## Implementation Notes
 
-After this child, including completed/merged TASK-191 boundary dispositions, audit and sign off TASK-88 separately; TASK-91 controls release readiness.
+The prior Ralph review found original AC #1/#3/#4 met and AC #2/#5 incomplete; the builder fixed the reported standards findings. The implementation head passed repository CI. The split changes backlog ownership and queue-contract tests; three equivalent Boolean simplifications address Rust 1.95 strict Clippy without changing semantic behavior or the proof ledger. The maintainer explicitly authorizes bounded scope and manual merge after passing CI; a new Ralph approval is not a condition of this PR. Independent final semantic certification remains mandatory in the follow-up tasks. The breaking public enum/wire change remains declared on PR #206. No release signoff is implied.
 
-## TASK-178 original AC handoff (2026-11-10)
+## Ralph delivery identity
 
-Before signing off TASK-180, independently validate the complete 163 x 13 mandatory TASK-178 matrix against TASK-192 predicates/types, TASK-193 joins/scopes, TASK-194 sets, TASK-195 windows/grouping/ordering, TASK-196 schema/DML/DDL, TASK-197 cross-adapter parity, TASK-179 session/vendor evidence, and TASK-191 parser/native exceptions. The baseline TASK-178 Done status only certifies portable tests and explicit observations; it does not satisfy final output-domain/physical-bag certification, original parent #1..#8, or protocol 3.0.0 release readiness. All original TASK-180 AC remain unchanged. [Ownership registry](../../docs/task-178-scope-split.json).
+PR #206 retains its original TASK-180 assignment and branch. This bounded delivery is Done; the original broad AC #2/#5 and independent final signoff are transferred without waiver to [TASK-199](task-199%20-%20independently-sign-off-final-dialect-release-gate.md), after TASK-200..215. The existing `task180_signed_off` ledger flag is the **historical full-matrix gate**, not this bounded ticket's lifecycle status. It remains false until TASK-199 passes. The original task description, acceptance criteria and historical notes are preserved in TASK-199.
 
-## TASK-192 provisional evidence handoff (pending PR #198)
+## Maintainer merge policy (2026-12-04)
 
-For original TASK-178 predicates/types, consult [TASK-192's 43-case/559-cell expected outcome freeze](../../docs/task-192-acceptance-freeze.json), [40 full DuckDB predicate truth partitions and three non-predicate evidence cases](../../docs/task-192-native-partitions.json), [adapter parity](../../tests/task_192_adapter_parity.rs), [typed domain soundness](../../tests/task_192_typed_soundness.rs), and the [explicit incomplete acceptance audit](../../docs/task-192-acceptance-audit.md). These are upstream reviewer inputs, not an independent final audit. TASK-180 must independently reconcile every mandatory domain/physical/adaptive law after upstream children Done **and merged**, and retain all vendor/TASK-191 conditional boundaries. Keep TASK-180 To Do and TASK-88/TASK-91 blocked.
-
-
-## TASK-192 later implementation input (PR #198, still unreviewed)
-
-- Review `docs/task-192-original-query-shapes.json` for 43 independent expected outer source, output and WHERE shapes, and `tests/task_192_correlated_exists.rs` for complete original S013 correlated semijoin source occurrences, including physical ID separate from SQL numeric key, NULL and duplicated matches.
-- `tests/task_192_adapter_parity.rs` compares the original S013 exact finite source bag across direct/dbt/ODCS. `tests/task_192_nullable_truth.rs` now also verifies public physical TRUE/NOT TRUE witnesses for S010/S011. `tests/task_192_computed_witness.rs` verifies native DuckDB S027 widening at signed BIGINT maximum and native S032 ABS failure at signed minimum. These native results are **not** portable vendor-law attestations.
-- The 559 original cell flags are not independently reviewed; TASK-180's **later** complete-matrix signoff remains entirely open.
-
-## TASK-191 bounded handoff (pending PR #205 merge)
-
-The [TASK-191 v2 independently reviewed exception decisions](../../docs/task-191-reviewed-dispositions-v2.json), [v3 TASK-178/179/197 source-fact handoff](../../docs/task-191-downstream-handoff-v3.json), and [v4 bounded signoff](../../docs/task-191-independent-review-v4.json) are inputs to TASK-180. Original 55 parser rejects, 116 Unsupported and 23 missing exact native terminal cases are source-bound classified, **not** promoted into portable mandatory support or external vendor execution. TASK-180 must independently certify the original complete release matrix, implement unresolved mandatory semantics as required, and preserve vendor/session Residual until attested. This parent remains To Do until TASK-191 is Done **and PR #205 merged**.
+Retain the Ralph PR label and TASK-180 delivery identity. The old blocked review concerns superseded scope, not the current delivery. Merge manually after normal repository checks pass; do not require a new Ralph review of this scope split. TASK-200..215 and TASK-199 retain all remaining work and independent review requirements. The active schema digest checks introduced on main by TASK-84/85 are reconciled to the intentional typed SET DEFAULT change, with prior digest retained and no test weakened.

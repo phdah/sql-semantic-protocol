@@ -142,12 +142,13 @@ impl AnalysisBundle {
         relation: &str,
         steps: &[crate::protocol::ColumnAlterStep],
     ) -> Result<(), crate::constraints::ConstraintMetadataError> {
+        use crate::analysis::constraints::constraint_value_from_literal;
         use crate::column_sources::{ColumnValueKind, ColumnValueSource};
         use crate::constraints::{
             ConstraintEnforcement, ConstraintEvidence, ConstraintProvenance, ConstraintSourceKind,
             ConstraintValue, RelationConstraintSet,
         };
-        use crate::protocol::{ColumnAlterStep, LiteralValue};
+        use crate::protocol::ColumnAlterStep;
 
         let index = self
             .relation_constraints
@@ -162,30 +163,32 @@ impl AnalysisBundle {
                 ColumnAlterStep::Add { column, default } => {
                     // An ALTER ADD with no DEFAULT is nullable and future
                     // omitted-column INSERTs materialize SQL NULL.
-                    let value = match default {
-                        None | Some(LiteralValue::Null) => ConstraintValue::Null,
-                        Some(LiteralValue::Boolean(value)) => ConstraintValue::Boolean(*value),
-                        Some(LiteralValue::Number(value)) => {
-                            // The schema validator distinguishes exact signed
-                            // integer defaults from decimal numeric literals.
-                            // Preserve the canonical scalar type when extending
-                            // an ALTER-created default into a later SQL unit.
-                            if let Ok(integer) = value.parse::<i64>() {
-                                ConstraintValue::Integer(integer)
-                            } else if let Ok(integer) = value.parse::<u64>() {
-                                ConstraintValue::UnsignedInteger(integer)
-                            } else {
-                                ConstraintValue::Number(value.clone())
-                            }
-                        }
-                        Some(LiteralValue::Text(value)) => ConstraintValue::String(value.clone()),
-                    };
+                    let value = default
+                        .as_ref()
+                        .map_or(ConstraintValue::Null, constraint_value_from_literal);
                     let provenance = ConstraintProvenance::new(
                         ConstraintSourceKind::SqlDdl,
                         format!("ordered_alter:{relation}:{}", column.name()),
                     )?;
                     let source = ColumnValueSource::new(
                         column.name(),
+                        ColumnValueKind::Default,
+                        Some(value),
+                        vec![ConstraintEvidence::new(
+                            provenance,
+                            ConstraintEnforcement::Enforced,
+                        )],
+                    )?;
+                    set.replace_physical_column_default(source);
+                }
+                ColumnAlterStep::SetDefault { column, default } => {
+                    let value = constraint_value_from_literal(default);
+                    let provenance = ConstraintProvenance::new(
+                        ConstraintSourceKind::SqlDdl,
+                        format!("ordered_alter:{relation}:{column}"),
+                    )?;
+                    let source = ColumnValueSource::new(
+                        column,
                         ColumnValueKind::Default,
                         Some(value),
                         vec![ConstraintEvidence::new(
