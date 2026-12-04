@@ -16399,5 +16399,39 @@
     "dbt_odcs_parity_verified": true,
     "native_duckdb_verified": true,
     "mandatory_cells_verified": true
+  },
+  "task_171_seeded_reachability": {
+    "owner": "TASK-171",
+    "parent": "TASK-86",
+    "status": "task_171_implementation_complete_pending_review_and_merge",
+    "freeze": "docs/task-171-acceptance-freeze.json",
+    "freeze_version": 1,
+    "verification": "docs/task-171-acceptance-verification.json",
+    "acceptance_audit": "docs/task-171-acceptance-audit.md",
+    "fixture_ids": ["86-C171-P", "86-C171-N"],
+    "original_parent_ac": [3, 7, 8, 9, 5, 6],
+    "original_child_ac_map": {
+      "1": "immutable versioned freeze of three cases, two fixture ids, 39 parser cells and nine adapter cells",
+      "2": "finite seeded selection over the canonical TASK-170 alternatives with sound typed domains and complete samples",
+      "3": "public-API DuckDB differential complete source bags, typed claims and per-seed replay",
+      "4": "13 dialect parser/equivalence and SQL/dbt/ODCS adapter parity",
+      "5": "final-head checks and independent parent-AC signoff map",
+      "6": "opt-in sidecar, new schema and docs; active root, PROTOCOL_VERSION and root JSON unchanged",
+      "7": "compatible, incompatible, impossible and residual joint selection classifications with no silent drop"
+    },
+    "canonical_dialects": 13,
+    "parser_cells": 39,
+    "adapter_cells": 9,
+    "native_engine_attested": "DuckDB only",
+    "source_of_truth": "src/physical_realization/seeded_reachability.rs",
+    "typed_evidence_emission": "src/emission/seeded_reachability.rs::to_physical_seeded_reachability_json",
+    "sidecar_schema": "schema/seeded-reachability.schema.json",
+    "active_root_unchanged": true,
+    "protocol_version_unchanged": true,
+    "root_to_bundle_json_unchanged": true,
+    "parent_task86_signoff": false,
+    "dbt_odcs_parity_verified": true,
+    "native_duckdb_verified": true,
+    "mandatory_cells_verified": true
   }
 }

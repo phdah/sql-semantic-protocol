@@ -1,0 +1,1237 @@
+{
+  "version": 1,
+  "owner": "TASK-171",
+  "parent": "TASK-86",
+  "created": "2026-12-04",
+  "frozen_before_semantic_changes": true,
+  "frozen_basis_commit": "058167b",
+  "freeze_transcription": "This three-case matrix was authored in the TASK-171 plan commit 058167b and transcribed into this machine-readable file before any seeded-reachability or sidecar implementation was reviewed; no semantic change preceded the matrix. The expected alternatives are the frozen TASK-170 canonical enumeration (src/physical_realization/rejection_alternatives.rs) and are never re-enumerated or reparsed by TASK-171.",
+  "dependencies": [
+    "TASK-170"
+  ],
+  "fixture_ids": [
+    "86-C171-P",
+    "86-C171-N"
+  ],
+  "dialects": [
+    "generic",
+    "mysql",
+    "postgresql",
+    "hive",
+    "sqlite",
+    "snowflake",
+    "redshift",
+    "mssql",
+    "clickhouse",
+    "bigquery",
+    "ansi",
+    "duckdb",
+    "databricks"
+  ],
+  "scope": "Seeded deterministic selection of the frozen TASK-170 constructive rejection alternatives and one bounded two-terminal global-compatibility check over one shared closed-world physical source. Multi-source, grouped, windowed, set, CTE and project-wide composition remain TASK-172/TASK-86 boundaries.",
+  "oracle_policy": "Per-seed selection is the total deterministic reference mapping mix(seed) % feasible_count, where mix is the documented SplitMix64 finalizer with constants 0x9E3779B97F4A7C15, 0xBF58476D1CE4E5B9 and 0x94D049BB133111EB over the canonical TASK-170 alternative order. The frozen seed matrix is authored from that mapping, not from the implementation. Global compatibility merges the selected per-terminal complete samples and requires shared assigned columns to agree; a joint conflict is incompatible, never Impossible. Impossible is reserved for TASK-170 typed impossible leaf outcomes or plan deficits; Residual is propagated unchanged.",
+  "dialect_policy": "All 13 canonical parser dialects must analyze the same SQL into byte-identical seeded-reachability sidecars. A parser rejection, if any, is recorded as an explicit parser boundary; semantics are never gated on a dialect name.",
+  "adapter_policy": {
+    "sql": "mandatory_direct_public_api",
+    "dbt": "mandatory_compiled_manifest_plus_catalog_for_the_same_source_facts",
+    "odcs": "mandatory_when_the_same_physical_schema_facts_are_representable",
+    "native_vendor": "not_executed_except_duckdb",
+    "sql_tdg": "external_consumer_not_claimed"
+  },
+  "vendor_boundary": "DuckDB is the only executed native engine. No vendor-native execution, session law, sql-tdg generation or consumer rendering claim is made.",
+  "original_parent_ac": [
+    3,
+    7,
+    8,
+    9,
+    5,
+    6
+  ],
+  "original_child_ac_map": {
+    "1": "Immutable versioned freeze of the three mandatory cases, two fixture IDs, 13 dialect cells per case (39), nine adapter cells (three ODCS-gated), complete source snapshots, exact alternatives, typed output domains, impossible leaf outcomes, seed matrix and conditional boundaries.",
+    "2": "Only the finite listed families over the canonical TASK-170 alternatives; strongest sound domains, cross-source correlation, whole-bag multiplicity, complete downstream outputs and deterministic canonical proof. No SQL reparsing or independent witness conjunction.",
+    "3": "Executable public-API DuckDB differential cases compare complete physical inputs, emitted typed protocol claims and full terminal bags/replay samples, including NULL, duplicate and counterexample rows.",
+    "4": "All 13 canonical dialect parser/equivalence cells plus direct SQL, compiled dbt and ODCS parity for the same nullable source facts; named external limitations stay Residual/Impossible with a recorded review disposition.",
+    "5": "Final-head fmt, strict Clippy, full Rust tests/docs/no-default-features, active schema/golden and conditional dbt E2E disposition verified before Done. TASK-86 and TASK-91 stay open.",
+    "6": "The seeded selection contract is exposed only as the opt-in sidecar kind physical_seeded_reachability through a public function and a new schema; the active root schema, PROTOCOL_VERSION, Cargo version and to_bundle_json output are unchanged.",
+    "7": "Every per-seed joint selection is classified compatible, incompatible (typed conflicting shared column plus terminal identities and values), impossible (only a TASK-170 proven impossible leaf outcome) or residual (propagated stable reason); no feasible alternative or conflict is silently dropped."
+  },
+  "conditional_boundaries": [
+    {
+      "trigger": "enforced NOT NULL or PRIMARY KEY constraint on an assigned source column",
+      "classification": "direct SQL/external metadata boundary",
+      "reason": "column_does_not_admit_null",
+      "owner": "TASK-171",
+      "release_gate": "TASK-91",
+      "disposition": "the NULL alternative is a TASK-170 impossible leaf outcome; no selected sample assigns NULL and the boundary is never promoted to a global Impossible"
+    },
+    {
+      "trigger": "dbt-enforced constraints",
+      "classification": "unknown enforcement",
+      "reason": "dbt_constraint_enforcement_unknown",
+      "owner": "TASK-171",
+      "release_gate": "TASK-91",
+      "disposition": "compiled manifest+catalog parity covers nullable schema facts only; enforced constraint semantics are not claimed"
+    },
+    {
+      "trigger": "ODCS-enforced constraints",
+      "classification": "unknown enforcement",
+      "reason": "odcs_constraint_enforcement_unknown",
+      "owner": "TASK-171",
+      "release_gate": "TASK-91",
+      "disposition": "ODCS parity covers representable nullable schema facts only; enforced constraint semantics are not claimed"
+    },
+    {
+      "trigger": "multi-source, grouped, windowed, set or CTE terminal",
+      "classification": "residual",
+      "reason": "terminal_query_not_single_source_row_filter",
+      "owner": "TASK-172",
+      "release_gate": "TASK-86",
+      "disposition": "propagated unchanged from TASK-169/TASK-170; deferred to TASK-172"
+    },
+    {
+      "trigger": "sql-tdg production sampling or rendering",
+      "classification": "external consumer",
+      "reason": "sql_tdg_external_consumer_not_claimed",
+      "owner": "TASK-171",
+      "release_gate": "TASK-91",
+      "disposition": "the protocol owns the deterministic reference mapping, reachability proof and sidecar contract; distribution quality stays consumer-owned"
+    },
+    {
+      "trigger": "dbt executable end-to-end run",
+      "classification": "external executable absent",
+      "reason": "dbt_e2e_executable_absent",
+      "owner": "TASK-171",
+      "release_gate": "TASK-91",
+      "disposition": "the dbt executable is absent from the lane image and no runtime install is performed; compiled manifest+catalog parity always runs"
+    }
+  ],
+  "amendments": [],
+  "pre_implementation_discrepancies": [
+    {
+      "case": "86-C171-N-incompatible",
+      "field": "terminals[1].expected_truths[4]",
+      "frozen_as": "false",
+      "corrected_to": "unknown",
+      "reason": "The TASK-171 planning text typed row 5 of T2 (a > 5 AND b > 0) as false, but SQL three-valued logic evaluates NULL > 5 as UNKNOWN and TRUE AND UNKNOWN as UNKNOWN. TASK-169/TASK-170 are authoritative: the row is not TRUE, so present_rows stays 1 and every seed selection and compatibility cell is unchanged.",
+      "resolution": "Corrected the typed truth cell to unknown before executing the DuckDB truth-cell assertion. No alternative order, seed index, compatibility claim or outcome domain changed; the discrepancy is recorded here rather than silently edited."
+    }
+  ],
+  "total_parser_dialect_cells": 39,
+  "total_adapter_cells": 9,
+  "mandatory_adapter_cells": 6,
+  "odcs_gated_adapter_cells": 3,
+  "native_engine": "DuckDB only",
+  "matrix": [
+    {
+      "id": "86-C171-P-seeded",
+      "fixture": "86-C171-P",
+      "expected_classification": "Exact",
+      "source_schema": [
+        {
+          "column": "a",
+          "type": "INTEGER",
+          "nullable": true
+        },
+        {
+          "column": "b",
+          "type": "INTEGER",
+          "nullable": true
+        },
+        {
+          "column": "c",
+          "type": "INTEGER",
+          "nullable": true
+        }
+      ],
+      "source_snapshot": [
+        {
+          "row_id": 1,
+          "a": 1,
+          "b": 1,
+          "c": 1
+        },
+        {
+          "row_id": 2,
+          "a": -1,
+          "b": 1,
+          "c": 1
+        },
+        {
+          "row_id": 3,
+          "a": 1,
+          "b": -1,
+          "c": 1
+        },
+        {
+          "row_id": 4,
+          "a": null,
+          "b": 1,
+          "c": 1
+        },
+        {
+          "row_id": 5,
+          "a": 1,
+          "b": 0,
+          "c": 1
+        },
+        {
+          "row_id": 6,
+          "a": 1,
+          "b": 1,
+          "c": 1
+        }
+      ],
+      "terminals": [
+        {
+          "label": "T1",
+          "input_id": "task-171-0",
+          "sql": "SELECT a AS a_out, b AS b_out FROM t WHERE a IS NOT NULL AND b > 0",
+          "requested_rows": 3,
+          "present_rows": 3,
+          "availability": "present",
+          "expected_truths": [
+            "true",
+            "true",
+            "false",
+            "false",
+            "false",
+            "true"
+          ],
+          "reference_source_columns": [
+            "t.a",
+            "t.b"
+          ],
+          "typed_source_domains": {
+            "t.a": {
+              "kind": "set",
+              "mode": "exclude",
+              "values": [
+                null
+              ],
+              "contains_null": false
+            },
+            "t.b": {
+              "kind": "ranges",
+              "ranges": [
+                {
+                  "lower": 0,
+                  "lower_inclusive": false,
+                  "upper": null,
+                  "upper_inclusive": false
+                }
+              ],
+              "contains_null": false
+            }
+          },
+          "typed_output_domains": {
+            "a_out": {
+              "kind": "set",
+              "mode": "include",
+              "values": [
+                -1,
+                1
+              ],
+              "contains_null": false
+            },
+            "b_out": {
+              "kind": "set",
+              "mode": "include",
+              "values": [
+                1
+              ],
+              "contains_null": false
+            }
+          },
+          "alternatives": [
+            {
+              "alternative_id": "false/t.a=false;t.b=true",
+              "goal": "false",
+              "rejected_columns": [
+                "t.a"
+              ],
+              "sample_values": {
+                "t.a": {
+                  "kind": "null"
+                },
+                "t.b": {
+                  "kind": "number",
+                  "lexical": "1"
+                }
+              }
+            },
+            {
+              "alternative_id": "false/t.a=true;t.b=false",
+              "goal": "false",
+              "rejected_columns": [
+                "t.b"
+              ],
+              "sample_values": {
+                "t.a": {
+                  "kind": "number",
+                  "lexical": "0"
+                },
+                "t.b": {
+                  "kind": "number",
+                  "lexical": "0"
+                }
+              }
+            },
+            {
+              "alternative_id": "unknown/t.a=true;t.b=unknown",
+              "goal": "unknown",
+              "rejected_columns": [
+                "t.b"
+              ],
+              "sample_values": {
+                "t.a": {
+                  "kind": "number",
+                  "lexical": "0"
+                },
+                "t.b": {
+                  "kind": "null"
+                }
+              }
+            }
+          ],
+          "impossible_outcomes": [
+            {
+              "leaf_path": "root.all[0]",
+              "column": "t.a",
+              "outcome": "unknown",
+              "reason": "two_valued_predicate_has_no_unknown"
+            }
+          ]
+        },
+        {
+          "label": "T2",
+          "input_id": "task-171-1",
+          "sql": "SELECT c AS c_out FROM t WHERE c > 0",
+          "requested_rows": 6,
+          "present_rows": 6,
+          "availability": "present",
+          "expected_truths": [
+            "true",
+            "true",
+            "true",
+            "true",
+            "true",
+            "true"
+          ],
+          "reference_source_columns": [
+            "t.c"
+          ],
+          "typed_source_domains": {
+            "t.c": {
+              "kind": "ranges",
+              "ranges": [
+                {
+                  "lower": 0,
+                  "lower_inclusive": false,
+                  "upper": null,
+                  "upper_inclusive": false
+                }
+              ],
+              "contains_null": false
+            }
+          },
+          "typed_output_domains": {
+            "c_out": {
+              "kind": "set",
+              "mode": "include",
+              "values": [
+                1
+              ],
+              "contains_null": false
+            }
+          },
+          "alternatives": [
+            {
+              "alternative_id": "false/t.c=false",
+              "goal": "false",
+              "rejected_columns": [
+                "t.c"
+              ],
+              "sample_values": {
+                "t.c": {
+                  "kind": "number",
+                  "lexical": "0"
+                }
+              }
+            },
+            {
+              "alternative_id": "unknown/t.c=unknown",
+              "goal": "unknown",
+              "rejected_columns": [
+                "t.c"
+              ],
+              "sample_values": {
+                "t.c": {
+                  "kind": "null"
+                }
+              }
+            }
+          ],
+          "impossible_outcomes": []
+        }
+      ],
+      "seed_matrix": [
+        {
+          "seed": 0,
+          "t1_index": 1,
+          "t2_index": 1,
+          "compatibility": "compatible"
+        },
+        {
+          "seed": 1,
+          "t1_index": 2,
+          "t2_index": 1,
+          "compatibility": "compatible"
+        },
+        {
+          "seed": 2,
+          "t1_index": 1,
+          "t2_index": 0,
+          "compatibility": "compatible"
+        },
+        {
+          "seed": 3,
+          "t1_index": 0,
+          "t2_index": 1,
+          "compatibility": "compatible"
+        },
+        {
+          "seed": 4,
+          "t1_index": 1,
+          "t2_index": 0,
+          "compatibility": "compatible"
+        },
+        {
+          "seed": 5,
+          "t1_index": 2,
+          "t2_index": 0,
+          "compatibility": "compatible"
+        },
+        {
+          "seed": 6,
+          "t1_index": 2,
+          "t2_index": 0,
+          "compatibility": "compatible"
+        },
+        {
+          "seed": 7,
+          "t1_index": 0,
+          "t2_index": 1,
+          "compatibility": "compatible"
+        },
+        {
+          "seed": 8,
+          "t1_index": 1,
+          "t2_index": 0,
+          "compatibility": "compatible"
+        },
+        {
+          "seed": 9,
+          "t1_index": 1,
+          "t2_index": 0,
+          "compatibility": "compatible"
+        },
+        {
+          "seed": 10,
+          "t1_index": 1,
+          "t2_index": 0,
+          "compatibility": "compatible"
+        },
+        {
+          "seed": 11,
+          "t1_index": 0,
+          "t2_index": 1,
+          "compatibility": "compatible"
+        },
+        {
+          "seed": 12,
+          "t1_index": 0,
+          "t2_index": 1,
+          "compatibility": "compatible"
+        },
+        {
+          "seed": 13,
+          "t1_index": 1,
+          "t2_index": 1,
+          "compatibility": "compatible"
+        },
+        {
+          "seed": 14,
+          "t1_index": 2,
+          "t2_index": 0,
+          "compatibility": "compatible"
+        },
+        {
+          "seed": 15,
+          "t1_index": 2,
+          "t2_index": 1,
+          "compatibility": "compatible"
+        }
+      ],
+      "dialect_cells": [
+        {
+          "dialect": "generic",
+          "status": "parsed"
+        },
+        {
+          "dialect": "mysql",
+          "status": "parsed"
+        },
+        {
+          "dialect": "postgresql",
+          "status": "parsed"
+        },
+        {
+          "dialect": "hive",
+          "status": "parsed"
+        },
+        {
+          "dialect": "sqlite",
+          "status": "parsed"
+        },
+        {
+          "dialect": "snowflake",
+          "status": "parsed"
+        },
+        {
+          "dialect": "redshift",
+          "status": "parsed"
+        },
+        {
+          "dialect": "mssql",
+          "status": "parsed"
+        },
+        {
+          "dialect": "clickhouse",
+          "status": "parsed"
+        },
+        {
+          "dialect": "bigquery",
+          "status": "parsed"
+        },
+        {
+          "dialect": "ansi",
+          "status": "parsed"
+        },
+        {
+          "dialect": "duckdb",
+          "status": "parsed"
+        },
+        {
+          "dialect": "databricks",
+          "status": "parsed"
+        }
+      ]
+    },
+    {
+      "id": "86-C171-N-incompatible",
+      "fixture": "86-C171-N",
+      "expected_classification": "Exact",
+      "source_schema": [
+        {
+          "column": "a",
+          "type": "INTEGER",
+          "nullable": true
+        },
+        {
+          "column": "b",
+          "type": "INTEGER",
+          "nullable": true
+        }
+      ],
+      "source_snapshot": [
+        {
+          "row_id": 1,
+          "a": 1,
+          "b": 1
+        },
+        {
+          "row_id": 2,
+          "a": 6,
+          "b": 1
+        },
+        {
+          "row_id": 3,
+          "a": -1,
+          "b": 1
+        },
+        {
+          "row_id": 4,
+          "a": 1,
+          "b": -1
+        },
+        {
+          "row_id": 5,
+          "a": null,
+          "b": 1
+        },
+        {
+          "row_id": 6,
+          "a": 0,
+          "b": 1
+        },
+        {
+          "row_id": 7,
+          "a": 2,
+          "b": 0
+        },
+        {
+          "row_id": 8,
+          "a": 6,
+          "b": 0
+        }
+      ],
+      "terminals": [
+        {
+          "label": "T1",
+          "input_id": "task-171-0",
+          "sql": "SELECT a AS a_out, b AS b_out FROM t WHERE a > 0 AND b > 0",
+          "requested_rows": 2,
+          "present_rows": 2,
+          "availability": "present",
+          "expected_truths": [
+            "true",
+            "true",
+            "false",
+            "false",
+            "unknown",
+            "false",
+            "false",
+            "false"
+          ],
+          "reference_source_columns": [
+            "t.a",
+            "t.b"
+          ],
+          "typed_source_domains": {
+            "t.a": {
+              "kind": "ranges",
+              "ranges": [
+                {
+                  "lower": 0,
+                  "lower_inclusive": false,
+                  "upper": null,
+                  "upper_inclusive": false
+                }
+              ],
+              "contains_null": false
+            },
+            "t.b": {
+              "kind": "ranges",
+              "ranges": [
+                {
+                  "lower": 0,
+                  "lower_inclusive": false,
+                  "upper": null,
+                  "upper_inclusive": false
+                }
+              ],
+              "contains_null": false
+            }
+          },
+          "typed_output_domains": {
+            "a_out": {
+              "kind": "set",
+              "mode": "include",
+              "values": [
+                1,
+                6
+              ],
+              "contains_null": false
+            },
+            "b_out": {
+              "kind": "set",
+              "mode": "include",
+              "values": [
+                1
+              ],
+              "contains_null": false
+            }
+          },
+          "alternatives": [
+            {
+              "alternative_id": "false/t.a=false;t.b=true",
+              "goal": "false",
+              "rejected_columns": [
+                "t.a"
+              ],
+              "sample_values": {
+                "t.a": {
+                  "kind": "number",
+                  "lexical": "0"
+                },
+                "t.b": {
+                  "kind": "number",
+                  "lexical": "1"
+                }
+              }
+            },
+            {
+              "alternative_id": "false/t.a=true;t.b=false",
+              "goal": "false",
+              "rejected_columns": [
+                "t.b"
+              ],
+              "sample_values": {
+                "t.a": {
+                  "kind": "number",
+                  "lexical": "1"
+                },
+                "t.b": {
+                  "kind": "number",
+                  "lexical": "0"
+                }
+              }
+            },
+            {
+              "alternative_id": "unknown/t.a=true;t.b=unknown",
+              "goal": "unknown",
+              "rejected_columns": [
+                "t.b"
+              ],
+              "sample_values": {
+                "t.a": {
+                  "kind": "number",
+                  "lexical": "1"
+                },
+                "t.b": {
+                  "kind": "null"
+                }
+              }
+            },
+            {
+              "alternative_id": "unknown/t.a=unknown;t.b=true",
+              "goal": "unknown",
+              "rejected_columns": [
+                "t.a"
+              ],
+              "sample_values": {
+                "t.a": {
+                  "kind": "null"
+                },
+                "t.b": {
+                  "kind": "number",
+                  "lexical": "1"
+                }
+              }
+            }
+          ],
+          "impossible_outcomes": []
+        },
+        {
+          "label": "T2",
+          "input_id": "task-171-1",
+          "sql": "SELECT a AS a2_out, b AS b2_out FROM t WHERE a > 5 AND b > 0",
+          "requested_rows": 1,
+          "present_rows": 1,
+          "availability": "present",
+          "expected_truths": [
+            "false",
+            "true",
+            "false",
+            "false",
+            "unknown",
+            "false",
+            "false",
+            "false"
+          ],
+          "reference_source_columns": [
+            "t.a",
+            "t.b"
+          ],
+          "typed_source_domains": {
+            "t.a": {
+              "kind": "ranges",
+              "ranges": [
+                {
+                  "lower": 5,
+                  "lower_inclusive": false,
+                  "upper": null,
+                  "upper_inclusive": false
+                }
+              ],
+              "contains_null": false
+            },
+            "t.b": {
+              "kind": "ranges",
+              "ranges": [
+                {
+                  "lower": 0,
+                  "lower_inclusive": false,
+                  "upper": null,
+                  "upper_inclusive": false
+                }
+              ],
+              "contains_null": false
+            }
+          },
+          "typed_output_domains": {
+            "a2_out": {
+              "kind": "set",
+              "mode": "include",
+              "values": [
+                6
+              ],
+              "contains_null": false
+            },
+            "b2_out": {
+              "kind": "set",
+              "mode": "include",
+              "values": [
+                1
+              ],
+              "contains_null": false
+            }
+          },
+          "alternatives": [
+            {
+              "alternative_id": "false/t.a=false;t.b=true",
+              "goal": "false",
+              "rejected_columns": [
+                "t.a"
+              ],
+              "sample_values": {
+                "t.a": {
+                  "kind": "number",
+                  "lexical": "5"
+                },
+                "t.b": {
+                  "kind": "number",
+                  "lexical": "1"
+                }
+              }
+            },
+            {
+              "alternative_id": "false/t.a=true;t.b=false",
+              "goal": "false",
+              "rejected_columns": [
+                "t.b"
+              ],
+              "sample_values": {
+                "t.a": {
+                  "kind": "number",
+                  "lexical": "6"
+                },
+                "t.b": {
+                  "kind": "number",
+                  "lexical": "0"
+                }
+              }
+            },
+            {
+              "alternative_id": "unknown/t.a=true;t.b=unknown",
+              "goal": "unknown",
+              "rejected_columns": [
+                "t.b"
+              ],
+              "sample_values": {
+                "t.a": {
+                  "kind": "number",
+                  "lexical": "6"
+                },
+                "t.b": {
+                  "kind": "null"
+                }
+              }
+            },
+            {
+              "alternative_id": "unknown/t.a=unknown;t.b=true",
+              "goal": "unknown",
+              "rejected_columns": [
+                "t.a"
+              ],
+              "sample_values": {
+                "t.a": {
+                  "kind": "null"
+                },
+                "t.b": {
+                  "kind": "number",
+                  "lexical": "1"
+                }
+              }
+            }
+          ],
+          "impossible_outcomes": []
+        }
+      ],
+      "seed_matrix": [
+        {
+          "seed": 0,
+          "t1_index": 3,
+          "t2_index": 3,
+          "compatibility": "compatible",
+          "combined_sample_values": {
+            "t.a": {
+              "kind": "null"
+            },
+            "t.b": {
+              "kind": "number",
+              "lexical": "1"
+            }
+          }
+        },
+        {
+          "seed": 1,
+          "t1_index": 1,
+          "t2_index": 1,
+          "compatibility": "incompatible",
+          "conflict_column": "t.a",
+          "conflict_values": [
+            1,
+            6
+          ]
+        },
+        {
+          "seed": 2,
+          "t1_index": 2,
+          "t2_index": 2,
+          "compatibility": "incompatible",
+          "conflict_column": "t.a",
+          "conflict_values": [
+            1,
+            6
+          ]
+        },
+        {
+          "seed": 3,
+          "t1_index": 1,
+          "t2_index": 1,
+          "compatibility": "incompatible",
+          "conflict_column": "t.a",
+          "conflict_values": [
+            1,
+            6
+          ]
+        },
+        {
+          "seed": 4,
+          "t1_index": 2,
+          "t2_index": 2,
+          "compatibility": "incompatible",
+          "conflict_column": "t.a",
+          "conflict_values": [
+            1,
+            6
+          ]
+        },
+        {
+          "seed": 5,
+          "t1_index": 2,
+          "t2_index": 2,
+          "compatibility": "incompatible",
+          "conflict_column": "t.a",
+          "conflict_values": [
+            1,
+            6
+          ]
+        },
+        {
+          "seed": 6,
+          "t1_index": 0,
+          "t2_index": 0,
+          "compatibility": "incompatible",
+          "conflict_column": "t.a",
+          "conflict_values": [
+            0,
+            5
+          ]
+        },
+        {
+          "seed": 7,
+          "t1_index": 3,
+          "t2_index": 3,
+          "compatibility": "compatible",
+          "combined_sample_values": {
+            "t.a": {
+              "kind": "null"
+            },
+            "t.b": {
+              "kind": "number",
+              "lexical": "1"
+            }
+          }
+        },
+        {
+          "seed": 8,
+          "t1_index": 2,
+          "t2_index": 2,
+          "compatibility": "incompatible",
+          "conflict_column": "t.a",
+          "conflict_values": [
+            1,
+            6
+          ]
+        },
+        {
+          "seed": 9,
+          "t1_index": 0,
+          "t2_index": 0,
+          "compatibility": "incompatible",
+          "conflict_column": "t.a",
+          "conflict_values": [
+            0,
+            5
+          ]
+        },
+        {
+          "seed": 10,
+          "t1_index": 2,
+          "t2_index": 2,
+          "compatibility": "incompatible",
+          "conflict_column": "t.a",
+          "conflict_values": [
+            1,
+            6
+          ]
+        },
+        {
+          "seed": 11,
+          "t1_index": 1,
+          "t2_index": 1,
+          "compatibility": "incompatible",
+          "conflict_column": "t.a",
+          "conflict_values": [
+            1,
+            6
+          ]
+        },
+        {
+          "seed": 12,
+          "t1_index": 3,
+          "t2_index": 3,
+          "compatibility": "compatible",
+          "combined_sample_values": {
+            "t.a": {
+              "kind": "null"
+            },
+            "t.b": {
+              "kind": "number",
+              "lexical": "1"
+            }
+          }
+        },
+        {
+          "seed": 13,
+          "t1_index": 3,
+          "t2_index": 3,
+          "compatibility": "compatible",
+          "combined_sample_values": {
+            "t.a": {
+              "kind": "null"
+            },
+            "t.b": {
+              "kind": "number",
+              "lexical": "1"
+            }
+          }
+        },
+        {
+          "seed": 14,
+          "t1_index": 2,
+          "t2_index": 2,
+          "compatibility": "incompatible",
+          "conflict_column": "t.a",
+          "conflict_values": [
+            1,
+            6
+          ]
+        },
+        {
+          "seed": 15,
+          "t1_index": 1,
+          "t2_index": 1,
+          "compatibility": "incompatible",
+          "conflict_column": "t.a",
+          "conflict_values": [
+            1,
+            6
+          ]
+        }
+      ],
+      "dialect_cells": [
+        {
+          "dialect": "generic",
+          "status": "parsed"
+        },
+        {
+          "dialect": "mysql",
+          "status": "parsed"
+        },
+        {
+          "dialect": "postgresql",
+          "status": "parsed"
+        },
+        {
+          "dialect": "hive",
+          "status": "parsed"
+        },
+        {
+          "dialect": "sqlite",
+          "status": "parsed"
+        },
+        {
+          "dialect": "snowflake",
+          "status": "parsed"
+        },
+        {
+          "dialect": "redshift",
+          "status": "parsed"
+        },
+        {
+          "dialect": "mssql",
+          "status": "parsed"
+        },
+        {
+          "dialect": "clickhouse",
+          "status": "parsed"
+        },
+        {
+          "dialect": "bigquery",
+          "status": "parsed"
+        },
+        {
+          "dialect": "ansi",
+          "status": "parsed"
+        },
+        {
+          "dialect": "duckdb",
+          "status": "parsed"
+        },
+        {
+          "dialect": "databricks",
+          "status": "parsed"
+        }
+      ]
+    },
+    {
+      "id": "86-C171-N-residual",
+      "fixture": "86-C171-N",
+      "expected_classification": "Residual",
+      "expected_reason": "terminal_boolean_witness_not_exact",
+      "terminal_id": null,
+      "source_schema": [
+        {
+          "column": "a",
+          "type": "INTEGER",
+          "nullable": true
+        },
+        {
+          "column": "b",
+          "type": "INTEGER",
+          "nullable": true
+        }
+      ],
+      "source_snapshot": [
+        {
+          "row_id": 1,
+          "a": 1,
+          "b": 1
+        },
+        {
+          "row_id": 2,
+          "a": 6,
+          "b": 1
+        },
+        {
+          "row_id": 3,
+          "a": -1,
+          "b": 1
+        },
+        {
+          "row_id": 4,
+          "a": 1,
+          "b": -1
+        },
+        {
+          "row_id": 5,
+          "a": null,
+          "b": 1
+        },
+        {
+          "row_id": 6,
+          "a": 0,
+          "b": 1
+        },
+        {
+          "row_id": 7,
+          "a": 2,
+          "b": 0
+        },
+        {
+          "row_id": 8,
+          "a": 6,
+          "b": 0
+        }
+      ],
+      "statements": [
+        {
+          "label": "T1",
+          "input_id": "task-171-0",
+          "sql": "SELECT a AS a_out, b AS b_out FROM t WHERE a > 0 AND opaque(b) = 1",
+          "requested_rows": 0
+        }
+      ],
+      "terminals": [],
+      "seed_matrix": [],
+      "dialect_cells": [
+        {
+          "dialect": "generic",
+          "status": "parsed"
+        },
+        {
+          "dialect": "mysql",
+          "status": "parsed"
+        },
+        {
+          "dialect": "postgresql",
+          "status": "parsed"
+        },
+        {
+          "dialect": "hive",
+          "status": "parsed"
+        },
+        {
+          "dialect": "sqlite",
+          "status": "parsed"
+        },
+        {
+          "dialect": "snowflake",
+          "status": "parsed"
+        },
+        {
+          "dialect": "redshift",
+          "status": "parsed"
+        },
+        {
+          "dialect": "mssql",
+          "status": "parsed"
+        },
+        {
+          "dialect": "clickhouse",
+          "status": "parsed"
+        },
+        {
+          "dialect": "bigquery",
+          "status": "parsed"
+        },
+        {
+          "dialect": "ansi",
+          "status": "parsed"
+        },
+        {
+          "dialect": "duckdb",
+          "status": "parsed"
+        },
+        {
+          "dialect": "databricks",
+          "status": "parsed"
+        }
+      ]
+    }
+  ]
+}
