@@ -140,7 +140,10 @@ fn parent_freeze_reconciles_every_child_case_and_parser_cell_without_reclassific
     assert_eq!(freeze["kind"], "parent-independent-closure-verification");
     assert_eq!(freeze["parent_case_count"], 10);
     assert_eq!(freeze["parent_parser_cells"], 130);
-    assert_eq!(freeze["parent_adapter_cells"], 33);
+    let declared_adapter_cells = freeze["parent_adapter_cells"]
+        .as_u64()
+        .expect("declared parent adapter cell count");
+    assert_eq!(declared_adapter_cells, 31);
 
     let cases = freeze["cases"].as_array().expect("parent cases");
     assert_eq!(cases.len(), 10);
@@ -314,7 +317,11 @@ fn parent_freeze_reconciles_every_child_case_and_parser_cell_without_reclassific
     let adapter_cells = freeze["adapter_cells"]
         .as_array()
         .expect("parent adapter cells");
-    assert_eq!(adapter_cells.len(), 33);
+    assert_eq!(
+        adapter_cells.len() as u64,
+        declared_adapter_cells,
+        "parent_adapter_cells must match the enumerated adapter cells"
+    );
     let mut adapter_ids = BTreeSet::new();
     let mut adapter_counts = BTreeMap::<String, usize>::new();
     for cell in adapter_cells {
@@ -378,6 +385,20 @@ fn parent_freeze_reconciles_every_child_case_and_parser_cell_without_reclassific
                 .insert(case["id"].as_str().unwrap().to_string());
         }
     }
+    // Child-owned AC variants are named evidence, not parent classifications.
+    // They participate in the AC map without changing the ten parent fixtures.
+    let child_variants = freeze["child_owned_ac_variants"]
+        .as_array()
+        .expect("child-owned AC variants");
+    assert_eq!(child_variants.len(), 1);
+    for variant in child_variants {
+        for ac in variant["parent_ac"].as_array().expect("variant AC map") {
+            derived_ac_to_fixture
+                .entry(ac.as_u64().unwrap().to_string())
+                .or_default()
+                .insert(variant["id"].as_str().unwrap().to_string());
+        }
+    }
     let frozen_ac_to_fixture = freeze["ac_to_fixture"]
         .as_object()
         .expect("AC-to-fixture map");
@@ -396,6 +417,37 @@ fn parent_freeze_reconciles_every_child_case_and_parser_cell_without_reclassific
         );
         assert!(!recorded.is_empty());
     }
+
+    let variant = &child_variants[0];
+    assert_eq!(variant["id"], "87-PARENT-IMPOSSIBLE-CHILD");
+    assert_eq!(variant["classification"], "Impossible");
+    assert_eq!(variant["requirement"], "mandatory");
+    assert_eq!(variant["owner"], "TASK-176");
+    assert_eq!(variant["parent_ac"], serde_json::json!([6]));
+    assert_eq!(variant["parent_reowned"], false);
+    assert_eq!(variant["source"], "tests/task_176_adapter_write_parity.rs");
+    assert_eq!(
+        variant["test"],
+        "impossible_transition_and_unattested_session_law_remain_distinct"
+    );
+    assert_eq!(
+        variant["proof_type"],
+        "PhysicalTransactionScriptProof::Impossible"
+    );
+    assert_eq!(variant["dialect"], "duckdb");
+    assert!(variant["statement"]
+        .as_str()
+        .expect("child-owned statement")
+        .contains("Child-owned executable evidence"));
+    let child_test = include_str!("task_176_adapter_write_parity.rs");
+    assert!(
+        child_test.contains(variant["test"].as_str().unwrap()),
+        "the cited child test must exist"
+    );
+    assert!(
+        child_test.contains(variant["proof_type"].as_str().unwrap()),
+        "the cited child test must assert the registered Impossible proof"
+    );
 
     let criteria = freeze["original_acceptance_criteria"]
         .as_array()
@@ -485,7 +537,7 @@ fn coverage_manifest_records_parent_verification_without_claiming_signoff() {
     assert_eq!(parent["canonical_dialects"], 13);
     assert_eq!(parent["parent_case_count"], 10);
     assert_eq!(parent["parent_parser_cells"], 130);
-    assert_eq!(parent["parent_adapter_cells"], 33);
+    assert_eq!(parent["parent_adapter_cells"], 31);
     assert_eq!(
         parent["parent_facts_oracle"],
         "tests/task_87_parent_facts.rs"

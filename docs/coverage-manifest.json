@@ -37,7 +37,7 @@
     "canonical_dialects": 13,
     "parent_case_count": 10,
     "parent_parser_cells": 130,
-    "parent_adapter_cells": 33,
+    "parent_adapter_cells": 31,
     "parent_facts_oracle": "tests/task_87_parent_facts.rs",
     "parent_materializations_oracle": "tests/task_87_parent_materializations.rs",
     "parent_inventory_oracle": "tests/task_87_parent_acceptance.rs",

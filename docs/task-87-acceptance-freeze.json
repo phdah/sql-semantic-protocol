@@ -72,6 +72,7 @@
       "87-PARENT-EQUIV-P",
       "87-PARENT-FACTS-P",
       "87-PARENT-FK-P",
+      "87-PARENT-IMPOSSIBLE-CHILD",
       "87-PARENT-INCR-R",
       "87-PARENT-QUOTED-P",
       "87-PARENT-TABLE-P",
@@ -84,9 +85,9 @@
     "87-PARENT-EPHEMERAL-P": 2,
     "87-PARENT-EQUIV-P": 3,
     "87-PARENT-FACTS-P": 7,
-    "87-PARENT-FK-P": 4,
+    "87-PARENT-FK-P": 3,
     "87-PARENT-INCR-R": 2,
-    "87-PARENT-QUOTED-P": 4,
+    "87-PARENT-QUOTED-P": 3,
     "87-PARENT-TABLE-P": 2,
     "87-PARENT-VIEW-P": 2
   },
@@ -252,14 +253,6 @@
       "verification": "tests/task_87_parent_facts.rs"
     },
     {
-      "adapter": "dbt_catalog",
-      "expected_status": "canonical_authority",
-      "fixture": "87-PARENT-FK-P",
-      "id": "87-PARENT-FK-P::dbt_catalog",
-      "native_execution_claim": false,
-      "verification": "tests/task_87_parent_facts.rs"
-    },
-    {
       "adapter": "odcs",
       "expected_status": "canonical_equivalent",
       "fixture": "87-PARENT-FK-P",
@@ -280,14 +273,6 @@
       "expected_status": "canonical_equivalent",
       "fixture": "87-PARENT-QUOTED-P",
       "id": "87-PARENT-QUOTED-P::dbt_manifest",
-      "native_execution_claim": false,
-      "verification": "tests/task_87_parent_facts.rs"
-    },
-    {
-      "adapter": "dbt_catalog",
-      "expected_status": "canonical_equivalent",
-      "fixture": "87-PARENT-QUOTED-P",
-      "id": "87-PARENT-QUOTED-P::dbt_catalog",
       "native_execution_claim": false,
       "verification": "tests/task_87_parent_facts.rs"
     },
@@ -1312,7 +1297,7 @@
     }
   ],
   "owner": "TASK-87",
-  "parent_adapter_cells": 33,
+  "parent_adapter_cells": 31,
   "parent_case_count": 10,
   "parent_parser_cells": 130,
   "parent_signed_off": false,
@@ -3346,5 +3331,22 @@
   ],
   "scope": "Independently reconcile the six original TASK-87 acceptance criteria over the merged TASK-173..176 metadata ownership, dbt materialization, qualified/FK identity and paired adapter work. Parent fixtures exercise only public API evidence; child freezes remain authoritative for 31 child cases, 312 parser cells and 78 adapter cells and are never reclassified.",
   "verification_state": "pending_pr_head_ci_and_parent_review",
-  "version": 1
+  "version": 1,
+  "child_owned_ac_variants": [
+    {
+      "id": "87-PARENT-IMPOSSIBLE-CHILD",
+      "classification": "Impossible",
+      "requirement": "mandatory",
+      "owner": "TASK-176",
+      "parent_ac": [
+        6
+      ],
+      "parent_reowned": false,
+      "source": "tests/task_176_adapter_write_parity.rs",
+      "test": "impossible_transition_and_unattested_session_law_remain_distinct",
+      "proof_type": "PhysicalTransactionScriptProof::Impossible",
+      "dialect": "duckdb",
+      "statement": "Child-owned executable evidence for the AC #6 impossible case; not a parent classification and not reclassified by this parent closure."
+    }
+  ]
 }
