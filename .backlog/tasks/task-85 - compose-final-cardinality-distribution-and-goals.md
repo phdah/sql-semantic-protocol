@@ -4,8 +4,9 @@ title: Construct exact final cardinality and distribution targets across DAGs
 status: In Progress
 assignee: []
 created_date: '2026-10-09'
-updated_date: '2026-12-03 23:18'
-labels: []
+updated_date: '2026-12-04 00:31'
+labels:
+  - in-review
 milestone: m-3
 dependencies:
   - TASK-67
@@ -110,6 +111,8 @@ Public-API integration tests with `include_str!` freeze. Targeted: `cargo test -
 
 <!-- SECTION:NOTES:BEGIN -->
 Agent-generated 2026-12-03: planner returned STATUS DONE. Recorded the parent-closure reading over merged TASK-165..168, all eleven questions with recommended answers, the ten-fixture parent inventory, the 27-case/351-cell child reconciliation for both freeze shapes, files to add/modify, TDD seams, checks, and risks. This run added no acceptance criteria and wrote no description (the ticket already has both); the new `## Agent plan (2026-12-03)` section was appended because the Implementation Plan field was empty. No migrations, auth, secrets, `.env` files or deletions; no path-guard stop. groma: unmarked.
+
+Agent-generated 2026-12-04: parent closure implemented and published as PR #208 (https://github.com/phdah/sql-semantic-protocol/pull/208). Added `docs/task-85-parent-acceptance-freeze.json` (v1, ten parent fixtures 5 Exact/3 Impossible/2 Residual, 130 parent parser cells, 27 child cases/351 child parser cells from TASK-165..168 without reclassification, schema golden FNV-1a64 bf72ccc77023590e for 2.0.3), `tests/task_85_parent_shared.rs` (6), `tests/task_85_parent_terminals.rs` (10), `tests/task_85_parent_acceptance.rs` (3), `tests/common/dialects.rs` and `tests/common/hash.rs`, `docs/task-85-parent-acceptance-audit.md`, a coverage-manifest parent entry (`parent_verification_complete: true`, `parent_signed_off: false`, `release_approved: false`), and docs/protocol.md plus docs/code-map.md updates. No src/, schema/, dependency or child-freeze change. Plan corrections recorded: TUPLE-N wrong pairs preserve both marginals; FANOUT-R actual Residual reason is `rank query has no supported ranking function`; JOIN-P copies histogram `{1:2,2:2}`. Review: Spec APPROVED; Standards CHANGES_REQUESTED on six findings (AC #4 snapshot-reversal over-claim, AC #1 typed-domain over-claim, hand-duplicated fixture data, parser-cell shape assumption, reason-owner attribution, duplicated helpers) and all six plus the four Spec non-blocking notes were fixed in c2cbee6. Tester round 2 on c2cbee6: make check 0, fmt 0, clippy no-default and all-features 0, cargo test 0 (2312 passed), cargo test --no-default-features 0 (2205 passed), docs 0 (4 pre-existing warnings), parent targets 6+10+3 pass, regression 4+6+6+11+4 pass. Parent signoff stays pending fresh PR-head CI and the independent parent review; AC remain unchecked and status In Progress by design. TASK-91 retains release approval. groma: unmarked.
 <!-- SECTION:NOTES:END -->
 
 ## Reviewed finite acceptance contract (2026-10-16)
