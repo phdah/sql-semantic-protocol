@@ -4,6 +4,7 @@ DBT_E2E_PROJECT := tests/fixtures/dbt_core_project
 DBT_E2E_DATABASE := $(abspath target/dbt-core-e2e.duckdb)
 CONFORMANCE_PROJECT := tests/fixtures/conformance/v1/dbt_core_project
 CONFORMANCE_DATABASE := $(abspath target/protocol-conformance-e2e.duckdb)
+CHECK_MIN_FREE_KIB := 31457280
 
 build:
 	cargo build
@@ -25,8 +26,8 @@ doc:
 
 check:
 	@available=$$(df -Pk . | awk 'END { print $$4 }'); \
-	  if [ "$$available" -lt 31457280 ]; then \
-	    printf 'make check needs at least 30 GiB free (available: %s KiB)\n' "$$available" >&2; \
+	  if [ "$$available" -lt $(CHECK_MIN_FREE_KIB) ]; then \
+	    printf 'make check needs at least %s KiB free (available: %s KiB)\n' '$(CHECK_MIN_FREE_KIB)' "$$available" >&2; \
 	    exit 1; \
 	  fi
 	$(MAKE) fmt lint test doc
