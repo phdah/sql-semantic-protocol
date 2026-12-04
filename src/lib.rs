@@ -39,9 +39,11 @@
 //! - physical_single_tuple_histogram_plan certifies correlated typed tuples through complete LIMIT and QUALIFY physical bags.
 //! - physical_terminal_outcome_vectors_plan emits per-source, per-terminal TRUE/FALSE/UNKNOWN cells evaluated over the complete predicate tree.
 //! - physical_rejection_alternatives_plan enumerates every constructive FALSE/UNKNOWN rejection alternative with a complete joint sample and stable provenance.
+//! - physical_seeded_reachability_plan selects canonical rejection alternatives with a deterministic seed mapping and classifies joint global compatibility.
 //! - to_physical_single_tuple_json emits deterministic source-complete tuple witness sidecars without altering the protocol root.
 //! - to_physical_terminal_outcome_vectors_json emits the opt-in per-terminal TRUE/FALSE/UNKNOWN vector sidecar without altering the protocol root.
 //! - to_physical_rejection_alternatives_json emits the opt-in constructive rejection-alternative sidecar without altering the protocol root.
+//! - to_physical_seeded_reachability_json emits the opt-in seeded reachability and global compatibility sidecar without altering the protocol root.
 //! - to_physical_joint_terminal_json emits deterministic exact joint witness sidecars.
 //! - physical_joint_source_plan returns one canonical topologically ordered source graph and typed joint goal proof.
 //! - physical_rejected_row_count_plan constructs complete nonempty source sets whose rows all fail a proved filter.

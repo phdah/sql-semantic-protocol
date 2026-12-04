@@ -84,22 +84,31 @@ fn model_ids(case: &Value) -> Vec<&'static str> {
     }
 }
 
-fn schema() -> RelationSchema {
+fn source_columns(case: &Value) -> Vec<String> {
+    case["source_schema"]
+        .as_array()
+        .expect("frozen source schema")
+        .iter()
+        .map(|column| column["column"].as_str().expect("column name").to_string())
+        .collect()
+}
+
+fn schema(case: &Value) -> RelationSchema {
     RelationSchema::new(
         RELATION,
-        ["a", "b", "c"]
-            .into_iter()
+        source_columns(case)
+            .iter()
             .map(|column| SchemaColumn::from_sql_type(column, "INTEGER", "postgresql").unwrap())
             .collect(),
     )
     .unwrap()
 }
 
-fn catalog() -> RelationCatalog {
-    RelationCatalog::from_schemas(&[schema()]).unwrap()
+fn catalog(case: &Value) -> RelationCatalog {
+    RelationCatalog::from_schemas(&[schema(case)]).unwrap()
 }
 
-fn direct(sql: &[String], ids: &[&str]) -> AnalysisBundle {
+fn direct(case: &Value, sql: &[String], ids: &[&str]) -> AnalysisBundle {
     let parser = dialect_from_name("postgresql").unwrap();
     let inputs = sql
         .iter()
@@ -110,10 +119,10 @@ fn direct(sql: &[String], ids: &[&str]) -> AnalysisBundle {
         .zip(ids)
         .map(|(input, id)| ConfiguredSqlInput::new(id, input, "postgresql", parser.as_ref()))
         .collect::<Vec<_>>();
-    analyze_configured_inputs_with_catalog(&configured, &catalog()).unwrap()
+    analyze_configured_inputs_with_catalog(&configured, &catalog(case)).unwrap()
 }
 
-fn dbt(sql: &[String], ids: &[&str]) -> AnalysisBundle {
+fn dbt(case: &Value, sql: &[String], ids: &[&str]) -> AnalysisBundle {
     let nodes = sql
         .iter()
         .zip(ids)
@@ -136,6 +145,26 @@ fn dbt(sql: &[String], ids: &[&str]) -> AnalysisBundle {
             )
         })
         .collect::<serde_json::Map<_, _>>();
+    let source_columns = source_columns(case);
+    let manifest_columns = source_columns
+        .iter()
+        .map(|column| {
+            (
+                column.clone(),
+                json!({"name": column, "data_type": "INTEGER"}),
+            )
+        })
+        .collect::<serde_json::Map<_, _>>();
+    let catalog_columns = source_columns
+        .iter()
+        .enumerate()
+        .map(|(index, column)| {
+            (
+                column.clone(),
+                json!({"name": column, "type": "INTEGER", "index": index + 1}),
+            )
+        })
+        .collect::<serde_json::Map<_, _>>();
     let manifest = json!({
         "metadata": {
             "dbt_schema_version": "https://schemas.getdbt.com/dbt/manifest/v12.json",
@@ -151,11 +180,7 @@ fn dbt(sql: &[String], ids: &[&str]) -> AnalysisBundle {
                 "database": "warehouse",
                 "schema": "raw",
                 "name": "t",
-                "columns": {
-                    "a": {"name": "a", "data_type": "INTEGER"},
-                    "b": {"name": "b", "data_type": "INTEGER"},
-                    "c": {"name": "c", "data_type": "INTEGER"}
-                }
+                "columns": manifest_columns
             }
         }
     });
@@ -174,11 +199,7 @@ fn dbt(sql: &[String], ids: &[&str]) -> AnalysisBundle {
                     "schema": "raw",
                     "name": "t"
                 },
-                "columns": {
-                    "a": {"name": "a", "type": "INTEGER", "index": 1},
-                    "b": {"name": "b", "type": "INTEGER", "index": 2},
-                    "c": {"name": "c", "type": "INTEGER", "index": 3}
-                },
+                "columns": catalog_columns,
                 "stats": {}
             }
         },
@@ -191,9 +212,15 @@ fn dbt(sql: &[String], ids: &[&str]) -> AnalysisBundle {
 }
 
 #[cfg(feature = "odcs")]
-fn odcs_catalog() -> RelationCatalog {
+fn odcs_catalog(case: &Value) -> RelationCatalog {
     use sql_semantic_protocol::parse_odcs_yaml;
-    let contract = r#"
+    let properties = source_columns(case)
+        .iter()
+        .map(|column| format!("      - name: {column}\n        physicalType: INTEGER"))
+        .collect::<Vec<_>>()
+        .join("\n");
+    let contract = format!(
+        r#"
 apiVersion: v3.2.0
 kind: DataContract
 id: task171source
@@ -204,15 +231,11 @@ schema:
   - name: t
     physicalName: warehouse.raw.t
     properties:
-      - name: a
-        physicalType: INTEGER
-      - name: b
-        physicalType: INTEGER
-      - name: c
-        physicalType: INTEGER
-"#;
+{properties}
+"#
+    );
     let known = RelationCatalog::new(&[RELATION]).unwrap();
-    let document = parse_odcs_yaml(contract, "postgresql", &known).unwrap();
+    let document = parse_odcs_yaml(&contract, "postgresql", &known).unwrap();
     RelationCatalog::from_schemas(document.source_schemas()).unwrap()
 }
 
@@ -263,16 +286,21 @@ fn compare_case(frozen_case: &Value) -> usize {
     let ids = model_ids(frozen_case);
     let requested = requested_rows(frozen_case);
     let frozen_snapshot = snapshot(RELATION, frozen_case);
-    let direct = direct(&sql, &ids);
+    let direct = direct(frozen_case, &sql, &ids);
     let expected = signature(&direct, &ids, &requested, &frozen_snapshot);
     assert_eq!(
-        signature(&dbt(&sql, &ids), &ids, &requested, &frozen_snapshot),
+        signature(
+            &dbt(frozen_case, &sql, &ids),
+            &ids,
+            &requested,
+            &frozen_snapshot
+        ),
         expected,
         "{label}: compiled dbt manifest plus catalog"
     );
     #[cfg(feature = "odcs")]
     {
-        let odcs = direct_over(&odcs_catalog(), &sql, &ids);
+        let odcs = direct_over(&odcs_catalog(frozen_case), &sql, &ids);
         assert_eq!(
             signature(&odcs, &ids, &requested, &frozen_snapshot),
             expected,

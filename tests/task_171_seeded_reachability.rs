@@ -364,6 +364,22 @@ fn assert_terminal_reachability(terminal: &TerminalSeededReachability, frozen: &
     );
 }
 
+/// Validate one emitted sidecar against the status-conditioned schema arms.
+fn validate_sidecar(document: &Value) {
+    let sidecar_schema: Value =
+        serde_json::from_str(include_str!("../schema/seeded-reachability.schema.json"))
+            .expect("valid seeded-reachability schema");
+    let legacy: Value = serde_json::from_str(include_str!("../schema/protocol-v0.schema.json"))
+        .expect("valid legacy domain schema");
+    let validator = SchemaValidator::new(
+        sidecar_schema,
+        vec![("schema/protocol-v0.schema.json".to_string(), legacy)],
+    );
+    validator
+        .validate(document)
+        .unwrap_or_else(|error| panic!("sidecar violates its schema: {error}"));
+}
+
 fn assert_exact_case(case: &Value) {
     let label = case["id"].as_str().expect("case id");
     let (bundle, proof) = run(case, "postgresql");
@@ -500,18 +516,7 @@ fn assert_exact_case(case: &Value) {
         }
     }
 
-    let sidecar_schema: Value =
-        serde_json::from_str(include_str!("../schema/seeded-reachability.schema.json"))
-            .expect("valid seeded-reachability schema");
-    let legacy: Value = serde_json::from_str(include_str!("../schema/protocol-v0.schema.json"))
-        .expect("valid legacy domain schema");
-    let validator = SchemaValidator::new(
-        sidecar_schema,
-        vec![("schema/protocol-v0.schema.json".to_string(), legacy)],
-    );
-    validator
-        .validate(&document)
-        .unwrap_or_else(|error| panic!("{label}: sidecar violates its schema: {error}"));
+    validate_sidecar(&document);
 }
 
 #[test]
@@ -604,6 +609,7 @@ fn required_row_deficit_propagates_the_plan_level_impossible_without_selections(
     assert_eq!(document["reason"], "requested_rows_unreachable");
     assert_eq!(document["terminals"], json!([]));
     assert_eq!(document["seed_assignments"], json!([]));
+    validate_sidecar(&document);
 }
 
 #[test]
@@ -628,6 +634,7 @@ fn opaque_residual_propagates_status_reason_and_no_selections() {
     assert_eq!(document["seeds"], json!([]));
     assert_eq!(document["terminals"], json!([]));
     assert_eq!(document["seed_assignments"], json!([]));
+    validate_sidecar(&document);
 }
 
 #[test]

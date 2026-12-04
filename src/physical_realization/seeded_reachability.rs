@@ -9,7 +9,6 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use super::*;
-use crate::constraints::{ConstraintEnforcement, RelationConstraint};
 use crate::outcome_goals::OutcomeGoal;
 use crate::protocol::{ColumnDomain, ColumnRef, LiteralValue};
 
@@ -233,7 +232,7 @@ pub enum GlobalCompatibility {
     Incompatible {
         /// Stable machine-readable reason.
         reason: String,
-        /// First conflicting column in canonical column order.
+        /// Conflicting column named by the bounded one-source two-terminal merge.
         column: ColumnRef,
         /// Terminals participating in the conflict, in terminal-id order.
         terminal_ids: Vec<String>,
@@ -367,34 +366,6 @@ fn rejected_columns(alternative: &RejectingAlternative) -> Vec<ColumnRef> {
     )
 }
 
-/// Enforced NOT NULL/PRIMARY KEY columns of the one shared source relation.
-fn enforced_not_null_columns(bundle: &AnalysisBundle, relation: &str) -> BTreeSet<ColumnRef> {
-    bundle
-        .relation_constraints()
-        .iter()
-        .filter(|set| set.relation() == relation)
-        .flat_map(|set| set.constraints())
-        .filter(|constraint| {
-            matches!(
-                constraint,
-                RelationConstraint::PrimaryKey(_) | RelationConstraint::NotNull(_)
-            )
-        })
-        .filter(|constraint| {
-            constraint
-                .evidence()
-                .iter()
-                .any(|evidence| evidence.enforcement() == ConstraintEnforcement::Enforced)
-        })
-        .flat_map(|constraint| {
-            constraint
-                .columns()
-                .iter()
-                .map(|name| ColumnRef::new(Some(relation.to_string()), name.clone()))
-        })
-        .collect()
-}
-
 fn conflict(
     reason: impl Into<String>,
     column: ColumnRef,
@@ -410,10 +381,11 @@ fn conflict(
 
 /// Merge selected samples in terminal-id order.
 ///
-/// The first shared column whose assigned literals differ produces an
-/// `incompatible` classification with every participating terminal and value.
-/// After a successful merge, an enforced NOT NULL/PRIMARY KEY column that was
-/// assigned NULL is likewise `incompatible`.
+/// Within the bounded one-source two-terminal shape, the first shared column
+/// whose assigned literals differ produces an `incompatible` classification
+/// with every participating terminal and value. After a successful merge, an
+/// enforced NOT NULL/PRIMARY KEY column that was assigned NULL is likewise
+/// `incompatible`. Wider terminal shapes remain TASK-172.
 fn merge_compatibility<'a>(
     selections: impl Iterator<Item = (&'a str, &'a BTreeMap<ColumnRef, LiteralValue>)>,
     forbidden_nulls: &BTreeSet<ColumnRef>,
@@ -583,7 +555,10 @@ pub fn physical_seeded_reachability_plan(
             terminal_id: None,
         };
     }
-    let forbidden_nulls = enforced_not_null_columns(bundle, alternatives.snapshot().relation());
+    let forbidden_nulls = super::rejection_alternatives::enforced_not_null_columns(
+        bundle,
+        alternatives.snapshot().relation(),
+    );
     let terminals = alternatives
         .terminals()
         .iter()

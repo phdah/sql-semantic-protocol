@@ -743,10 +743,16 @@ fn push_null_test_outcome(
     Ok(())
 }
 
-// SQL columns admit NULL unless an enforced non-null constraint forbids it;
-// an explicit datatype alone is not a nullability claim.
-fn column_admits_null(bundle: &AnalysisBundle, relation: &str, column: &ColumnRef) -> bool {
-    let forced_not_null = bundle
+/// Enforced NOT NULL/PRIMARY KEY columns of one relation.
+///
+/// SQL columns admit NULL unless an enforced non-null constraint forbids it;
+/// an explicit datatype alone is not a nullability claim. Every physical plan
+/// shares this one interpretation of enforced non-nullness.
+pub(super) fn enforced_not_null_columns(
+    bundle: &AnalysisBundle,
+    relation: &str,
+) -> BTreeSet<ColumnRef> {
+    bundle
         .relation_constraints()
         .iter()
         .filter(|set| set.relation() == relation)
@@ -763,13 +769,19 @@ fn column_admits_null(bundle: &AnalysisBundle, relation: &str, column: &ColumnRe
                 .iter()
                 .any(|evidence| evidence.enforcement() == ConstraintEnforcement::Enforced)
         })
-        .any(|constraint| {
+        .flat_map(|constraint| {
             constraint
                 .columns()
                 .iter()
-                .any(|name| name == column.name())
-        });
-    !forced_not_null
+                .map(|name| ColumnRef::new(Some(relation.to_string()), name.clone()))
+        })
+        .collect()
+}
+
+fn column_admits_null(bundle: &AnalysisBundle, relation: &str, column: &ColumnRef) -> bool {
+    !enforced_not_null_columns(bundle, relation)
+        .iter()
+        .any(|forced| forced.name() == column.name())
 }
 
 fn has_unproven_column_constraint(

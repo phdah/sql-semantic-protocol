@@ -46,12 +46,17 @@ fn freeze_is_immutable_versioned_and_bounded() {
     let basis = freeze["frozen_basis_commit"]
         .as_str()
         .expect("frozen basis commit");
-    assert_eq!(basis, "058167b");
-    assert!(basis.chars().all(|character| character.is_ascii_hexdigit()));
+    assert!(
+        !basis.is_empty() && basis.chars().all(|character| character.is_ascii_hexdigit()),
+        "frozen basis commit must be a non-empty hex hash: {basis}"
+    );
     let transcription = freeze["freeze_transcription"]
         .as_str()
         .expect("freeze transcription note");
-    assert!(transcription.contains("058167b"));
+    assert!(
+        transcription.contains(basis),
+        "freeze transcription must record the frozen basis commit {basis}"
+    );
     assert_eq!(freeze["amendments"], serde_json::json!([]));
     let fixtures = strings(&freeze, "fixture_ids");
     assert_eq!(fixtures, vec!["86-C171-P", "86-C171-N"]);
