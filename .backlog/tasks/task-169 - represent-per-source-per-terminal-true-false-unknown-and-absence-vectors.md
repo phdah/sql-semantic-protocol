@@ -4,8 +4,9 @@ title: Represent per-source per-terminal TRUE FALSE UNKNOWN and absence vectors
 status: In Progress
 assignee: []
 created_date: '2026-10-17'
-updated_date: '2026-12-04 04:19'
-labels: []
+updated_date: '2026-12-04 05:04'
+labels:
+  - in-review
 milestone: m-3
 dependencies:
   - TASK-67
@@ -268,6 +269,8 @@ The `T_and` line above says `requested rows 1`; the exact reading is 0. No sourc
 Agent-generated 2026-12-04: appended acceptance criteria #6 (opt-in evidence sidecar, root schema/version/output unchanged) and #7 (per-row cells evaluated over the complete canonical predicate tree, with `A=FALSE,B=TRUE` present and never negative), adopted the planner's recommended answers (sidecar not root field, single closed-world snapshot with explicit Residual boundaries, distinct FALSE and UNKNOWN cells, immutable freeze plus separate verification record, fixture-tested manifest cells only), and appended the `## Agent plan (2026-12-04)` Implementation Plan section.
 
 Agent-generated 2026-12-04 (round 2): both review axes returned CHANGES_REQUESTED. Fix round 2 addresses output-vs-source domains, frozen domain assertions, adapter over-claim for the N cases, missing fail-closed cases, surplus classification, freeze basis/amendment, residual reason traceability, evaluate_row scope, the validated requested-rows value, typed absence reason and the task-177 amendment record. The plan is amended so the AND terminal's exact request is 0, matching the freeze and audit.
+
+Agent-generated 2026-12-04 (publish): PR https://github.com/phdah/sql-semantic-protocol/pull/209 opened on ralph/task-169-terminal-outcome-vectors. Checks at HEAD c2040a2: cargo fmt --check 0; cargo clippy --all-targets --all-features -- -D warnings 0; cargo test 0; cargo doc --no-deps 0; cargo clippy --all-targets --no-default-features -- -D warnings 0; cargo test --no-default-features 0; cargo doc --no-deps --no-default-features 0; task-169 targeted suites plus coverage_manifest, backlog_queue_contracts, emission_contract, version_contract and TASK-177 drift suites 0; make dbt-e2e SKIP because the lane has no dbt binary. Two review axes returned CHANGES_REQUESTED on round 1 and the round 2 fix (HEAD c2040a2) resolved every blocking finding; the tester re-verified PASS. TASK-86 and TASK-91 remain open.
 <!-- SECTION:NOTES:END -->
 
 ## Bounded planning scope
