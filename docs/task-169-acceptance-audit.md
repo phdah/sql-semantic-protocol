@@ -54,6 +54,16 @@ closed-world; it is not a general unbounded-query guarantee. The acceptance
 inventory asserts both maps against the frozen typed expectations rather than
 copying `query.column_domains()` or a DuckDB bag.
 
+Output-domain literals are classified by the canonical
+`physical_realization::rank_bags::exact_domain` helper, the same owner used by
+other physical plans. A decimal value on a selected output column is therefore
+reported as `Decimal`, never silently over-claimed as `Integer`
+(`tests/task_169_terminal_outcome_vectors.rs`,
+`decimal_output_values_are_classified_as_decimal_not_integer`). A decimal value
+that the predicate itself must read is still outside the exact row-witness
+scalar contract and fails closed as `unsupported_source_scalar`
+(`decimal_predicate_source_values_fail_closed`).
+
 ## Requested-row direction
 
 `Impossible` is reserved for a requested-row deficit

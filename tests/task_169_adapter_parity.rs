@@ -2,16 +2,17 @@
 //! facts for the same shared per-terminal source. The opt-in vector sidecar
 //! must be byte-identical across adapters.
 
-use std::collections::BTreeMap;
+#[path = "common/task_169.rs"]
+mod task_169;
 
 use serde_json::json;
 use sql_semantic_protocol::{
     analyze_configured_inputs_with_catalog, analyze_dbt_artifacts, dialect_from_name,
     parse_dbt_catalog, parse_dbt_manifest, physical_terminal_outcome_vectors_plan,
-    to_physical_terminal_outcome_vectors_json, AnalysisBundle, ConfiguredSqlInput, LiteralValue,
-    OutcomeGoal, PhysicalWriteRow, PhysicalWriteState, RelationCatalog, RelationSchema,
-    SchemaColumn, SqlInput,
+    to_physical_terminal_outcome_vectors_json, AnalysisBundle, ConfiguredSqlInput, OutcomeGoal,
+    PhysicalWriteState, RelationCatalog, RelationSchema, SchemaColumn, SqlInput,
 };
+use task_169::{layer_id, snapshot};
 
 const RELATION: &str = "warehouse.raw.t";
 const T_OR: &str = "SELECT a AS a_out, b AS b_out FROM warehouse.raw.t WHERE a > 0 OR b > 0";
@@ -150,51 +151,8 @@ fn direct_over(catalog: &RelationCatalog, entries: &[(&str, &str)]) -> AnalysisB
     analyze_configured_inputs_with_catalog(&configured, catalog).unwrap()
 }
 
-fn physical_row(a: Option<i64>, b: Option<i64>) -> PhysicalWriteRow {
-    PhysicalWriteRow::new(BTreeMap::from([
-        (
-            "a".into(),
-            a.map_or(LiteralValue::Null, |value| {
-                LiteralValue::Number(value.to_string())
-            }),
-        ),
-        (
-            "b".into(),
-            b.map_or(LiteralValue::Null, |value| {
-                LiteralValue::Number(value.to_string())
-            }),
-        ),
-    ]))
-    .unwrap()
-}
-
-fn snapshot() -> PhysicalWriteState {
-    PhysicalWriteState::new(
-        RELATION,
-        vec![
-            physical_row(Some(1), Some(0)),
-            physical_row(Some(-1), Some(1)),
-            physical_row(Some(-1), Some(0)),
-            physical_row(None, Some(0)),
-            physical_row(Some(1), None),
-            physical_row(Some(-1), Some(1)),
-        ],
-    )
-    .unwrap()
-}
-
 fn empty_snapshot() -> PhysicalWriteState {
     PhysicalWriteState::new(RELATION, Vec::new()).unwrap()
-}
-
-fn layer_id(bundle: &AnalysisBundle, input_id: &str) -> String {
-    bundle
-        .layers()
-        .iter()
-        .find(|layer| layer.input_id() == input_id)
-        .unwrap()
-        .id()
-        .to_string()
 }
 
 fn signature(
@@ -245,7 +203,7 @@ fn sql_dbt_and_odcs_emit_identical_per_terminal_vector_sidecars() {
         "86-C169-P-vectors",
         &vector_entries,
         &[("model.demo.and", 0), ("model.demo.or", 4)],
-        &snapshot(),
+        &snapshot(RELATION),
     );
 
     let column_entries = [("model.demo.a", T_A), ("model.demo.b", T_B)];
@@ -253,14 +211,14 @@ fn sql_dbt_and_odcs_emit_identical_per_terminal_vector_sidecars() {
         "86-C169-P-columns",
         &column_entries,
         &[("model.demo.a", 2), ("model.demo.b", 2)],
-        &snapshot(),
+        &snapshot(RELATION),
     );
 
     compare_case(
         "86-C169-N-impossible",
         &[("model.demo.or", T_OR)],
         &[("model.demo.or", 5)],
-        &snapshot(),
+        &snapshot(RELATION),
     );
     compare_case(
         "86-C169-N-absence",
@@ -272,6 +230,6 @@ fn sql_dbt_and_odcs_emit_identical_per_terminal_vector_sidecars() {
         "86-C169-N-residual",
         &[("model.demo.opaque", T_OPAQUE)],
         &[("model.demo.opaque", 4)],
-        &snapshot(),
+        &snapshot(RELATION),
     );
 }

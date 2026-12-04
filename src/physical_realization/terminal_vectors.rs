@@ -13,11 +13,9 @@ use crate::boolean_witness::{
     BooleanRowConstraint, BooleanWitness, BooleanWitnessDirection, SqlTruth,
 };
 use crate::outcome_goals::OutcomeGoal;
-use crate::protocol::{
-    ColumnDomain, ColumnRef, LiteralExpression, LiteralType, LiteralValue, SetMode, ValueDomain,
-};
+use crate::protocol::{ColumnDomain, ColumnRef, LiteralValue};
 
-/// Stable fail-closed reasons shared by the vector plan and its tests.
+/// Stable machine-readable reasons emitted by the vector plan.
 mod reason {
     pub(super) const SNAPSHOT_COUNT: &str = "requires_exactly_one_closed_world_snapshot";
     pub(super) const EMPTY_GOALS: &str = "requires_at_least_one_terminal_goal";
@@ -257,14 +255,10 @@ fn impossible(reason: impl Into<String>) -> PhysicalTerminalOutcomeVectorProof {
     }
 }
 
-fn literal_expression(value: &LiteralValue) -> LiteralExpression {
-    let literal_type = match value {
-        LiteralValue::Null => LiteralType::Null,
-        LiteralValue::Boolean(_) => LiteralType::Boolean,
-        LiteralValue::Number(_) => LiteralType::Integer,
-        LiteralValue::Text(_) => LiteralType::String,
-    };
-    LiteralExpression::new(literal_type, value.clone())
+/// How one output column maps back to its plain source copy.
+struct OutputColumn {
+    name: String,
+    source: ColumnRef,
 }
 
 struct TerminalPlan<'a> {
@@ -273,8 +267,15 @@ struct TerminalPlan<'a> {
     condition: BooleanRowConstraint,
     referenced_source_columns: Vec<ColumnRef>,
     source_domains: Vec<ColumnDomain>,
-    output_columns: Vec<String>,
-    output_sources: Vec<ColumnRef>,
+    output_columns: Vec<OutputColumn>,
+}
+
+/// One terminal plan with its running exact counts and realized output domains.
+struct TerminalEvaluation<'a> {
+    plan: TerminalPlan<'a>,
+    requested_rows: u64,
+    present_rows: u64,
+    output_domains: Vec<ColumnDomain>,
 }
 
 fn terminal_plan<'a>(
@@ -369,7 +370,6 @@ fn terminal_plan<'a>(
     referenced_source_columns.sort();
     referenced_source_columns.dedup();
     let mut output_columns = Vec::new();
-    let mut output_sources = Vec::new();
     for column in query.output().columns() {
         let Some(source) = column.plain_copy_source() else {
             return Err(residual(reason::OUTPUT_NOT_COPY));
@@ -377,11 +377,13 @@ fn terminal_plan<'a>(
         if source.relation() != snapshot.relation() {
             return Err(residual(reason::OUTPUT_OTHER_SOURCE));
         }
-        output_columns.push(column.name().to_string());
-        output_sources.push(ColumnRef::new(
-            Some(source.relation().to_string()),
-            source.column().to_string(),
-        ));
+        output_columns.push(OutputColumn {
+            name: column.name().to_string(),
+            source: ColumnRef::new(
+                Some(source.relation().to_string()),
+                source.column().to_string(),
+            ),
+        });
     }
     Ok(TerminalPlan {
         goal,
@@ -390,7 +392,6 @@ fn terminal_plan<'a>(
         referenced_source_columns,
         source_domains: query.column_domains().to_vec(),
         output_columns,
-        output_sources,
     })
 }
 
@@ -426,23 +427,22 @@ pub fn physical_terminal_outcome_vectors_plan(
 
     let mut ordered = goals.iter().collect::<Vec<_>>();
     ordered.sort_by(|left, right| left.layer_id().cmp(right.layer_id()));
-    let mut plans = Vec::with_capacity(ordered.len());
+    let mut evaluations = Vec::with_capacity(ordered.len());
     for goal in ordered {
+        let Some(requested_rows) = goal.rows() else {
+            return residual(reason::MISSING_REQUESTED);
+        };
         match terminal_plan(bundle, goal, snapshot) {
-            Ok(plan) => plans.push(plan),
+            Ok(plan) => evaluations.push(TerminalEvaluation {
+                plan,
+                requested_rows,
+                present_rows: 0,
+                output_domains: Vec::new(),
+            }),
             Err(proof) => return proof,
         }
     }
 
-    let mut requested_rows = Vec::with_capacity(plans.len());
-    for plan in &plans {
-        let Some(requested) = plan.goal.rows() else {
-            return residual(reason::MISSING_REQUESTED);
-        };
-        requested_rows.push(requested);
-    }
-
-    let mut present_rows = vec![0_u64; plans.len()];
     let mut rows = Vec::with_capacity(snapshot.rows().len());
     for (ordinal, source_row) in snapshot.rows().iter().enumerate() {
         let values = source_row
@@ -455,16 +455,16 @@ pub fn physical_terminal_outcome_vectors_plan(
                 )
             })
             .collect::<BTreeMap<_, _>>();
-        let mut truths = Vec::with_capacity(plans.len());
-        for (index, plan) in plans.iter().enumerate() {
-            let Some(truth) = plan.condition.evaluate_row(&values) else {
+        let mut truths = Vec::with_capacity(evaluations.len());
+        for evaluation in &mut evaluations {
+            let Some(truth) = evaluation.plan.condition.evaluate_row(&values) else {
                 return residual(reason::UNSUPPORTED_SOURCE_SCALAR);
             };
             if truth == SqlTruth::True {
-                present_rows[index] += 1;
+                evaluation.present_rows += 1;
             }
             truths.push(TerminalRowTruth {
-                terminal_id: plan.goal.layer_id().to_string(),
+                terminal_id: evaluation.plan.goal.layer_id().to_string(),
                 truth,
             });
         }
@@ -476,67 +476,65 @@ pub fn physical_terminal_outcome_vectors_plan(
     }
 
     let total_rows = u64::try_from(rows.len()).unwrap_or(u64::MAX);
-    for (index, plan) in plans.iter().enumerate() {
+    for evaluation in &evaluations {
         if matches!(
-            plan.witness.qualifying(),
+            evaluation.plan.witness.qualifying(),
             BooleanWitnessDirection::Impossible
-        ) && present_rows[index] > 0
+        ) && evaluation.present_rows > 0
         {
             return residual(reason::WITNESS_CONTRADICTION);
         }
-        if matches!(plan.witness.rejected(), BooleanWitnessDirection::Impossible)
-            && total_rows > present_rows[index]
+        if matches!(
+            evaluation.plan.witness.rejected(),
+            BooleanWitnessDirection::Impossible
+        ) && total_rows > evaluation.present_rows
         {
             return residual(reason::WITNESS_CONTRADICTION);
         }
-        if present_rows[index] < requested_rows[index] {
+        if evaluation.present_rows < evaluation.requested_rows {
             return impossible(IMPOSSIBLE_DEFICIT);
         }
-        if present_rows[index] > requested_rows[index] {
+        if evaluation.present_rows > evaluation.requested_rows {
             return residual(reason::SURPLUS);
         }
     }
 
     // Exact output domains from the complete realized terminal rows. This is
     // exact only because the snapshot is complete and closed-world; it is not
-    // a general unbounded-query guarantee.
-    let mut output_domains = Vec::with_capacity(plans.len());
-    for (index, plan) in plans.iter().enumerate() {
-        let mut domains = Vec::with_capacity(plan.output_columns.len());
-        for (name, source) in plan.output_columns.iter().zip(&plan.output_sources) {
+    // a general unbounded-query guarantee. Literal classification is delegated
+    // to the canonical exact-domain helper so decimals are never over-claimed
+    // as integers.
+    for (index, evaluation) in evaluations.iter_mut().enumerate() {
+        let mut domains = Vec::with_capacity(evaluation.plan.output_columns.len());
+        for column in &evaluation.plan.output_columns {
             let mut literals = Vec::new();
             for row in &rows {
                 if row.truths[index].truth != SqlTruth::True {
                     continue;
                 }
-                let Some(value) = row.values.get(source) else {
+                let Some(value) = row.values.get(&column.source) else {
                     return residual(reason::OUTPUT_VALUE_MISSING);
                 };
-                literals.push(literal_expression(value));
+                literals.push(value.clone());
             }
-            let domain = if literals.is_empty() {
-                ValueDomain::Empty
-            } else {
-                ValueDomain::set(SetMode::Include, literals)
-            };
             domains.push(ColumnDomain::new(
-                ColumnRef::new(None, name.clone()),
-                domain,
+                ColumnRef::new(None, column.name.clone()),
+                super::rank_bags::exact_domain(literals.into_iter()),
             ));
         }
-        output_domains.push(domains);
+        evaluation.output_domains = domains;
     }
 
     let empty_source = snapshot.rows().is_empty();
-    let terminals = plans
+    let terminals = evaluations
         .iter()
-        .enumerate()
-        .map(|(index, plan)| {
+        .map(|evaluation| {
+            let plan = &evaluation.plan;
             let availability = if empty_source {
                 TerminalAvailability::ProvenAbsent {
                     reason: TerminalAbsenceReason::ClosedWorldEmptySource,
                 }
-            } else if present_rows[index] > 0 {
+            } else if evaluation.present_rows > 0 {
                 TerminalAvailability::Present
             } else {
                 TerminalAvailability::ProvenAbsent {
@@ -546,13 +544,17 @@ pub fn physical_terminal_outcome_vectors_plan(
             PhysicalTerminalSummary {
                 terminal_id: plan.goal.layer_id().to_string(),
                 source_relation: snapshot.relation().to_string(),
-                requested_rows: requested_rows[index],
-                present_rows: present_rows[index],
+                requested_rows: evaluation.requested_rows,
+                present_rows: evaluation.present_rows,
                 availability,
                 referenced_source_columns: plan.referenced_source_columns.clone(),
                 source_domains: plan.source_domains.clone(),
-                output_columns: plan.output_columns.clone(),
-                output_domains: output_domains[index].clone(),
+                output_columns: plan
+                    .output_columns
+                    .iter()
+                    .map(|column| column.name.clone())
+                    .collect(),
+                output_domains: evaluation.output_domains.clone(),
             }
         })
         .collect();

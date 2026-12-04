@@ -4,18 +4,22 @@
 //! implementation. Independent DuckDB rows are compared where the native
 //! engine executes the same fixture.
 
+#[path = "common/task_169.rs"]
+mod task_169;
+
 use std::collections::BTreeMap;
 
 use duckdb::Connection;
 use sql_semantic_protocol::{
     analyze_configured_inputs_with_catalog, dialect_from_name,
     physical_terminal_outcome_vectors_plan, to_bundle_json,
-    to_physical_terminal_outcome_vectors_json, AnalysisBundle, ConfiguredSqlInput, LiteralValue,
-    OutcomeGoal, PhysicalSourceRowVector, PhysicalTerminalOutcomeVectorProof,
+    to_physical_terminal_outcome_vectors_json, AnalysisBundle, ConfiguredSqlInput, LiteralType,
+    LiteralValue, OutcomeGoal, PhysicalSourceRowVector, PhysicalTerminalOutcomeVectorProof,
     PhysicalTerminalSummary, PhysicalWriteRow, PhysicalWriteState, RelationCatalog, RelationSchema,
-    SchemaColumn, SqlInput, SqlTruth, TerminalAbsenceReason, TerminalAvailability,
-    TerminalRowTruth,
+    SchemaColumn, SetMode, SqlInput, SqlTruth, TerminalAbsenceReason, TerminalAvailability,
+    TerminalRowTruth, ValueDomain,
 };
+use task_169::{layer_id, physical_row};
 
 const T_OR: &str = "SELECT a AS a_out, b AS b_out FROM t WHERE a > 0 OR b > 0";
 const T_AND: &str = "SELECT a AS a_out, b AS b_out FROM t WHERE a > 0 AND b > 0";
@@ -55,51 +59,12 @@ fn analyze(statements: &[&str], dialect: &str) -> AnalysisBundle {
     .unwrap()
 }
 
-fn layer_id(bundle: &AnalysisBundle, input_id: &str) -> String {
-    bundle
-        .layers()
-        .iter()
-        .find(|layer| layer.input_id() == input_id)
-        .unwrap_or_else(|| panic!("missing layer for {input_id}"))
-        .id()
-        .to_string()
-}
-
 fn goal(bundle: &AnalysisBundle, input_id: &str, rows: u64) -> OutcomeGoal {
     OutcomeGoal::new(layer_id(bundle, input_id), Some(rows), None, Vec::new()).unwrap()
 }
 
-fn physical_row(a: Option<i64>, b: Option<i64>) -> PhysicalWriteRow {
-    PhysicalWriteRow::new(BTreeMap::from([
-        (
-            "a".into(),
-            a.map_or(LiteralValue::Null, |value| {
-                LiteralValue::Number(value.to_string())
-            }),
-        ),
-        (
-            "b".into(),
-            b.map_or(LiteralValue::Null, |value| {
-                LiteralValue::Number(value.to_string())
-            }),
-        ),
-    ]))
-    .unwrap()
-}
-
 fn snapshot() -> PhysicalWriteState {
-    PhysicalWriteState::new(
-        "t",
-        vec![
-            physical_row(Some(1), Some(0)),
-            physical_row(Some(-1), Some(1)),
-            physical_row(Some(-1), Some(0)),
-            physical_row(None, Some(0)),
-            physical_row(Some(1), None),
-            physical_row(Some(-1), Some(1)),
-        ],
-    )
-    .unwrap()
+    task_169::snapshot("t")
 }
 
 fn empty_snapshot() -> PhysicalWriteState {
@@ -512,4 +477,71 @@ fn unsupported_and_out_of_i64_source_scalars_fail_closed() {
         )],
     );
     assert_residual_without_cells(&bundle, &goals, &out_of_i64, "unsupported_source_scalar");
+}
+
+#[test]
+fn decimal_output_values_are_classified_as_decimal_not_integer() {
+    let bundle = analyze(&[T_A], "postgresql");
+    let goals = [goal(&bundle, "task-169-0", 1)];
+    let decimal_output = snapshot_named(
+        "t",
+        vec![row_with(
+            LiteralValue::Number("1".to_string()),
+            LiteralValue::Number("1.5".to_string()),
+        )],
+    );
+    let proof = physical_terminal_outcome_vectors_plan(&bundle, &goals, &[decimal_output]);
+    let PhysicalTerminalOutcomeVectorProof::Exact(vectors) = proof else {
+        panic!("expected exact decimal output domains, got {proof:?}");
+    };
+    let id = layer_id(&bundle, "task-169-0");
+    let summary = terminal(&vectors, &id);
+
+    let output_domain = |name: &str| {
+        summary
+            .output_domains()
+            .iter()
+            .find(|domain| domain.column().relation().is_none() && domain.column().name() == name)
+            .unwrap_or_else(|| panic!("missing output domain {name}"))
+    };
+    let ValueDomain::Set(b_out) = output_domain("b_out").domain() else {
+        panic!("expected an inclusion set for b_out");
+    };
+    assert_eq!(b_out.mode(), SetMode::Include);
+    let [literal] = b_out.values() else {
+        panic!("expected exactly one b_out literal, got {b_out:?}");
+    };
+    assert_eq!(literal.literal_type(), LiteralType::Decimal);
+    assert_eq!(literal.value(), &LiteralValue::Number("1.5".to_string()));
+
+    let ValueDomain::Set(a_out) = output_domain("a_out").domain() else {
+        panic!("expected an inclusion set for a_out");
+    };
+    assert_eq!(
+        a_out
+            .values()
+            .iter()
+            .map(|literal| literal.literal_type())
+            .collect::<Vec<_>>(),
+        vec![LiteralType::Integer]
+    );
+}
+
+#[test]
+fn decimal_predicate_source_values_fail_closed() {
+    let bundle = analyze(&[T_A], "postgresql");
+    let goals = [goal(&bundle, "task-169-0", 1)];
+    let decimal_predicate = snapshot_named(
+        "t",
+        vec![row_with(
+            LiteralValue::Number("1.5".to_string()),
+            LiteralValue::Number("0".to_string()),
+        )],
+    );
+    assert_residual_without_cells(
+        &bundle,
+        &goals,
+        &decimal_predicate,
+        "unsupported_source_scalar",
+    );
 }

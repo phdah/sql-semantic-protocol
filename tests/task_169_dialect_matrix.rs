@@ -7,14 +7,16 @@ mod common;
 #[path = "common/dialects.rs"]
 mod dialects;
 
-use std::collections::BTreeMap;
+#[path = "common/task_169.rs"]
+mod task_169;
 
 use sql_semantic_protocol::{
     analyze_configured_inputs_with_catalog, dialect_from_name,
     physical_terminal_outcome_vectors_plan, to_physical_terminal_outcome_vectors_json,
-    AnalysisBundle, ConfiguredSqlInput, LiteralValue, OutcomeGoal, PhysicalWriteRow,
-    PhysicalWriteState, RelationCatalog, RelationSchema, SchemaColumn, SqlInput,
+    AnalysisBundle, ConfiguredSqlInput, OutcomeGoal, RelationCatalog, RelationSchema, SchemaColumn,
+    SqlInput,
 };
+use task_169::{layer_id, snapshot};
 
 const T_OR: &str = "SELECT a AS a_out, b AS b_out FROM t WHERE a > 0 OR b > 0";
 const T_AND: &str = "SELECT a AS a_out, b AS b_out FROM t WHERE a > 0 AND b > 0";
@@ -50,16 +52,6 @@ fn analyze(statements: &[&str], dialect: &str) -> AnalysisBundle {
     .unwrap_or_else(|error| panic!("{dialect}: fixture must analyze: {error}"))
 }
 
-fn layer_id(bundle: &AnalysisBundle, input_id: &str) -> String {
-    bundle
-        .layers()
-        .iter()
-        .find(|layer| layer.input_id() == input_id)
-        .unwrap()
-        .id()
-        .to_string()
-}
-
 fn goals(bundle: &AnalysisBundle, requested: &[u64]) -> Vec<OutcomeGoal> {
     requested
         .iter()
@@ -76,43 +68,10 @@ fn goals(bundle: &AnalysisBundle, requested: &[u64]) -> Vec<OutcomeGoal> {
         .collect()
 }
 
-fn physical_row(a: Option<i64>, b: Option<i64>) -> PhysicalWriteRow {
-    PhysicalWriteRow::new(BTreeMap::from([
-        (
-            "a".into(),
-            a.map_or(LiteralValue::Null, |value| {
-                LiteralValue::Number(value.to_string())
-            }),
-        ),
-        (
-            "b".into(),
-            b.map_or(LiteralValue::Null, |value| {
-                LiteralValue::Number(value.to_string())
-            }),
-        ),
-    ]))
-    .unwrap()
-}
-
-fn snapshot() -> PhysicalWriteState {
-    PhysicalWriteState::new(
-        "t",
-        vec![
-            physical_row(Some(1), Some(0)),
-            physical_row(Some(-1), Some(1)),
-            physical_row(Some(-1), Some(0)),
-            physical_row(None, Some(0)),
-            physical_row(Some(1), None),
-            physical_row(Some(-1), Some(1)),
-        ],
-    )
-    .unwrap()
-}
-
 fn vectors(statements: &[&str], requested: &[u64], dialect: &str) -> String {
     let bundle = analyze(statements, dialect);
     let goals = goals(&bundle, requested);
-    let proof = physical_terminal_outcome_vectors_plan(&bundle, &goals, &[snapshot()]);
+    let proof = physical_terminal_outcome_vectors_plan(&bundle, &goals, &[snapshot("t")]);
     to_physical_terminal_outcome_vectors_json(&bundle, &proof)
 }
 
