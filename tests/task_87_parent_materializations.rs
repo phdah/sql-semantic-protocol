@@ -4,16 +4,12 @@
 
 use serde_json::{json, Value};
 use sql_semantic_protocol::{
-    analyze_configured_inputs_with_catalog, analyze_dbt_manifest_with_schemas, analyze_inputs,
-    dialect_from_name, parse_dbt_manifest, physical_closed_world_schema_plan,
-    physical_ordered_lifecycle_plan, to_bundle_json, AnalysisBundle, ComposedSemantics,
-    ConfiguredSqlInput, ConstraintEnforcement, ConstraintSourceKind, PhysicalOrderedLifecycleProof,
-    PhysicalWriteRow, PhysicalWriteState, PhysicalWriteStateGap, PhysicalWriteStatePlan,
-    ProducerExecution, ProducerMaterialization, RelationCatalog, RelationConstraint, SqlInput,
-    ValueDomain,
+    analyze_dbt_manifest_with_schemas, dialect_from_name, parse_dbt_manifest,
+    physical_closed_world_schema_plan, to_bundle_json, AnalysisBundle, ConstraintEnforcement,
+    ConstraintSourceKind, PhysicalWriteRow, PhysicalWriteState, PhysicalWriteStateGap,
+    PhysicalWriteStatePlan, ProducerExecution, ProducerMaterialization, RelationCatalog,
+    RelationConstraint, ValueDomain,
 };
-
-const FILTER: &str = "SELECT k FROM raw.orders WHERE k >= 1";
 
 #[path = "common/task_87_freeze.rs"]
 mod task_87_freeze;
@@ -22,59 +18,24 @@ mod task_87_freeze;
 mod task_87_output;
 
 use task_87_freeze::case as parent_case;
-use task_87_output::{assert_inclusive_lower_one, duckdb_values, row, source_state};
-
-fn domain(bundle: &AnalysisBundle) -> ValueDomain {
-    let layer = bundle.layers().last().expect("one produced SELECT");
-    let ComposedSemantics::Resolved(semantics) = layer.composed_semantics() else {
-        panic!("produced SELECT must resolve");
-    };
-    semantics.output().columns()[0].domain().clone()
-}
+use task_87_output::{
+    assert_inclusive_lower_one, direct_read_catalog, duckdb_values, exact_read_proof, row,
+    source_state, FILTER,
+};
 
 fn read_proof(
     catalog: &RelationCatalog,
 ) -> (ValueDomain, Vec<PhysicalWriteRow>, Vec<usize>, Vec<usize>) {
-    let dialect = dialect_from_name("duckdb").expect("duckdb dialect");
-    let input = SqlInput::inline(FILTER);
-    let configured = [ConfiguredSqlInput::new(
-        "task87-read",
-        &input,
-        "duckdb",
-        dialect.as_ref(),
-    )];
-    let bundle = analyze_configured_inputs_with_catalog(&configured, catalog)
-        .expect("typed filter must analyze");
-    let bounded = domain(&bundle);
+    let (bounded, read, final_states) = exact_read_proof(catalog, "raw.orders");
     assert_inclusive_lower_one(&bounded);
-    let source = source_state("raw.orders");
-    let PhysicalOrderedLifecycleProof::Exact(exact) =
-        physical_ordered_lifecycle_plan(&bundle, std::slice::from_ref(&source))
-    else {
-        panic!("complete typed source must prove an exact read");
-    };
-    assert_eq!(exact.final_states, vec![source]);
-    let [read] = exact.reads.as_slice() else {
-        panic!("one terminal read");
-    };
+    assert_eq!(final_states, vec![source_state("raw.orders")]);
     assert_eq!(read.output.rows(), &[row(Some(1)), row(Some(1))]);
     (
         bounded,
         read.output.rows().to_vec(),
-        read.surviving_source_ordinals.clone(),
-        read.rejected_source_ordinals.clone(),
+        read.surviving_source_ordinals,
+        read.rejected_source_ordinals,
     )
-}
-
-fn direct_read_catalog() -> RelationCatalog {
-    let dialect = dialect_from_name("duckdb").expect("duckdb dialect");
-    let ddl = analyze_inputs(
-        &[SqlInput::inline("CREATE TABLE raw.orders(k INTEGER)")],
-        "duckdb",
-        dialect.as_ref(),
-    )
-    .expect("direct DDL must analyze");
-    RelationCatalog::from_schemas(ddl.source_schemas()).expect("direct catalog")
 }
 
 fn manifest(kind: &str, relation: Option<&str>) -> Value {

@@ -73,6 +73,7 @@ The parent normalizes each child's immutable shape without rewriting it:
 - The plan inventory did not register an Impossible parent fixture. AC #6's impossible case is covered by the named child-owned TASK-176 variant `87-PARENT-IMPOSSIBLE-CHILD` (`PhysicalTransactionScriptProof::Impossible` for COMMIT without BEGIN, executed on DuckDB). It is recorded with `parent_reowned: false` and is not an eleventh parent fixture.
 - The plan table's stale AC columns are superseded by the frozen maps: `87-PARENT-FACTS-P` is `[1,2,4,6]` and `87-PARENT-TABLE-P` is `[3,6]`. The freeze is authoritative.
 - The plan listed four adapter cells for FK-P and QUOTED-P. Both claimed a `dbt_catalog` cell even though their fixtures parse manifests/relationships/ODCS and carry no catalog input; those two cells are removed. FK-P and QUOTED-P now have 3 cells each and the parent total is 31.
+- The untyped direct-SQL parser cells do not produce a dbt diagnostic: `analyze_inputs` on the portable filter emits no source schema, no residual condition and the exact `[1, +inf)` non-null range for every canonical dialect. The freeze records `expected_domain: "ranges"`, an empty `expected_residual_reasons`, and `expected_source_schemas: 0`. `MissingDeclaredColumnTypes` remains a dbt-artifact diagnostic on the `87-PARENT-ABSENT-N` dbt evidence path, not a direct-SQL parser outcome.
 
 ## Protocol shape and gates
 

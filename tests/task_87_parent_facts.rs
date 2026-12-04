@@ -8,14 +8,12 @@ use serde_json::{json, Value};
 use sql_semantic_protocol::{
     analyze_configured_inputs_with_catalog, analyze_dbt_artifacts,
     analyze_dbt_manifest_with_schemas, analyze_inputs, dialect_from_name, parse_dbt_catalog,
-    parse_dbt_manifest, physical_ordered_lifecycle_plan, to_bundle_json, AnalysisBundle,
-    ComposedSemantics, ConfiguredSqlInput, ConstraintEnforcement, ConstraintSourceKind, DataType,
-    DbtArtifactsError, LiteralValue, PhysicalOrderedLifecycleProof, PhysicalWriteRow,
-    RelationCatalog, RelationConstraint, RelationConstraintSet, RelationSchema, SchemaColumn,
-    SchemaSourceKind, SqlInput, ValueDomain,
+    parse_dbt_manifest, to_bundle_json, AnalysisBundle, ComposedSemantics, ConfiguredSqlInput,
+    ConstraintEnforcement, ConstraintSourceKind, DataType, DbtArtifactsError, LiteralValue,
+    PhysicalWriteRow, RelationCatalog, RelationConstraint, RelationConstraintSet, RelationSchema,
+    SchemaColumn, SchemaSourceKind, SqlInput, ValueDomain,
 };
 
-const FILTER: &str = "SELECT k FROM raw.orders WHERE k >= 1";
 const QUOTED_FILTER: &str = "SELECT k FROM \"Analytics\".\"Orders\" WHERE k >= 1";
 const QUOTED_RELATION: &str = "\"Analytics\".\"Orders\"";
 
@@ -26,7 +24,10 @@ mod task_87_freeze;
 mod task_87_output;
 
 use task_87_freeze::{case as parent_case, freeze as parent_freeze};
-use task_87_output::{assert_inclusive_lower_one, duckdb_values, row, source_state};
+use task_87_output::{
+    assert_inclusive_lower_one, direct_read_bundle, direct_read_catalog, duckdb_values,
+    exact_read_proof, row, FILTER,
+};
 
 fn filter_domain(catalog: &RelationCatalog, dialect_name: &str, sql: &str) -> ValueDomain {
     let dialect = dialect_from_name(dialect_name).expect("public dialect");
@@ -49,25 +50,7 @@ fn exact_read(
     catalog: &RelationCatalog,
     relation: &str,
 ) -> (Vec<PhysicalWriteRow>, Vec<usize>, Vec<usize>) {
-    let dialect = dialect_from_name("duckdb").expect("duckdb dialect");
-    let input = SqlInput::inline(FILTER);
-    let configured = [ConfiguredSqlInput::new(
-        "task87-read",
-        &input,
-        "duckdb",
-        dialect.as_ref(),
-    )];
-    let bundle = analyze_configured_inputs_with_catalog(&configured, catalog)
-        .expect("typed filter must analyze");
-    let source = source_state(relation);
-    let PhysicalOrderedLifecycleProof::Exact(exact) =
-        physical_ordered_lifecycle_plan(&bundle, std::slice::from_ref(&source))
-    else {
-        panic!("complete typed source must prove an exact filter read");
-    };
-    let [read] = exact.reads.as_slice() else {
-        panic!("one terminal read is required");
-    };
+    let (_, read, _) = exact_read_proof(catalog, relation);
     assert_eq!(read.output.rows(), &[row(Some(1)), row(Some(1))]);
     let domains = read.exact_domains().expect("complete typed histogram");
     assert_eq!(domains.len(), 1);
@@ -77,8 +60,8 @@ fn exact_read(
     );
     (
         read.output.rows().to_vec(),
-        read.surviving_source_ordinals.clone(),
-        read.rejected_source_ordinals.clone(),
+        read.surviving_source_ordinals,
+        read.rejected_source_ordinals,
     )
 }
 
@@ -232,12 +215,7 @@ fn compiled_sql_catalog_constraints_and_odcs_keep_one_fact_contract_with_distinc
     assert!(document.contains(r#""source_kind":"dbt_test""#));
     assert!(document.contains(r#""enforcement":"unknown""#));
 
-    let ddl = analyze_inputs(
-        &[SqlInput::inline("CREATE TABLE raw.orders (k INTEGER)")],
-        "duckdb",
-        dialect_from_name("duckdb").unwrap().as_ref(),
-    )
-    .expect("direct DDL must analyze");
+    let ddl = direct_read_bundle();
     let ddl_schema = ddl
         .source_schemas()
         .iter()
@@ -248,10 +226,7 @@ fn compiled_sql_catalog_constraints_and_odcs_keep_one_fact_contract_with_distinc
         ddl_schema.columns()[0].data_type(),
         &DataType::SignedInteger { bits: Some(32) }
     );
-    let direct = exact_read(
-        &RelationCatalog::from_schemas(ddl.source_schemas()).expect("direct catalog"),
-        "raw.orders",
-    );
+    let direct = exact_read(&direct_read_catalog(), "raw.orders");
     let from_dbt = exact_read(&catalog, "raw.orders");
     assert_eq!(direct, from_dbt);
     assert_eq!(from_dbt.1, vec![0, 1]);
@@ -327,12 +302,7 @@ fn direct_dbt_and_odcs_emit_one_canonical_read_fact_contract() {
     assert_eq!(frozen["bags"]["unknown_source_ordinals"], json!([2]));
 
     let dialect = dialect_from_name("duckdb").expect("duckdb dialect");
-    let direct = analyze_inputs(
-        &[SqlInput::inline("CREATE TABLE raw.orders (k INTEGER)")],
-        "duckdb",
-        dialect.as_ref(),
-    )
-    .expect("direct DDL must analyze");
+    let direct = direct_read_bundle();
     let direct_catalog =
         RelationCatalog::from_schemas(direct.source_schemas()).expect("direct catalog");
     let direct_schema = direct
@@ -906,12 +876,7 @@ fn absent_types_targets_and_conflicts_fail_closed_with_named_diagnostics() {
         assert!(codes.contains("odcs_incomplete_source_schema"));
         assert!(missing.source_schemas().is_empty());
 
-        let mut bundle = analyze_inputs(
-            &[SqlInput::inline("CREATE TABLE raw.orders (k INTEGER)")],
-            "duckdb",
-            dialect.as_ref(),
-        )
-        .expect("direct DDL");
+        let mut bundle = direct_read_bundle();
         let conflict = parse_odcs_yaml(
             "apiVersion: v3.2.0\nkind: DataContract\nid: task87-conflict\nname: TASK-87\nversion: 1.0.0\nstatus: active\nschema:\n  - name: orders\n    physicalName: raw.orders\n    properties:\n      - name: k\n        physicalType: TEXT\n",
             "duckdb",
@@ -963,10 +928,6 @@ fn parent_frozen_parser_cells_execute_across_all_thirteen_dialects() {
                 assert_inclusive_lower_one(&domain);
             }
             "untyped" => {
-                assert_eq!(
-                    cell["expected_diagnostic"], "MissingDeclaredColumnTypes",
-                    "{id}: untyped fixture names its metadata boundary"
-                );
                 let bundle =
                     analyze_inputs(&[SqlInput::inline(sql)], dialect_name, dialect.as_ref())
                         .unwrap_or_else(|error| {
@@ -974,8 +935,45 @@ fn parent_frozen_parser_cells_execute_across_all_thirteen_dialects() {
                                 "{id}: portable filter must parse without a source schema: {error}"
                             )
                         });
-                assert!(bundle.source_schemas().is_empty());
+                assert!(
+                    bundle.source_schemas().is_empty(),
+                    "{id}: untyped direct SQL has no source schema evidence"
+                );
                 assert_eq!(bundle.layers().len(), 1);
+                assert_eq!(
+                    cell["expected_domain"], "ranges",
+                    "{id}: untyped direct SQL still proves a value range"
+                );
+                assert_eq!(
+                    cell["expected_residual_reasons"],
+                    json!([]),
+                    "{id}: the portable untyped filter introduces no residual condition"
+                );
+                assert_eq!(
+                    cell["expected_source_schemas"], 0,
+                    "{id}: no source schema is claimed"
+                );
+                assert_eq!(cell["expected_admits_null"], false);
+                assert_eq!(cell["expected_lower"]["value"], 1);
+                assert_eq!(cell["expected_lower"]["inclusive"], true);
+                assert!(cell["expected_upper"].is_null());
+                let ComposedSemantics::Resolved(semantics) =
+                    bundle.layers()[0].composed_semantics()
+                else {
+                    panic!("{id}: untyped direct SQL must resolve conservatively")
+                };
+                assert_inclusive_lower_one(semantics.output().columns()[0].domain());
+                assert!(
+                    semantics
+                        .condition_exactness()
+                        .residual_conditions()
+                        .is_empty(),
+                    "{id}: no residual condition reason is produced for this filter"
+                );
+                assert!(
+                    semantics.condition_exactness().is_exact(),
+                    "{id}: the untyped portable filter is exact"
+                );
             }
             other => panic!("{id}: unknown catalog mode {other}"),
         }

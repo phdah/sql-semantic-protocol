@@ -22,12 +22,16 @@ use task_87_freeze::freeze as parent_freeze;
 
 const CHILD_TASKS: [&str; 4] = ["TASK-173", "TASK-174", "TASK-175", "TASK-176"];
 
-fn parse(text: &str) -> Value {
-    serde_json::from_str(text).expect("valid JSON fixture")
+fn parse(path: &str, text: &str) -> Value {
+    serde_json::from_str(text)
+        .unwrap_or_else(|error| panic!("{path}: invalid JSON fixture: {error}"))
 }
 
 fn coverage_manifest() -> Value {
-    parse(include_str!("../docs/coverage-manifest.json"))
+    parse(
+        "docs/coverage-manifest.json",
+        include_str!("../docs/coverage-manifest.json"),
+    )
 }
 
 fn ticket() -> &'static str {
@@ -36,10 +40,22 @@ fn ticket() -> &'static str {
 
 fn child_freeze(task: &str) -> Value {
     match task {
-        "TASK-173" => parse(include_str!("../docs/task-173-acceptance-freeze.json")),
-        "TASK-174" => parse(include_str!("../docs/task-174-acceptance-freeze.json")),
-        "TASK-175" => parse(include_str!("../docs/task-175-acceptance-freeze.json")),
-        "TASK-176" => parse(include_str!("../docs/task-176-acceptance-freeze.json")),
+        "TASK-173" => parse(
+            "docs/task-173-acceptance-freeze.json",
+            include_str!("../docs/task-173-acceptance-freeze.json"),
+        ),
+        "TASK-174" => parse(
+            "docs/task-174-acceptance-freeze.json",
+            include_str!("../docs/task-174-acceptance-freeze.json"),
+        ),
+        "TASK-175" => parse(
+            "docs/task-175-acceptance-freeze.json",
+            include_str!("../docs/task-175-acceptance-freeze.json"),
+        ),
+        "TASK-176" => parse(
+            "docs/task-176-acceptance-freeze.json",
+            include_str!("../docs/task-176-acceptance-freeze.json"),
+        ),
         other => panic!("unknown child task {other}"),
     }
 }
@@ -314,7 +330,20 @@ fn parent_freeze_reconciles_every_child_case_and_parser_cell_without_reclassific
                 assert_eq!(cell["expected_relation"], "\"Analytics\".\"Orders\"");
             }
             "untyped" => {
-                assert_eq!(cell["expected_diagnostic"], "MissingDeclaredColumnTypes");
+                assert_eq!(cell["expected_domain"], "ranges");
+                assert_eq!(cell["expected_lower"]["value"], 1);
+                assert_eq!(cell["expected_lower"]["inclusive"], true);
+                assert!(cell["expected_upper"].is_null());
+                assert_eq!(cell["expected_admits_null"], false);
+                assert_eq!(
+                    cell["expected_residual_reasons"]
+                        .as_array()
+                        .expect("residual reason list")
+                        .len(),
+                    0
+                );
+                assert_eq!(cell["expected_source_schemas"], 0);
+                assert!(cell["expected_diagnostic"].is_null());
             }
             other => panic!("unknown parser cell catalog mode {other}"),
         }

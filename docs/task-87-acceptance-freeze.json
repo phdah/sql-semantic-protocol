@@ -851,38 +851,6 @@
         "dbt_manifest",
         "odcs"
       ],
-      "bags": {
-        "false_source_ordinals": [
-          3
-        ],
-        "rejected_source_ordinals": [
-          2,
-          3
-        ],
-        "source": [
-          1,
-          1,
-          null,
-          0
-        ],
-        "source_ordinals": [
-          "raw.orders#0",
-          "raw.orders#1",
-          "raw.orders#2",
-          "raw.orders#3"
-        ],
-        "terminal": [
-          1,
-          1
-        ],
-        "true_source_ordinals": [
-          0,
-          1
-        ],
-        "unknown_source_ordinals": [
-          2
-        ]
-      },
       "classification": "Exact",
       "dialects": [
         "postgresql",
@@ -2968,8 +2936,15 @@
       "catalog": "untyped",
       "dialect": "generic",
       "expected": "accepted_canonical_equal",
-      "expected_diagnostic": "MissingDeclaredColumnTypes",
-      "expected_domain": "unresolved_source_schema_explicit",
+      "expected_admits_null": false,
+      "expected_domain": "ranges",
+      "expected_lower": {
+        "inclusive": true,
+        "value": 1
+      },
+      "expected_residual_reasons": [],
+      "expected_source_schemas": 0,
+      "expected_upper": null,
       "fixture": "87-PARENT-ABSENT-N",
       "id": "87-PARENT-ABSENT-N::generic",
       "owner": "TASK-87",
@@ -2979,8 +2954,15 @@
       "catalog": "untyped",
       "dialect": "mysql",
       "expected": "accepted_canonical_equal",
-      "expected_diagnostic": "MissingDeclaredColumnTypes",
-      "expected_domain": "unresolved_source_schema_explicit",
+      "expected_admits_null": false,
+      "expected_domain": "ranges",
+      "expected_lower": {
+        "inclusive": true,
+        "value": 1
+      },
+      "expected_residual_reasons": [],
+      "expected_source_schemas": 0,
+      "expected_upper": null,
       "fixture": "87-PARENT-ABSENT-N",
       "id": "87-PARENT-ABSENT-N::mysql",
       "owner": "TASK-87",
@@ -2990,8 +2972,15 @@
       "catalog": "untyped",
       "dialect": "postgresql",
       "expected": "accepted_canonical_equal",
-      "expected_diagnostic": "MissingDeclaredColumnTypes",
-      "expected_domain": "unresolved_source_schema_explicit",
+      "expected_admits_null": false,
+      "expected_domain": "ranges",
+      "expected_lower": {
+        "inclusive": true,
+        "value": 1
+      },
+      "expected_residual_reasons": [],
+      "expected_source_schemas": 0,
+      "expected_upper": null,
       "fixture": "87-PARENT-ABSENT-N",
       "id": "87-PARENT-ABSENT-N::postgresql",
       "owner": "TASK-87",
@@ -3001,8 +2990,15 @@
       "catalog": "untyped",
       "dialect": "hive",
       "expected": "accepted_canonical_equal",
-      "expected_diagnostic": "MissingDeclaredColumnTypes",
-      "expected_domain": "unresolved_source_schema_explicit",
+      "expected_admits_null": false,
+      "expected_domain": "ranges",
+      "expected_lower": {
+        "inclusive": true,
+        "value": 1
+      },
+      "expected_residual_reasons": [],
+      "expected_source_schemas": 0,
+      "expected_upper": null,
       "fixture": "87-PARENT-ABSENT-N",
       "id": "87-PARENT-ABSENT-N::hive",
       "owner": "TASK-87",
@@ -3012,8 +3008,15 @@
       "catalog": "untyped",
       "dialect": "sqlite",
       "expected": "accepted_canonical_equal",
-      "expected_diagnostic": "MissingDeclaredColumnTypes",
-      "expected_domain": "unresolved_source_schema_explicit",
+      "expected_admits_null": false,
+      "expected_domain": "ranges",
+      "expected_lower": {
+        "inclusive": true,
+        "value": 1
+      },
+      "expected_residual_reasons": [],
+      "expected_source_schemas": 0,
+      "expected_upper": null,
       "fixture": "87-PARENT-ABSENT-N",
       "id": "87-PARENT-ABSENT-N::sqlite",
       "owner": "TASK-87",
@@ -3023,8 +3026,15 @@
       "catalog": "untyped",
       "dialect": "snowflake",
       "expected": "accepted_canonical_equal",
-      "expected_diagnostic": "MissingDeclaredColumnTypes",
-      "expected_domain": "unresolved_source_schema_explicit",
+      "expected_admits_null": false,
+      "expected_domain": "ranges",
+      "expected_lower": {
+        "inclusive": true,
+        "value": 1
+      },
+      "expected_residual_reasons": [],
+      "expected_source_schemas": 0,
+      "expected_upper": null,
       "fixture": "87-PARENT-ABSENT-N",
       "id": "87-PARENT-ABSENT-N::snowflake",
       "owner": "TASK-87",
@@ -3034,8 +3044,15 @@
       "catalog": "untyped",
       "dialect": "redshift",
       "expected": "accepted_canonical_equal",
-      "expected_diagnostic": "MissingDeclaredColumnTypes",
-      "expected_domain": "unresolved_source_schema_explicit",
+      "expected_admits_null": false,
+      "expected_domain": "ranges",
+      "expected_lower": {
+        "inclusive": true,
+        "value": 1
+      },
+      "expected_residual_reasons": [],
+      "expected_source_schemas": 0,
+      "expected_upper": null,
       "fixture": "87-PARENT-ABSENT-N",
       "id": "87-PARENT-ABSENT-N::redshift",
       "owner": "TASK-87",
@@ -3045,8 +3062,15 @@
       "catalog": "untyped",
       "dialect": "mssql",
       "expected": "accepted_canonical_equal",
-      "expected_diagnostic": "MissingDeclaredColumnTypes",
-      "expected_domain": "unresolved_source_schema_explicit",
+      "expected_admits_null": false,
+      "expected_domain": "ranges",
+      "expected_lower": {
+        "inclusive": true,
+        "value": 1
+      },
+      "expected_residual_reasons": [],
+      "expected_source_schemas": 0,
+      "expected_upper": null,
       "fixture": "87-PARENT-ABSENT-N",
       "id": "87-PARENT-ABSENT-N::mssql",
       "owner": "TASK-87",
@@ -3056,8 +3080,15 @@
       "catalog": "untyped",
       "dialect": "clickhouse",
       "expected": "accepted_canonical_equal",
-      "expected_diagnostic": "MissingDeclaredColumnTypes",
-      "expected_domain": "unresolved_source_schema_explicit",
+      "expected_admits_null": false,
+      "expected_domain": "ranges",
+      "expected_lower": {
+        "inclusive": true,
+        "value": 1
+      },
+      "expected_residual_reasons": [],
+      "expected_source_schemas": 0,
+      "expected_upper": null,
       "fixture": "87-PARENT-ABSENT-N",
       "id": "87-PARENT-ABSENT-N::clickhouse",
       "owner": "TASK-87",
@@ -3067,8 +3098,15 @@
       "catalog": "untyped",
       "dialect": "bigquery",
       "expected": "accepted_canonical_equal",
-      "expected_diagnostic": "MissingDeclaredColumnTypes",
-      "expected_domain": "unresolved_source_schema_explicit",
+      "expected_admits_null": false,
+      "expected_domain": "ranges",
+      "expected_lower": {
+        "inclusive": true,
+        "value": 1
+      },
+      "expected_residual_reasons": [],
+      "expected_source_schemas": 0,
+      "expected_upper": null,
       "fixture": "87-PARENT-ABSENT-N",
       "id": "87-PARENT-ABSENT-N::bigquery",
       "owner": "TASK-87",
@@ -3078,8 +3116,15 @@
       "catalog": "untyped",
       "dialect": "ansi",
       "expected": "accepted_canonical_equal",
-      "expected_diagnostic": "MissingDeclaredColumnTypes",
-      "expected_domain": "unresolved_source_schema_explicit",
+      "expected_admits_null": false,
+      "expected_domain": "ranges",
+      "expected_lower": {
+        "inclusive": true,
+        "value": 1
+      },
+      "expected_residual_reasons": [],
+      "expected_source_schemas": 0,
+      "expected_upper": null,
       "fixture": "87-PARENT-ABSENT-N",
       "id": "87-PARENT-ABSENT-N::ansi",
       "owner": "TASK-87",
@@ -3089,8 +3134,15 @@
       "catalog": "untyped",
       "dialect": "duckdb",
       "expected": "accepted_canonical_equal",
-      "expected_diagnostic": "MissingDeclaredColumnTypes",
-      "expected_domain": "unresolved_source_schema_explicit",
+      "expected_admits_null": false,
+      "expected_domain": "ranges",
+      "expected_lower": {
+        "inclusive": true,
+        "value": 1
+      },
+      "expected_residual_reasons": [],
+      "expected_source_schemas": 0,
+      "expected_upper": null,
       "fixture": "87-PARENT-ABSENT-N",
       "id": "87-PARENT-ABSENT-N::duckdb",
       "owner": "TASK-87",
@@ -3100,8 +3152,15 @@
       "catalog": "untyped",
       "dialect": "databricks",
       "expected": "accepted_canonical_equal",
-      "expected_diagnostic": "MissingDeclaredColumnTypes",
-      "expected_domain": "unresolved_source_schema_explicit",
+      "expected_admits_null": false,
+      "expected_domain": "ranges",
+      "expected_lower": {
+        "inclusive": true,
+        "value": 1
+      },
+      "expected_residual_reasons": [],
+      "expected_source_schemas": 0,
+      "expected_upper": null,
       "fixture": "87-PARENT-ABSENT-N",
       "id": "87-PARENT-ABSENT-N::databricks",
       "owner": "TASK-87",
