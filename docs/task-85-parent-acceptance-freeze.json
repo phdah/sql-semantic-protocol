@@ -10,12 +10,14 @@
     "85-PARENT-JOIN-P",
     "85-PARENT-JOIN-N",
     "85-PARENT-SET-P",
+    "85-PARENT-SET-D",
     "85-PARENT-TUPLE-P",
     "85-PARENT-TUPLE-N",
     "85-PARENT-LIMIT-P",
+    "85-PARENT-SCHEMA-P",
     "85-PARENT-FANOUT-R"
   ],
-  "parent_parser_cells": 130,
+  "parent_parser_cells": 156,
   "protocol_shape": "unchanged_active_root_and_schema",
   "emitted_protocol_shape_unchanged": true,
   "protocol_schema_golden": {
@@ -889,6 +891,133 @@
       }
     },
     {
+      "id": "85-PARENT-SET-D",
+      "classification": "Exact",
+      "requirement": "mandatory",
+      "parent_ac": [
+        1,
+        2,
+        4,
+        5,
+        6
+      ],
+      "strategy": "physical_joint_terminal_bag_plan",
+      "set_quantifier": "distinct",
+      "sources": {
+        "l": [
+          {
+            "id": "l0",
+            "k": 1,
+            "v": 10
+          },
+          {
+            "id": "l1",
+            "k": 1,
+            "v": 20
+          },
+          {
+            "id": "l2",
+            "k": 2,
+            "v": 30
+          },
+          {
+            "id": "l3",
+            "k": null,
+            "v": 40
+          }
+        ],
+        "r": [
+          {
+            "id": "r0",
+            "k": 1,
+            "v": 10
+          },
+          {
+            "id": "r1",
+            "k": 1,
+            "v": 20
+          }
+        ]
+      },
+      "join_sql": "SELECT l.k AS k, COUNT(*) AS n FROM l JOIN r ON l.k = r.k GROUP BY l.k HAVING COUNT(*) = 4",
+      "other_sql": "SELECT v FROM l UNION SELECT v FROM r",
+      "goals": [
+        {
+          "terminal": "join",
+          "rows": 1,
+          "groups": 1,
+          "histogram": {
+            "n": [
+              {
+                "value": 4,
+                "rows": 1
+              }
+            ]
+          }
+        },
+        {
+          "terminal": "set",
+          "rows": 4,
+          "histogram": {
+            "v": [
+              {
+                "value": 10,
+                "rows": 1
+              },
+              {
+                "value": 20,
+                "rows": 1
+              },
+              {
+                "value": 30,
+                "rows": 1
+              },
+              {
+                "value": 40,
+                "rows": 1
+              }
+            ]
+          }
+        }
+      ],
+      "expected": {
+        "grouped_terminal": [
+          {
+            "k": 1,
+            "n": 4
+          }
+        ],
+        "selected_pairs": 4,
+        "rejected_pairs": 4,
+        "set_terminal": [
+          {
+            "v": 10
+          },
+          {
+            "v": 20
+          },
+          {
+            "v": 30
+          },
+          {
+            "v": 40
+          }
+        ],
+        "domains": {
+          "v": {
+            "values": [
+              10,
+              20,
+              30,
+              40
+            ],
+            "nullable": false
+          }
+        },
+        "snapshot_order_independent": true
+      }
+    },
+    {
       "id": "85-PARENT-TUPLE-P",
       "classification": "Exact",
       "requirement": "mandatory",
@@ -1358,6 +1487,143 @@
       }
     },
     {
+      "id": "85-PARENT-SCHEMA-P",
+      "classification": "Exact",
+      "requirement": "mandatory",
+      "parent_ac": [
+        2,
+        3,
+        5,
+        6
+      ],
+      "strategy": "physical_joint_terminal_bag_plan",
+      "enforced_constraints": [
+        {
+          "relation": "l",
+          "column": "v",
+          "kind": "not_null"
+        }
+      ],
+      "sources": {
+        "l": [
+          {
+            "id": "l0",
+            "k": 1,
+            "v": 10
+          },
+          {
+            "id": "l1",
+            "k": 1,
+            "v": 20
+          },
+          {
+            "id": "l2",
+            "k": 2,
+            "v": 30
+          },
+          {
+            "id": "l3",
+            "k": null,
+            "v": 40
+          }
+        ],
+        "r": [
+          {
+            "id": "r0",
+            "k": 1,
+            "v": 10
+          },
+          {
+            "id": "r1",
+            "k": 1,
+            "v": 20
+          }
+        ]
+      },
+      "join_sql": "SELECT l.k AS k, COUNT(*) AS n FROM l JOIN r ON l.k = r.k GROUP BY l.k HAVING COUNT(*) >= 2",
+      "other_sql": "SELECT k, COUNT(*) OVER (PARTITION BY k) AS copies FROM l",
+      "goals": [
+        {
+          "terminal": "join",
+          "rows": 1,
+          "groups": 1,
+          "histogram": {
+            "n": [
+              {
+                "value": 4,
+                "rows": 1
+              }
+            ]
+          }
+        },
+        {
+          "terminal": "window",
+          "rows": 4,
+          "histogram": {
+            "copies": [
+              {
+                "value": 1,
+                "rows": 2
+              },
+              {
+                "value": 2,
+                "rows": 2
+              }
+            ]
+          }
+        }
+      ],
+      "expected": {
+        "grouped_terminal": [
+          {
+            "k": 1,
+            "n": 4
+          }
+        ],
+        "window_rows": 4,
+        "snapshot_order_independent": true
+      },
+      "violating_sources": {
+        "l": [
+          {
+            "id": "l0",
+            "k": 1,
+            "v": 10
+          },
+          {
+            "id": "l1",
+            "k": 1,
+            "v": 20
+          },
+          {
+            "id": "l2",
+            "k": 2,
+            "v": 30
+          },
+          {
+            "id": "l3",
+            "k": null,
+            "v": null
+          }
+        ],
+        "r": [
+          {
+            "id": "r0",
+            "k": 1,
+            "v": 10
+          },
+          {
+            "id": "r1",
+            "k": 1,
+            "v": 20
+          }
+        ]
+      },
+      "expected_status": "Exact",
+      "expected_violation_reason_contains": "enforced NOT NULL violated",
+      "schema_constraint_boundary": "An enforced NOT NULL on a joined source is validated against the complete snapshot before either terminal is interpreted; a violating snapshot is Impossible with the stable constraint reason. Other constraint families (CHECK, UNIQUE, FOREIGN KEY) are not exercised by this parent fixture."
+    },
+    {
       "id": "85-PARENT-FANOUT-R",
       "classification": "Residual",
       "requirement": "conditional",
@@ -1456,6 +1722,11 @@
       "family": "QUALIFY ranking predicate without a supported ranking function",
       "owner": "TASK-168",
       "disposition": "typed Residual through the unsupported-ranking path (`rank query has no supported ranking function`); native DuckDB output is diagnostic only and does not certify a portable order law"
+    },
+    {
+      "family": "schema constraints beyond enforced NOT NULL at a composed terminal seam",
+      "owner": "TASK-167, TASK-168 and the physical-realization constraint owner",
+      "disposition": "The parent `85-PARENT-SCHEMA-P` proves an enforced NOT NULL across a shared join/window witness (conforming Exact, violating Impossible with `enforced NOT NULL violated`). CHECK, UNIQUE and FOREIGN KEY families on a multi-source whole-source witness are not exercised by this parent closure and keep their existing child owner; TASK-91 retains the release disposition"
     },
     {
       "family": "native engine behavior outside DuckDB",

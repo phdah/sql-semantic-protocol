@@ -1031,9 +1031,11 @@
       "85-PARENT-JOIN-P",
       "85-PARENT-JOIN-N",
       "85-PARENT-SET-P",
+      "85-PARENT-SET-D",
       "85-PARENT-TUPLE-P",
       "85-PARENT-TUPLE-N",
       "85-PARENT-LIMIT-P",
+      "85-PARENT-SCHEMA-P",
       "85-PARENT-FANOUT-R"
     ],
     "parent_ac": [
@@ -1054,8 +1056,8 @@
     "child_cases_preserved": 27,
     "parser_cells_preserved": 351,
     "canonical_dialects": 13,
-    "parent_case_count": 10,
-    "parent_parser_cells": 130,
+    "parent_case_count": 12,
+    "parent_parser_cells": 156,
     "shared_source_oracle": "tests/task_85_parent_shared.rs",
     "cross_operator_oracle": "tests/task_85_parent_terminals.rs",
     "parent_inventory_oracle": "tests/task_85_parent_acceptance.rs",

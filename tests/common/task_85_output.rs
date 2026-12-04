@@ -3,6 +3,7 @@
 use serde_json::Value;
 use sql_semantic_protocol::{ConstraintValue, OutputDistribution, OutputValueCount};
 
+/// Build a frozen integer or NULL histogram value.
 pub fn constraint_value(value: &Value) -> ConstraintValue {
     if value.is_null() {
         ConstraintValue::Null
@@ -11,6 +12,7 @@ pub fn constraint_value(value: &Value) -> ConstraintValue {
     }
 }
 
+/// Build one exact output distribution from a frozen `value`/`rows` array.
 pub fn distribution(column: &str, entries: &Value) -> OutputDistribution {
     OutputDistribution::new(
         column,

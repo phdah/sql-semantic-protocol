@@ -4,7 +4,7 @@ title: Construct exact final cardinality and distribution targets across DAGs
 status: In Progress
 assignee: []
 created_date: '2026-10-09'
-updated_date: '2026-12-04 01:27'
+updated_date: '2026-12-04 02:05'
 labels:
   - in-review
 milestone: m-3
@@ -105,6 +105,15 @@ Public-API integration tests with `include_str!` freeze. Targeted: `cargo test -
 - Do not update the schema golden to match an accidental change; if the digest differs from `bf72ccc77023590e`, investigate first.
 - Native DuckDB artifacts only as already present; never install or download.
 - No migrations, auth, secrets, `.env` or deletions; no path-rule stop.
+
+## Agent plan (2026-12-04 fix round 2)
+
+Superseding counts only; the original plan above stays verbatim. The parent freeze now records **twelve** fixtures (**7 Exact, 3 Impossible, 2 Residual**) and **156** parent parser cells (twelve fixtures times thirteen canonical dialects). Two fixtures were added in this fix round:
+
+- `85-PARENT-SET-D` (Exact, AC 1,2,4,5,6): the same JOIN and two complete source bags with `SELECT v FROM l UNION SELECT v FROM r`; UNION DISTINCT deduplicates to four rows `{10:1,20:1,30:1,40:1}` over the same assignment, domain 10..40 without NULL, source order reversed.
+- `85-PARENT-SCHEMA-P` (Exact, AC 2,3,5,6): the JOIN/window witness with an enforced NOT NULL on `l.v` supplied through the public constraint enrichment API; the conforming snapshot stays Exact and a snapshot with `l3.v = NULL` is Impossible with `enforced NOT NULL violated`.
+
+CHECK, UNIQUE and FOREIGN KEY families on a multi-source whole-source witness remain an explicit conditional boundary owned by the physical-realization constraint owner and the TASK-91 release gate; no claim is made about them. The coverage-manifest `child_adapter_dialect_oracles_verified` flag is now derived from each child freeze's authoritative adapter records and asserted against the derivation, not asserted as a constant.
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
@@ -117,6 +126,10 @@ Agent-generated 2026-12-04: parent closure implemented and published as PR #208 
 Agent-generated 2026-12-04 review fix round 1 (PR #208): fixed the four blocking findings. F1: `tests/task_84_parent_acceptance.rs` now declares `tests/common/hash.rs` with `#[path = "common/hash.rs"] mod hash;` and calls `hash::fnv1a64`; the duplicate local helper is deleted. F2: new `tests/common/task_85_freeze.rs` (`freeze`, `case`) and `tests/common/task_85_output.rs` (`constraint_value`, `distribution`) hold the formerly duplicated helpers and are included with `#[path]` only by the three TASK-85 parent targets; `task_85_parent_acceptance.rs` uses the shared `case()` for `85-PARENT-FANOUT-R`. Neither helper module is declared in `tests/common/mod.rs`: about 30 other integration-test crates include `common`, so a shared declaration would emit dead-code warnings under `cargo clippy --all-targets -- -D warnings`. F3: `wrong_window_pairs_with_identical_marginals_are_impossible` now derives and compares both the wrong-pair and the true closed-bag `k`/`copies` marginals against the frozen `tuple_goal.marginals` before the Impossible assertion. F4: the SHARED-P histogram/statistics test now takes the analyzer feasible `SourceRows` source distribution, asserts it equals the frozen histogram, then runs the statistics, min/max and NULL-membership checks; the test is renamed `..._typed_bounds`. The audit AC #1 sentence now distinguishes SHARED-P analyzer-derived source histogram values from the terminal fixtures that assert typed `ValueDomain`s. Checks: cargo fmt --check 0, make check 0, clippy no-default 0, test no-default 0, clippy all-features 0, test all-features 0, targeted four parent targets 6+10+3+4 pass. Environment note: libduckdb-sys could not download the prebuilt library in this sandbox, so the existing prebuilt `1.5.6` cache was copied from the host clone's `target/duckdb-download`; no download, install or source change.
 
 Agent-generated 2026-12-04 tester round 3 (PR #208 fix round): STATUS PASS on 8286d46. cargo fmt --check 0; make check 0 (2312 passed, 14 pre-existing ignored); cargo clippy --all-targets --no-default-features -D warnings 0; cargo test --no-default-features 0 (2205 passed); cargo doc --no-deps --no-default-features 0 (4 pre-existing src/constructive/types.rs warnings); cargo clippy --all-targets --all-features -D warnings 0; cargo test --all-features 0 (2312 passed); targeted parent targets 6+10+3+4 pass. Verified single fnv1a64, shared freeze/output helper modules, TUPLE-N marginal assertions and SHARED-P analyzer-derived source histogram. No src/, schema, dependency or child-freeze change. groma: unmarked. Pushed to the existing PR branch; the reviewer re-picks PR #208.
+
+Agent-generated 2026-12-04 re-attempt (PR #208): recovery record label changes-requested, reason reviewer changes-requested. Latest review on head 471662b: Standards APPROVED, Spec CHANGES_REQUESTED with two blocking findings. (1) AC #2 audit claims set ALL/DISTINCT and schema constraints are reconciled, but only UNION ALL is exercised and no relation constraint reaches the parent seam. (2) The coverage-manifest child_adapter_dialect_oracles_verified flag is asserted from a self-authored boolean instead of derived from the child freeze adapter evidence. This run reworks the same PR branch as a fix round; it never opens a second PR and never pushes backlog files to main.
+
+Agent-generated 2026-12-04 review fix round 2 (PR #208): resolved both blocking findings with evidence rather than a self-authored assertion. B1: added parent fixture `85-PARENT-SET-D` (UNION DISTINCT over the same two complete source bags, deduplicated to four rows and the 10..40 non-NULL domain, source order reversed) and `85-PARENT-SCHEMA-P` (enforced NOT NULL on `l.v` at the joint join/window seam: conforming snapshot Exact, `l3.v = NULL` snapshot Impossible with `enforced NOT NULL violated`). The freeze now records twelve fixtures, 7 Exact/3 Impossible/2 Residual and 156 parent parser cells; CHECK/UNIQUE/FK families remain an explicit conditional boundary owned by the physical-realization constraint owner and the TASK-91 release gate. B2: `tests/task_85_parent_acceptance.rs` derives `child_adapter_dialect_oracles_verified` from each child freeze (`source_adapters`, `cases[].adapter_evidence`, `adapter_policy`, `matrix[].adapter_cells`) and asserts the manifest flag equals that derivation. Also added `///` docs to the shared TASK-85 helpers, routed the coverage-manifest dialect filter through `tests/common/dialects.rs`, removed the duplicated hardcoded schema digest, narrowed the audit's inclusive-bound wording, and refreshed the docs/code-map.md parent row. No src/, schema/, dependency, protocol-version or child-freeze change.
 <!-- SECTION:NOTES:END -->
 
 ## Reviewed finite acceptance contract (2026-10-16)

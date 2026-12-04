@@ -19,10 +19,12 @@ use serde_json::Value;
 use sql_semantic_protocol::{
     analyze_configured_inputs_with_catalog, dialect_from_name, physical_joint_terminal_bag_plan,
     physical_joint_tuple_histogram_plan, physical_single_tuple_histogram_plan, AnalysisBundle,
-    ConfiguredSqlInput, LiteralValue, OutcomeGoal, OutputDistribution, PhysicalJointOtherExact,
+    ConfiguredSqlInput, ConstraintEnforcement, ConstraintEvidence, ConstraintProvenance,
+    ConstraintSourceKind, LiteralValue, OutcomeGoal, OutputDistribution, PhysicalJointOtherExact,
     PhysicalJointTerminalProof, PhysicalPageRow, PhysicalSetColumnDomain, PhysicalSingleTupleExact,
     PhysicalSingleTupleProof, PhysicalTupleBucket, PhysicalTupleHistogramGoal, PhysicalWriteRow,
-    PhysicalWriteState, RelationCatalog, RelationSchema, SchemaColumn, SqlInput, ValueDomain,
+    PhysicalWriteState, RelationCatalog, RelationConstraint, RelationConstraintSet, RelationSchema,
+    SchemaColumn, SqlInput, ValueDomain,
 };
 use std::collections::{BTreeMap, BTreeSet};
 use task_85_freeze::case;
@@ -96,23 +98,69 @@ fn strings(value: &Value) -> Vec<String> {
         .collect()
 }
 
-fn state(fixture: &Value, relation: &str) -> PhysicalWriteState {
-    let rows = fixture["sources"][relation]
-        .as_array()
-        .expect("frozen relation rows");
+fn state_at(rows: &Value, relation: &str) -> PhysicalWriteState {
     PhysicalWriteState::new(
         relation,
-        rows.iter()
+        rows.as_array()
+            .expect("frozen relation rows")
+            .iter()
             .map(|row| PhysicalWriteRow::new(record(row)).unwrap())
             .collect(),
     )
     .unwrap()
 }
 
-fn sources(fixture: &Value, relations: &[&str]) -> Vec<PhysicalWriteState> {
+fn sources_at(root: &Value, relations: &[&str]) -> Vec<PhysicalWriteState> {
     relations
         .iter()
-        .map(|relation| state(fixture, relation))
+        .map(|relation| state_at(&root[*relation], relation))
+        .collect()
+}
+
+fn sources(fixture: &Value, relations: &[&str]) -> Vec<PhysicalWriteState> {
+    sources_at(&fixture["sources"], relations)
+}
+
+fn violating_sources(fixture: &Value, relations: &[&str]) -> Vec<PhysicalWriteState> {
+    sources_at(&fixture["violating_sources"], relations)
+}
+
+fn constraint_evidence() -> Vec<ConstraintEvidence> {
+    vec![ConstraintEvidence::new(
+        ConstraintProvenance::new(
+            ConstraintSourceKind::ExternalMetadata,
+            "task-85-parent-freeze",
+        )
+        .expect("frozen constraint provenance"),
+        ConstraintEnforcement::Enforced,
+    )]
+}
+
+fn enforced_constraint_sets(fixture: &Value) -> Vec<RelationConstraintSet> {
+    let mut by_relation = BTreeMap::<String, Vec<RelationConstraint>>::new();
+    for spec in fixture["enforced_constraints"]
+        .as_array()
+        .expect("frozen enforced constraints")
+    {
+        let relation = spec["relation"]
+            .as_str()
+            .expect("frozen constraint relation");
+        let column = spec["column"].as_str().expect("frozen constraint column");
+        let constraint = match spec["kind"].as_str().expect("frozen constraint kind") {
+            "not_null" => RelationConstraint::not_null(column, constraint_evidence())
+                .expect("valid frozen NOT NULL constraint"),
+            other => panic!("unsupported frozen constraint kind {other}"),
+        };
+        by_relation
+            .entry(relation.to_string())
+            .or_default()
+            .push(constraint);
+    }
+    by_relation
+        .into_iter()
+        .map(|(relation, constraints)| {
+            RelationConstraintSet::new(relation, constraints).expect("valid frozen constraint set")
+        })
         .collect()
 }
 
@@ -469,6 +517,73 @@ fn join_and_union_all_share_the_same_two_source_bags() {
 }
 
 #[test]
+fn join_and_union_distinct_share_the_same_two_source_bags() {
+    let fixture = case("85-PARENT-SET-D");
+    let expected = &fixture["expected"];
+    assert_eq!(
+        fixture["set_quantifier"].as_str(),
+        Some("distinct"),
+        "the freeze must name the set quantifier under test"
+    );
+    assert_eq!(
+        expected["snapshot_order_independent"].as_bool(),
+        Some(true),
+        "the freeze must record the source-order property"
+    );
+    let join_sql = fixture["join_sql"].as_str().expect("frozen join SQL");
+    let other_sql = fixture["other_sql"].as_str().expect("frozen set SQL");
+    for dialect in canonical_dialects() {
+        let bundle = analyze(join_sql, other_sql, dialect);
+        let goals = goals(&bundle, &fixture);
+        let assignment = sources(&fixture, &["l", "r"]);
+        let forward = physical_joint_terminal_bag_plan(&bundle, &goals, &assignment);
+        let PhysicalJointTerminalProof::Exact(exact) = &forward else {
+            panic!("{dialect}: expected exact join/UNION DISTINCT assignment, got {forward:?}");
+        };
+        assert_eq!(
+            u64::try_from(exact.grouped.selected.len()).unwrap(),
+            expected["selected_pairs"].as_u64().unwrap(),
+            "{dialect}"
+        );
+        assert_eq!(
+            u64::try_from(exact.grouped.rejected.len()).unwrap(),
+            expected["rejected_pairs"].as_u64().unwrap(),
+            "{dialect}"
+        );
+        assert_eq!(
+            exact.grouped.terminal,
+            records(&expected["grouped_terminal"]),
+            "{dialect}"
+        );
+        let PhysicalJointOtherExact::Set(set) = &exact.other else {
+            panic!("{dialect}: second terminal must be a set");
+        };
+        assert_eq!(
+            normalized(&set.terminal),
+            normalized(&records(&expected["set_terminal"])),
+            "{dialect}: UNION DISTINCT must deduplicate the shared values"
+        );
+        assert_eq!(
+            set.terminal.len(),
+            usize::try_from(fixture["goals"][1]["rows"].as_u64().unwrap()).unwrap(),
+            "{dialect}"
+        );
+        assert_set_column_domain(
+            &set.terminal_domains[0],
+            &expected["domains"]["v"],
+            &format!("{dialect}: UNION DISTINCT v domain"),
+        );
+        let mut reversed_assignment = assignment;
+        reversed_assignment.reverse();
+        assert_eq!(
+            physical_joint_terminal_bag_plan(&bundle, &goals, &reversed_assignment),
+            forward,
+            "{dialect}: source snapshot order must not change the distinct set assignment"
+        );
+    }
+}
+
+#[test]
 fn correlated_window_tuple_histogram_matches_the_closed_bag() {
     let fixture = case("85-PARENT-TUPLE-P");
     let expected = &fixture["expected"];
@@ -641,6 +756,59 @@ fn wrong_limit_tuple_is_impossible_against_the_complete_page_bag() {
 }
 
 #[test]
+fn enforced_not_null_participates_in_the_shared_join_window_witness() {
+    let fixture = case("85-PARENT-SCHEMA-P");
+    let expected = &fixture["expected"];
+    assert_eq!(
+        fixture["expected_status"].as_str(),
+        Some("Exact"),
+        "the conforming snapshot must stay exact"
+    );
+    let reason_contains = fixture["expected_violation_reason_contains"]
+        .as_str()
+        .expect("frozen violation reason");
+    let join_sql = fixture["join_sql"].as_str().expect("frozen join SQL");
+    let other_sql = fixture["other_sql"].as_str().expect("frozen other SQL");
+    for dialect in canonical_dialects() {
+        let mut bundle = analyze(join_sql, other_sql, dialect);
+        bundle.enrich_relation_constraints(&enforced_constraint_sets(&fixture));
+        let goals = goals(&bundle, &fixture);
+        let proof =
+            physical_joint_terminal_bag_plan(&bundle, &goals, &sources(&fixture, &["l", "r"]));
+        let PhysicalJointTerminalProof::Exact(exact) = &proof else {
+            panic!(
+                "{dialect}: conforming snapshot under an enforced NOT NULL must stay exact, got {proof:?}"
+            );
+        };
+        assert_eq!(
+            exact.grouped.terminal,
+            records(&expected["grouped_terminal"]),
+            "{dialect}"
+        );
+        let PhysicalJointOtherExact::Window(window) = &exact.other else {
+            panic!("{dialect}: second terminal must be a window");
+        };
+        assert_eq!(
+            window.terminal.len(),
+            usize::try_from(expected["window_rows"].as_u64().unwrap()).unwrap(),
+            "{dialect}"
+        );
+
+        let violating = physical_joint_terminal_bag_plan(
+            &bundle,
+            &goals,
+            &violating_sources(&fixture, &["l", "r"]),
+        );
+        let PhysicalJointTerminalProof::Impossible { reason } = violating else {
+            panic!(
+                "{dialect}: a snapshot violating the enforced NOT NULL must be impossible, got {violating:?}"
+            );
+        };
+        assert!(reason.contains(reason_contains), "{dialect}: {reason}");
+    }
+}
+
+#[test]
 fn qualify_without_a_supported_ranking_function_stays_residual() {
     let fixture = case("85-PARENT-FANOUT-R");
     let sql = fixture["sql"].as_str().expect("frozen QUALIFY SQL");
@@ -761,6 +929,26 @@ fn native_duckdb_replays_join_window_set_and_page_bags() {
         .collect::<Vec<_>>();
     expected_set.sort();
     assert_eq!(set, expected_set);
+
+    let distinct_fixture = case("85-PARENT-SET-D");
+    let distinct_sql = distinct_fixture["other_sql"]
+        .as_str()
+        .expect("frozen distinct SQL");
+    let mut distinct = db
+        .prepare(distinct_sql)
+        .unwrap()
+        .query_map([], |row| row.get::<_, i64>(0))
+        .unwrap()
+        .collect::<Result<Vec<_>, _>>()
+        .unwrap();
+    distinct.sort();
+    let mut expected_distinct =
+        expected_pairs(&distinct_fixture["expected"]["set_terminal"], "v", "v")
+            .into_iter()
+            .map(|(_, value)| value)
+            .collect::<Vec<_>>();
+    expected_distinct.sort();
+    assert_eq!(distinct, expected_distinct);
 
     let limit_fixture = case("85-PARENT-LIMIT-P");
     for page in limit_fixture["pages"].as_array().expect("frozen pages") {

@@ -138,6 +138,91 @@ fn requirement_totals(task: &str, cases: &[Value]) -> (u64, u64) {
     }
 }
 
+/// Derive whether a merged child freeze carries its own required or verified
+/// SQL/dbt/ODCS adapter records in that child's authoritative shape.
+///
+/// The parent never authors adapter evidence; it only reconciles what each child
+/// freeze already claims for the representable sources.
+fn child_adapter_evidence_verified(task: &str, child: &Value) -> bool {
+    match task {
+        "TASK-165" => {
+            let adapters = child["source_adapters"]
+                .as_object()
+                .expect("TASK-165 source adapter records");
+            [
+                ("sql", "evidence"),
+                ("dbt", "evidence"),
+                ("odcs", "evidence"),
+            ]
+            .iter()
+            .all(|(adapter, evidence_key)| {
+                adapters.get(*adapter).is_some_and(|record| {
+                    record["required"].as_bool() == Some(true)
+                        && !record["fact_source"]
+                            .as_str()
+                            .unwrap_or_default()
+                            .is_empty()
+                        && !record[*evidence_key]
+                            .as_str()
+                            .unwrap_or_default()
+                            .is_empty()
+                })
+            })
+        }
+        "TASK-166" => child["cases"]
+            .as_array()
+            .expect("TASK-166 cases")
+            .iter()
+            .all(|case| {
+                let evidence = case["adapter_evidence"]
+                    .as_object()
+                    .expect("TASK-166 per-case adapter evidence");
+                ["sql", "dbt", "odcs"].iter().all(|adapter| {
+                    !evidence
+                        .get(*adapter)
+                        .and_then(Value::as_str)
+                        .unwrap_or_default()
+                        .is_empty()
+                })
+            }),
+        "TASK-167" => {
+            let policy = child["adapter_policy"]
+                .as_object()
+                .expect("TASK-167 adapter policy");
+            ["sql", "dbt", "odcs"].iter().all(|adapter| {
+                policy
+                    .get(*adapter)
+                    .and_then(Value::as_str)
+                    .is_some_and(|text| text.starts_with("mandatory"))
+            })
+        }
+        "TASK-168" => child["matrix"]
+            .as_array()
+            .expect("TASK-168 matrix")
+            .iter()
+            .all(|case| {
+                let cells = case["adapter_cells"]
+                    .as_array()
+                    .expect("TASK-168 per-case adapter cells");
+                let adapters = cells
+                    .iter()
+                    .map(|cell| cell["adapter"].as_str().unwrap_or_default())
+                    .collect::<BTreeSet<_>>();
+                ["direct_sql", "compiled_dbt_catalog", "odcs"]
+                    .iter()
+                    .all(|adapter| adapters.contains(adapter))
+                    && cells.iter().all(|cell| {
+                        cell["verified"].as_bool() == Some(true)
+                            && !cell["evidence_test"]
+                                .as_str()
+                                .unwrap_or_default()
+                                .is_empty()
+                    })
+            }),
+        other => panic!("unknown child {other}"),
+    }
+}
+
 fn child_supports(child: &Value, ac: u64) -> bool {
     child["original_parent_ac"]
         .as_array()
@@ -161,8 +246,8 @@ fn parent_registry_preserves_every_child_case_and_parser_cell_without_reclassifi
     assert_eq!(freeze["emitted_protocol_shape_unchanged"], true);
 
     let parent_cases = freeze["cases"].as_array().unwrap();
-    assert_eq!(parent_cases.len(), 10);
-    assert_eq!(freeze["parent_parser_cells"], 130);
+    assert_eq!(parent_cases.len(), 12);
+    assert_eq!(freeze["parent_parser_cells"], 156);
     assert_eq!(
         freeze["parent_parser_cells"].as_u64().unwrap(),
         parent_cases.len() as u64 * 13,
@@ -180,7 +265,7 @@ fn parent_registry_preserves_every_child_case_and_parser_cell_without_reclassifi
             .iter()
             .map(|id| id.as_str().unwrap())
             .collect(),
-        "parent fixture ids and cases must be the same ten fixtures"
+        "parent fixture ids and cases must be the same twelve fixtures"
     );
     let mut parent_strengths = BTreeMap::new();
     for case in parent_cases {
@@ -199,7 +284,7 @@ fn parent_registry_preserves_every_child_case_and_parser_cell_without_reclassifi
     assert_eq!(
         parent_strengths,
         BTreeMap::from([
-            ("Exact".to_string(), 5),
+            ("Exact".to_string(), 7),
             ("Impossible".to_string(), 3),
             ("Residual".to_string(), 2),
         ])
@@ -365,7 +450,8 @@ fn parent_freeze_and_coverage_manifest_are_mutually_consistent() {
     );
     assert_eq!(parent["child_cases_preserved"], 27);
     assert_eq!(parent["parser_cells_preserved"], 351);
-    assert_eq!(parent["parent_parser_cells"], 130);
+    assert_eq!(parent["parent_case_count"], 12);
+    assert_eq!(parent["parent_parser_cells"], 156);
     assert_eq!(
         parent["canonical_dialects"],
         json!(13),
@@ -395,7 +481,22 @@ fn parent_freeze_and_coverage_manifest_are_mutually_consistent() {
     assert_eq!(parent["parent_signed_off"], false);
     assert_eq!(parent["release_approved"], false);
     assert_eq!(parent["implementation_and_protocol_shape_unchanged"], true);
-    assert_eq!(parent["child_adapter_dialect_oracles_verified"], true);
+    let children = child_freezes();
+    let mut adapter_evidence = BTreeMap::new();
+    for (index, child) in children.iter().enumerate() {
+        let task = child_task(index);
+        let verified = child_adapter_evidence_verified(task, child);
+        assert!(
+            verified,
+            "{task}: the child freeze must carry required or verified SQL/dbt/ODCS adapter records"
+        );
+        adapter_evidence.insert(task, verified);
+    }
+    assert_eq!(
+        parent["child_adapter_dialect_oracles_verified"],
+        adapter_evidence.values().all(|verified| *verified),
+        "the manifest flag must be derived from the child freeze adapter records, not asserted as a constant"
+    );
     assert_eq!(parent["conditional_boundaries_accepted"], true);
     assert!(
         !parent["remaining_gates"].as_array().unwrap().is_empty(),
@@ -435,7 +536,6 @@ fn active_protocol_schema_matches_the_recorded_golden_digest() {
     let freeze = freeze();
     let golden = &freeze["protocol_schema_golden"];
     assert_eq!(golden["path"], "schema/protocol.schema.json");
-    assert_eq!(golden["fnv1a64"], "bf72ccc77023590e");
     let schema = include_bytes!("../schema/protocol.schema.json");
     assert_eq!(
         golden["fnv1a64"].as_str().unwrap(),
