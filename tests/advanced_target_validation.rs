@@ -1,6 +1,9 @@
 mod common;
+#[path = "common/schema.rs"]
+mod schema_validator;
 
 use common::DIALECTS;
+use schema_validator::SchemaValidator;
 use serde_json::Value;
 use sql_semantic_protocol::{
     analyze_configured_inputs_with_catalog, analyze_inputs, to_bundle_json, AnalysisBundle,
@@ -117,213 +120,15 @@ fn output_column_json<'a>(layer: &'a Value, name: &str) -> &'a Value {
         .expect("expected output column")
 }
 
-struct Schemas {
-    active: Value,
-    legacy: Value,
-}
-
-impl Schemas {
-    fn load() -> Self {
-        Self {
-            active: serde_json::from_str(include_str!("../schema/protocol.schema.json"))
-                .expect("active schema should be valid JSON"),
-            legacy: serde_json::from_str(include_str!("../schema/protocol-v0.schema.json"))
-                .expect("legacy referenced schema should be valid JSON"),
-        }
-    }
-
-    fn validate(&self, instance: &Value) -> Result<(), String> {
-        validate_schema(self, &self.active, instance, &self.active, "$")
-    }
-
-    fn resolve_ref<'a>(
-        &'a self,
-        current_root: &'a Value,
-        reference: &str,
-    ) -> Result<(&'a Value, &'a Value), String> {
-        if let Some(pointer) = reference.strip_prefix('#') {
-            let schema = current_root
-                .pointer(pointer)
-                .ok_or_else(|| format!("unresolved local schema reference {reference}"))?;
-            return Ok((current_root, schema));
-        }
-
-        let Some((document, pointer)) = reference.split_once('#') else {
-            return Err(format!("unsupported schema reference {reference}"));
-        };
-        if !document.ends_with("/schema/protocol-v0.schema.json") {
-            return Err(format!("unsupported external schema reference {reference}"));
-        }
-        let schema = self
-            .legacy
-            .pointer(pointer)
-            .ok_or_else(|| format!("unresolved external schema reference {reference}"))?;
-        Ok((&self.legacy, schema))
-    }
-}
-
-fn validate_schema(
-    schemas: &Schemas,
-    root: &Value,
-    instance: &Value,
-    schema: &Value,
-    path: &str,
-) -> Result<(), String> {
-    if let Some(reference) = schema.get("$ref").and_then(Value::as_str) {
-        let (resolved_root, resolved_schema) = schemas.resolve_ref(root, reference)?;
-        return validate_schema(schemas, resolved_root, instance, resolved_schema, path);
-    }
-
-    if let Some(options) = schema.get("oneOf").and_then(Value::as_array) {
-        let matches = options
-            .iter()
-            .filter(|option| validate_schema(schemas, root, instance, option, path).is_ok())
-            .count();
-        if matches != 1 {
-            return Err(format!(
-                "{path}: expected exactly one oneOf branch, matched {matches}"
-            ));
-        }
-    }
-
-    if let Some(options) = schema.get("anyOf").and_then(Value::as_array) {
-        if !options
-            .iter()
-            .any(|option| validate_schema(schemas, root, instance, option, path).is_ok())
-        {
-            return Err(format!("{path}: did not match any anyOf branch"));
-        }
-    }
-
-    if let Some(expected) = schema.get("const") {
-        if instance != expected {
-            return Err(format!("{path}: expected const {expected}, got {instance}"));
-        }
-    }
-
-    if let Some(values) = schema.get("enum").and_then(Value::as_array) {
-        if !values.iter().any(|expected| expected == instance) {
-            return Err(format!(
-                "{path}: value {instance} is outside enum {values:?}"
-            ));
-        }
-    }
-
-    if let Some(schema_type) = schema.get("type") {
-        let valid = match schema_type {
-            Value::String(kind) => instance_has_type(instance, kind),
-            Value::Array(kinds) => kinds
-                .iter()
-                .filter_map(Value::as_str)
-                .any(|kind| instance_has_type(instance, kind)),
-            other => {
-                return Err(format!(
-                    "{path}: unsupported schema type declaration {other}"
-                ))
-            }
-        };
-        if !valid {
-            return Err(format!("{path}: instance {instance} has unexpected type"));
-        }
-    }
-
-    if let (Some(minimum), Some(value)) = (
-        schema.get("minimum").and_then(Value::as_f64),
-        instance.as_f64(),
-    ) {
-        if value < minimum {
-            return Err(format!("{path}: {value} is below minimum {minimum}"));
-        }
-    }
-
-    if let (Some(min_length), Some(value)) = (
-        schema.get("minLength").and_then(Value::as_u64),
-        instance.as_str(),
-    ) {
-        if value.chars().count() < min_length as usize {
-            return Err(format!("{path}: string is shorter than {min_length}"));
-        }
-    }
-
-    if let Some(object) = instance.as_object() {
-        if let Some(required) = schema.get("required").and_then(Value::as_array) {
-            for key in required.iter().filter_map(Value::as_str) {
-                if !object.contains_key(key) {
-                    return Err(format!("{path}: missing required property {key}"));
-                }
-            }
-        }
-
-        if let Some(properties) = schema.get("properties").and_then(Value::as_object) {
-            if schema.get("additionalProperties") == Some(&Value::Bool(false)) {
-                for key in object.keys() {
-                    if !properties.contains_key(key) {
-                        return Err(format!("{path}: unexpected property {key}"));
-                    }
-                }
-            }
-
-            for (key, property_schema) in properties {
-                if let Some(value) = object.get(key) {
-                    validate_schema(
-                        schemas,
-                        root,
-                        value,
-                        property_schema,
-                        &format!("{path}.{key}"),
-                    )?;
-                }
-            }
-        }
-    }
-
-    if let Some(array) = instance.as_array() {
-        if let Some(min_items) = schema.get("minItems").and_then(Value::as_u64) {
-            if array.len() < min_items as usize {
-                return Err(format!("{path}: array has fewer than {min_items} items"));
-            }
-        }
-        if let Some(max_items) = schema.get("maxItems").and_then(Value::as_u64) {
-            if array.len() > max_items as usize {
-                return Err(format!("{path}: array has more than {max_items} items"));
-            }
-        }
-        if schema.get("uniqueItems") == Some(&Value::Bool(true)) {
-            for (index, value) in array.iter().enumerate() {
-                if array[..index].contains(value) {
-                    return Err(format!("{path}: duplicate array item at index {index}"));
-                }
-            }
-        }
-        if let Some(item_schema) = schema.get("items") {
-            for (index, value) in array.iter().enumerate() {
-                validate_schema(
-                    schemas,
-                    root,
-                    value,
-                    item_schema,
-                    &format!("{path}[{index}]"),
-                )?;
-            }
-        }
-    }
-
-    Ok(())
-}
-
-fn instance_has_type(instance: &Value, kind: &str) -> bool {
-    match kind {
-        "object" => instance.is_object(),
-        "array" => instance.is_array(),
-        "string" => instance.is_string(),
-        "integer" => instance
-            .as_number()
-            .is_some_and(|number| number.is_i64() || number.is_u64()),
-        "number" => instance.is_number(),
-        "boolean" => instance.is_boolean(),
-        "null" => instance.is_null(),
-        _ => false,
-    }
+fn schema_validator() -> SchemaValidator {
+    let active = serde_json::from_str(include_str!("../schema/protocol.schema.json"))
+        .expect("active schema should be valid JSON");
+    let legacy = serde_json::from_str(include_str!("../schema/protocol-v0.schema.json"))
+        .expect("legacy referenced schema should be valid JSON");
+    SchemaValidator::new(
+        active,
+        vec![("schema/protocol-v0.schema.json".to_string(), legacy)],
+    )
 }
 
 #[test]
@@ -386,7 +191,7 @@ fn representative_bundle_validates_the_complete_advanced_target() {
     assert_eq!(rn["domain"]["ranges"][0]["lower"]["value"]["value"], 1);
     assert_eq!(rn["domain"]["ranges"][0]["upper"]["value"]["value"], 10);
 
-    Schemas::load()
+    schema_validator()
         .validate(&document)
         .unwrap_or_else(|error| panic!("representative document violates active schema: {error}"));
 }
@@ -440,7 +245,7 @@ fn computed_merge_assignments_retain_domains_in_schema_valid_json() {
             ])
         );
     }
-    Schemas::load()
+    schema_validator()
         .validate(&document)
         .unwrap_or_else(|error| panic!("computed MERGE document violates active schema: {error}"));
 }

@@ -1,0 +1,2486 @@
+{
+  "version": 1,
+  "owner": "TASK-170",
+  "parent": "TASK-86",
+  "created": "2026-12-04",
+  "frozen_before_semantic_changes": true,
+  "frozen_basis_commit": "9ed6d15",
+  "freeze_transcription": "The six-case matrix was authored and frozen in plan commit 9ed6d15 and transcribed into this machine-readable file in implementation commit 3639a5b before any semantic implementation was reviewed; no semantic change preceded the matrix.",
+  "dependencies": [
+    "TASK-169"
+  ],
+  "fixture_ids": [
+    "86-C170-P",
+    "86-C170-N"
+  ],
+  "dialects": [
+    "generic",
+    "mysql",
+    "postgresql",
+    "hive",
+    "sqlite",
+    "snowflake",
+    "redshift",
+    "mssql",
+    "clickhouse",
+    "bigquery",
+    "ansi",
+    "duckdb",
+    "databricks"
+  ],
+  "typed_source_schema": [
+    {
+      "column": "a",
+      "type": "INTEGER",
+      "nullable": true
+    },
+    {
+      "column": "b",
+      "type": "INTEGER",
+      "nullable": true
+    },
+    {
+      "column": "c",
+      "type": "INTEGER",
+      "nullable": true
+    }
+  ],
+  "scope": "Constructive rejection alternatives for a single closed-world physical source feeding one row-filtering terminal. Every structural predicate leaf is assigned one SQL truth outcome (TRUE, FALSE, UNKNOWN), and a complete joint row sample must make the canonical predicate tree evaluate to the declared FALSE or UNKNOWN goal. Multi-source, grouped, windowed, set, join and CTE terminals inherit the TASK-169 Residual boundary.",
+  "oracle_policy": "Every feasible alternative is authored by hand from SQL three-valued logic and the minimal non-TRUE leaf rule, never from the implementation. Each complete sample row is re-evaluated with the canonical predicate tree. A single-arm falsification of A OR B while the other arm passes is never emitted as a rejection alternative. Impossible is reserved for a requested-row deficit or an empty type region; a two-valued leaf has no UNKNOWN region.",
+  "dialect_policy": "All 13 canonical parser dialects must analyze the same row-filtering SQL into byte-identical sidecars. A parser rejection, if any, is recorded as an explicit parser boundary; semantics are never gated on a dialect name.",
+  "adapter_policy": {
+    "sql": "mandatory_direct_public_api",
+    "dbt": "mandatory_compiled_manifest_plus_catalog_for_the_same_source_facts",
+    "odcs": "mandatory_when_the_same_physical_schema_facts_are_representable",
+    "native_vendor": "not_executed_except_duckdb",
+    "sql_tdg": "external_consumer_not_claimed"
+  },
+  "vendor_boundary": "DuckDB is the only executed native engine. No vendor-native execution, session law, sql-tdg generation or consumer rendering claim is made.",
+  "original_parent_ac": [
+    2,
+    4,
+    7,
+    9,
+    5,
+    6
+  ],
+  "original_child_ac_map": {
+    "1": "Immutable versioned freeze of the six mandatory cases, two fixture IDs, 13 dialect cells per case (78), 18 adapter cells, complete source snapshots, exact alternatives, typed output domains, impossible leaf outcomes and conditional boundaries.",
+    "2": "Only the finite listed families; strongest sound domains, whole-bag multiplicity, complete downstream outputs and deterministic canonical proof. No independent witness conjunction or sql-tdg reparsing.",
+    "3": "Executable public-API DuckDB differential cases compare complete physical inputs, emitted claims and full terminal bags, including NULL, duplicate and counterexample rows.",
+    "4": "All 13 canonical dialect parser/equivalence cells plus direct SQL, compiled dbt and ODCS parity for available facts; named external limitations stay Residual/Impossible with a recorded review disposition.",
+    "5": "Final-head fmt, strict Clippy, full Rust tests/docs/no-default-features, dbt E2E, active schema/golden and parent AC mapping verified before Done. TASK-86 stays open.",
+    "6": "The enumeration is exposed only as an opt-in evidence sidecar kind physical_rejection_alternatives through a public function, a new schema and docs/protocol.md; the active root schema, PROTOCOL_VERSION, Cargo version and to_bundle_json output are unchanged.",
+    "7": "Every structurally enumerated alternative is emitted exactly once as feasible, impossible (typed stable reason) or residual (typed stable reason); no candidate is silently dropped; a single-arm OR falsification is never emitted as a rejection alternative."
+  },
+  "conditional_boundaries": [
+    {
+      "trigger": "opaque or non-exact predicate leaf",
+      "classification": "residual",
+      "reason": "terminal_boolean_witness_not_exact",
+      "terminal_id": null,
+      "disposition": "propagated from TASK-169; no fabricated alternatives"
+    },
+    {
+      "trigger": "same source column appears on two leaves",
+      "classification": "residual",
+      "reason": "alternative_repeated_predicate_column",
+      "terminal_id": "terminal",
+      "disposition": "owner TASK-170; release gate TASK-91"
+    },
+    {
+      "trigger": "column-to-column comparison leaf such as b < c",
+      "classification": "residual",
+      "reason": "alternative_leaf_not_column_literal_comparison",
+      "terminal_id": "terminal",
+      "disposition": "owner TASK-170; release gate TASK-91"
+    },
+    {
+      "trigger": "more than four structural leaves",
+      "classification": "residual",
+      "reason": "alternative_predicate_too_wide",
+      "terminal_id": "terminal",
+      "disposition": "owner TASK-170; release gate TASK-91"
+    },
+    {
+      "trigger": "accepted-values or CHECK comparison on a referenced column",
+      "classification": "residual",
+      "reason": "alternative_column_constraint_unproven",
+      "terminal_id": "terminal",
+      "disposition": "owner TASK-170; release gate TASK-91"
+    },
+    {
+      "trigger": "NULL-forbidden referenced column with a NULL-sensitive comparison",
+      "classification": "impossible leaf outcome",
+      "reason": "column_does_not_admit_null",
+      "terminal_id": "terminal",
+      "disposition": "the UNKNOWN leaf outcome is impossible; other outcomes stay enumerated"
+    },
+    {
+      "trigger": "two-valued leaf outcome UNKNOWN",
+      "classification": "impossible leaf outcome",
+      "reason": "two_valued_predicate_has_no_unknown",
+      "terminal_id": "terminal",
+      "disposition": "the UNKNOWN leaf outcome is impossible; TRUE/FALSE stay enumerated"
+    },
+    {
+      "trigger": "comparison region empty under the attested 32-bit integer bounds",
+      "classification": "impossible leaf outcome",
+      "reason": "integer_region_empty_under_type_bounds",
+      "terminal_id": "terminal",
+      "disposition": "no fabricated sample"
+    },
+    {
+      "trigger": "missing or unknown integer type bounds",
+      "classification": "residual",
+      "reason": "alternative_integer_bounds_missing",
+      "terminal_id": "terminal",
+      "disposition": "owner TASK-170; release gate TASK-91"
+    },
+    {
+      "trigger": "multi-source, join, group, window, set or CTE terminal",
+      "classification": "residual",
+      "reason": "inherited TASK-169 reason",
+      "terminal_id": null,
+      "disposition": "propagated from TASK-169"
+    },
+    {
+      "trigger": "dbt E2E executable absent from the lane image",
+      "classification": "conditional execution boundary",
+      "reason": "dbt_e2e_executable_absent",
+      "terminal_id": null,
+      "owner": "TASK-170",
+      "release_gate": "TASK-91",
+      "disposition": "compiled dbt manifest plus catalog parity executes for every frozen case; a native dbt-core E2E run remains unexecuted, requires the dbt executable, and is a named release-gate obligation; no runtime install is attempted"
+    }
+  ],
+  "matrix": [
+    {
+      "id": "86-C170-P-and",
+      "fixture": "86-C170-P",
+      "family": "conjunctive independent leaves",
+      "requirement": "mandatory",
+      "sql": "SELECT a AS a_out, b AS b_out FROM t WHERE a > 0 AND b > 0",
+      "source_snapshot": [
+        {
+          "row_id": "t#0",
+          "a": 1,
+          "b": 1
+        },
+        {
+          "row_id": "t#1",
+          "a": -1,
+          "b": 1
+        },
+        {
+          "row_id": "t#2",
+          "a": 1,
+          "b": -1
+        },
+        {
+          "row_id": "t#3",
+          "a": null,
+          "b": 1
+        },
+        {
+          "row_id": "t#4",
+          "a": 1,
+          "b": null
+        },
+        {
+          "row_id": "t#5",
+          "a": 1,
+          "b": 1
+        }
+      ],
+      "terminals": [
+        {
+          "label": "and",
+          "sql": "SELECT a AS a_out, b AS b_out FROM t WHERE a > 0 AND b > 0",
+          "requested_rows": 2,
+          "present_rows": 2,
+          "expected_truths": [
+            "true",
+            "false",
+            "false",
+            "unknown",
+            "unknown",
+            "true"
+          ],
+          "availability": "present",
+          "absence_reason": null
+        }
+      ],
+      "expected_classification": "Exact",
+      "classification_evidence": "The complete bag has two TRUE occurrences; the duplicate (1,1) is kept as two occurrences.",
+      "typed_output_domains": {
+        "and": {
+          "a_out": {
+            "kind": "set",
+            "type": "INTEGER",
+            "values": [
+              1
+            ],
+            "contains_null": false,
+            "lower": 1,
+            "upper": 1,
+            "lower_inclusive": true,
+            "upper_inclusive": true
+          },
+          "b_out": {
+            "kind": "set",
+            "type": "INTEGER",
+            "values": [
+              1
+            ],
+            "contains_null": false,
+            "lower": 1,
+            "upper": 1,
+            "lower_inclusive": true,
+            "upper_inclusive": true
+          }
+        }
+      },
+      "typed_source_domains": {
+        "and": {
+          "t.a": {
+            "kind": "ranges",
+            "contains_null": false,
+            "lower": 0,
+            "upper": null,
+            "lower_inclusive": false,
+            "upper_inclusive": false
+          },
+          "t.b": {
+            "kind": "ranges",
+            "contains_null": false,
+            "lower": 0,
+            "upper": null,
+            "lower_inclusive": false,
+            "upper_inclusive": false
+          }
+        }
+      },
+      "reference_source_columns": [
+        "t.a",
+        "t.b"
+      ],
+      "alternatives": [
+        {
+          "alternative_id": "false/t.a=false;t.b=true",
+          "goal": "false",
+          "requirements": [
+            {
+              "leaf_path": "root.all[0]",
+              "column": "t.a",
+              "outcome": "false",
+              "condition": {
+                "kind": "comparison",
+                "operator": "lte",
+                "literal": 0
+              }
+            },
+            {
+              "leaf_path": "root.all[1]",
+              "column": "t.b",
+              "outcome": "true",
+              "condition": {
+                "kind": "comparison",
+                "operator": "gt",
+                "literal": 0
+              }
+            }
+          ],
+          "sample_values": {
+            "t.a": {
+              "kind": "number",
+              "lexical": "0"
+            },
+            "t.b": {
+              "kind": "number",
+              "lexical": "1"
+            }
+          },
+          "sample_truth": "false"
+        },
+        {
+          "alternative_id": "false/t.a=true;t.b=false",
+          "goal": "false",
+          "requirements": [
+            {
+              "leaf_path": "root.all[0]",
+              "column": "t.a",
+              "outcome": "true",
+              "condition": {
+                "kind": "comparison",
+                "operator": "gt",
+                "literal": 0
+              }
+            },
+            {
+              "leaf_path": "root.all[1]",
+              "column": "t.b",
+              "outcome": "false",
+              "condition": {
+                "kind": "comparison",
+                "operator": "lte",
+                "literal": 0
+              }
+            }
+          ],
+          "sample_values": {
+            "t.a": {
+              "kind": "number",
+              "lexical": "1"
+            },
+            "t.b": {
+              "kind": "number",
+              "lexical": "0"
+            }
+          },
+          "sample_truth": "false"
+        },
+        {
+          "alternative_id": "unknown/t.a=true;t.b=unknown",
+          "goal": "unknown",
+          "requirements": [
+            {
+              "leaf_path": "root.all[0]",
+              "column": "t.a",
+              "outcome": "true",
+              "condition": {
+                "kind": "comparison",
+                "operator": "gt",
+                "literal": 0
+              }
+            },
+            {
+              "leaf_path": "root.all[1]",
+              "column": "t.b",
+              "outcome": "unknown",
+              "condition": {
+                "kind": "null_test",
+                "negated": false
+              }
+            }
+          ],
+          "sample_values": {
+            "t.a": {
+              "kind": "number",
+              "lexical": "1"
+            },
+            "t.b": {
+              "kind": "null"
+            }
+          },
+          "sample_truth": "unknown"
+        },
+        {
+          "alternative_id": "unknown/t.a=unknown;t.b=true",
+          "goal": "unknown",
+          "requirements": [
+            {
+              "leaf_path": "root.all[0]",
+              "column": "t.a",
+              "outcome": "unknown",
+              "condition": {
+                "kind": "null_test",
+                "negated": false
+              }
+            },
+            {
+              "leaf_path": "root.all[1]",
+              "column": "t.b",
+              "outcome": "true",
+              "condition": {
+                "kind": "comparison",
+                "operator": "gt",
+                "literal": 0
+              }
+            }
+          ],
+          "sample_values": {
+            "t.a": {
+              "kind": "null"
+            },
+            "t.b": {
+              "kind": "number",
+              "lexical": "1"
+            }
+          },
+          "sample_truth": "unknown"
+        }
+      ],
+      "impossible_outcomes": [],
+      "known_present_case": "t#0 is a=1,b=1: both conjuncts TRUE, so the terminal row survives.",
+      "known_unknown_case": "t#3 is a=NULL,b=1: the AND is UNKNOWN, which is distinct from FALSE and rejected.",
+      "dialect_cells": [
+        {
+          "dialect": "generic",
+          "expected_parser": "canonical_row_filter_predicate_tree",
+          "expected_verdict": "Exact",
+          "verified": true,
+          "native_vendor": "not_executed"
+        },
+        {
+          "dialect": "mysql",
+          "expected_parser": "canonical_row_filter_predicate_tree",
+          "expected_verdict": "Exact",
+          "verified": true,
+          "native_vendor": "not_executed"
+        },
+        {
+          "dialect": "postgresql",
+          "expected_parser": "canonical_row_filter_predicate_tree",
+          "expected_verdict": "Exact",
+          "verified": true,
+          "native_vendor": "not_executed"
+        },
+        {
+          "dialect": "hive",
+          "expected_parser": "canonical_row_filter_predicate_tree",
+          "expected_verdict": "Exact",
+          "verified": true,
+          "native_vendor": "not_executed"
+        },
+        {
+          "dialect": "sqlite",
+          "expected_parser": "canonical_row_filter_predicate_tree",
+          "expected_verdict": "Exact",
+          "verified": true,
+          "native_vendor": "not_executed"
+        },
+        {
+          "dialect": "snowflake",
+          "expected_parser": "canonical_row_filter_predicate_tree",
+          "expected_verdict": "Exact",
+          "verified": true,
+          "native_vendor": "not_executed"
+        },
+        {
+          "dialect": "redshift",
+          "expected_parser": "canonical_row_filter_predicate_tree",
+          "expected_verdict": "Exact",
+          "verified": true,
+          "native_vendor": "not_executed"
+        },
+        {
+          "dialect": "mssql",
+          "expected_parser": "canonical_row_filter_predicate_tree",
+          "expected_verdict": "Exact",
+          "verified": true,
+          "native_vendor": "not_executed"
+        },
+        {
+          "dialect": "clickhouse",
+          "expected_parser": "canonical_row_filter_predicate_tree",
+          "expected_verdict": "Exact",
+          "verified": true,
+          "native_vendor": "not_executed"
+        },
+        {
+          "dialect": "bigquery",
+          "expected_parser": "canonical_row_filter_predicate_tree",
+          "expected_verdict": "Exact",
+          "verified": true,
+          "native_vendor": "not_executed"
+        },
+        {
+          "dialect": "ansi",
+          "expected_parser": "canonical_row_filter_predicate_tree",
+          "expected_verdict": "Exact",
+          "verified": true,
+          "native_vendor": "not_executed"
+        },
+        {
+          "dialect": "duckdb",
+          "expected_parser": "canonical_row_filter_predicate_tree",
+          "expected_verdict": "Exact",
+          "verified": true,
+          "native_vendor": "not_executed"
+        },
+        {
+          "dialect": "databricks",
+          "expected_parser": "canonical_row_filter_predicate_tree",
+          "expected_verdict": "Exact",
+          "verified": true,
+          "native_vendor": "not_executed"
+        }
+      ],
+      "adapters": {
+        "sql": "verified_executable_public_api",
+        "dbt": "verified_compiled_manifest_plus_catalog",
+        "odcs": "verified_equivalent_physical_schema_when_feature_enabled",
+        "native_vendor": "not_executed",
+        "sql_tdg": "not_claimed"
+      },
+      "native_duckdb": {
+        "status": "required",
+        "engine": "DuckDB",
+        "run": "tests/task_170_duckdb_rejections.rs",
+        "verified": true
+      },
+      "source_identity": {
+        "relation": "t",
+        "row_ids": [
+          "t#0",
+          "t#1",
+          "t#2",
+          "t#3",
+          "t#4",
+          "t#5"
+        ]
+      },
+      "verification_suite": [
+        "tests/task_170_rejection_alternatives.rs",
+        "tests/task_170_duckdb_rejections.rs",
+        "tests/task_170_dialect_matrix.rs",
+        "tests/task_170_adapter_parity.rs",
+        "tests/task_170_acceptance_inventory.rs"
+      ],
+      "signed_off": false,
+      "signoff_disposition": "pending_independent_review_and_merge"
+    },
+    {
+      "id": "86-C170-P-or",
+      "fixture": "86-C170-P",
+      "family": "disjunctive independent leaves",
+      "requirement": "mandatory",
+      "sql": "SELECT a AS a_out, b AS b_out FROM t WHERE a > 0 OR b > 0",
+      "source_snapshot": [
+        {
+          "row_id": "t#0",
+          "a": 1,
+          "b": 1
+        },
+        {
+          "row_id": "t#1",
+          "a": -1,
+          "b": 1
+        },
+        {
+          "row_id": "t#2",
+          "a": 1,
+          "b": -1
+        },
+        {
+          "row_id": "t#3",
+          "a": null,
+          "b": 1
+        },
+        {
+          "row_id": "t#4",
+          "a": 1,
+          "b": null
+        },
+        {
+          "row_id": "t#5",
+          "a": 1,
+          "b": 1
+        },
+        {
+          "row_id": "t#6",
+          "a": -1,
+          "b": 0
+        },
+        {
+          "row_id": "t#7",
+          "a": null,
+          "b": 0
+        }
+      ],
+      "terminals": [
+        {
+          "label": "or",
+          "sql": "SELECT a AS a_out, b AS b_out FROM t WHERE a > 0 OR b > 0",
+          "requested_rows": 6,
+          "present_rows": 6,
+          "expected_truths": [
+            "true",
+            "true",
+            "true",
+            "true",
+            "true",
+            "true",
+            "false",
+            "unknown"
+          ],
+          "availability": "present",
+          "absence_reason": null
+        }
+      ],
+      "expected_classification": "Exact",
+      "classification_evidence": "Three distinct truth regions are present: TRUE through either arm, FALSE only when both arms are FALSE, and UNKNOWN when no arm is TRUE.",
+      "typed_output_domains": {
+        "or": {
+          "a_out": {
+            "kind": "set",
+            "type": "INTEGER",
+            "values": [
+              1,
+              -1,
+              null
+            ],
+            "contains_null": true,
+            "lower": -1,
+            "upper": 1,
+            "lower_inclusive": true,
+            "upper_inclusive": true
+          },
+          "b_out": {
+            "kind": "set",
+            "type": "INTEGER",
+            "values": [
+              1,
+              -1,
+              null
+            ],
+            "contains_null": true,
+            "lower": -1,
+            "upper": 1,
+            "lower_inclusive": true,
+            "upper_inclusive": true
+          }
+        }
+      },
+      "typed_source_domains": {
+        "or": {
+          "t.a": {
+            "kind": "unbounded",
+            "contains_null": true
+          },
+          "t.b": {
+            "kind": "unbounded",
+            "contains_null": true
+          }
+        }
+      },
+      "reference_source_columns": [
+        "t.a",
+        "t.b"
+      ],
+      "alternatives": [
+        {
+          "alternative_id": "false/t.a=false;t.b=false",
+          "goal": "false",
+          "requirements": [
+            {
+              "leaf_path": "root.any[0]",
+              "column": "t.a",
+              "outcome": "false",
+              "condition": {
+                "kind": "comparison",
+                "operator": "lte",
+                "literal": 0
+              }
+            },
+            {
+              "leaf_path": "root.any[1]",
+              "column": "t.b",
+              "outcome": "false",
+              "condition": {
+                "kind": "comparison",
+                "operator": "lte",
+                "literal": 0
+              }
+            }
+          ],
+          "sample_values": {
+            "t.a": {
+              "kind": "number",
+              "lexical": "0"
+            },
+            "t.b": {
+              "kind": "number",
+              "lexical": "0"
+            }
+          },
+          "sample_truth": "false"
+        },
+        {
+          "alternative_id": "unknown/t.a=false;t.b=unknown",
+          "goal": "unknown",
+          "requirements": [
+            {
+              "leaf_path": "root.any[0]",
+              "column": "t.a",
+              "outcome": "false",
+              "condition": {
+                "kind": "comparison",
+                "operator": "lte",
+                "literal": 0
+              }
+            },
+            {
+              "leaf_path": "root.any[1]",
+              "column": "t.b",
+              "outcome": "unknown",
+              "condition": {
+                "kind": "null_test",
+                "negated": false
+              }
+            }
+          ],
+          "sample_values": {
+            "t.a": {
+              "kind": "number",
+              "lexical": "0"
+            },
+            "t.b": {
+              "kind": "null"
+            }
+          },
+          "sample_truth": "unknown"
+        },
+        {
+          "alternative_id": "unknown/t.a=unknown;t.b=false",
+          "goal": "unknown",
+          "requirements": [
+            {
+              "leaf_path": "root.any[0]",
+              "column": "t.a",
+              "outcome": "unknown",
+              "condition": {
+                "kind": "null_test",
+                "negated": false
+              }
+            },
+            {
+              "leaf_path": "root.any[1]",
+              "column": "t.b",
+              "outcome": "false",
+              "condition": {
+                "kind": "comparison",
+                "operator": "lte",
+                "literal": 0
+              }
+            }
+          ],
+          "sample_values": {
+            "t.a": {
+              "kind": "null"
+            },
+            "t.b": {
+              "kind": "number",
+              "lexical": "0"
+            }
+          },
+          "sample_truth": "unknown"
+        },
+        {
+          "alternative_id": "unknown/t.a=unknown;t.b=unknown",
+          "goal": "unknown",
+          "requirements": [
+            {
+              "leaf_path": "root.any[0]",
+              "column": "t.a",
+              "outcome": "unknown",
+              "condition": {
+                "kind": "null_test",
+                "negated": false
+              }
+            },
+            {
+              "leaf_path": "root.any[1]",
+              "column": "t.b",
+              "outcome": "unknown",
+              "condition": {
+                "kind": "null_test",
+                "negated": false
+              }
+            }
+          ],
+          "sample_values": {
+            "t.a": {
+              "kind": "null"
+            },
+            "t.b": {
+              "kind": "null"
+            }
+          },
+          "sample_truth": "unknown"
+        }
+      ],
+      "impossible_outcomes": [],
+      "known_present_case": "t#1 is a=-1,b=1: the left arm is FALSE but the right arm is TRUE, so the OR is TRUE and t#1 must never be emitted as a rejection alternative.",
+      "known_unknown_case": "t#7 is a=NULL,b=0: the OR is UNKNOWN, not FALSE.",
+      "dialect_cells": [
+        {
+          "dialect": "generic",
+          "expected_parser": "canonical_row_filter_predicate_tree",
+          "expected_verdict": "Exact",
+          "verified": true,
+          "native_vendor": "not_executed"
+        },
+        {
+          "dialect": "mysql",
+          "expected_parser": "canonical_row_filter_predicate_tree",
+          "expected_verdict": "Exact",
+          "verified": true,
+          "native_vendor": "not_executed"
+        },
+        {
+          "dialect": "postgresql",
+          "expected_parser": "canonical_row_filter_predicate_tree",
+          "expected_verdict": "Exact",
+          "verified": true,
+          "native_vendor": "not_executed"
+        },
+        {
+          "dialect": "hive",
+          "expected_parser": "canonical_row_filter_predicate_tree",
+          "expected_verdict": "Exact",
+          "verified": true,
+          "native_vendor": "not_executed"
+        },
+        {
+          "dialect": "sqlite",
+          "expected_parser": "canonical_row_filter_predicate_tree",
+          "expected_verdict": "Exact",
+          "verified": true,
+          "native_vendor": "not_executed"
+        },
+        {
+          "dialect": "snowflake",
+          "expected_parser": "canonical_row_filter_predicate_tree",
+          "expected_verdict": "Exact",
+          "verified": true,
+          "native_vendor": "not_executed"
+        },
+        {
+          "dialect": "redshift",
+          "expected_parser": "canonical_row_filter_predicate_tree",
+          "expected_verdict": "Exact",
+          "verified": true,
+          "native_vendor": "not_executed"
+        },
+        {
+          "dialect": "mssql",
+          "expected_parser": "canonical_row_filter_predicate_tree",
+          "expected_verdict": "Exact",
+          "verified": true,
+          "native_vendor": "not_executed"
+        },
+        {
+          "dialect": "clickhouse",
+          "expected_parser": "canonical_row_filter_predicate_tree",
+          "expected_verdict": "Exact",
+          "verified": true,
+          "native_vendor": "not_executed"
+        },
+        {
+          "dialect": "bigquery",
+          "expected_parser": "canonical_row_filter_predicate_tree",
+          "expected_verdict": "Exact",
+          "verified": true,
+          "native_vendor": "not_executed"
+        },
+        {
+          "dialect": "ansi",
+          "expected_parser": "canonical_row_filter_predicate_tree",
+          "expected_verdict": "Exact",
+          "verified": true,
+          "native_vendor": "not_executed"
+        },
+        {
+          "dialect": "duckdb",
+          "expected_parser": "canonical_row_filter_predicate_tree",
+          "expected_verdict": "Exact",
+          "verified": true,
+          "native_vendor": "not_executed"
+        },
+        {
+          "dialect": "databricks",
+          "expected_parser": "canonical_row_filter_predicate_tree",
+          "expected_verdict": "Exact",
+          "verified": true,
+          "native_vendor": "not_executed"
+        }
+      ],
+      "adapters": {
+        "sql": "verified_executable_public_api",
+        "dbt": "verified_compiled_manifest_plus_catalog",
+        "odcs": "verified_equivalent_physical_schema_when_feature_enabled",
+        "native_vendor": "not_executed",
+        "sql_tdg": "not_claimed"
+      },
+      "native_duckdb": {
+        "status": "required",
+        "engine": "DuckDB",
+        "run": "tests/task_170_duckdb_rejections.rs",
+        "verified": true
+      },
+      "source_identity": {
+        "relation": "t",
+        "row_ids": [
+          "t#0",
+          "t#1",
+          "t#2",
+          "t#3",
+          "t#4",
+          "t#5",
+          "t#6",
+          "t#7"
+        ]
+      },
+      "verification_suite": [
+        "tests/task_170_rejection_alternatives.rs",
+        "tests/task_170_duckdb_rejections.rs",
+        "tests/task_170_dialect_matrix.rs",
+        "tests/task_170_adapter_parity.rs",
+        "tests/task_170_acceptance_inventory.rs"
+      ],
+      "signed_off": false,
+      "signoff_disposition": "pending_independent_review_and_merge"
+    },
+    {
+      "id": "86-C170-P-nested",
+      "fixture": "86-C170-P",
+      "family": "nested conjunction inside a disjunction",
+      "requirement": "mandatory",
+      "sql": "SELECT a AS a_out, b AS b_out, c AS c_out FROM t WHERE (a > 0 AND b > 0) OR c > 0",
+      "source_snapshot": [
+        {
+          "row_id": "t#0",
+          "a": 1,
+          "b": 1,
+          "c": 0
+        },
+        {
+          "row_id": "t#1",
+          "a": 1,
+          "b": 1,
+          "c": 1
+        },
+        {
+          "row_id": "t#2",
+          "a": -1,
+          "b": 0,
+          "c": 1
+        },
+        {
+          "row_id": "t#3",
+          "a": 0,
+          "b": 0,
+          "c": 0
+        }
+      ],
+      "terminals": [
+        {
+          "label": "nested",
+          "sql": "SELECT a AS a_out, b AS b_out, c AS c_out FROM t WHERE (a > 0 AND b > 0) OR c > 0",
+          "requested_rows": 3,
+          "present_rows": 3,
+          "expected_truths": [
+            "true",
+            "true",
+            "true",
+            "false"
+          ],
+          "availability": "present",
+          "absence_reason": null
+        }
+      ],
+      "expected_classification": "Exact",
+      "classification_evidence": "The complete tree is evaluated over one row; c is a distinct column so no branch is collapsed into a single arm.",
+      "typed_output_domains": {
+        "nested": {
+          "a_out": {
+            "kind": "set",
+            "type": "INTEGER",
+            "values": [
+              1,
+              -1
+            ],
+            "contains_null": false,
+            "lower": -1,
+            "upper": 1,
+            "lower_inclusive": true,
+            "upper_inclusive": true
+          },
+          "b_out": {
+            "kind": "set",
+            "type": "INTEGER",
+            "values": [
+              1,
+              0
+            ],
+            "contains_null": false,
+            "lower": 0,
+            "upper": 1,
+            "lower_inclusive": true,
+            "upper_inclusive": true
+          },
+          "c_out": {
+            "kind": "set",
+            "type": "INTEGER",
+            "values": [
+              0,
+              1
+            ],
+            "contains_null": false,
+            "lower": 0,
+            "upper": 1,
+            "lower_inclusive": true,
+            "upper_inclusive": true
+          }
+        }
+      },
+      "typed_source_domains": {
+        "nested": {
+          "t.a": {
+            "kind": "unbounded",
+            "contains_null": true
+          },
+          "t.b": {
+            "kind": "unbounded",
+            "contains_null": true
+          },
+          "t.c": {
+            "kind": "unbounded",
+            "contains_null": true
+          }
+        }
+      },
+      "reference_source_columns": [
+        "t.a",
+        "t.b",
+        "t.c"
+      ],
+      "alternatives": [
+        {
+          "alternative_id": "false/t.a=false;t.b=true;t.c=false",
+          "goal": "false",
+          "requirements": [
+            {
+              "leaf_path": "root.any[0].all[0]",
+              "column": "t.a",
+              "outcome": "false",
+              "condition": {
+                "kind": "comparison",
+                "operator": "lte",
+                "literal": 0
+              }
+            },
+            {
+              "leaf_path": "root.any[0].all[1]",
+              "column": "t.b",
+              "outcome": "true",
+              "condition": {
+                "kind": "comparison",
+                "operator": "gt",
+                "literal": 0
+              }
+            },
+            {
+              "leaf_path": "root.any[1]",
+              "column": "t.c",
+              "outcome": "false",
+              "condition": {
+                "kind": "comparison",
+                "operator": "lte",
+                "literal": 0
+              }
+            }
+          ],
+          "sample_values": {
+            "t.a": {
+              "kind": "number",
+              "lexical": "0"
+            },
+            "t.b": {
+              "kind": "number",
+              "lexical": "1"
+            },
+            "t.c": {
+              "kind": "number",
+              "lexical": "0"
+            }
+          },
+          "sample_truth": "false"
+        },
+        {
+          "alternative_id": "false/t.a=true;t.b=false;t.c=false",
+          "goal": "false",
+          "requirements": [
+            {
+              "leaf_path": "root.any[0].all[0]",
+              "column": "t.a",
+              "outcome": "true",
+              "condition": {
+                "kind": "comparison",
+                "operator": "gt",
+                "literal": 0
+              }
+            },
+            {
+              "leaf_path": "root.any[0].all[1]",
+              "column": "t.b",
+              "outcome": "false",
+              "condition": {
+                "kind": "comparison",
+                "operator": "lte",
+                "literal": 0
+              }
+            },
+            {
+              "leaf_path": "root.any[1]",
+              "column": "t.c",
+              "outcome": "false",
+              "condition": {
+                "kind": "comparison",
+                "operator": "lte",
+                "literal": 0
+              }
+            }
+          ],
+          "sample_values": {
+            "t.a": {
+              "kind": "number",
+              "lexical": "1"
+            },
+            "t.b": {
+              "kind": "number",
+              "lexical": "0"
+            },
+            "t.c": {
+              "kind": "number",
+              "lexical": "0"
+            }
+          },
+          "sample_truth": "false"
+        },
+        {
+          "alternative_id": "unknown/t.a=false;t.b=true;t.c=unknown",
+          "goal": "unknown",
+          "requirements": [
+            {
+              "leaf_path": "root.any[0].all[0]",
+              "column": "t.a",
+              "outcome": "false",
+              "condition": {
+                "kind": "comparison",
+                "operator": "lte",
+                "literal": 0
+              }
+            },
+            {
+              "leaf_path": "root.any[0].all[1]",
+              "column": "t.b",
+              "outcome": "true",
+              "condition": {
+                "kind": "comparison",
+                "operator": "gt",
+                "literal": 0
+              }
+            },
+            {
+              "leaf_path": "root.any[1]",
+              "column": "t.c",
+              "outcome": "unknown",
+              "condition": {
+                "kind": "null_test",
+                "negated": false
+              }
+            }
+          ],
+          "sample_values": {
+            "t.a": {
+              "kind": "number",
+              "lexical": "0"
+            },
+            "t.b": {
+              "kind": "number",
+              "lexical": "1"
+            },
+            "t.c": {
+              "kind": "null"
+            }
+          },
+          "sample_truth": "unknown"
+        },
+        {
+          "alternative_id": "unknown/t.a=true;t.b=false;t.c=unknown",
+          "goal": "unknown",
+          "requirements": [
+            {
+              "leaf_path": "root.any[0].all[0]",
+              "column": "t.a",
+              "outcome": "true",
+              "condition": {
+                "kind": "comparison",
+                "operator": "gt",
+                "literal": 0
+              }
+            },
+            {
+              "leaf_path": "root.any[0].all[1]",
+              "column": "t.b",
+              "outcome": "false",
+              "condition": {
+                "kind": "comparison",
+                "operator": "lte",
+                "literal": 0
+              }
+            },
+            {
+              "leaf_path": "root.any[1]",
+              "column": "t.c",
+              "outcome": "unknown",
+              "condition": {
+                "kind": "null_test",
+                "negated": false
+              }
+            }
+          ],
+          "sample_values": {
+            "t.a": {
+              "kind": "number",
+              "lexical": "1"
+            },
+            "t.b": {
+              "kind": "number",
+              "lexical": "0"
+            },
+            "t.c": {
+              "kind": "null"
+            }
+          },
+          "sample_truth": "unknown"
+        },
+        {
+          "alternative_id": "unknown/t.a=true;t.b=unknown;t.c=false",
+          "goal": "unknown",
+          "requirements": [
+            {
+              "leaf_path": "root.any[0].all[0]",
+              "column": "t.a",
+              "outcome": "true",
+              "condition": {
+                "kind": "comparison",
+                "operator": "gt",
+                "literal": 0
+              }
+            },
+            {
+              "leaf_path": "root.any[0].all[1]",
+              "column": "t.b",
+              "outcome": "unknown",
+              "condition": {
+                "kind": "null_test",
+                "negated": false
+              }
+            },
+            {
+              "leaf_path": "root.any[1]",
+              "column": "t.c",
+              "outcome": "false",
+              "condition": {
+                "kind": "comparison",
+                "operator": "lte",
+                "literal": 0
+              }
+            }
+          ],
+          "sample_values": {
+            "t.a": {
+              "kind": "number",
+              "lexical": "1"
+            },
+            "t.b": {
+              "kind": "null"
+            },
+            "t.c": {
+              "kind": "number",
+              "lexical": "0"
+            }
+          },
+          "sample_truth": "unknown"
+        },
+        {
+          "alternative_id": "unknown/t.a=true;t.b=unknown;t.c=unknown",
+          "goal": "unknown",
+          "requirements": [
+            {
+              "leaf_path": "root.any[0].all[0]",
+              "column": "t.a",
+              "outcome": "true",
+              "condition": {
+                "kind": "comparison",
+                "operator": "gt",
+                "literal": 0
+              }
+            },
+            {
+              "leaf_path": "root.any[0].all[1]",
+              "column": "t.b",
+              "outcome": "unknown",
+              "condition": {
+                "kind": "null_test",
+                "negated": false
+              }
+            },
+            {
+              "leaf_path": "root.any[1]",
+              "column": "t.c",
+              "outcome": "unknown",
+              "condition": {
+                "kind": "null_test",
+                "negated": false
+              }
+            }
+          ],
+          "sample_values": {
+            "t.a": {
+              "kind": "number",
+              "lexical": "1"
+            },
+            "t.b": {
+              "kind": "null"
+            },
+            "t.c": {
+              "kind": "null"
+            }
+          },
+          "sample_truth": "unknown"
+        },
+        {
+          "alternative_id": "unknown/t.a=unknown;t.b=true;t.c=false",
+          "goal": "unknown",
+          "requirements": [
+            {
+              "leaf_path": "root.any[0].all[0]",
+              "column": "t.a",
+              "outcome": "unknown",
+              "condition": {
+                "kind": "null_test",
+                "negated": false
+              }
+            },
+            {
+              "leaf_path": "root.any[0].all[1]",
+              "column": "t.b",
+              "outcome": "true",
+              "condition": {
+                "kind": "comparison",
+                "operator": "gt",
+                "literal": 0
+              }
+            },
+            {
+              "leaf_path": "root.any[1]",
+              "column": "t.c",
+              "outcome": "false",
+              "condition": {
+                "kind": "comparison",
+                "operator": "lte",
+                "literal": 0
+              }
+            }
+          ],
+          "sample_values": {
+            "t.a": {
+              "kind": "null"
+            },
+            "t.b": {
+              "kind": "number",
+              "lexical": "1"
+            },
+            "t.c": {
+              "kind": "number",
+              "lexical": "0"
+            }
+          },
+          "sample_truth": "unknown"
+        },
+        {
+          "alternative_id": "unknown/t.a=unknown;t.b=true;t.c=unknown",
+          "goal": "unknown",
+          "requirements": [
+            {
+              "leaf_path": "root.any[0].all[0]",
+              "column": "t.a",
+              "outcome": "unknown",
+              "condition": {
+                "kind": "null_test",
+                "negated": false
+              }
+            },
+            {
+              "leaf_path": "root.any[0].all[1]",
+              "column": "t.b",
+              "outcome": "true",
+              "condition": {
+                "kind": "comparison",
+                "operator": "gt",
+                "literal": 0
+              }
+            },
+            {
+              "leaf_path": "root.any[1]",
+              "column": "t.c",
+              "outcome": "unknown",
+              "condition": {
+                "kind": "null_test",
+                "negated": false
+              }
+            }
+          ],
+          "sample_values": {
+            "t.a": {
+              "kind": "null"
+            },
+            "t.b": {
+              "kind": "number",
+              "lexical": "1"
+            },
+            "t.c": {
+              "kind": "null"
+            }
+          },
+          "sample_truth": "unknown"
+        }
+      ],
+      "impossible_outcomes": [],
+      "known_present_case": "t#2 is a=-1,b=0,c=1: the nested AND is FALSE but c is TRUE, so the whole OR is TRUE.",
+      "known_unknown_case": "No frozen row is UNKNOWN here; the feasible UNKNOWN alternatives are authored from the complete leaf outcome space.",
+      "dialect_cells": [
+        {
+          "dialect": "generic",
+          "expected_parser": "canonical_row_filter_predicate_tree",
+          "expected_verdict": "Exact",
+          "verified": true,
+          "native_vendor": "not_executed"
+        },
+        {
+          "dialect": "mysql",
+          "expected_parser": "canonical_row_filter_predicate_tree",
+          "expected_verdict": "Exact",
+          "verified": true,
+          "native_vendor": "not_executed"
+        },
+        {
+          "dialect": "postgresql",
+          "expected_parser": "canonical_row_filter_predicate_tree",
+          "expected_verdict": "Exact",
+          "verified": true,
+          "native_vendor": "not_executed"
+        },
+        {
+          "dialect": "hive",
+          "expected_parser": "canonical_row_filter_predicate_tree",
+          "expected_verdict": "Exact",
+          "verified": true,
+          "native_vendor": "not_executed"
+        },
+        {
+          "dialect": "sqlite",
+          "expected_parser": "canonical_row_filter_predicate_tree",
+          "expected_verdict": "Exact",
+          "verified": true,
+          "native_vendor": "not_executed"
+        },
+        {
+          "dialect": "snowflake",
+          "expected_parser": "canonical_row_filter_predicate_tree",
+          "expected_verdict": "Exact",
+          "verified": true,
+          "native_vendor": "not_executed"
+        },
+        {
+          "dialect": "redshift",
+          "expected_parser": "canonical_row_filter_predicate_tree",
+          "expected_verdict": "Exact",
+          "verified": true,
+          "native_vendor": "not_executed"
+        },
+        {
+          "dialect": "mssql",
+          "expected_parser": "canonical_row_filter_predicate_tree",
+          "expected_verdict": "Exact",
+          "verified": true,
+          "native_vendor": "not_executed"
+        },
+        {
+          "dialect": "clickhouse",
+          "expected_parser": "canonical_row_filter_predicate_tree",
+          "expected_verdict": "Exact",
+          "verified": true,
+          "native_vendor": "not_executed"
+        },
+        {
+          "dialect": "bigquery",
+          "expected_parser": "canonical_row_filter_predicate_tree",
+          "expected_verdict": "Exact",
+          "verified": true,
+          "native_vendor": "not_executed"
+        },
+        {
+          "dialect": "ansi",
+          "expected_parser": "canonical_row_filter_predicate_tree",
+          "expected_verdict": "Exact",
+          "verified": true,
+          "native_vendor": "not_executed"
+        },
+        {
+          "dialect": "duckdb",
+          "expected_parser": "canonical_row_filter_predicate_tree",
+          "expected_verdict": "Exact",
+          "verified": true,
+          "native_vendor": "not_executed"
+        },
+        {
+          "dialect": "databricks",
+          "expected_parser": "canonical_row_filter_predicate_tree",
+          "expected_verdict": "Exact",
+          "verified": true,
+          "native_vendor": "not_executed"
+        }
+      ],
+      "adapters": {
+        "sql": "verified_executable_public_api",
+        "dbt": "verified_compiled_manifest_plus_catalog",
+        "odcs": "verified_equivalent_physical_schema_when_feature_enabled",
+        "native_vendor": "not_executed",
+        "sql_tdg": "not_claimed"
+      },
+      "native_duckdb": {
+        "status": "required",
+        "engine": "DuckDB",
+        "run": "tests/task_170_duckdb_rejections.rs",
+        "verified": true
+      },
+      "source_identity": {
+        "relation": "t",
+        "row_ids": [
+          "t#0",
+          "t#1",
+          "t#2",
+          "t#3"
+        ]
+      },
+      "verification_suite": [
+        "tests/task_170_rejection_alternatives.rs",
+        "tests/task_170_duckdb_rejections.rs",
+        "tests/task_170_dialect_matrix.rs",
+        "tests/task_170_adapter_parity.rs",
+        "tests/task_170_acceptance_inventory.rs"
+      ],
+      "signed_off": false,
+      "signoff_disposition": "pending_independent_review_and_merge"
+    },
+    {
+      "id": "86-C170-P-twovalued",
+      "fixture": "86-C170-P",
+      "family": "two-valued NULL test combined with a NULL-sensitive comparison",
+      "requirement": "mandatory",
+      "sql": "SELECT a AS a_out, b AS b_out FROM t WHERE a IS NOT NULL AND b > 0",
+      "source_snapshot": [
+        {
+          "row_id": "t#0",
+          "a": 1,
+          "b": 1
+        },
+        {
+          "row_id": "t#1",
+          "a": 1,
+          "b": 0
+        },
+        {
+          "row_id": "t#2",
+          "a": null,
+          "b": 1
+        },
+        {
+          "row_id": "t#3",
+          "a": 1,
+          "b": null
+        }
+      ],
+      "terminals": [
+        {
+          "label": "twovalued",
+          "sql": "SELECT a AS a_out, b AS b_out FROM t WHERE a IS NOT NULL AND b > 0",
+          "requested_rows": 1,
+          "present_rows": 1,
+          "expected_truths": [
+            "true",
+            "false",
+            "false",
+            "unknown"
+          ],
+          "availability": "present",
+          "absence_reason": null
+        }
+      ],
+      "expected_classification": "Exact",
+      "classification_evidence": "The NULL test has no UNKNOWN region, so its UNKNOWN leaf outcome is impossible while TRUE/FALSE remain enumerable.",
+      "typed_output_domains": {
+        "twovalued": {
+          "a_out": {
+            "kind": "set",
+            "type": "INTEGER",
+            "values": [
+              1
+            ],
+            "contains_null": false,
+            "lower": 1,
+            "upper": 1,
+            "lower_inclusive": true,
+            "upper_inclusive": true
+          },
+          "b_out": {
+            "kind": "set",
+            "type": "INTEGER",
+            "values": [
+              1
+            ],
+            "contains_null": false,
+            "lower": 1,
+            "upper": 1,
+            "lower_inclusive": true,
+            "upper_inclusive": true
+          }
+        }
+      },
+      "typed_source_domains": {
+        "twovalued": {
+          "t.a": {
+            "kind": "set",
+            "mode": "exclude",
+            "values": [
+              null
+            ],
+            "contains_null": false
+          },
+          "t.b": {
+            "kind": "ranges",
+            "contains_null": false,
+            "lower": 0,
+            "upper": null,
+            "lower_inclusive": false,
+            "upper_inclusive": false
+          }
+        }
+      },
+      "reference_source_columns": [
+        "t.a",
+        "t.b"
+      ],
+      "alternatives": [
+        {
+          "alternative_id": "false/t.a=false;t.b=true",
+          "goal": "false",
+          "requirements": [
+            {
+              "leaf_path": "root.all[0]",
+              "column": "t.a",
+              "outcome": "false",
+              "condition": {
+                "kind": "null_test",
+                "negated": false
+              }
+            },
+            {
+              "leaf_path": "root.all[1]",
+              "column": "t.b",
+              "outcome": "true",
+              "condition": {
+                "kind": "comparison",
+                "operator": "gt",
+                "literal": 0
+              }
+            }
+          ],
+          "sample_values": {
+            "t.a": {
+              "kind": "null"
+            },
+            "t.b": {
+              "kind": "number",
+              "lexical": "1"
+            }
+          },
+          "sample_truth": "false"
+        },
+        {
+          "alternative_id": "false/t.a=true;t.b=false",
+          "goal": "false",
+          "requirements": [
+            {
+              "leaf_path": "root.all[0]",
+              "column": "t.a",
+              "outcome": "true",
+              "condition": {
+                "kind": "null_test",
+                "negated": true
+              }
+            },
+            {
+              "leaf_path": "root.all[1]",
+              "column": "t.b",
+              "outcome": "false",
+              "condition": {
+                "kind": "comparison",
+                "operator": "lte",
+                "literal": 0
+              }
+            }
+          ],
+          "sample_values": {
+            "t.a": {
+              "kind": "number",
+              "lexical": "0"
+            },
+            "t.b": {
+              "kind": "number",
+              "lexical": "0"
+            }
+          },
+          "sample_truth": "false"
+        },
+        {
+          "alternative_id": "unknown/t.a=true;t.b=unknown",
+          "goal": "unknown",
+          "requirements": [
+            {
+              "leaf_path": "root.all[0]",
+              "column": "t.a",
+              "outcome": "true",
+              "condition": {
+                "kind": "null_test",
+                "negated": true
+              }
+            },
+            {
+              "leaf_path": "root.all[1]",
+              "column": "t.b",
+              "outcome": "unknown",
+              "condition": {
+                "kind": "null_test",
+                "negated": false
+              }
+            }
+          ],
+          "sample_values": {
+            "t.a": {
+              "kind": "number",
+              "lexical": "0"
+            },
+            "t.b": {
+              "kind": "null"
+            }
+          },
+          "sample_truth": "unknown"
+        }
+      ],
+      "impossible_outcomes": [
+        {
+          "leaf_path": "root.all[0]",
+          "column": "t.a",
+          "outcome": "unknown",
+          "reason": "two_valued_predicate_has_no_unknown"
+        }
+      ],
+      "known_present_case": "t#0 is a=1,b=1: the NULL test is TRUE and the comparison is TRUE.",
+      "known_unknown_case": "t#3 is a=1,b=NULL: the comparison is UNKNOWN while the NULL test is TRUE, so the AND is UNKNOWN.",
+      "dialect_cells": [
+        {
+          "dialect": "generic",
+          "expected_parser": "canonical_row_filter_predicate_tree",
+          "expected_verdict": "Exact",
+          "verified": true,
+          "native_vendor": "not_executed"
+        },
+        {
+          "dialect": "mysql",
+          "expected_parser": "canonical_row_filter_predicate_tree",
+          "expected_verdict": "Exact",
+          "verified": true,
+          "native_vendor": "not_executed"
+        },
+        {
+          "dialect": "postgresql",
+          "expected_parser": "canonical_row_filter_predicate_tree",
+          "expected_verdict": "Exact",
+          "verified": true,
+          "native_vendor": "not_executed"
+        },
+        {
+          "dialect": "hive",
+          "expected_parser": "canonical_row_filter_predicate_tree",
+          "expected_verdict": "Exact",
+          "verified": true,
+          "native_vendor": "not_executed"
+        },
+        {
+          "dialect": "sqlite",
+          "expected_parser": "canonical_row_filter_predicate_tree",
+          "expected_verdict": "Exact",
+          "verified": true,
+          "native_vendor": "not_executed"
+        },
+        {
+          "dialect": "snowflake",
+          "expected_parser": "canonical_row_filter_predicate_tree",
+          "expected_verdict": "Exact",
+          "verified": true,
+          "native_vendor": "not_executed"
+        },
+        {
+          "dialect": "redshift",
+          "expected_parser": "canonical_row_filter_predicate_tree",
+          "expected_verdict": "Exact",
+          "verified": true,
+          "native_vendor": "not_executed"
+        },
+        {
+          "dialect": "mssql",
+          "expected_parser": "canonical_row_filter_predicate_tree",
+          "expected_verdict": "Exact",
+          "verified": true,
+          "native_vendor": "not_executed"
+        },
+        {
+          "dialect": "clickhouse",
+          "expected_parser": "canonical_row_filter_predicate_tree",
+          "expected_verdict": "Exact",
+          "verified": true,
+          "native_vendor": "not_executed"
+        },
+        {
+          "dialect": "bigquery",
+          "expected_parser": "canonical_row_filter_predicate_tree",
+          "expected_verdict": "Exact",
+          "verified": true,
+          "native_vendor": "not_executed"
+        },
+        {
+          "dialect": "ansi",
+          "expected_parser": "canonical_row_filter_predicate_tree",
+          "expected_verdict": "Exact",
+          "verified": true,
+          "native_vendor": "not_executed"
+        },
+        {
+          "dialect": "duckdb",
+          "expected_parser": "canonical_row_filter_predicate_tree",
+          "expected_verdict": "Exact",
+          "verified": true,
+          "native_vendor": "not_executed"
+        },
+        {
+          "dialect": "databricks",
+          "expected_parser": "canonical_row_filter_predicate_tree",
+          "expected_verdict": "Exact",
+          "verified": true,
+          "native_vendor": "not_executed"
+        }
+      ],
+      "adapters": {
+        "sql": "verified_executable_public_api",
+        "dbt": "verified_compiled_manifest_plus_catalog",
+        "odcs": "verified_equivalent_physical_schema_when_feature_enabled",
+        "native_vendor": "not_executed",
+        "sql_tdg": "not_claimed"
+      },
+      "native_duckdb": {
+        "status": "required",
+        "engine": "DuckDB",
+        "run": "tests/task_170_duckdb_rejections.rs",
+        "verified": true
+      },
+      "source_identity": {
+        "relation": "t",
+        "row_ids": [
+          "t#0",
+          "t#1",
+          "t#2",
+          "t#3"
+        ]
+      },
+      "verification_suite": [
+        "tests/task_170_rejection_alternatives.rs",
+        "tests/task_170_duckdb_rejections.rs",
+        "tests/task_170_dialect_matrix.rs",
+        "tests/task_170_adapter_parity.rs",
+        "tests/task_170_acceptance_inventory.rs"
+      ],
+      "signed_off": false,
+      "signoff_disposition": "pending_independent_review_and_merge"
+    },
+    {
+      "id": "86-C170-N-absence",
+      "fixture": "86-C170-N",
+      "family": "proven absence over a complete source",
+      "requirement": "mandatory",
+      "sql": "SELECT a AS a_out, b AS b_out FROM t WHERE a > 5 AND b > 5",
+      "source_snapshot": [
+        {
+          "row_id": "t#0",
+          "a": 1,
+          "b": 1
+        },
+        {
+          "row_id": "t#1",
+          "a": -1,
+          "b": 1
+        },
+        {
+          "row_id": "t#2",
+          "a": 1,
+          "b": -1
+        },
+        {
+          "row_id": "t#3",
+          "a": null,
+          "b": 1
+        },
+        {
+          "row_id": "t#4",
+          "a": 1,
+          "b": null
+        },
+        {
+          "row_id": "t#5",
+          "a": 1,
+          "b": 1
+        }
+      ],
+      "terminals": [
+        {
+          "label": "absence",
+          "sql": "SELECT a AS a_out, b AS b_out FROM t WHERE a > 5 AND b > 5",
+          "requested_rows": 0,
+          "present_rows": 0,
+          "expected_truths": [
+            "false",
+            "false",
+            "false",
+            "false",
+            "false",
+            "false"
+          ],
+          "availability": "proven_absent",
+          "absence_reason": "no_source_row_satisfies_predicate"
+        }
+      ],
+      "expected_classification": "Exact",
+      "classification_evidence": "A complete nonempty source has no TRUE occurrence; the zero-row terminal is proven absent, not Impossible.",
+      "typed_output_domains": {
+        "absence": {
+          "a_out": {
+            "kind": "empty",
+            "type": "INTEGER",
+            "values": [],
+            "contains_null": false,
+            "lower": null,
+            "upper": null,
+            "lower_inclusive": false,
+            "upper_inclusive": false
+          },
+          "b_out": {
+            "kind": "empty",
+            "type": "INTEGER",
+            "values": [],
+            "contains_null": false,
+            "lower": null,
+            "upper": null,
+            "lower_inclusive": false,
+            "upper_inclusive": false
+          }
+        }
+      },
+      "typed_source_domains": {
+        "absence": {
+          "t.a": {
+            "kind": "ranges",
+            "contains_null": false,
+            "lower": 5,
+            "upper": null,
+            "lower_inclusive": false,
+            "upper_inclusive": false
+          },
+          "t.b": {
+            "kind": "ranges",
+            "contains_null": false,
+            "lower": 5,
+            "upper": null,
+            "lower_inclusive": false,
+            "upper_inclusive": false
+          }
+        }
+      },
+      "reference_source_columns": [
+        "t.a",
+        "t.b"
+      ],
+      "alternatives": [
+        {
+          "alternative_id": "false/t.a=false;t.b=true",
+          "goal": "false",
+          "requirements": [
+            {
+              "leaf_path": "root.all[0]",
+              "column": "t.a",
+              "outcome": "false",
+              "condition": {
+                "kind": "comparison",
+                "operator": "lte",
+                "literal": 5
+              }
+            },
+            {
+              "leaf_path": "root.all[1]",
+              "column": "t.b",
+              "outcome": "true",
+              "condition": {
+                "kind": "comparison",
+                "operator": "gt",
+                "literal": 5
+              }
+            }
+          ],
+          "sample_values": {
+            "t.a": {
+              "kind": "number",
+              "lexical": "5"
+            },
+            "t.b": {
+              "kind": "number",
+              "lexical": "6"
+            }
+          },
+          "sample_truth": "false"
+        },
+        {
+          "alternative_id": "false/t.a=true;t.b=false",
+          "goal": "false",
+          "requirements": [
+            {
+              "leaf_path": "root.all[0]",
+              "column": "t.a",
+              "outcome": "true",
+              "condition": {
+                "kind": "comparison",
+                "operator": "gt",
+                "literal": 5
+              }
+            },
+            {
+              "leaf_path": "root.all[1]",
+              "column": "t.b",
+              "outcome": "false",
+              "condition": {
+                "kind": "comparison",
+                "operator": "lte",
+                "literal": 5
+              }
+            }
+          ],
+          "sample_values": {
+            "t.a": {
+              "kind": "number",
+              "lexical": "6"
+            },
+            "t.b": {
+              "kind": "number",
+              "lexical": "5"
+            }
+          },
+          "sample_truth": "false"
+        },
+        {
+          "alternative_id": "unknown/t.a=true;t.b=unknown",
+          "goal": "unknown",
+          "requirements": [
+            {
+              "leaf_path": "root.all[0]",
+              "column": "t.a",
+              "outcome": "true",
+              "condition": {
+                "kind": "comparison",
+                "operator": "gt",
+                "literal": 5
+              }
+            },
+            {
+              "leaf_path": "root.all[1]",
+              "column": "t.b",
+              "outcome": "unknown",
+              "condition": {
+                "kind": "null_test",
+                "negated": false
+              }
+            }
+          ],
+          "sample_values": {
+            "t.a": {
+              "kind": "number",
+              "lexical": "6"
+            },
+            "t.b": {
+              "kind": "null"
+            }
+          },
+          "sample_truth": "unknown"
+        },
+        {
+          "alternative_id": "unknown/t.a=unknown;t.b=true",
+          "goal": "unknown",
+          "requirements": [
+            {
+              "leaf_path": "root.all[0]",
+              "column": "t.a",
+              "outcome": "unknown",
+              "condition": {
+                "kind": "null_test",
+                "negated": false
+              }
+            },
+            {
+              "leaf_path": "root.all[1]",
+              "column": "t.b",
+              "outcome": "true",
+              "condition": {
+                "kind": "comparison",
+                "operator": "gt",
+                "literal": 5
+              }
+            }
+          ],
+          "sample_values": {
+            "t.a": {
+              "kind": "null"
+            },
+            "t.b": {
+              "kind": "number",
+              "lexical": "6"
+            }
+          },
+          "sample_truth": "unknown"
+        }
+      ],
+      "impossible_outcomes": [],
+      "known_present_case": "No source occurrence is TRUE, so the absence is a terminal-level proof, not a row alternative.",
+      "known_unknown_case": "t#3 and t#4 are rejected through FALSE and UNKNOWN respectively and stay distinct cells.",
+      "dialect_cells": [
+        {
+          "dialect": "generic",
+          "expected_parser": "canonical_row_filter_predicate_tree",
+          "expected_verdict": "Exact",
+          "verified": true,
+          "native_vendor": "not_executed"
+        },
+        {
+          "dialect": "mysql",
+          "expected_parser": "canonical_row_filter_predicate_tree",
+          "expected_verdict": "Exact",
+          "verified": true,
+          "native_vendor": "not_executed"
+        },
+        {
+          "dialect": "postgresql",
+          "expected_parser": "canonical_row_filter_predicate_tree",
+          "expected_verdict": "Exact",
+          "verified": true,
+          "native_vendor": "not_executed"
+        },
+        {
+          "dialect": "hive",
+          "expected_parser": "canonical_row_filter_predicate_tree",
+          "expected_verdict": "Exact",
+          "verified": true,
+          "native_vendor": "not_executed"
+        },
+        {
+          "dialect": "sqlite",
+          "expected_parser": "canonical_row_filter_predicate_tree",
+          "expected_verdict": "Exact",
+          "verified": true,
+          "native_vendor": "not_executed"
+        },
+        {
+          "dialect": "snowflake",
+          "expected_parser": "canonical_row_filter_predicate_tree",
+          "expected_verdict": "Exact",
+          "verified": true,
+          "native_vendor": "not_executed"
+        },
+        {
+          "dialect": "redshift",
+          "expected_parser": "canonical_row_filter_predicate_tree",
+          "expected_verdict": "Exact",
+          "verified": true,
+          "native_vendor": "not_executed"
+        },
+        {
+          "dialect": "mssql",
+          "expected_parser": "canonical_row_filter_predicate_tree",
+          "expected_verdict": "Exact",
+          "verified": true,
+          "native_vendor": "not_executed"
+        },
+        {
+          "dialect": "clickhouse",
+          "expected_parser": "canonical_row_filter_predicate_tree",
+          "expected_verdict": "Exact",
+          "verified": true,
+          "native_vendor": "not_executed"
+        },
+        {
+          "dialect": "bigquery",
+          "expected_parser": "canonical_row_filter_predicate_tree",
+          "expected_verdict": "Exact",
+          "verified": true,
+          "native_vendor": "not_executed"
+        },
+        {
+          "dialect": "ansi",
+          "expected_parser": "canonical_row_filter_predicate_tree",
+          "expected_verdict": "Exact",
+          "verified": true,
+          "native_vendor": "not_executed"
+        },
+        {
+          "dialect": "duckdb",
+          "expected_parser": "canonical_row_filter_predicate_tree",
+          "expected_verdict": "Exact",
+          "verified": true,
+          "native_vendor": "not_executed"
+        },
+        {
+          "dialect": "databricks",
+          "expected_parser": "canonical_row_filter_predicate_tree",
+          "expected_verdict": "Exact",
+          "verified": true,
+          "native_vendor": "not_executed"
+        }
+      ],
+      "adapters": {
+        "sql": "verified_executable_public_api",
+        "dbt": "verified_compiled_manifest_plus_catalog",
+        "odcs": "verified_equivalent_physical_schema_when_feature_enabled",
+        "native_vendor": "not_executed",
+        "sql_tdg": "not_claimed"
+      },
+      "native_duckdb": {
+        "status": "required",
+        "engine": "DuckDB",
+        "run": "tests/task_170_duckdb_rejections.rs",
+        "verified": true
+      },
+      "source_identity": {
+        "relation": "t",
+        "row_ids": [
+          "t#0",
+          "t#1",
+          "t#2",
+          "t#3",
+          "t#4",
+          "t#5"
+        ]
+      },
+      "verification_suite": [
+        "tests/task_170_rejection_alternatives.rs",
+        "tests/task_170_duckdb_rejections.rs",
+        "tests/task_170_dialect_matrix.rs",
+        "tests/task_170_adapter_parity.rs",
+        "tests/task_170_acceptance_inventory.rs"
+      ],
+      "signed_off": false,
+      "signoff_disposition": "pending_independent_review_and_merge"
+    },
+    {
+      "id": "86-C170-N-residual",
+      "fixture": "86-C170-N",
+      "family": "opaque leaf residual",
+      "requirement": "mandatory",
+      "sql": "SELECT a AS a_out, b AS b_out FROM t WHERE a > 0 AND opaque(b) = 1",
+      "source_snapshot": [
+        {
+          "row_id": "t#0",
+          "a": 1,
+          "b": 1
+        },
+        {
+          "row_id": "t#1",
+          "a": -1,
+          "b": 1
+        },
+        {
+          "row_id": "t#2",
+          "a": 1,
+          "b": -1
+        },
+        {
+          "row_id": "t#3",
+          "a": null,
+          "b": 1
+        },
+        {
+          "row_id": "t#4",
+          "a": 1,
+          "b": null
+        },
+        {
+          "row_id": "t#5",
+          "a": 1,
+          "b": 1
+        }
+      ],
+      "terminals": [
+        {
+          "label": "residual",
+          "sql": "SELECT a AS a_out, b AS b_out FROM t WHERE a > 0 AND opaque(b) = 1",
+          "requested_rows": 4,
+          "present_rows": null,
+          "expected_truths": null,
+          "availability": null,
+          "absence_reason": null
+        }
+      ],
+      "expected_classification": "Residual",
+      "expected_reason": "terminal_boolean_witness_not_exact",
+      "expected_terminal_id": null,
+      "classification_evidence": "The opaque function leaf is not an exact source-row constraint, so no alternative may be fabricated.",
+      "typed_output_domains": {},
+      "typed_source_domains": {},
+      "reference_source_columns": [],
+      "alternatives": [],
+      "impossible_outcomes": [],
+      "known_present_case": "Not executed: the opaque function is outside the exact truth contract.",
+      "known_unknown_case": "Not executed.",
+      "dialect_cells": [
+        {
+          "dialect": "generic",
+          "expected_parser": "canonical_row_filter_predicate_tree",
+          "expected_verdict": "Residual",
+          "verified": true,
+          "native_vendor": "not_executed"
+        },
+        {
+          "dialect": "mysql",
+          "expected_parser": "canonical_row_filter_predicate_tree",
+          "expected_verdict": "Residual",
+          "verified": true,
+          "native_vendor": "not_executed"
+        },
+        {
+          "dialect": "postgresql",
+          "expected_parser": "canonical_row_filter_predicate_tree",
+          "expected_verdict": "Residual",
+          "verified": true,
+          "native_vendor": "not_executed"
+        },
+        {
+          "dialect": "hive",
+          "expected_parser": "canonical_row_filter_predicate_tree",
+          "expected_verdict": "Residual",
+          "verified": true,
+          "native_vendor": "not_executed"
+        },
+        {
+          "dialect": "sqlite",
+          "expected_parser": "canonical_row_filter_predicate_tree",
+          "expected_verdict": "Residual",
+          "verified": true,
+          "native_vendor": "not_executed"
+        },
+        {
+          "dialect": "snowflake",
+          "expected_parser": "canonical_row_filter_predicate_tree",
+          "expected_verdict": "Residual",
+          "verified": true,
+          "native_vendor": "not_executed"
+        },
+        {
+          "dialect": "redshift",
+          "expected_parser": "canonical_row_filter_predicate_tree",
+          "expected_verdict": "Residual",
+          "verified": true,
+          "native_vendor": "not_executed"
+        },
+        {
+          "dialect": "mssql",
+          "expected_parser": "canonical_row_filter_predicate_tree",
+          "expected_verdict": "Residual",
+          "verified": true,
+          "native_vendor": "not_executed"
+        },
+        {
+          "dialect": "clickhouse",
+          "expected_parser": "canonical_row_filter_predicate_tree",
+          "expected_verdict": "Residual",
+          "verified": true,
+          "native_vendor": "not_executed"
+        },
+        {
+          "dialect": "bigquery",
+          "expected_parser": "canonical_row_filter_predicate_tree",
+          "expected_verdict": "Residual",
+          "verified": true,
+          "native_vendor": "not_executed"
+        },
+        {
+          "dialect": "ansi",
+          "expected_parser": "canonical_row_filter_predicate_tree",
+          "expected_verdict": "Residual",
+          "verified": true,
+          "native_vendor": "not_executed"
+        },
+        {
+          "dialect": "duckdb",
+          "expected_parser": "canonical_row_filter_predicate_tree",
+          "expected_verdict": "Residual",
+          "verified": true,
+          "native_vendor": "not_executed"
+        },
+        {
+          "dialect": "databricks",
+          "expected_parser": "canonical_row_filter_predicate_tree",
+          "expected_verdict": "Residual",
+          "verified": true,
+          "native_vendor": "not_executed"
+        }
+      ],
+      "adapters": {
+        "sql": "verified_executable_public_api",
+        "dbt": "verified_compiled_manifest_plus_catalog",
+        "odcs": "verified_equivalent_physical_schema_when_feature_enabled",
+        "native_vendor": "not_executed",
+        "sql_tdg": "not_claimed"
+      },
+      "native_duckdb": {
+        "status": "not_executed",
+        "engine": "DuckDB",
+        "run": "tests/task_170_duckdb_rejections.rs",
+        "verified": false,
+        "reason": "opaque_function_outside_exact_truth_contract"
+      },
+      "source_identity": {
+        "relation": "t",
+        "row_ids": [
+          "t#0",
+          "t#1",
+          "t#2",
+          "t#3",
+          "t#4",
+          "t#5"
+        ]
+      },
+      "verification_suite": [
+        "tests/task_170_rejection_alternatives.rs",
+        "tests/task_170_duckdb_rejections.rs",
+        "tests/task_170_dialect_matrix.rs",
+        "tests/task_170_adapter_parity.rs",
+        "tests/task_170_acceptance_inventory.rs"
+      ],
+      "signed_off": false,
+      "signoff_disposition": "pending_independent_review_and_merge"
+    }
+  ],
+  "amendments": [],
+  "total_parser_dialect_cells": 78,
+  "total_adapter_cells": 18
+}

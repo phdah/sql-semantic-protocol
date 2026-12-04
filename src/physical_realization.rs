@@ -500,6 +500,7 @@ mod page_bags;
 mod page_composition;
 mod rank_bags;
 mod ranking;
+mod rejection_alternatives;
 mod scalar_quantified;
 mod sequential_graph;
 mod set_bags;
@@ -588,6 +589,11 @@ pub use page_composition::{
 pub use rank_bags::{
     physical_finite_rank_bag_plan, PhysicalFiniteRankExact, PhysicalFiniteRankProof,
     PhysicalRankRow,
+};
+pub use rejection_alternatives::{
+    physical_rejection_alternatives_plan, ImpossibleLeafOutcome, PhysicalRejectionAlternatives,
+    PhysicalRejectionAlternativesProof, RejectingAlternative, RejectionGoal, RejectionLeafOutcome,
+    RejectionRequirement, RejectionRequirementCondition, TerminalRejectionAlternatives,
 };
 pub use scalar_quantified::{
     physical_finite_quantified_comparison, physical_finite_quantified_subquery_plan,

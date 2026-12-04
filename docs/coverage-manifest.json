@@ -16365,5 +16365,39 @@
     "reviewed_signoff_metadata_consumer_ci": "https://github.com/phdah/sql-tdg/actions/runs/43978488007",
     "reviewed_signoff_metadata_consumer_ci_result": "5/5 on exact task Done metadata pin",
     "final_signoff_approval_scope": "TASK-196 bounded original 38 SQL/494 cells only; parent TASK-88 and release TASK-91 remain unapproved"
+  },
+  "task_170_rejection_alternatives": {
+    "owner": "TASK-170",
+    "parent": "TASK-86",
+    "status": "task_170_implementation_complete_pending_review_and_merge",
+    "freeze": "docs/task-170-acceptance-freeze.json",
+    "freeze_version": 1,
+    "verification": "docs/task-170-acceptance-verification.json",
+    "acceptance_audit": "docs/task-170-acceptance-audit.md",
+    "fixture_ids": ["86-C170-P", "86-C170-N"],
+    "original_parent_ac": [2, 4, 7, 9, 5, 6],
+    "original_child_ac_map": {
+      "1": "immutable versioned freeze of six cases, two fixture ids, 78 parser cells and 18 adapter cells",
+      "2": "finite bounded families with whole-tree three-valued rejection proofs and minimal non-TRUE sets",
+      "3": "public-API DuckDB differential complete source, truth cells, terminal bags and feasible samples",
+      "4": "13 dialect parser/equivalence and SQL/dbt/ODCS adapter parity",
+      "5": "final-head checks and independent parent-AC signoff map",
+      "6": "opt-in sidecar, new schema and docs; active root, PROTOCOL_VERSION and root JSON unchanged",
+      "7": "every structural alternative emitted exactly once as feasible, impossible or residual"
+    },
+    "canonical_dialects": 13,
+    "parser_cells": 78,
+    "adapter_cells": 18,
+    "native_engine_attested": "DuckDB only",
+    "source_of_truth": "src/physical_realization/rejection_alternatives.rs",
+    "typed_evidence_emission": "src/emission/rejection_alternatives.rs::to_physical_rejection_alternatives_json",
+    "sidecar_schema": "schema/rejection-alternatives.schema.json",
+    "active_root_unchanged": true,
+    "protocol_version_unchanged": true,
+    "root_to_bundle_json_unchanged": true,
+    "parent_task86_signoff": false,
+    "dbt_odcs_parity_verified": true,
+    "native_duckdb_verified": true,
+    "mandatory_cells_verified": true
   }
 }

@@ -147,6 +147,7 @@ impl ComparisonOperator {
         }
     }
 
+    /// Stable lowercase protocol spelling of this operator.
     pub(crate) fn as_str(self) -> &'static str {
         match self {
             Self::Eq => "eq",

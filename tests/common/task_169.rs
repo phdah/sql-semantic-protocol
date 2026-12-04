@@ -2,7 +2,12 @@
 
 use std::collections::BTreeMap;
 
-use sql_semantic_protocol::{AnalysisBundle, LiteralValue, PhysicalWriteRow, PhysicalWriteState};
+use sql_semantic_protocol::{LiteralValue, PhysicalWriteRow, PhysicalWriteState};
+
+#[path = "layer.rs"]
+mod layer;
+
+pub use self::layer::layer_id;
 
 /// One complete two-column source occurrence with explicit NULLs.
 pub fn physical_row(a: Option<i64>, b: Option<i64>) -> PhysicalWriteRow {
@@ -37,15 +42,4 @@ pub fn snapshot(relation: &str) -> PhysicalWriteState {
         ],
     )
     .expect("nonempty relation identity")
-}
-
-/// The canonical layer identity for one configured input id.
-pub fn layer_id(bundle: &AnalysisBundle, input_id: &str) -> String {
-    bundle
-        .layers()
-        .iter()
-        .find(|layer| layer.input_id() == input_id)
-        .expect("layer for input id")
-        .id()
-        .to_string()
 }

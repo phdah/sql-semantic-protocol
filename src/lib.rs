@@ -38,8 +38,10 @@
 //! - physical_joint_tuple_histogram_plan verifies exact multi-column correlations over those same complete output bags.
 //! - physical_single_tuple_histogram_plan certifies correlated typed tuples through complete LIMIT and QUALIFY physical bags.
 //! - physical_terminal_outcome_vectors_plan emits per-source, per-terminal TRUE/FALSE/UNKNOWN cells evaluated over the complete predicate tree.
+//! - physical_rejection_alternatives_plan enumerates every constructive FALSE/UNKNOWN rejection alternative with a complete joint sample and stable provenance.
 //! - to_physical_single_tuple_json emits deterministic source-complete tuple witness sidecars without altering the protocol root.
 //! - to_physical_terminal_outcome_vectors_json emits the opt-in per-terminal TRUE/FALSE/UNKNOWN vector sidecar without altering the protocol root.
+//! - to_physical_rejection_alternatives_json emits the opt-in constructive rejection-alternative sidecar without altering the protocol root.
 //! - to_physical_joint_terminal_json emits deterministic exact joint witness sidecars.
 //! - physical_joint_source_plan returns one canonical topologically ordered source graph and typed joint goal proof.
 //! - physical_rejected_row_count_plan constructs complete nonempty source sets whose rows all fail a proved filter.
@@ -165,7 +167,8 @@ pub use dbt::{
     DbtManifest, DbtManifestError, SUPPORTED_DBT_CATALOG_VERSIONS, SUPPORTED_DBT_MANIFEST_VERSIONS,
 };
 pub use emission::{
-    to_bundle_json, to_json, to_physical_joint_terminal_json, to_physical_single_tuple_json,
+    to_bundle_json, to_json, to_physical_joint_terminal_json,
+    to_physical_rejection_alternatives_json, to_physical_single_tuple_json,
     to_physical_terminal_outcome_vectors_json, to_physical_typed_population_json,
 };
 pub use group_witness::{
@@ -211,12 +214,13 @@ pub use physical_realization::{
     physical_joint_terminal_bag_plan, physical_joint_tuple_histogram_plan,
     physical_ordered_cte_read_plan, physical_ordered_lifecycle_plan,
     physical_ordered_write_state_plan, physical_ordered_write_state_plan_with_identities,
-    physical_rejected_row_count_plan, physical_row_count_plan,
-    physical_sequential_state_graph_plan, physical_single_tuple_histogram_plan,
-    physical_source_plan, physical_terminal_outcome_vectors_plan,
-    physical_typed_append_schema_plan, physical_typed_closed_world_schema_plan,
-    physical_typed_ordered_insert_plan, physical_typed_ordered_write_plan,
-    physical_typed_value_plan, physical_unconditional_delete_plan, PhysicalAggregateGroup,
+    physical_rejected_row_count_plan, physical_rejection_alternatives_plan,
+    physical_row_count_plan, physical_sequential_state_graph_plan,
+    physical_single_tuple_histogram_plan, physical_source_plan,
+    physical_terminal_outcome_vectors_plan, physical_typed_append_schema_plan,
+    physical_typed_closed_world_schema_plan, physical_typed_ordered_insert_plan,
+    physical_typed_ordered_write_plan, physical_typed_value_plan,
+    physical_unconditional_delete_plan, ImpossibleLeafOutcome, PhysicalAggregateGroup,
     PhysicalAggregateTruth, PhysicalColumnAlterProof, PhysicalColumnAlterStep,
     PhysicalComposedPageExact, PhysicalComposedPageProof, PhysicalCteExact, PhysicalCteInput,
     PhysicalCteNode, PhysicalCteProof, PhysicalCteRef, PhysicalExistsColumnDomain,
@@ -237,21 +241,24 @@ pub use physical_realization::{
     PhysicalProducerDomain, PhysicalProducerExistsExact, PhysicalProducerExistsProof,
     PhysicalProducerRow, PhysicalProofGap, PhysicalQuantifiedColumnDomain,
     PhysicalQuantifiedOperands, PhysicalQuantifiedScalarExact, PhysicalQuantifiedScalarProof,
-    PhysicalQuantifiedTruth, PhysicalQuantifier, PhysicalRankRow, PhysicalRowTarget,
-    PhysicalScalarSubqueryExact, PhysicalScalarSubqueryProof, PhysicalScriptCatalog,
-    PhysicalScriptProducer, PhysicalScriptSourceRole, PhysicalScriptStateEdge,
-    PhysicalScriptStateNode, PhysicalSequentialStateGraphExact, PhysicalSequentialStateGraphProof,
-    PhysicalSetColumnDomain, PhysicalSetTreeBranch, PhysicalSetTreeTuple, PhysicalSetTuple,
-    PhysicalSignedComputedExact, PhysicalSignedComputedProof, PhysicalSingleTupleExact,
-    PhysicalSingleTupleProof, PhysicalSourcePlan, PhysicalSourceRowVector,
-    PhysicalTerminalOutcomeVectorProof, PhysicalTerminalOutcomeVectors, PhysicalTerminalSummary,
-    PhysicalTransactionAction, PhysicalTransactionCheckpoint, PhysicalTransactionScriptExact,
-    PhysicalTransactionScriptProof, PhysicalTransactionSessionLaw, PhysicalTransactionStep,
-    PhysicalTupleBucket, PhysicalTupleGoalError, PhysicalTupleHistogramGoal, PhysicalTypeProof,
+    PhysicalQuantifiedTruth, PhysicalQuantifier, PhysicalRankRow, PhysicalRejectionAlternatives,
+    PhysicalRejectionAlternativesProof, PhysicalRowTarget, PhysicalScalarSubqueryExact,
+    PhysicalScalarSubqueryProof, PhysicalScriptCatalog, PhysicalScriptProducer,
+    PhysicalScriptSourceRole, PhysicalScriptStateEdge, PhysicalScriptStateNode,
+    PhysicalSequentialStateGraphExact, PhysicalSequentialStateGraphProof, PhysicalSetColumnDomain,
+    PhysicalSetTreeBranch, PhysicalSetTreeTuple, PhysicalSetTuple, PhysicalSignedComputedExact,
+    PhysicalSignedComputedProof, PhysicalSingleTupleExact, PhysicalSingleTupleProof,
+    PhysicalSourcePlan, PhysicalSourceRowVector, PhysicalTerminalOutcomeVectorProof,
+    PhysicalTerminalOutcomeVectors, PhysicalTerminalSummary, PhysicalTransactionAction,
+    PhysicalTransactionCheckpoint, PhysicalTransactionScriptExact, PhysicalTransactionScriptProof,
+    PhysicalTransactionSessionLaw, PhysicalTransactionStep, PhysicalTupleBucket,
+    PhysicalTupleGoalError, PhysicalTupleHistogramGoal, PhysicalTypeProof,
     PhysicalTypedPopulationPlan, PhysicalTypedValue, PhysicalTypedWriteRow,
     PhysicalTypedWriteState, PhysicalViewExact, PhysicalViewProof, PhysicalWriteColumnDomain,
     PhysicalWriteRow, PhysicalWriteState, PhysicalWriteStateGap, PhysicalWriteStatePlan,
-    PhysicalWriteTransition, TerminalAbsenceReason, TerminalAvailability, TerminalRowTruth,
+    PhysicalWriteTransition, RejectingAlternative, RejectionGoal, RejectionLeafOutcome,
+    RejectionRequirement, RejectionRequirementCondition, TerminalAbsenceReason,
+    TerminalAvailability, TerminalRejectionAlternatives, TerminalRowTruth,
 };
 pub use protocol::{
     AggregateArgument, AggregateFunctionExpression, Aggregation, BetweenPredicate,

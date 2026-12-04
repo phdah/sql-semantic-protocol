@@ -46,6 +46,7 @@ mod joint_terminals;
 mod operator_witnesses;
 mod outcomes;
 mod predicates;
+mod rejection_alternatives;
 mod relations_domains;
 mod scalars;
 mod statements;
@@ -55,6 +56,7 @@ mod typed_physical;
 
 pub use document::{to_bundle_json, to_json};
 pub use joint_terminals::to_physical_joint_terminal_json;
+pub use rejection_alternatives::to_physical_rejection_alternatives_json;
 pub use terminal_outcomes::to_physical_terminal_outcome_vectors_json;
 pub use tuple_goals::to_physical_single_tuple_json;
 pub use typed_physical::to_physical_typed_population_json;

@@ -97,6 +97,7 @@ pub struct PhysicalTerminalSummary {
     source_domains: Vec<ColumnDomain>,
     output_columns: Vec<String>,
     output_domains: Vec<ColumnDomain>,
+    condition: BooleanRowConstraint,
 }
 
 impl PhysicalTerminalSummary {
@@ -147,6 +148,16 @@ impl PhysicalTerminalSummary {
     /// general unbounded-query guarantee.
     pub fn output_domains(&self) -> &[ColumnDomain] {
         &self.output_domains
+    }
+
+    /// The mapped canonical source-row boolean tree evaluated for every terminal
+    /// occurrence.
+    ///
+    /// This is the exact predicate whose complete-tree SQL truth produced the
+    /// terminal vectors. It is exposed for downstream constructive evidence such
+    /// as rejection alternatives; it is not part of the emitted TASK-169 sidecar.
+    pub fn condition(&self) -> &BooleanRowConstraint {
+        &self.condition
     }
 }
 
@@ -555,6 +566,7 @@ pub fn physical_terminal_outcome_vectors_plan(
                     .map(|column| column.name.clone())
                     .collect(),
                 output_domains: evaluation.output_domains.clone(),
+                condition: plan.condition.clone(),
             }
         })
         .collect();

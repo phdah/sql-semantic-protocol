@@ -1,0 +1,281 @@
+{
+  "version": 1,
+  "owner": "TASK-170",
+  "parent": "TASK-86",
+  "freeze": "docs/task-170-acceptance-freeze.json",
+  "audit": "docs/task-170-acceptance-audit.md",
+  "declared_case_ids": [
+    "86-C170-P-and",
+    "86-C170-P-or",
+    "86-C170-P-nested",
+    "86-C170-P-twovalued",
+    "86-C170-N-absence",
+    "86-C170-N-residual"
+  ],
+  "canonical_dialects": [
+    "generic",
+    "mysql",
+    "postgresql",
+    "hive",
+    "sqlite",
+    "snowflake",
+    "redshift",
+    "mssql",
+    "clickhouse",
+    "bigquery",
+    "ansi",
+    "duckdb",
+    "databricks"
+  ],
+  "test_runners": [
+    "tests/task_170_rejection_alternatives.rs",
+    "tests/task_170_duckdb_rejections.rs",
+    "tests/task_170_dialect_matrix.rs",
+    "tests/task_170_adapter_parity.rs",
+    "tests/task_170_acceptance_inventory.rs"
+  ],
+  "native_engine": "DuckDB",
+  "native_execution_status": "DuckDB independently replays the complete source and terminal bags, the frozen truth cells and every feasible alternative sample for the five executable cases; the opaque residual SQL is not executed.",
+  "protocol_evidence": "public API physical_rejection_alternatives_plan + to_physical_rejection_alternatives_json; active root schema, PROTOCOL_VERSION, Cargo version and to_bundle_json output unchanged",
+  "sidecar_schema_conformance": "tests/task_170_rejection_alternatives.rs validates every emitted sidecar for all six frozen cases against schema/rejection-alternatives.schema.json with schema/protocol-v0.schema.json as the external value-domain reference; sample_values use the canonical typed scalar objects (null, number lexical, text, boolean) emitted by the shared sidecar scalar helper",
+  "adapter_test": "tests/task_170_adapter_parity.rs (all six frozen cases through direct SQL, compiled dbt manifest+catalog and feature-gated ODCS)",
+  "dialect_test": "tests/task_170_dialect_matrix.rs",
+  "total_parser_dialect_cells": 78,
+  "mandatory_parser_dialect_cells": 78,
+  "conditional_parser_dialect_cells": 0,
+  "total_adapter_cells": 18,
+  "mandatory_adapter_cells": 12,
+  "odcs_gated_adapter_cells": 6,
+  "sql_tdg": {
+    "status": "not_claimed",
+    "reason": "TASK-170 is a protocol-owned bounded rejection-alternative sidecar. No sql-tdg generation, scheduling or rendering oracle is asserted."
+  },
+  "verification_commands": [
+    {
+      "command": "cargo fmt --check",
+      "status": "passed"
+    },
+    {
+      "command": "cargo clippy --all-targets --all-features -- -D warnings",
+      "status": "passed",
+      "note": "the environment's prebuilt libduckdb is selected with DUCKDB_LIB_DIR; no runtime download"
+    },
+    {
+      "command": "cargo test --no-default-features",
+      "status": "passed",
+      "note": "the environment's prebuilt libduckdb is selected with DUCKDB_LIB_DIR and LD_LIBRARY_PATH"
+    },
+    {
+      "command": "cargo doc --no-deps --no-default-features",
+      "status": "passed"
+    },
+    {
+      "command": "cargo test --no-default-features --test task_170_rejection_alternatives --test task_170_duckdb_rejections --test task_170_dialect_matrix --test task_170_adapter_parity",
+      "status": "passed"
+    },
+    {
+      "command": "make check",
+      "status": "passed_then_guard_tripped",
+      "note": "the first run passed with 36.8 GiB free; a later rerun refused because only 28533612 KiB was available against the 31457280 KiB guard, so the direct fmt/clippy/test/doc commands were rerun and passed",
+      "free_space_guard_kib": 31457280,
+      "available_kib_on_guard_trip": 28533612
+    },
+    {
+      "command": "cargo test --all-features --test task_170_rejection_alternatives --test task_170_duckdb_rejections --test task_170_dialect_matrix --test task_170_adapter_parity --test task_170_acceptance_inventory",
+      "status": "passed",
+      "note": "includes the six ODCS-gated adapter cells"
+    }
+  ],
+  "cases": [
+    {
+      "case_id": "86-C170-P-and",
+      "fixture": "86-C170-P",
+      "expected_verdict": "Exact",
+      "executed_commands": [
+        "cargo test --test task_170_rejection_alternatives",
+        "cargo test --test task_170_duckdb_rejections",
+        "cargo test --test task_170_dialect_matrix",
+        "cargo test --test task_170_adapter_parity"
+      ],
+      "native_duckdb_status": "executed_complete_source_bag_truth_cells_terminal_bag_and_samples",
+      "parser_cells": 13,
+      "mandatory_parser_cells": 13,
+      "adapter_cells": 3,
+      "odcs_gated": true,
+      "feasible_alternatives": 4,
+      "impossible_leaf_outcomes": 0,
+      "status": "verified"
+    },
+    {
+      "case_id": "86-C170-P-or",
+      "fixture": "86-C170-P",
+      "expected_verdict": "Exact",
+      "executed_commands": [
+        "cargo test --test task_170_rejection_alternatives",
+        "cargo test --test task_170_duckdb_rejections",
+        "cargo test --test task_170_dialect_matrix",
+        "cargo test --test task_170_adapter_parity"
+      ],
+      "native_duckdb_status": "executed_complete_source_bag_truth_cells_terminal_bag_and_samples",
+      "parser_cells": 13,
+      "mandatory_parser_cells": 13,
+      "adapter_cells": 3,
+      "odcs_gated": true,
+      "feasible_alternatives": 4,
+      "impossible_leaf_outcomes": 0,
+      "single_arm_falsification": "verified_absent: A=FALSE,B=TRUE stays TRUE and is never an alternative",
+      "status": "verified"
+    },
+    {
+      "case_id": "86-C170-P-nested",
+      "fixture": "86-C170-P",
+      "expected_verdict": "Exact",
+      "executed_commands": [
+        "cargo test --test task_170_rejection_alternatives",
+        "cargo test --test task_170_duckdb_rejections",
+        "cargo test --test task_170_dialect_matrix",
+        "cargo test --test task_170_adapter_parity"
+      ],
+      "native_duckdb_status": "executed_complete_source_bag_truth_cells_terminal_bag_and_samples",
+      "parser_cells": 13,
+      "mandatory_parser_cells": 13,
+      "adapter_cells": 3,
+      "odcs_gated": true,
+      "feasible_alternatives": 8,
+      "impossible_leaf_outcomes": 0,
+      "status": "verified"
+    },
+    {
+      "case_id": "86-C170-P-twovalued",
+      "fixture": "86-C170-P",
+      "expected_verdict": "Exact",
+      "executed_commands": [
+        "cargo test --test task_170_rejection_alternatives",
+        "cargo test --test task_170_duckdb_rejections",
+        "cargo test --test task_170_dialect_matrix",
+        "cargo test --test task_170_adapter_parity"
+      ],
+      "native_duckdb_status": "executed_complete_source_bag_truth_cells_terminal_bag_and_samples",
+      "parser_cells": 13,
+      "mandatory_parser_cells": 13,
+      "adapter_cells": 3,
+      "odcs_gated": true,
+      "feasible_alternatives": 3,
+      "impossible_leaf_outcomes": 1,
+      "impossible_reason": "two_valued_predicate_has_no_unknown",
+      "status": "verified"
+    },
+    {
+      "case_id": "86-C170-N-absence",
+      "fixture": "86-C170-N",
+      "expected_verdict": "Exact",
+      "expected_absence_reason": "no_source_row_satisfies_predicate",
+      "executed_commands": [
+        "cargo test --test task_170_rejection_alternatives",
+        "cargo test --test task_170_duckdb_rejections",
+        "cargo test --test task_170_dialect_matrix",
+        "cargo test --test task_170_adapter_parity"
+      ],
+      "native_duckdb_status": "executed_complete_source_bag_truth_cells_and_empty_terminal_bag",
+      "parser_cells": 13,
+      "mandatory_parser_cells": 13,
+      "adapter_cells": 3,
+      "odcs_gated": true,
+      "feasible_alternatives": 4,
+      "impossible_leaf_outcomes": 0,
+      "status": "verified"
+    },
+    {
+      "case_id": "86-C170-N-residual",
+      "fixture": "86-C170-N",
+      "expected_verdict": "Residual",
+      "expected_reason": "terminal_boolean_witness_not_exact",
+      "expected_terminal_id": null,
+      "executed_commands": [
+        "cargo test --test task_170_rejection_alternatives",
+        "cargo test --test task_170_dialect_matrix",
+        "cargo test --test task_170_adapter_parity"
+      ],
+      "native_duckdb_status": "not_executed_opaque_function",
+      "parser_cells": 13,
+      "mandatory_parser_cells": 13,
+      "adapter_cells": 3,
+      "odcs_gated": true,
+      "feasible_alternatives": 0,
+      "impossible_leaf_outcomes": 0,
+      "status": "verified"
+    }
+  ],
+  "conditional_boundaries": [
+    {
+      "trigger": "repeated predicate column",
+      "reason": "alternative_repeated_predicate_column",
+      "status": "verified"
+    },
+    {
+      "trigger": "column-to-column comparison",
+      "reason": "alternative_leaf_not_column_literal_comparison",
+      "status": "verified"
+    },
+    {
+      "trigger": "more than four leaves",
+      "reason": "alternative_predicate_too_wide",
+      "status": "verified"
+    },
+    {
+      "trigger": "accepted-values or CHECK on a referenced column",
+      "reason": "alternative_column_constraint_unproven",
+      "status": "verified"
+    },
+    {
+      "trigger": "NULL-forbidden comparison column",
+      "reason": "column_does_not_admit_null",
+      "status": "verified"
+    },
+    {
+      "trigger": "two-valued leaf UNKNOWN",
+      "reason": "two_valued_predicate_has_no_unknown",
+      "status": "verified"
+    },
+    {
+      "trigger": "empty type region",
+      "reason": "integer_region_empty_under_type_bounds",
+      "status": "verified_unit_guard",
+      "note": "the analyzer canonicalizes an out-of-range comparison to a self-comparison before the plan, so the empty-region branch is covered by a focused unit test rather than a public fixture"
+    },
+    {
+      "trigger": "missing integer bounds",
+      "reason": "alternative_integer_bounds_missing",
+      "status": "verified_unit_guard",
+      "note": "defensive guard; TASK-169 already returns Residual when integer evidence is missing"
+    },
+    {
+      "trigger": "multi-source, join, group, window, set or CTE",
+      "reason": "inherited TASK-169 reason",
+      "status": "verified"
+    }
+  ],
+  "parent_task86_signoff": false,
+  "task91_release_gate": "open",
+  "status": "task_170_implementation_complete_pending_review_and_merge",
+  "runtime_environment": {
+    "prebuilt_duckdb": "/run/sandbox/source/target/duckdb-download/x86_64-unknown-linux-gnu/1.5.6",
+    "selection": "DUCKDB_LIB_DIR at build time and LD_LIBRARY_PATH at test runtime",
+    "runtime_downloads": false,
+    "pre_existing_doc_warnings": "4 unresolved-link warnings in src/constructive/types.rs, unrelated to TASK-170"
+  },
+  "dbt_e2e": {
+    "status": "skipped_conditional_boundary",
+    "reason": "the dbt executable is absent from the lane image and no runtime install was performed",
+    "freeze_boundary": "docs/task-170-acceptance-freeze.json#conditional_boundaries[dbt_e2e_executable_absent]",
+    "owner": "TASK-170",
+    "release_gate": "TASK-91",
+    "evidence": "compiled dbt manifest+catalog adapter parity is executed by tests/task_170_adapter_parity.rs; make check does not include the separate dbt-e2e target"
+  },
+  "make_check_guard": {
+    "status": "tripped_on_final_rerun_not_a_test_failure",
+    "threshold_kib": 31457280,
+    "available_kib": 28533612,
+    "mitigation": "cargo fmt --check, cargo clippy --all-targets --all-features -- -D warnings, cargo test and cargo doc --no-deps were run directly and passed"
+  }
+}

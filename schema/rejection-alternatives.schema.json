@@ -1,0 +1,505 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/phdah/sql-semantic-protocol/blob/main/schema/rejection-alternatives.schema.json",
+  "title": "SQL Semantic Protocol constructive rejection-alternatives sidecar",
+  "description": "An opt-in, deterministic physical evidence sidecar enumerating every FALSE/UNKNOWN rejection alternative of one closed-world source terminal. It does not replace the canonical SQL protocol JSON contract.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "protocol_version",
+    "kind",
+    "status",
+    "sources",
+    "terminals",
+    "reason",
+    "terminal_id"
+  ],
+  "properties": {
+    "protocol_version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "kind": {
+      "const": "physical_rejection_alternatives"
+    },
+    "status": {
+      "enum": [
+        "exact",
+        "impossible",
+        "residual"
+      ]
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/source"
+      }
+    },
+    "terminals": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/terminal"
+      }
+    },
+    "reason": {
+      "type": [
+        "null",
+        "string"
+      ]
+    },
+    "terminal_id": {
+      "type": [
+        "null",
+        "string"
+      ]
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "exact"
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "then": {
+        "properties": {
+          "reason": {
+            "type": "null"
+          },
+          "terminal_id": {
+            "type": "null"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "enum": [
+              "impossible",
+              "residual"
+            ]
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "then": {
+        "properties": {
+          "reason": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "relation"
+      ],
+      "properties": {
+        "relation": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "columnRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name"
+      ],
+      "properties": {
+        "relation": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "columnDomain": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "column",
+        "domain"
+      ],
+      "properties": {
+        "column": {
+          "$ref": "#/$defs/columnRef"
+        },
+        "domain": {
+          "$ref": "https://raw.githubusercontent.com/phdah/sql-semantic-protocol/main/schema/protocol-v0.schema.json#/$defs/valueDomain"
+        }
+      }
+    },
+    "condition": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "operator",
+            "literal"
+          ],
+          "properties": {
+            "kind": {
+              "const": "comparison"
+            },
+            "operator": {
+              "enum": [
+                "eq",
+                "neq",
+                "lt",
+                "lte",
+                "gt",
+                "gte",
+                "is_distinct_from",
+                "is_not_distinct_from"
+              ]
+            },
+            "literal": {
+              "type": "integer"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "negated"
+          ],
+          "properties": {
+            "kind": {
+              "const": "null_test"
+            },
+            "negated": {
+              "type": "boolean"
+            }
+          }
+        }
+      ]
+    },
+    "requirement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "leaf_path",
+        "column",
+        "outcome",
+        "condition"
+      ],
+      "properties": {
+        "leaf_path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "column": {
+          "$ref": "#/$defs/columnRef"
+        },
+        "outcome": {
+          "enum": [
+            "true",
+            "false",
+            "unknown"
+          ]
+        },
+        "condition": {
+          "$ref": "#/$defs/condition"
+        }
+      }
+    },
+    "alternative": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "alternative_id",
+        "goal",
+        "requirements",
+        "sample_values",
+        "sample_truth"
+      ],
+      "properties": {
+        "alternative_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "goal": {
+          "enum": [
+            "false",
+            "unknown"
+          ]
+        },
+        "requirements": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/requirement"
+          }
+        },
+        "sample_values": {
+          "type": "object",
+          "propertyNames": {
+            "minLength": 1
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/scalar"
+          }
+        },
+        "sample_truth": {
+          "enum": [
+            "false",
+            "unknown"
+          ]
+        }
+      }
+    },
+    "impossibleOutcome": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "leaf_path",
+        "column",
+        "outcome",
+        "reason"
+      ],
+      "properties": {
+        "leaf_path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "column": {
+          "$ref": "#/$defs/columnRef"
+        },
+        "outcome": {
+          "enum": [
+            "true",
+            "false",
+            "unknown"
+          ]
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "terminal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "terminal_id",
+        "predicate_id",
+        "source_relation",
+        "requested_rows",
+        "present_rows",
+        "availability",
+        "absence_reason",
+        "referenced_source_columns",
+        "source_domains",
+        "output_columns",
+        "output_domains",
+        "alternatives",
+        "impossible_outcomes"
+      ],
+      "properties": {
+        "terminal_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "predicate_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_relation": {
+          "type": "string",
+          "minLength": 1
+        },
+        "requested_rows": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "present_rows": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "availability": {
+          "enum": [
+            "present",
+            "proven_absent"
+          ]
+        },
+        "absence_reason": {
+          "type": [
+            "null",
+            "string"
+          ]
+        },
+        "referenced_source_columns": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/columnRef"
+          }
+        },
+        "source_domains": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/columnDomain"
+          }
+        },
+        "output_columns": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "output_domains": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/columnDomain"
+          }
+        },
+        "alternatives": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/alternative"
+          }
+        },
+        "impossible_outcomes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/impossibleOutcome"
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "availability": {
+                "const": "present"
+              }
+            },
+            "required": [
+              "availability"
+            ]
+          },
+          "then": {
+            "properties": {
+              "absence_reason": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "availability": {
+                "const": "proven_absent"
+              }
+            },
+            "required": [
+              "availability"
+            ]
+          },
+          "then": {
+            "properties": {
+              "absence_reason": {
+                "enum": [
+                  "closed_world_empty_source",
+                  "no_source_row_satisfies_predicate"
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    "scalar": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind"
+          ],
+          "properties": {
+            "kind": {
+              "const": "null"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "lexical"
+          ],
+          "properties": {
+            "kind": {
+              "const": "number"
+            },
+            "lexical": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "value"
+          ],
+          "properties": {
+            "kind": {
+              "const": "text"
+            },
+            "value": {
+              "type": "string"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "value"
+          ],
+          "properties": {
+            "kind": {
+              "const": "boolean"
+            },
+            "value": {
+              "type": "boolean"
+            }
+          }
+        }
+      ]
+    }
+  }
+}
