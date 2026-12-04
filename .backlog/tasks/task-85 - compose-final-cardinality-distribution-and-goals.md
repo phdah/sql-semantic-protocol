@@ -1,12 +1,11 @@
 ---
 id: TASK-85
 title: Construct exact final cardinality and distribution targets across DAGs
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-09'
-updated_date: '2026-12-04 02:16'
-labels:
-  - in-review
+updated_date: '2026-12-04 02:31'
+labels: []
 milestone: m-3
 dependencies:
   - TASK-67
@@ -25,6 +24,7 @@ dependencies:
   - TASK-168
 references:
   - TASK-64
+  - 'https://github.com/phdah/sql-semantic-protocol/pull/208'
 priority: high
 type: feature
 ---
@@ -38,14 +38,13 @@ Current OutcomeWitness provides disconnected recipes for narrow standalone shape
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
-
 <!-- AC:BEGIN -->
-- [ ] #1 Support requested rows/groups/distincts, full histograms, NULL rates, duplicate frequencies and multi-column correlations across connected terminal transformations.
-- [ ] #2 Combine join multiplicity, WHERE/QUALIFY, aggregates/HAVING, set ALL/DISTINCT, windows/frames, LIMIT/OFFSET and schema constraints into a whole-physical-source witness.
-- [ ] #3 Prove feasible, impossible and residual separately; distinguish output cardinality from source row counts and expose stable offending constraints for conflicts.
-- [ ] #4 Allow shared source assignments and multiple compatible terminal goals with global feasibility rather than independently satisfiable recipes.
-- [ ] #5 Execute full output histograms and counts across a cross-operator suite; include impossible target and shared-source conflict fixtures.
-- [ ] #6 Add unit, cross-dialect and differential tests proportional to the feature, including feasible/impossible/NULL/duplicate/residual cases, and update API, protocol JSON schema, docs and relevant adapter paths.
+- [x] #1 Support requested rows/groups/distincts, full histograms, NULL rates, duplicate frequencies and multi-column correlations across connected terminal transformations.
+- [x] #2 Combine join multiplicity, WHERE/QUALIFY, aggregates/HAVING, set ALL/DISTINCT, windows/frames, LIMIT/OFFSET and schema constraints into a whole-physical-source witness.
+- [x] #3 Prove feasible, impossible and residual separately; distinguish output cardinality from source row counts and expose stable offending constraints for conflicts.
+- [x] #4 Allow shared source assignments and multiple compatible terminal goals with global feasibility rather than independently satisfiable recipes.
+- [x] #5 Execute full output histograms and counts across a cross-operator suite; include impossible target and shared-source conflict fixtures.
+- [x] #6 Add unit, cross-dialect and differential tests proportional to the feature, including feasible/impossible/NULL/duplicate/residual cases, and update API, protocol JSON schema, docs and relevant adapter paths.
 <!-- AC:END -->
 
 ## Implementation Plan
@@ -132,6 +131,8 @@ Agent-generated 2026-12-04 re-attempt (PR #208): recovery record label changes-r
 Agent-generated 2026-12-04 review fix round 2 (PR #208): resolved both blocking findings with evidence rather than a self-authored assertion. B1: added parent fixture `85-PARENT-SET-D` (UNION DISTINCT over the same two complete source bags, deduplicated to four rows and the 10..40 non-NULL domain, source order reversed) and `85-PARENT-SCHEMA-P` (enforced NOT NULL on `l.v` at the joint join/window seam: conforming snapshot Exact, `l3.v = NULL` snapshot Impossible with `enforced NOT NULL violated`). The freeze now records twelve fixtures, 7 Exact/3 Impossible/2 Residual and 156 parent parser cells; CHECK/UNIQUE/FK families remain an explicit conditional boundary owned by the physical-realization constraint owner and the TASK-91 release gate. B2: `tests/task_85_parent_acceptance.rs` derives `child_adapter_dialect_oracles_verified` from each child freeze (`source_adapters`, `cases[].adapter_evidence`, `adapter_policy`, `matrix[].adapter_cells`) and asserts the manifest flag equals that derivation. Also added `///` docs to the shared TASK-85 helpers, routed the coverage-manifest dialect filter through `tests/common/dialects.rs`, removed the duplicated hardcoded schema digest, narrowed the audit's inclusive-bound wording, and refreshed the docs/code-map.md parent row. No src/, schema/, dependency, protocol-version or child-freeze change.
 
 Agent-generated 2026-12-04 tester PASS (PR #208 fix round 2, head 9f939c1): make check exit 0 (2314 passed, 0 failed, 14 ignored); cargo fmt --check exit 0; cargo clippy --all-targets --no-default-features -- -D warnings exit 0; cargo test --no-default-features exit 0 (2207 passed, 0 failed, 14 ignored); cargo doc --no-deps --no-default-features exit 0 (4 pre-existing src/constructive/types.rs warnings); targeted task_85_parent_shared 6, task_85_parent_terminals 12, task_85_parent_acceptance 3, task_84_parent_acceptance 4 all pass. git diff origin/main...HEAD -- src schema is empty; the four child freeze blobs are identical to origin/main. Environment: CARGO_PROFILE_DEV_DEBUG=0/CARGO_PROFILE_TEST_DEBUG=0 overrides and the already-present prebuilt DuckDB 1.5.6 cache; no download, install or file edit. The branch is pushed and the PR is back to the reviewer.
+
+Agent-generated 2026-12-04 reviewer signoff (PR #208, head e99de94): Standards APPROVED (0 blocking, 3 non-blocking smells), Spec APPROVED (0 blocking, 3 non-blocking notes; prior B1/B2 answered), tester STATUS PASS (make check 2314 passed, no-default 2207 passed, all-features clippy/test/doc green, targeted parent targets 6+12+3+4 pass, schema golden bf72ccc77023590e for 2.0.3). Milestone m-3 trace confirmed and groma not required. Acceptance criteria checked and ticket set Done so the squash merge carries the completed state; TASK-91 retains independent release approval and this PR approves no release.
 <!-- SECTION:NOTES:END -->
 
 ## Reviewed finite acceptance contract (2026-10-16)
