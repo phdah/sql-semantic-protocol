@@ -4,7 +4,7 @@ title: 'Ensure SQL, dbt, ODCS and schema evidence parity'
 status: In Progress
 assignee: []
 created_date: '2026-10-09'
-updated_date: '2026-12-04 17:15'
+updated_date: '2026-12-04 17:54'
 labels:
   - in-review
 milestone: m-3
@@ -84,14 +84,14 @@ No `src/` change expected, no schema/protocol wire change, no version bump, no n
 | 87-PARENT-INCR-R | Residual execution, Exact read surrogate | direct SQL, dbt incremental model | `incremental`, relation present, `unattested`, no conditional mutation/append, no executed target state; DuckDB read surrogate diagnostic for SELECT only | task_87_parent_materializations | 3,5,6 |
 | 87-PARENT-FK-P | Exact metadata, enforcement Residual | direct SQL, dbt relationships test + parent constraint, ODCS relationship + parent PK | Identical FK `(raw.orders.parent_id) -> (raw.parents.id)`, identical parent PK `(id)`, identical local/referenced types, all enforcement unknown, no numeric join cardinality claimed | task_87_parent_facts::cross_layer_key_and_source_target_type_metadata_match_across_sql_dbt_and_odcs | 1,2,4,6 |
 | 87-PARENT-QUOTED-P | Exact where representable, explicit ODCS boundary | direct SQL, dbt source relation, ODCS physicalName | `"Analytics"."Orders"` resolves to one canonical identity through direct SQL and dbt on postgresql and duckdb; quoted variant not collapsed; ODCS records `not_representable`, never a guessed equivalence | task_87_parent_facts::quoted_qualified_identity_matches_and_odcs_records_its_boundary | 2,4,5,6 |
-| 87-PARENT-ABSENT-N | Diagnostic, fail closed | dbt manifest/catalog/relationship, ODCS | `MissingDeclaredColumnTypes { relation: "raw.orders", columns: ["k"] }`; `MissingConstraintSchema`; `unresolved_relationship_target` with no fabricated FK; ODCS `odcs_unresolved_data_type`; ODCS conflict returns `OdcsError::DatatypeConflict` | task_87_parent_facts::absent_types_targets_and_conflicts_fail_closed_with_named_diagnostics | 2,4,5,6 |
+| 87-PARENT-ABSENT-N | Diagnostic, fail closed | dbt manifest/relationship, ODCS | `MissingDeclaredColumnTypes { relation: "raw.orders", columns: ["k"] }`; `MissingConstraintSchema`; `unresolved_relationship_target` with no fabricated FK; ODCS `odcs_unresolved_data_type` and `odcs_incomplete_source_schema`; ODCS conflict returns `OdcsError::DatatypeConflict` | task_87_parent_facts::absent_types_targets_and_conflicts_fail_closed_with_named_diagnostics | 2,4,5,6 |
 | 87-PARENT-DUP-R | Residual | dbt unique test, complete DuckDB source | Duplicate `k = 1` under a declared unique test with unknown enforcement stays Residual, not Exact; FALSE `[3]`, UNKNOWN `[2]` preserved; no fabricated enforcement | task_87_parent_materializations::duplicate_key_with_unknown_test_enforcement_stays_residual | 5,6 |
 
 Totals: 10 fixtures (7 Exact, 2 Residual, 1 Diagnostic). Only DuckDB is executed; no vendor runtime claim.
 
 ### Parser and adapter cells
-- Each fixture gets 13 cells `<fixture-id>::<dialect>` over the canonical dialect list, 10 x 13 = 130. Nine fixtures use `SELECT k FROM raw.orders WHERE k >= 1` expected `accepted_canonical_equal`; `87-PARENT-QUOTED-P` uses the quoted shape and freezes each dialect's observed classification, including explicit `parser_rejected` cells; `87-PARENT-ABSENT-N` uses the portable filter with an untyped source and expects the named diagnostic. The registry asserts `parent_parser_cells.len() == case_count * 13` and unique ids.
-- Adapter cells freeze the exact enumerated ids per fixture: FACTS-P 7, EQUIV-P 3, TABLE/VIEW/EPHEMERAL/INCR 2 each (8), FK-P 4, QUOTED-P 4, ABSENT-N 5, DUP-R 2. The registry asserts count equals the enumerated list length; no cell counts as evidence until green.
+- Each fixture gets 13 cells `<fixture-id>::<dialect>` over the canonical dialect list, 10 x 13 = 130. Nine fixtures use `SELECT k FROM raw.orders WHERE k >= 1` expected `accepted_canonical_equal`; `87-PARENT-QUOTED-P` uses the quoted shape and all 13 canonical dialects accept it, so the freeze records 13 accepted cells; `87-PARENT-ABSENT-N` uses the portable filter with an untyped source and records the observed exact `[1, +inf)` non-null range (`expected_domain: "ranges"`, empty residual reasons and zero source schemas). The registry asserts `parent_parser_cells.len() == case_count * 13` and unique ids.
+- Adapter cells freeze the exact enumerated ids per fixture: FACTS-P 7, EQUIV-P 3, TABLE/VIEW/EPHEMERAL/INCR 2 each (8), FK-P 3, QUOTED-P 3, ABSENT-N 5, DUP-R 2, 31 in total. FK-P and QUOTED-P carry no `dbt_catalog` cell, and ABSENT-N's constraint-schema cell is `dbt_manifest_missing_constraint_schema` because the evidence is a manifest path with declared schemas and no warehouse catalog. The registry asserts count equals the enumerated list length; no cell counts as evidence until green.
 
 ### AC map
 - #1 -> FACTS-P (all fact owners) + FK-P key metadata; child TASK-173.

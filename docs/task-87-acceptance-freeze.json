@@ -294,10 +294,10 @@
       "verification": "tests/task_87_parent_facts.rs"
     },
     {
-      "adapter": "dbt_catalog_missing_constraint_schema",
+      "adapter": "dbt_manifest_missing_constraint_schema",
       "expected_status": "explicit_diagnostic",
       "fixture": "87-PARENT-ABSENT-N",
-      "id": "87-PARENT-ABSENT-N::dbt_catalog_missing_constraint_schema",
+      "id": "87-PARENT-ABSENT-N::dbt_manifest_missing_constraint_schema",
       "native_execution_claim": false,
       "verification": "tests/task_87_parent_facts.rs"
     },
@@ -894,7 +894,7 @@
     {
       "adapters": [
         "dbt_manifest_missing_types",
-        "dbt_catalog_missing_constraint_schema",
+        "dbt_manifest_missing_constraint_schema",
         "dbt_relationship_unresolved_target",
         "odcs_unresolved_data_type",
         "odcs_datatype_conflict"
@@ -921,6 +921,10 @@
         },
         {
           "code": "odcs_unresolved_data_type",
+          "fabricated_schemas": 0
+        },
+        {
+          "code": "odcs_incomplete_source_schema",
           "fabricated_schemas": 0
         },
         {

@@ -789,6 +789,9 @@ fn absent_types_targets_and_conflicts_fail_closed_with_named_diagnostics() {
         .any(|diagnostic| diagnostic["code"] == "odcs_unresolved_data_type"));
     assert!(diagnostics
         .iter()
+        .any(|diagnostic| diagnostic["code"] == "odcs_incomplete_source_schema"));
+    assert!(diagnostics
+        .iter()
         .any(|diagnostic| diagnostic["code"] == "OdcsError::DatatypeConflict"));
 
     let dialect = dialect_from_name("duckdb").expect("duckdb dialect");
@@ -848,8 +851,20 @@ fn absent_types_targets_and_conflicts_fail_closed_with_named_diagnostics() {
             .iter()
             .map(|diagnostic| diagnostic.code())
             .collect::<BTreeSet<_>>();
-        assert!(codes.contains("odcs_unresolved_data_type"));
-        assert!(codes.contains("odcs_incomplete_source_schema"));
+        let frozen_odcs_codes = diagnostics
+            .iter()
+            .filter_map(|diagnostic| diagnostic["code"].as_str())
+            .filter(|code| code.starts_with("odcs_"))
+            .collect::<BTreeSet<_>>();
+        let observed_odcs_codes = codes
+            .iter()
+            .copied()
+            .filter(|code| code.starts_with("odcs_"))
+            .collect::<BTreeSet<_>>();
+        assert_eq!(
+            observed_odcs_codes, frozen_odcs_codes,
+            "observed ODCS diagnostics must reconcile with the frozen odcs_ codes"
+        );
         assert!(missing.source_schemas().is_empty());
 
         let mut bundle = direct_read_bundle();
