@@ -2,6 +2,9 @@
 //! coverage manifest and the four authoritative child inventories. Native shared
 //! source and cross-operator oracles live in the sibling parent test targets.
 
+#[path = "common/hash.rs"]
+mod hash;
+
 use std::collections::{BTreeMap, BTreeSet};
 
 use serde_json::{json, Value};
@@ -87,14 +90,29 @@ fn child_cases(task: &str, child: &Value) -> Vec<Value> {
 }
 
 /// Parser cells are the child's own pinned count. TASK-167 and TASK-168 pin one
-/// cell per matrix case per canonical dialect in the freeze.
+/// cell per matrix case in each case's `dialect_cells` array; the total is the
+/// sum of those arrays, with the matrix-times-dialect shape as a second guard.
 fn child_parser_cells(task: &str, child: &Value) -> u64 {
     match task {
         "TASK-165" => child["dialect_cells"].as_u64().unwrap(),
         "TASK-166" => child["dialect_cell_count"].as_u64().unwrap(),
         "TASK-167" | "TASK-168" => {
-            child["matrix"].as_array().unwrap().len() as u64
-                * child["dialects"].as_array().unwrap().len() as u64
+            let canonical = child["dialects"].as_array().unwrap().len() as u64;
+            child["matrix"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .map(|case| {
+                    let cells = case["dialect_cells"].as_array().unwrap();
+                    assert_eq!(
+                        cells.len() as u64,
+                        canonical,
+                        "{task}/{}: each case pins one cell per canonical dialect",
+                        case["id"]
+                    );
+                    cells.len() as u64
+                })
+                .sum()
         }
         other => panic!("unknown child {other}"),
     }
@@ -234,6 +252,16 @@ fn parent_registry_preserves_every_child_case_and_parser_cell_without_reclassifi
         }
 
         let parser_cells = child_parser_cells(task, child);
+        if matches!(task, "TASK-167" | "TASK-168") {
+            let expected_cells = if task == "TASK-167" { 78 } else { 91 };
+            assert_eq!(parser_cells, expected_cells, "{task}: pinned parser cells");
+            assert_eq!(
+                parser_cells,
+                child["matrix"].as_array().unwrap().len() as u64
+                    * child["dialects"].as_array().unwrap().len() as u64,
+                "{task}: matrix-times-dialect shape guard"
+            );
+        }
         assert_eq!(
             entry["parser_cells"].as_u64().unwrap(),
             parser_cells,
@@ -407,12 +435,6 @@ fn parent_freeze_and_coverage_manifest_are_mutually_consistent() {
     }
 }
 
-fn fnv1a64(bytes: &[u8]) -> u64 {
-    bytes.iter().fold(0xcbf29ce484222325u64, |hash, byte| {
-        (hash ^ u64::from(*byte)).wrapping_mul(0x100000001b3)
-    })
-}
-
 #[test]
 fn active_protocol_schema_matches_the_recorded_golden_digest() {
     let freeze = freeze();
@@ -422,7 +444,7 @@ fn active_protocol_schema_matches_the_recorded_golden_digest() {
     let schema = include_bytes!("../schema/protocol.schema.json");
     assert_eq!(
         golden["fnv1a64"].as_str().unwrap(),
-        format!("{:016x}", fnv1a64(schema)),
+        format!("{:016x}", hash::fnv1a64(schema)),
         "the active protocol schema must match the recorded golden digest"
     );
     assert_eq!(

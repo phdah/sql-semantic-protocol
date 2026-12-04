@@ -1,37 +1,41 @@
 //! TASK-85 parent closure: cross-operator terminals over one complete physical
-//! assignment. Native DuckDB bags are independent of the proof implementation.
+//! assignment. Fixtures, expected bags and domains are read from the parent
+//! freeze; native DuckDB bags remain independent of the proof implementation.
 
 mod common;
 
-use common::DIALECTS;
+#[path = "common/dialects.rs"]
+mod dialects;
+
+use dialects::canonical_dialects;
 use duckdb::Connection;
+use serde_json::Value;
 use sql_semantic_protocol::{
     analyze_configured_inputs_with_catalog, dialect_from_name, physical_joint_terminal_bag_plan,
     physical_joint_tuple_histogram_plan, physical_single_tuple_histogram_plan, AnalysisBundle,
     ConfiguredSqlInput, ConstraintValue, LiteralValue, OutcomeGoal, OutputDistribution,
     OutputValueCount, PhysicalJointOtherExact, PhysicalJointTerminalProof, PhysicalPageRow,
-    PhysicalSingleTupleExact, PhysicalSingleTupleProof, PhysicalTupleBucket,
-    PhysicalTupleHistogramGoal, PhysicalWriteRow, PhysicalWriteState, RelationCatalog,
-    RelationSchema, SchemaColumn, SqlInput, ValueDomain,
+    PhysicalSetColumnDomain, PhysicalSingleTupleExact, PhysicalSingleTupleProof,
+    PhysicalTupleBucket, PhysicalTupleHistogramGoal, PhysicalWriteRow, PhysicalWriteState,
+    RelationCatalog, RelationSchema, SchemaColumn, SqlInput, ValueDomain,
 };
 use std::collections::{BTreeMap, BTreeSet};
 
-const JOIN_GE: &str =
-    "SELECT l.k AS k, COUNT(*) AS n FROM l JOIN r ON l.k = r.k GROUP BY l.k HAVING COUNT(*) >= 2";
-const JOIN_EQ: &str =
-    "SELECT l.k AS k, COUNT(*) AS n FROM l JOIN r ON l.k = r.k GROUP BY l.k HAVING COUNT(*) = 4";
-const WINDOW: &str = "SELECT k, COUNT(*) OVER (PARTITION BY k) AS copies FROM l";
-const SET: &str = "SELECT v FROM l UNION ALL SELECT v FROM r";
-const LIMIT: &str = "SELECT k, v FROM l ORDER BY v LIMIT 3";
-const LIMIT_OFFSET: &str = "SELECT k, v FROM l ORDER BY v LIMIT 2 OFFSET 1";
-const QUALIFY: &str =
-    "SELECT k, v FROM l QUALIFY ROW_NUMBER() OVER (PARTITION BY k ORDER BY v) = 1";
+fn freeze() -> Value {
+    serde_json::from_str(include_str!(
+        "../docs/task-85-parent-acceptance-freeze.json"
+    ))
+    .expect("versioned TASK-85 parent freeze")
+}
 
-fn canonical_dialects() -> impl Iterator<Item = &'static str> {
-    DIALECTS
+fn case(id: &str) -> Value {
+    freeze()["cases"]
+        .as_array()
+        .expect("parent freeze cases")
         .iter()
-        .copied()
-        .filter(|dialect| *dialect != "postgres")
+        .find(|case| case["id"] == id)
+        .unwrap_or_else(|| panic!("missing parent fixture {id}"))
+        .clone()
 }
 
 fn catalog() -> RelationCatalog {
@@ -65,127 +69,163 @@ fn analyze(join: &str, other: &str, dialect: &str) -> AnalysisBundle {
     analyze_configured_inputs_with_catalog(&configured, &catalog()).unwrap()
 }
 
-fn physical_row(id: &str, k: Option<i64>, v: i64) -> PhysicalWriteRow {
-    PhysicalWriteRow::new(BTreeMap::from([
-        ("id".into(), LiteralValue::Text(id.into())),
-        (
-            "k".into(),
-            k.map_or(LiteralValue::Null, |value| {
-                LiteralValue::Number(value.to_string())
-            }),
-        ),
-        ("v".into(), LiteralValue::Number(v.to_string())),
-    ]))
-    .unwrap()
+fn literal(value: &Value) -> LiteralValue {
+    match value {
+        Value::Null => LiteralValue::Null,
+        Value::Number(number) => LiteralValue::Number(number.to_string()),
+        Value::String(text) => LiteralValue::Text(text.clone()),
+        Value::Bool(flag) => LiteralValue::Boolean(*flag),
+        other => panic!("unsupported frozen literal {other}"),
+    }
 }
 
-fn sources() -> Vec<PhysicalWriteState> {
-    vec![
-        PhysicalWriteState::new(
-            "l",
-            vec![
-                physical_row("l0", Some(1), 10),
-                physical_row("l1", Some(1), 20),
-                physical_row("l2", Some(2), 30),
-                physical_row("l3", None, 40),
-            ],
-        )
-        .unwrap(),
-        PhysicalWriteState::new(
-            "r",
-            vec![
-                physical_row("r0", Some(1), 10),
-                physical_row("r1", Some(1), 20),
-            ],
-        )
-        .unwrap(),
-    ]
+fn record(value: &Value) -> BTreeMap<String, LiteralValue> {
+    value
+        .as_object()
+        .expect("frozen row object")
+        .iter()
+        .map(|(name, value)| (name.clone(), literal(value)))
+        .collect()
 }
 
-fn source_l() -> Vec<PhysicalWriteState> {
-    vec![sources()[0].clone()]
+fn records(value: &Value) -> Vec<BTreeMap<String, LiteralValue>> {
+    value
+        .as_array()
+        .expect("frozen row array")
+        .iter()
+        .map(record)
+        .collect()
 }
 
-fn histogram(column: &str, values: &[(ConstraintValue, u64)]) -> OutputDistribution {
-    OutputDistribution::new(
-        column,
-        values
-            .iter()
-            .map(|(value, rows)| OutputValueCount::new(value.clone(), *rows))
+fn strings(value: &Value) -> Vec<String> {
+    value
+        .as_array()
+        .expect("frozen string array")
+        .iter()
+        .map(|item| item.as_str().expect("frozen string").to_string())
+        .collect()
+}
+
+fn constraint_value(value: &Value) -> ConstraintValue {
+    if value.is_null() {
+        ConstraintValue::Null
+    } else {
+        ConstraintValue::Integer(value.as_i64().expect("frozen INTEGER value"))
+    }
+}
+
+fn state(fixture: &Value, relation: &str) -> PhysicalWriteState {
+    let rows = fixture["sources"][relation]
+        .as_array()
+        .expect("frozen relation rows");
+    PhysicalWriteState::new(
+        relation,
+        rows.iter()
+            .map(|row| PhysicalWriteRow::new(record(row)).unwrap())
             .collect(),
     )
     .unwrap()
 }
 
-fn join_goal(bundle: &AnalysisBundle, n: u64) -> OutcomeGoal {
-    OutcomeGoal::new(
-        bundle.layers()[0].id(),
-        Some(1),
-        Some(1),
-        vec![histogram(
-            "n",
-            &[(ConstraintValue::Integer(i64::try_from(n).unwrap()), 1)],
-        )],
-    )
-    .unwrap()
-}
-
-fn window_goal(bundle: &AnalysisBundle) -> OutcomeGoal {
-    OutcomeGoal::new(
-        bundle.layers()[1].id(),
-        Some(4),
-        None,
-        vec![histogram(
-            "copies",
-            &[
-                (ConstraintValue::Integer(1), 2),
-                (ConstraintValue::Integer(2), 2),
-            ],
-        )],
-    )
-    .unwrap()
-}
-
-fn set_goal(bundle: &AnalysisBundle) -> OutcomeGoal {
-    OutcomeGoal::new(
-        bundle.layers()[1].id(),
-        Some(6),
-        None,
-        vec![histogram(
-            "v",
-            &[
-                (ConstraintValue::Integer(10), 2),
-                (ConstraintValue::Integer(20), 2),
-                (ConstraintValue::Integer(30), 1),
-                (ConstraintValue::Integer(40), 1),
-            ],
-        )],
-    )
-    .unwrap()
-}
-
-fn terminal_rows(
-    values: &[(&str, Option<i64>, Option<i64>)],
-) -> Vec<BTreeMap<String, LiteralValue>> {
-    values
+fn sources(fixture: &Value, relations: &[&str]) -> Vec<PhysicalWriteState> {
+    relations
         .iter()
-        .map(|(_label, k, copies)| {
-            let mut row = BTreeMap::new();
-            row.insert(
-                "k".to_string(),
-                k.map_or(LiteralValue::Null, |value| {
-                    LiteralValue::Number(value.to_string())
-                }),
-            );
-            row.insert(
-                "copies".to_string(),
-                copies.map_or(LiteralValue::Null, |value| {
-                    LiteralValue::Number(value.to_string())
-                }),
-            );
-            row
+        .map(|relation| state(fixture, relation))
+        .collect()
+}
+
+fn distribution(column: &str, entries: &Value) -> OutputDistribution {
+    OutputDistribution::new(
+        column,
+        entries
+            .as_array()
+            .expect("frozen histogram buckets")
+            .iter()
+            .map(|entry| {
+                OutputValueCount::new(
+                    constraint_value(&entry["value"]),
+                    entry["rows"].as_u64().expect("frozen bucket rows"),
+                )
+            })
+            .collect(),
+    )
+    .unwrap()
+}
+
+fn histograms(value: &Value) -> Vec<OutputDistribution> {
+    value
+        .as_object()
+        .expect("frozen histogram column map")
+        .iter()
+        .map(|(column, entries)| distribution(column, entries))
+        .collect()
+}
+
+fn terminal_layer<'a>(bundle: &'a AnalysisBundle, terminal: &str) -> &'a str {
+    match terminal {
+        "join" => bundle.layers()[0].id(),
+        "window" | "set" => bundle.layers()[1].id(),
+        other => panic!("unknown frozen terminal {other}"),
+    }
+}
+
+fn goals(bundle: &AnalysisBundle, fixture: &Value) -> Vec<OutcomeGoal> {
+    fixture["goals"]
+        .as_array()
+        .expect("frozen goals")
+        .iter()
+        .map(|goal| {
+            OutcomeGoal::new(
+                terminal_layer(
+                    bundle,
+                    goal["terminal"].as_str().expect("frozen terminal name"),
+                ),
+                Some(goal["rows"].as_u64().expect("frozen goal rows")),
+                goal["groups"].as_u64(),
+                histograms(&goal["histogram"]),
+            )
+            .unwrap()
         })
-        .collect::<Vec<_>>()
+        .collect()
+}
+
+fn tuple_goal_parts(
+    layer_id: &str,
+    columns: &Value,
+    buckets: &Value,
+) -> PhysicalTupleHistogramGoal {
+    PhysicalTupleHistogramGoal::new(
+        layer_id,
+        strings(columns),
+        buckets
+            .as_array()
+            .expect("frozen tuple buckets")
+            .iter()
+            .map(|bucket| {
+                PhysicalTupleBucket::new(
+                    bucket["values"]
+                        .as_array()
+                        .expect("frozen tuple values")
+                        .iter()
+                        .map(constraint_value)
+                        .collect(),
+                    bucket["rows"].as_u64().expect("frozen bucket rows"),
+                )
+            })
+            .collect(),
+    )
+    .unwrap()
+}
+
+fn tuple_goal(bundle: &AnalysisBundle, spec: &Value) -> PhysicalTupleHistogramGoal {
+    tuple_goal_parts(
+        terminal_layer(
+            bundle,
+            spec["terminal"].as_str().expect("frozen terminal name"),
+        ),
+        &spec["columns"],
+        &spec["buckets"],
+    )
 }
 
 fn normalized(rows: &[BTreeMap<String, LiteralValue>]) -> Vec<String> {
@@ -210,246 +250,44 @@ fn domain_values(domain: &ValueDomain) -> (BTreeSet<String>, Option<bool>) {
     )
 }
 
-fn expected(value: &str) -> String {
-    value.to_string()
+fn expected_domain_set(domain: &Value) -> BTreeSet<String> {
+    domain["values"]
+        .as_array()
+        .expect("frozen domain values")
+        .iter()
+        .map(|value| format!("{:?}", literal(value)))
+        .collect()
 }
 
-fn page_row(k: i64, v: i64) -> BTreeMap<String, LiteralValue> {
-    BTreeMap::from([
-        ("k".to_string(), LiteralValue::Number(k.to_string())),
-        ("v".to_string(), LiteralValue::Number(v.to_string())),
-    ])
-}
-
-fn tuple_goal(
-    layer_id: &str,
-    columns: [&str; 2],
-    buckets: &[([ConstraintValue; 2], u64)],
-) -> PhysicalTupleHistogramGoal {
-    PhysicalTupleHistogramGoal::new(
-        layer_id,
-        vec![columns[0].into(), columns[1].into()],
-        buckets
-            .iter()
-            .map(|(values, rows)| PhysicalTupleBucket::new(values.to_vec(), *rows))
-            .collect(),
-    )
-    .unwrap()
-}
-
-#[test]
-fn join_group_and_window_use_one_closed_assignment_for_thirteen_dialects() {
-    for dialect in canonical_dialects() {
-        let bundle = analyze(JOIN_GE, WINDOW, dialect);
-        let mut assignment = sources();
-        assignment.reverse();
-        let goals = vec![join_goal(&bundle, 4), window_goal(&bundle)];
-        let proof = physical_joint_terminal_bag_plan(&bundle, &goals, &assignment);
-        let PhysicalJointTerminalProof::Exact(exact) = proof else {
-            panic!("{dialect}: expected exact join/window assignment, got {proof:?}");
-        };
-        assert_eq!(exact.sources.len(), 2, "{dialect}");
-        assert_eq!(exact.grouped.selected.len(), 4, "{dialect}");
-        assert_eq!(exact.grouped.rejected.len(), 4, "{dialect}");
-        assert_eq!(
-            exact.grouped.terminal,
-            vec![BTreeMap::from([
-                ("k".into(), LiteralValue::Number("1".into())),
-                ("n".into(), LiteralValue::Number("4".into())),
-            ])],
-            "{dialect}"
-        );
-        let PhysicalJointOtherExact::Window(window) = &exact.other else {
-            panic!("{dialect}: second terminal must be a window");
-        };
-        assert_eq!(
-            normalized(&window.terminal),
-            normalized(&terminal_rows(&[
-                ("k", Some(1), Some(2)),
-                ("k", Some(1), Some(2)),
-                ("k", Some(2), Some(1)),
-                ("k", None, Some(1)),
-            ])),
-            "{dialect}"
-        );
-        let (k_values, k_nullable) = domain_values(&window.terminal_domains["k"]);
-        assert_eq!(
-            k_values,
-            [
-                expected("Number(\"1\")"),
-                expected("Number(\"2\")"),
-                expected("Null")
-            ]
-            .into_iter()
-            .collect::<BTreeSet<_>>(),
-            "{dialect}: k domain"
-        );
-        assert_eq!(k_nullable, Some(true), "{dialect}: k is nullable");
-        let (copies_values, copies_nullable) = domain_values(&window.terminal_domains["copies"]);
-        assert_eq!(
-            copies_values,
-            [expected("Number(\"1\")"), expected("Number(\"2\")")]
-                .into_iter()
-                .collect::<BTreeSet<_>>(),
-            "{dialect}: copies domain"
-        );
-        assert_eq!(copies_nullable, Some(false), "{dialect}");
-        let (n_values, n_nullable) = domain_values(&exact.grouped.terminal_domains["n"]);
-        assert_eq!(
-            n_values,
-            [expected("Number(\"4\")")]
-                .into_iter()
-                .collect::<BTreeSet<_>>(),
-            "{dialect}: n domain"
-        );
-        assert_eq!(n_nullable, Some(false), "{dialect}");
-    }
-}
-
-#[test]
-fn reversed_source_assignment_proves_the_same_join_window_result() {
-    let bundle = analyze(JOIN_GE, WINDOW, "duckdb");
-    let goals = vec![join_goal(&bundle, 4), window_goal(&bundle)];
-    let forward = physical_joint_terminal_bag_plan(&bundle, &goals, &sources());
-    let mut reversed = sources();
-    reversed.reverse();
+fn assert_value_domain(domain: &ValueDomain, expected: &Value, context: &str) {
+    let (values, nullable) = domain_values(domain);
+    assert_eq!(values, expected_domain_set(expected), "{context}");
     assert_eq!(
-        physical_joint_terminal_bag_plan(&bundle, &goals, &reversed),
-        forward
+        nullable,
+        Some(expected["nullable"].as_bool().expect("frozen nullable")),
+        "{context}"
     );
 }
 
-#[test]
-fn contradictory_join_count_is_impossible_without_a_terminal_bag() {
-    for dialect in canonical_dialects() {
-        let bundle = analyze(JOIN_GE, WINDOW, dialect);
-        let goals = vec![join_goal(&bundle, 5), window_goal(&bundle)];
-        let proof = physical_joint_terminal_bag_plan(&bundle, &goals, &sources());
-        let PhysicalJointTerminalProof::Impossible { reason } = proof else {
-            panic!("{dialect}: n = 5 must contradict the complete bags, got {proof:?}");
-        };
-        assert!(
-            reason.contains(
-                "requested terminal count or typed histogram contradicts the complete shared source bags"
-            ),
-            "{dialect}: {reason}"
-        );
-    }
-}
-
-#[test]
-fn join_and_union_all_share_the_same_two_source_bags() {
-    for dialect in canonical_dialects() {
-        let bundle = analyze(JOIN_EQ, SET, dialect);
-        let goals = vec![join_goal(&bundle, 4), set_goal(&bundle)];
-        let proof = physical_joint_terminal_bag_plan(&bundle, &goals, &sources());
-        let PhysicalJointTerminalProof::Exact(exact) = proof else {
-            panic!("{dialect}: expected exact join/set assignment, got {proof:?}");
-        };
-        assert_eq!(exact.grouped.selected.len(), 4, "{dialect}");
-        assert_eq!(exact.grouped.rejected.len(), 4, "{dialect}");
-        let PhysicalJointOtherExact::Set(set) = &exact.other else {
-            panic!("{dialect}: second terminal must be a set");
-        };
-        let mut expected_rows = vec![
-            BTreeMap::from([("v".into(), LiteralValue::Number("10".into()))]),
-            BTreeMap::from([("v".into(), LiteralValue::Number("10".into()))]),
-            BTreeMap::from([("v".into(), LiteralValue::Number("20".into()))]),
-            BTreeMap::from([("v".into(), LiteralValue::Number("20".into()))]),
-            BTreeMap::from([("v".into(), LiteralValue::Number("30".into()))]),
-            BTreeMap::from([("v".into(), LiteralValue::Number("40".into()))]),
-        ];
-        expected_rows.sort_by_key(|row| format!("{row:?}"));
-        assert_eq!(
-            normalized(&set.terminal),
-            normalized(&expected_rows),
-            "{dialect}"
-        );
-        let set_domain = &set.terminal_domains[0];
-        assert_eq!(
-            set_domain.values,
-            vec![10, 20, 30, 40],
-            "{dialect}: v domain"
-        );
-        assert!(!set_domain.contains_null, "{dialect}");
-        assert_eq!(set_domain.bounds(), Some((10, 40)), "{dialect}");
-    }
-}
-
-#[test]
-fn correlated_window_tuple_histogram_matches_the_closed_bag() {
-    for dialect in canonical_dialects() {
-        let bundle = analyze(JOIN_GE, WINDOW, dialect);
-        let goals = vec![join_goal(&bundle, 4), window_goal(&bundle)];
-        let window = tuple_goal(
-            bundle.layers()[1].id(),
-            ["k", "copies"],
-            &[
-                (
-                    [ConstraintValue::Integer(1), ConstraintValue::Integer(2)],
-                    2,
-                ),
-                (
-                    [ConstraintValue::Integer(2), ConstraintValue::Integer(1)],
-                    1,
-                ),
-                ([ConstraintValue::Null, ConstraintValue::Integer(1)], 1),
-            ],
-        );
-        assert!(
-            matches!(
-                physical_joint_tuple_histogram_plan(&bundle, &goals, &sources(), &[window]),
-                PhysicalJointTerminalProof::Exact(_)
-            ),
-            "{dialect}: complete window tuples must be exact"
-        );
-    }
-}
-
-#[test]
-fn wrong_window_pairs_with_identical_marginals_are_impossible() {
-    for dialect in canonical_dialects() {
-        let bundle = analyze(JOIN_GE, WINDOW, dialect);
-        let goals = vec![join_goal(&bundle, 4), window_goal(&bundle)];
-        // The actual bag is (1,2)x2, (2,1), (NULL,1). This alternative keeps
-        // both k and copies marginals identical but changes the row pairs.
-        let wrong = tuple_goal(
-            bundle.layers()[1].id(),
-            ["k", "copies"],
-            &[
-                (
-                    [ConstraintValue::Integer(1), ConstraintValue::Integer(1)],
-                    1,
-                ),
-                (
-                    [ConstraintValue::Integer(1), ConstraintValue::Integer(2)],
-                    1,
-                ),
-                (
-                    [ConstraintValue::Integer(2), ConstraintValue::Integer(2)],
-                    1,
-                ),
-                ([ConstraintValue::Null, ConstraintValue::Integer(1)], 1),
-            ],
-        );
-        let proof = physical_joint_tuple_histogram_plan(&bundle, &goals, &sources(), &[wrong]);
-        let PhysicalJointTerminalProof::Impossible { reason } = proof else {
-            panic!("{dialect}: wrong pairs must contradict the closed bag, got {proof:?}");
-        };
-        assert!(
-            reason.contains(
-                "requested correlated tuple histogram contradicts the complete terminal bag"
-            ),
-            "{dialect}: {reason}"
-        );
-    }
-}
-
-fn page_goal(
-    bundle: &AnalysisBundle,
-    buckets: &[([ConstraintValue; 2], u64)],
-) -> PhysicalTupleHistogramGoal {
-    tuple_goal(bundle.layers().last().unwrap().id(), ["k", "v"], buckets)
+fn assert_set_column_domain(domain: &PhysicalSetColumnDomain, expected: &Value, context: &str) {
+    let finite = expected["values"]
+        .as_array()
+        .expect("frozen domain values")
+        .iter()
+        .filter_map(Value::as_i64)
+        .map(i128::from)
+        .collect::<Vec<_>>();
+    assert_eq!(domain.values, finite, "{context}");
+    assert_eq!(
+        domain.contains_null,
+        expected["nullable"].as_bool().expect("frozen nullable"),
+        "{context}"
+    );
+    let bounds = finite
+        .first()
+        .zip(finite.last())
+        .map(|(lower, upper)| (*lower, *upper));
+    assert_eq!(domain.bounds(), bounds, "{context}");
 }
 
 fn row_ids(rows: &[PhysicalPageRow], survives: bool) -> Vec<String> {
@@ -460,155 +298,410 @@ fn row_ids(rows: &[PhysicalPageRow], survives: bool) -> Vec<String> {
 }
 
 #[test]
-fn limit_pages_retain_complete_source_selection_and_rejection() {
+fn join_group_and_window_use_one_closed_assignment_for_thirteen_dialects() {
+    let fixture = case("85-PARENT-JOIN-P");
+    let expected = &fixture["expected"];
+    let join_sql = fixture["join_sql"].as_str().expect("frozen join SQL");
+    let other_sql = fixture["other_sql"].as_str().expect("frozen other SQL");
     for dialect in canonical_dialects() {
-        let bundle = analyze(LIMIT, LIMIT, dialect);
-        let goal = page_goal(
-            &bundle,
-            &[
-                (
-                    [ConstraintValue::Integer(1), ConstraintValue::Integer(10)],
-                    1,
-                ),
-                (
-                    [ConstraintValue::Integer(1), ConstraintValue::Integer(20)],
-                    1,
-                ),
-                (
-                    [ConstraintValue::Integer(2), ConstraintValue::Integer(30)],
-                    1,
-                ),
-            ],
-        );
-        let proof = physical_single_tuple_histogram_plan(&bundle, &source_l(), &goal);
-        let PhysicalSingleTupleProof::Exact(PhysicalSingleTupleExact::Page(page)) = proof else {
-            panic!("{dialect}: expected exact ordered page, got {proof:?}");
+        let bundle = analyze(join_sql, other_sql, dialect);
+        let goals = goals(&bundle, &fixture);
+        let proof =
+            physical_joint_terminal_bag_plan(&bundle, &goals, &sources(&fixture, &["l", "r"]));
+        let PhysicalJointTerminalProof::Exact(exact) = proof else {
+            panic!("{dialect}: expected exact join/window assignment, got {proof:?}");
         };
-        assert_eq!(page.terminal.len(), 3, "{dialect}");
+        assert_eq!(exact.sources.len(), 2, "{dialect}");
         assert_eq!(
-            row_ids(&page.rows, true),
-            vec!["l#0", "l#1", "l#2"],
+            u64::try_from(exact.grouped.selected.len()).unwrap(),
+            expected["selected_pairs"].as_u64().unwrap(),
             "{dialect}"
         );
-        assert_eq!(row_ids(&page.rows, false), vec!["l#3"], "{dialect}");
         assert_eq!(
-            page.terminal,
-            vec![page_row(1, 10), page_row(1, 20), page_row(2, 30)],
+            u64::try_from(exact.grouped.rejected.len()).unwrap(),
+            expected["rejected_pairs"].as_u64().unwrap(),
             "{dialect}"
         );
+        assert_eq!(
+            exact.grouped.terminal,
+            records(&expected["grouped_terminal"]),
+            "{dialect}"
+        );
+        let PhysicalJointOtherExact::Window(window) = &exact.other else {
+            panic!("{dialect}: second terminal must be a window");
+        };
+        assert_eq!(
+            normalized(&window.terminal),
+            normalized(&records(&expected["window_terminal"])),
+            "{dialect}"
+        );
+        for (column, domain) in expected["domains"]["grouped"]
+            .as_object()
+            .expect("frozen grouped domains")
+        {
+            assert_value_domain(
+                &exact.grouped.terminal_domains[column.as_str()],
+                domain,
+                &format!("{dialect}: grouped {column} domain"),
+            );
+        }
+        for (column, domain) in expected["domains"]["window"]
+            .as_object()
+            .expect("frozen window domains")
+        {
+            assert_value_domain(
+                &window.terminal_domains[column.as_str()],
+                domain,
+                &format!("{dialect}: window {column} domain"),
+            );
+        }
+    }
+}
 
-        let offset_bundle = analyze(LIMIT_OFFSET, LIMIT_OFFSET, dialect);
-        let offset_goal = page_goal(
-            &offset_bundle,
-            &[
-                (
-                    [ConstraintValue::Integer(1), ConstraintValue::Integer(20)],
-                    1,
-                ),
-                (
-                    [ConstraintValue::Integer(2), ConstraintValue::Integer(30)],
-                    1,
-                ),
-            ],
+#[test]
+fn reversed_source_assignment_proves_the_same_join_window_result() {
+    let fixture = case("85-PARENT-JOIN-P");
+    let join_sql = fixture["join_sql"].as_str().expect("frozen join SQL");
+    let other_sql = fixture["other_sql"].as_str().expect("frozen other SQL");
+    for dialect in canonical_dialects() {
+        let bundle = analyze(join_sql, other_sql, dialect);
+        let goals = goals(&bundle, &fixture);
+        let forward =
+            physical_joint_terminal_bag_plan(&bundle, &goals, &sources(&fixture, &["l", "r"]));
+        let mut reversed_assignment = sources(&fixture, &["l", "r"]);
+        reversed_assignment.reverse();
+        assert_eq!(
+            physical_joint_terminal_bag_plan(&bundle, &goals, &reversed_assignment),
+            forward,
+            "{dialect}: source snapshot order must not change the assignment"
         );
-        let offset_proof =
-            physical_single_tuple_histogram_plan(&offset_bundle, &source_l(), &offset_goal);
-        let PhysicalSingleTupleProof::Exact(PhysicalSingleTupleExact::Page(offset_page)) =
-            offset_proof
-        else {
-            panic!("{dialect}: expected exact OFFSET page, got {offset_proof:?}");
+    }
+}
+
+#[test]
+fn contradictory_join_count_is_impossible_without_a_terminal_bag() {
+    let fixture = case("85-PARENT-JOIN-N");
+    let join_sql = fixture["join_sql"].as_str().expect("frozen join SQL");
+    let other_sql = fixture["other_sql"].as_str().expect("frozen other SQL");
+    let reason_contains = fixture["expected_reason_contains"]
+        .as_str()
+        .expect("frozen reason");
+    for dialect in canonical_dialects() {
+        let bundle = analyze(join_sql, other_sql, dialect);
+        let goals = goals(&bundle, &fixture);
+        let proof =
+            physical_joint_terminal_bag_plan(&bundle, &goals, &sources(&fixture, &["l", "r"]));
+        let PhysicalJointTerminalProof::Impossible { reason } = proof else {
+            panic!("{dialect}: n = 5 must contradict the complete bags, got {proof:?}");
+        };
+        assert!(reason.contains(reason_contains), "{dialect}: {reason}");
+    }
+}
+
+#[test]
+fn join_and_union_all_share_the_same_two_source_bags() {
+    let fixture = case("85-PARENT-SET-P");
+    let expected = &fixture["expected"];
+    assert_eq!(
+        expected["snapshot_order_independent"].as_bool(),
+        Some(true),
+        "the freeze must record the source-order property"
+    );
+    let join_sql = fixture["join_sql"].as_str().expect("frozen join SQL");
+    let other_sql = fixture["other_sql"].as_str().expect("frozen other SQL");
+    for dialect in canonical_dialects() {
+        let bundle = analyze(join_sql, other_sql, dialect);
+        let goals = goals(&bundle, &fixture);
+        let assignment = sources(&fixture, &["l", "r"]);
+        let forward = physical_joint_terminal_bag_plan(&bundle, &goals, &assignment);
+        let PhysicalJointTerminalProof::Exact(exact) = &forward else {
+            panic!("{dialect}: expected exact join/set assignment, got {forward:?}");
         };
         assert_eq!(
-            row_ids(&offset_page.rows, true),
-            vec!["l#1", "l#2",],
+            u64::try_from(exact.grouped.selected.len()).unwrap(),
+            expected["selected_pairs"].as_u64().unwrap(),
             "{dialect}"
         );
         assert_eq!(
-            row_ids(&offset_page.rows, false),
-            vec!["l#0", "l#3"],
+            u64::try_from(exact.grouped.rejected.len()).unwrap(),
+            expected["rejected_pairs"].as_u64().unwrap(),
             "{dialect}"
         );
-        assert_eq!(offset_page.terminal.len(), 2, "{dialect}");
+        let PhysicalJointOtherExact::Set(set) = &exact.other else {
+            panic!("{dialect}: second terminal must be a set");
+        };
+        assert_eq!(
+            normalized(&set.terminal),
+            normalized(&records(&expected["set_terminal"])),
+            "{dialect}"
+        );
+        assert_set_column_domain(
+            &set.terminal_domains[0],
+            &expected["domains"]["v"],
+            &format!("{dialect}: set v domain"),
+        );
+        let mut reversed_assignment = assignment;
+        reversed_assignment.reverse();
+        assert_eq!(
+            physical_joint_terminal_bag_plan(&bundle, &goals, &reversed_assignment),
+            forward,
+            "{dialect}: source snapshot order must not change the set assignment"
+        );
+    }
+}
+
+#[test]
+fn correlated_window_tuple_histogram_matches_the_closed_bag() {
+    let fixture = case("85-PARENT-TUPLE-P");
+    let expected = &fixture["expected"];
+    assert_eq!(
+        expected["snapshot_order_independent"].as_bool(),
+        Some(true),
+        "the freeze must record the source-order property"
+    );
+    let join_sql = fixture["join_sql"].as_str().expect("frozen join SQL");
+    let other_sql = fixture["other_sql"].as_str().expect("frozen other SQL");
+    for dialect in canonical_dialects() {
+        let bundle = analyze(join_sql, other_sql, dialect);
+        let goals = goals(&bundle, &fixture);
+        let goal = tuple_goal(&bundle, &fixture["tuple_goal"]);
+        let assignment = sources(&fixture, &["l", "r"]);
+        let forward = physical_joint_tuple_histogram_plan(
+            &bundle,
+            &goals,
+            &assignment,
+            std::slice::from_ref(&goal),
+        );
+        let PhysicalJointTerminalProof::Exact(exact) = &forward else {
+            panic!("{dialect}: complete window tuples must be exact, got {forward:?}");
+        };
+        let PhysicalJointOtherExact::Window(window) = &exact.other else {
+            panic!("{dialect}: correlated tuple terminal must be a window");
+        };
+        for (column, domain) in expected["domains"]
+            .as_object()
+            .expect("frozen tuple domains")
+        {
+            assert_value_domain(
+                &window.terminal_domains[column.as_str()],
+                domain,
+                &format!("{dialect}: tuple {column} domain"),
+            );
+        }
+        let mut reversed_assignment = assignment;
+        reversed_assignment.reverse();
+        assert_eq!(
+            physical_joint_tuple_histogram_plan(
+                &bundle,
+                &goals,
+                &reversed_assignment,
+                std::slice::from_ref(&goal),
+            ),
+            forward,
+            "{dialect}: source snapshot order must not change the tuple assignment"
+        );
+    }
+}
+
+#[test]
+fn wrong_window_pairs_with_identical_marginals_are_impossible() {
+    let fixture = case("85-PARENT-TUPLE-N");
+    let join_sql = fixture["join_sql"].as_str().expect("frozen join SQL");
+    let other_sql = fixture["other_sql"].as_str().expect("frozen other SQL");
+    let reason_contains = fixture["expected_reason_contains"]
+        .as_str()
+        .expect("frozen reason");
+    for dialect in canonical_dialects() {
+        let bundle = analyze(join_sql, other_sql, dialect);
+        let goals = goals(&bundle, &fixture);
+        let goal = tuple_goal(&bundle, &fixture["tuple_goal"]);
+        let proof = physical_joint_tuple_histogram_plan(
+            &bundle,
+            &goals,
+            &sources(&fixture, &["l", "r"]),
+            std::slice::from_ref(&goal),
+        );
+        let PhysicalJointTerminalProof::Impossible { reason } = proof else {
+            panic!("{dialect}: wrong pairs must contradict the closed bag, got {proof:?}");
+        };
+        assert!(reason.contains(reason_contains), "{dialect}: {reason}");
+    }
+}
+
+#[test]
+fn limit_pages_retain_complete_source_selection_rejection_and_domains() {
+    let fixture = case("85-PARENT-LIMIT-P");
+    for dialect in canonical_dialects() {
+        for page_spec in fixture["pages"].as_array().expect("frozen pages") {
+            let sql = page_spec["sql"].as_str().expect("frozen page SQL");
+            let bundle = analyze(sql, sql, dialect);
+            let goal = tuple_goal_parts(
+                bundle.layers().last().expect("page layer").id(),
+                &page_spec["columns"],
+                &page_spec["buckets"],
+            );
+            let proof =
+                physical_single_tuple_histogram_plan(&bundle, &sources(&fixture, &["l"]), &goal);
+            let PhysicalSingleTupleProof::Exact(PhysicalSingleTupleExact::Page(page)) = proof
+            else {
+                panic!("{dialect}: expected exact ordered page, got {proof:?}");
+            };
+            assert_eq!(
+                page.terminal.len(),
+                page_spec["terminal"]
+                    .as_array()
+                    .expect("frozen page terminal")
+                    .len(),
+                "{dialect}: {sql}"
+            );
+            assert_eq!(
+                row_ids(&page.rows, true),
+                strings(&page_spec["selected_row_ids"]),
+                "{dialect}: {sql}"
+            );
+            assert_eq!(
+                row_ids(&page.rows, false),
+                strings(&page_spec["rejected_row_ids"]),
+                "{dialect}: {sql}"
+            );
+            assert_eq!(
+                page.terminal,
+                records(&page_spec["terminal"]),
+                "{dialect}: {sql}"
+            );
+            for (column, domain) in page_spec["domains"]
+                .as_object()
+                .expect("frozen page domains")
+            {
+                assert_value_domain(
+                    &page.terminal_domains[column.as_str()],
+                    domain,
+                    &format!("{dialect}: {sql} {column} domain"),
+                );
+            }
+        }
     }
 }
 
 #[test]
 fn wrong_limit_tuple_is_impossible_against_the_complete_page_bag() {
+    let fixture = case("85-PARENT-LIMIT-P");
+    let wrong = &fixture["wrong_tuple"];
+    let reason_contains = wrong["expected_reason_contains"]
+        .as_str()
+        .expect("frozen reason");
+    let sql = fixture["pages"][0]["sql"]
+        .as_str()
+        .expect("frozen page SQL");
     for dialect in canonical_dialects() {
-        let bundle = analyze(LIMIT, LIMIT, dialect);
-        let wrong = page_goal(
-            &bundle,
-            &[
-                (
-                    [ConstraintValue::Integer(1), ConstraintValue::Integer(10)],
-                    1,
-                ),
-                (
-                    [ConstraintValue::Integer(1), ConstraintValue::Integer(30)],
-                    1,
-                ),
-            ],
+        let bundle = analyze(sql, sql, dialect);
+        let goal = tuple_goal_parts(
+            bundle.layers().last().expect("page layer").id(),
+            &wrong["columns"],
+            &wrong["buckets"],
         );
-        let proof = physical_single_tuple_histogram_plan(&bundle, &source_l(), &wrong);
+        let proof =
+            physical_single_tuple_histogram_plan(&bundle, &sources(&fixture, &["l"]), &goal);
         let PhysicalSingleTupleProof::Impossible { reason } = proof else {
             panic!("{dialect}: wrong page tuple must be impossible, got {proof:?}");
         };
-        assert!(
-            reason
-                .contains("requested tuple histogram contradicts the complete page or QUALIFY bag"),
-            "{dialect}: {reason}"
-        );
+        assert!(reason.contains(reason_contains), "{dialect}: {reason}");
     }
 }
 
 #[test]
-fn qualify_with_implicit_null_ordering_stays_residual() {
+fn qualify_without_a_supported_ranking_function_stays_residual() {
+    let fixture = case("85-PARENT-FANOUT-R");
+    let sql = fixture["sql"].as_str().expect("frozen QUALIFY SQL");
+    let reason_contains = fixture["expected_reason_contains"]
+        .as_str()
+        .expect("frozen reason");
     for dialect in canonical_dialects() {
-        let bundle = analyze(QUALIFY, QUALIFY, dialect);
-        let goal = page_goal(
-            &bundle,
-            &[
-                (
-                    [ConstraintValue::Integer(1), ConstraintValue::Integer(10)],
-                    1,
-                ),
-                (
-                    [ConstraintValue::Integer(2), ConstraintValue::Integer(30)],
-                    1,
-                ),
-                ([ConstraintValue::Null, ConstraintValue::Integer(40)], 1),
-            ],
+        let bundle = analyze(sql, sql, dialect);
+        let goal = tuple_goal_parts(
+            bundle.layers().last().expect("QUALIFY layer").id(),
+            &fixture["columns"],
+            &fixture["buckets"],
         );
-        let proof = physical_single_tuple_histogram_plan(&bundle, &source_l(), &goal);
+        let proof =
+            physical_single_tuple_histogram_plan(&bundle, &sources(&fixture, &["l"]), &goal);
         let PhysicalSingleTupleProof::Residual { reason } = proof else {
-            panic!("{dialect}: implicit NULL ordering must not be promoted to exact: {proof:?}");
+            panic!("{dialect}: unsupported ranking must not be promoted to exact: {proof:?}");
         };
-        assert!(
-            reason.contains("rank query has no supported ranking function"),
-            "{dialect}: unexpected residual reason: {reason}"
-        );
+        assert!(reason.contains(reason_contains), "{dialect}: {reason}");
     }
+}
+
+fn optional_i64(value: &Value) -> Option<i64> {
+    if value.is_null() {
+        None
+    } else {
+        Some(value.as_i64().expect("frozen native INTEGER"))
+    }
+}
+
+fn required_i64(value: &Value) -> i64 {
+    value.as_i64().expect("frozen native INTEGER")
+}
+
+fn expected_pairs(rows: &Value, left: &str, right: &str) -> Vec<(Option<i64>, i64)> {
+    rows.as_array()
+        .expect("frozen native rows")
+        .iter()
+        .map(|row| (optional_i64(&row[left]), required_i64(&row[right])))
+        .collect()
 }
 
 #[test]
 fn native_duckdb_replays_join_window_set_and_page_bags() {
+    let join_fixture = case("85-PARENT-JOIN-P");
     let db = Connection::open_in_memory().unwrap();
     db.execute_batch(
         "CREATE TABLE l(id VARCHAR, k INTEGER, v INTEGER);
-         CREATE TABLE r(id VARCHAR, k INTEGER, v INTEGER);
-         INSERT INTO l VALUES ('l0',1,10),('l1',1,20),('l2',2,30),('l3',NULL,40);
-         INSERT INTO r VALUES ('r0',1,10),('r1',1,20);",
+         CREATE TABLE r(id VARCHAR, k INTEGER, v INTEGER);",
     )
     .unwrap();
-    let joined: Vec<(Option<i64>, i64)> = db
-        .prepare(JOIN_GE)
+    for relation in ["l", "r"] {
+        let values = join_fixture["sources"][relation]
+            .as_array()
+            .expect("frozen source rows")
+            .iter()
+            .map(|row| {
+                format!(
+                    "('{}',{},{}),",
+                    row["id"].as_str().expect("frozen id"),
+                    row["k"]
+                        .as_i64()
+                        .map_or_else(|| "NULL".to_string(), |value| value.to_string()),
+                    required_i64(&row["v"])
+                )
+            })
+            .collect::<String>();
+        db.execute_batch(&format!(
+            "INSERT INTO {relation} VALUES {};",
+            values.trim_end_matches(',')
+        ))
+        .unwrap();
+    }
+
+    let join_sql = join_fixture["join_sql"].as_str().expect("frozen join SQL");
+    let joined = db
+        .prepare(join_sql)
         .unwrap()
-        .query_map([], |row| Ok((row.get(0)?, row.get(1)?)))
+        .query_map([], |row| {
+            Ok((row.get::<_, Option<i64>>(0)?, row.get::<_, i64>(1)?))
+        })
         .unwrap()
         .collect::<Result<Vec<_>, _>>()
         .unwrap();
-    assert_eq!(joined, vec![(Some(1), 4)]);
-    let mut window = db.prepare(&format!("{WINDOW} ORDER BY id")).unwrap();
+    assert_eq!(
+        joined,
+        expected_pairs(&join_fixture["expected"]["grouped_terminal"], "k", "n")
+    );
+    let other_sql = join_fixture["other_sql"]
+        .as_str()
+        .expect("frozen other SQL");
+    let mut window = db.prepare(&format!("{other_sql} ORDER BY id")).unwrap();
     let window_rows = window
         .query_map([], |row| {
             Ok((row.get::<_, Option<i64>>(0)?, row.get::<_, i64>(1)?))
@@ -618,41 +711,48 @@ fn native_duckdb_replays_join_window_set_and_page_bags() {
         .unwrap();
     assert_eq!(
         window_rows,
-        vec![(Some(1), 2), (Some(1), 2), (Some(2), 1), (None, 1)]
+        expected_pairs(&join_fixture["expected"]["window_terminal"], "k", "copies")
     );
+
+    let set_fixture = case("85-PARENT-SET-P");
+    let set_sql = set_fixture["other_sql"].as_str().expect("frozen set SQL");
     let mut set = db
-        .prepare(SET)
+        .prepare(set_sql)
         .unwrap()
         .query_map([], |row| row.get::<_, i64>(0))
         .unwrap()
         .collect::<Result<Vec<_>, _>>()
         .unwrap();
     set.sort();
-    assert_eq!(set, vec![10, 10, 20, 20, 30, 40]);
-    let mut page = db
-        .prepare(LIMIT)
-        .unwrap()
-        .query_map([], |row| {
-            Ok((row.get::<_, Option<i64>>(0)?, row.get::<_, i64>(1)?))
-        })
-        .unwrap()
-        .collect::<Result<Vec<_>, _>>()
-        .unwrap();
-    page.sort();
-    assert_eq!(page, vec![(Some(1), 10), (Some(1), 20), (Some(2), 30)]);
-    let mut offset = db
-        .prepare(LIMIT_OFFSET)
-        .unwrap()
-        .query_map([], |row| {
-            Ok((row.get::<_, Option<i64>>(0)?, row.get::<_, i64>(1)?))
-        })
-        .unwrap()
-        .collect::<Result<Vec<_>, _>>()
-        .unwrap();
-    offset.sort();
-    assert_eq!(offset, vec![(Some(1), 20), (Some(2), 30)]);
+    let mut expected_set = expected_pairs(&set_fixture["expected"]["set_terminal"], "v", "v")
+        .into_iter()
+        .map(|(_, value)| value)
+        .collect::<Vec<_>>();
+    expected_set.sort();
+    assert_eq!(set, expected_set);
+
+    let limit_fixture = case("85-PARENT-LIMIT-P");
+    for page in limit_fixture["pages"].as_array().expect("frozen pages") {
+        let sql = page["sql"].as_str().expect("frozen page SQL");
+        let mut actual = db
+            .prepare(sql)
+            .unwrap()
+            .query_map([], |row| {
+                Ok((row.get::<_, Option<i64>>(0)?, row.get::<_, i64>(1)?))
+            })
+            .unwrap()
+            .collect::<Result<Vec<_>, _>>()
+            .unwrap();
+        actual.sort();
+        let mut expected = expected_pairs(&page["terminal"], "k", "v");
+        expected.sort();
+        assert_eq!(actual, expected, "{sql}");
+    }
+
+    let qualify_fixture = case("85-PARENT-FANOUT-R");
+    let qualify_sql = qualify_fixture["sql"].as_str().expect("frozen QUALIFY SQL");
     let mut qualify = db
-        .prepare(QUALIFY)
+        .prepare(qualify_sql)
         .unwrap()
         .query_map([], |row| {
             Ok((row.get::<_, Option<i64>>(0)?, row.get::<_, i64>(1)?))
@@ -661,9 +761,10 @@ fn native_duckdb_replays_join_window_set_and_page_bags() {
         .collect::<Result<Vec<_>, _>>()
         .unwrap();
     qualify.sort();
+    let mut expected = expected_pairs(&qualify_fixture["native_diagnostic_bag"], "k", "v");
+    expected.sort();
     assert_eq!(
-        qualify,
-        vec![(None, 40), (Some(1), 10), (Some(2), 30)],
+        qualify, expected,
         "native DuckDB outcome is diagnostic only; the parent proof stays Residual"
     );
 }

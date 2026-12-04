@@ -1,35 +1,111 @@
 //! TASK-85 parent closure: two terminal goals share one complete physical source.
-//! The parent fixture adds NULL, duplicates and a conflicting/DISTINCT/opaque goal
-//! on top of the merged TASK-166 child evidence.
+//! Fixtures, expected bags and expectations are read from the parent freeze; the
+//! parent fixture adds NULL, duplicates and a conflicting/DISTINCT/opaque goal on
+//! top of the merged TASK-166 child evidence.
 
 mod common;
 
-use common::DIALECTS;
+#[path = "common/dialects.rs"]
+mod dialects;
+
+use dialects::canonical_dialects;
 use duckdb::Connection;
+use serde_json::Value;
 use sql_semantic_protocol::{
     analyze_configured_inputs_with_catalog, dialect_from_name, physical_joint_distribution_plan,
-    AnalysisBundle, ConfiguredSqlInput, ConstraintValue, OutcomeGoal, OutcomeGoalStatus,
-    OutputDistribution, OutputValueCount, RelationCatalog, RelationSchema, SchemaColumn, SqlInput,
-    WitnessDirection, WitnessObligation,
+    AnalysisBundle, ConfiguredSqlInput, ConstraintValue, OutcomeGoal, OutputDistribution,
+    OutputValueCount, RelationCatalog, RelationSchema, SchemaColumn, SqlInput, WitnessDirection,
+    WitnessObligation,
 };
 
-const SHARED: [&str; 2] = [
-    "SELECT k AS whole FROM t",
-    "SELECT k AS filtered FROM t WHERE k = 1",
-];
-
-fn canonical_dialects() -> impl Iterator<Item = &'static str> {
-    DIALECTS
-        .iter()
-        .copied()
-        .filter(|dialect| *dialect != "postgres")
+fn freeze() -> Value {
+    serde_json::from_str(include_str!(
+        "../docs/task-85-parent-acceptance-freeze.json"
+    ))
+    .expect("versioned TASK-85 parent freeze")
 }
 
-fn analyze(statements: &[&str], dialect: &str, typed: bool) -> AnalysisBundle {
+fn case(id: &str) -> Value {
+    freeze()["cases"]
+        .as_array()
+        .expect("parent freeze cases")
+        .iter()
+        .find(|case| case["id"] == id)
+        .unwrap_or_else(|| panic!("missing parent fixture {id}"))
+        .clone()
+}
+
+fn constraint_value(value: &Value) -> ConstraintValue {
+    if value.is_null() {
+        ConstraintValue::Null
+    } else {
+        ConstraintValue::Integer(value.as_i64().expect("frozen INTEGER value"))
+    }
+}
+
+fn distribution(column: &str, entries: &Value) -> OutputDistribution {
+    OutputDistribution::new(
+        column,
+        entries
+            .as_array()
+            .expect("frozen histogram buckets")
+            .iter()
+            .map(|entry| {
+                OutputValueCount::new(
+                    constraint_value(&entry["value"]),
+                    entry["rows"].as_u64().expect("frozen bucket rows"),
+                )
+            })
+            .collect(),
+    )
+    .unwrap()
+}
+
+fn goals(bundle: &AnalysisBundle, terminals: &[Value]) -> Vec<OutcomeGoal> {
+    terminals
+        .iter()
+        .enumerate()
+        .map(|(index, terminal)| {
+            let column = terminal["column"].as_str().expect("frozen terminal column");
+            let entries = terminal["histogram"]
+                .as_array()
+                .expect("frozen terminal histogram");
+            let distributions = if entries.is_empty() {
+                Vec::new()
+            } else {
+                vec![distribution(column, &terminal["histogram"])]
+            };
+            OutcomeGoal::new(
+                bundle.layers()[index].id(),
+                Some(terminal["rows"].as_u64().expect("frozen terminal rows")),
+                None,
+                distributions,
+            )
+            .unwrap()
+        })
+        .collect()
+}
+
+fn terminal_sql(terminals: &Value) -> Vec<&str> {
+    terminals
+        .as_array()
+        .expect("frozen terminals")
+        .iter()
+        .map(|terminal| terminal["sql"].as_str().expect("frozen terminal SQL"))
+        .collect()
+}
+
+fn analyze(case: &Value, statements: &[&str], dialect: &str, typed: bool) -> AnalysisBundle {
+    let source = &case["source"];
     let schemas = if typed {
         vec![RelationSchema::new(
-            "t",
-            vec![SchemaColumn::from_sql_type("k", "INTEGER", "postgresql").unwrap()],
+            source["relation"].as_str().expect("frozen relation"),
+            vec![SchemaColumn::from_sql_type(
+                source["column"].as_str().expect("frozen column"),
+                source["sql_type"].as_str().expect("frozen SQL type"),
+                "postgresql",
+            )
+            .unwrap()],
         )
         .unwrap()]
     } else {
@@ -52,52 +128,19 @@ fn analyze(statements: &[&str], dialect: &str, typed: bool) -> AnalysisBundle {
     analyze_configured_inputs_with_catalog(&configured, &catalog).unwrap()
 }
 
-fn histogram(column: &str, items: &[(ConstraintValue, u64)]) -> OutputDistribution {
-    OutputDistribution::new(
-        column,
-        items
-            .iter()
-            .map(|(value, rows)| OutputValueCount::new(value.clone(), *rows))
-            .collect(),
-    )
-    .unwrap()
-}
-
-fn shared_histogram() -> [(ConstraintValue, u64); 3] {
-    [
-        (ConstraintValue::Integer(1), 2),
-        (ConstraintValue::Integer(2), 1),
-        (ConstraintValue::Null, 1),
-    ]
-}
-
-fn goals(bundle: &AnalysisBundle, filtered: Option<&[(ConstraintValue, u64)]>) -> Vec<OutcomeGoal> {
-    let whole = shared_histogram();
-    vec![
-        OutcomeGoal::new(
-            bundle.layers()[0].id(),
-            Some(4),
-            None,
-            vec![histogram("whole", &whole)],
-        )
-        .unwrap(),
-        OutcomeGoal::new(
-            bundle.layers()[1].id(),
-            Some(2),
-            None,
-            filtered
-                .map(|values| vec![histogram("filtered", values)])
-                .unwrap_or_default(),
-        )
-        .unwrap(),
-    ]
-}
-
 #[test]
 fn shared_source_proves_two_exact_terminals_across_thirteen_dialects() {
+    let fixture = case("85-PARENT-SHARED-P");
+    let terminals = fixture["terminals"].as_array().expect("frozen terminals");
+    assert_eq!(
+        fixture["terminal_goal_order_independent"].as_bool(),
+        Some(true),
+        "the freeze must record the terminal-goal order property"
+    );
+    let statements = terminal_sql(&fixture["terminals"]);
     for dialect in canonical_dialects() {
-        let bundle = analyze(&SHARED, dialect, true);
-        let targets = goals(&bundle, Some(&[(ConstraintValue::Integer(1), 2)]));
+        let bundle = analyze(&fixture, &statements, dialect, true);
+        let targets = goals(&bundle, terminals);
         let witness = physical_joint_distribution_plan(&bundle, &targets);
         let WitnessDirection::Feasible(cases) = &witness else {
             panic!("{dialect}: expected exact shared-source proof, got {witness:?}");
@@ -119,9 +162,22 @@ fn shared_source_proves_two_exact_terminals_across_thirteen_dialects() {
             })
             .collect::<Vec<_>>();
         assert_eq!(source.len(), 1, "{dialect}");
-        assert_eq!((source[0].0.as_str(), *source[0].1), ("t", 4), "{dialect}");
+        assert_eq!(
+            source[0].0.as_str(),
+            fixture["source"]["relation"].as_str().unwrap(),
+            "{dialect}"
+        );
+        assert_eq!(
+            *source[0].1,
+            fixture["statistics"]["rows"].as_u64().unwrap(),
+            "{dialect}"
+        );
         assert_eq!(source[0].2.len(), 1, "{dialect}");
-        assert_eq!(source[0].2[0].column(), "k", "{dialect}");
+        assert_eq!(
+            source[0].2[0].column(),
+            fixture["source"]["column"].as_str().unwrap(),
+            "{dialect}"
+        );
         assert_eq!(
             source[0].2[0].values(),
             targets[0].distributions()[0].values(),
@@ -147,14 +203,35 @@ fn shared_source_proves_two_exact_terminals_across_thirteen_dialects() {
 
 #[test]
 fn complete_histogram_exposes_duplicates_null_fraction_and_typed_domain() {
-    let distribution = histogram("whole", &shared_histogram());
+    let fixture = case("85-PARENT-SHARED-P");
+    let terminal = &fixture["terminals"][0];
+    let expected = &fixture["statistics"];
+    let distribution = distribution(
+        terminal["column"].as_str().expect("frozen column"),
+        &terminal["histogram"],
+    );
     let statistics = distribution.statistics().unwrap();
-    assert_eq!(statistics.rows(), 4);
-    assert_eq!(statistics.distinct_non_null(), 2);
-    assert_eq!(statistics.null_rows(), 1);
-    assert_eq!(statistics.duplicate_rows(), 1);
+    assert_eq!(statistics.rows(), expected["rows"].as_u64().unwrap());
+    assert_eq!(
+        statistics.distinct_non_null(),
+        expected["distinct_non_null"].as_u64().unwrap()
+    );
+    assert_eq!(
+        statistics.null_rows(),
+        expected["null_rows"].as_u64().unwrap()
+    );
+    assert_eq!(
+        statistics.duplicate_rows(),
+        expected["duplicate_rows"].as_u64().unwrap()
+    );
     let fraction = statistics.null_fraction().unwrap();
-    assert_eq!((fraction.numerator(), fraction.denominator()), (1, 4));
+    assert_eq!(
+        (fraction.numerator(), fraction.denominator()),
+        (
+            expected["null_fraction"]["numerator"].as_u64().unwrap(),
+            expected["null_fraction"]["denominator"].as_u64().unwrap()
+        )
+    );
     let values = distribution
         .values()
         .iter()
@@ -163,45 +240,63 @@ fn complete_histogram_exposes_duplicates_null_fraction_and_typed_domain() {
             _ => None,
         })
         .collect::<Vec<_>>();
-    assert_eq!(values.iter().min(), Some(&1));
-    assert_eq!(values.iter().max(), Some(&2));
-    assert!(distribution
-        .values()
-        .iter()
-        .any(|entry| matches!(entry.value(), ConstraintValue::Null)));
+    assert_eq!(
+        values.iter().min().copied(),
+        Some(expected["non_null_lower"].as_i64().unwrap())
+    );
+    assert_eq!(
+        values.iter().max().copied(),
+        Some(expected["non_null_upper"].as_i64().unwrap())
+    );
+    assert_eq!(
+        distribution
+            .values()
+            .iter()
+            .any(|entry| matches!(entry.value(), ConstraintValue::Null)),
+        expected["nullable"].as_bool().unwrap()
+    );
 }
 
 #[test]
 fn conflicting_filtered_goal_is_impossible_and_distinct_goal_is_unsatisfiable() {
+    let fixture = case("85-PARENT-SHARED-N");
+    let conflict_terminals = fixture["conflict_terminals"]
+        .as_array()
+        .expect("frozen conflict terminals");
+    let statements = terminal_sql(&fixture["conflict_terminals"]);
     for dialect in canonical_dialects() {
-        let bundle = analyze(&SHARED, dialect, true);
-        let conflict = goals(&bundle, Some(&[(ConstraintValue::Integer(2), 2)]));
+        let bundle = analyze(&fixture, &statements, dialect, true);
+        let conflict = goals(&bundle, conflict_terminals);
         assert_eq!(
             physical_joint_distribution_plan(&bundle, &conflict),
             WitnessDirection::Impossible,
             "{dialect}: WHERE k = 1 cannot emit two k = 2 rows"
         );
 
-        let mut distinct = analyze(&["SELECT DISTINCT k FROM t"], dialect, true);
+        let distinct_sql = fixture["distinct"]["sql"].as_str().unwrap();
+        let mut distinct = analyze(&fixture, &[distinct_sql], dialect, true);
         distinct
             .set_outcome_goals(&[OutcomeGoal::new(
                 distinct.layers()[0].id(),
-                Some(2),
+                Some(fixture["distinct"]["rows"].as_u64().unwrap()),
                 None,
-                vec![histogram("k", &[(ConstraintValue::Integer(1), 2)])],
+                vec![distribution(
+                    fixture["distinct"]["column"].as_str().unwrap(),
+                    &fixture["distinct"]["histogram"],
+                )],
             )
             .unwrap()])
             .unwrap();
         let result = &distinct.outcome_goals()[0];
         assert_eq!(
             result.status(),
-            OutcomeGoalStatus::Unsatisfiable,
+            sql_semantic_protocol::OutcomeGoalStatus::Unsatisfiable,
             "{dialect}"
         );
         assert!(
             result
                 .reason()
-                .contains("DISTINCT permits at most one row per value, including NULL"),
+                .contains(fixture["distinct"]["reason_contains"].as_str().unwrap()),
             "{dialect}: {}",
             result.reason()
         );
@@ -210,21 +305,21 @@ fn conflicting_filtered_goal_is_impossible_and_distinct_goal_is_unsatisfiable() 
 
 #[test]
 fn opaque_filter_is_residual_without_a_fabricated_source_or_terminal() {
+    let fixture = case("85-PARENT-SHARED-R");
+    let terminals = fixture["terminals"].as_array().expect("frozen terminals");
+    let statements = terminal_sql(&fixture["terminals"]);
     for dialect in canonical_dialects() {
-        let bundle = analyze(
-            &[
-                "SELECT k AS whole FROM t",
-                "SELECT k AS filtered FROM t WHERE opaque(k)",
-            ],
-            dialect,
-            true,
-        );
-        let witness = physical_joint_distribution_plan(&bundle, &goals(&bundle, None));
+        let bundle = analyze(&fixture, &statements, dialect, true);
+        let witness = physical_joint_distribution_plan(&bundle, &goals(&bundle, terminals));
         let WitnessDirection::Residual { reason } = &witness else {
             panic!("{dialect}: opaque filter must fail closed, got {witness:?}");
         };
         assert!(
-            reason.contains("non_invertible_transformation"),
+            reason.contains(
+                fixture["expected_reason_contains"]
+                    .as_str()
+                    .expect("frozen residual reason")
+            ),
             "{dialect}: {reason}"
         );
     }
@@ -232,43 +327,97 @@ fn opaque_filter_is_residual_without_a_fabricated_source_or_terminal() {
 
 #[test]
 fn untyped_source_is_residual_for_the_same_shared_fixture() {
-    let bundle = analyze(&SHARED, "postgresql", false);
-    let witness = physical_joint_distribution_plan(
+    let fixture = case("85-PARENT-SHARED-P");
+    let statements = terminal_sql(&fixture["terminals"]);
+    let bundle = analyze(&fixture, &statements, "postgresql", false);
+    let targets = goals(
         &bundle,
-        &goals(&bundle, Some(&[(ConstraintValue::Integer(1), 2)])),
+        fixture["terminals"].as_array().expect("frozen terminals"),
     );
+    let witness = physical_joint_distribution_plan(&bundle, &targets);
     assert!(matches!(witness, WitnessDirection::Residual { .. }));
+}
+
+fn sql_literal(value: &Value) -> String {
+    if value.is_null() {
+        "NULL".to_string()
+    } else {
+        value
+            .as_i64()
+            .expect("frozen INTEGER source row")
+            .to_string()
+    }
+}
+
+fn native_value(value: &Value) -> Option<i64> {
+    if value.is_null() {
+        None
+    } else {
+        Some(value.as_i64().expect("frozen native INTEGER value"))
+    }
 }
 
 #[test]
 fn native_duckdb_observes_the_complete_whole_and_filtered_bags() {
+    let fixture = case("85-PARENT-SHARED-P");
+    let source = &fixture["source"];
+    let relation = source["relation"].as_str().unwrap();
+    let column = source["column"].as_str().unwrap();
+    let sql_type = source["sql_type"].as_str().unwrap();
+    let values = source["rows"]
+        .as_array()
+        .expect("frozen source rows")
+        .iter()
+        .map(|value| format!("({})", sql_literal(value)))
+        .collect::<Vec<_>>()
+        .join(",");
     let db = Connection::open_in_memory().unwrap();
-    db.execute_batch("CREATE TABLE t(k INTEGER); INSERT INTO t VALUES (1), (1), (2), (NULL);")
-        .unwrap();
-    for (sql, expected) in [
-        (
-            "SELECT k FROM t ORDER BY k NULLS LAST",
-            vec![Some(1_i64), Some(1), Some(2), None],
-        ),
-        (
-            "SELECT k FROM t WHERE k = 1 ORDER BY k",
-            vec![Some(1_i64), Some(1)],
-        ),
-    ] {
-        let mut statement = db.prepare(sql).unwrap();
-        let actual = statement
+    db.execute_batch(&format!(
+        "CREATE TABLE {relation}({column} {sql_type}); INSERT INTO {relation} VALUES {values};"
+    ))
+    .unwrap();
+
+    let native_bags = &fixture["native_bags"];
+    for terminal in fixture["terminals"].as_array().expect("frozen terminals") {
+        let sql = terminal["sql"].as_str().expect("frozen terminal SQL");
+        let mut actual = db
+            .prepare(sql)
+            .unwrap()
             .query_map([], |row| row.get::<_, Option<i64>>(0))
             .unwrap()
             .collect::<Result<Vec<_>, _>>()
             .unwrap();
+        actual.sort();
+        let mut expected = native_bags[terminal["id"].as_str().unwrap()]
+            .as_array()
+            .expect("frozen native bag")
+            .iter()
+            .map(native_value)
+            .collect::<Vec<_>>();
+        expected.sort();
         assert_eq!(actual, expected, "{sql}");
     }
+
+    let expected = &fixture["statistics"];
     let (rows, distinct, nulls): (i64, i64, i64) = db
         .query_row(
-            "SELECT COUNT(*), COUNT(DISTINCT k), COUNT(*) FILTER (WHERE k IS NULL) FROM t",
+            &format!(
+                "SELECT COUNT(*), COUNT(DISTINCT {column}), COUNT(*) FILTER (WHERE {column} IS NULL) FROM {relation}"
+            ),
             [],
             |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)),
         )
         .unwrap();
-    assert_eq!((rows, distinct, nulls), (4, 2, 1));
+    assert_eq!(
+        (
+            u64::try_from(rows).unwrap(),
+            u64::try_from(distinct).unwrap(),
+            u64::try_from(nulls).unwrap()
+        ),
+        (
+            expected["rows"].as_u64().unwrap(),
+            expected["distinct_non_null"].as_u64().unwrap(),
+            expected["null_rows"].as_u64().unwrap()
+        )
+    );
 }

@@ -339,6 +339,7 @@
         6
       ],
       "strategy": "physical_joint_distribution_plan",
+      "terminal_goal_order_independent": true,
       "source": {
         "relation": "t",
         "column": "k",
@@ -469,6 +470,7 @@
       "joint_status": "Impossible",
       "distinct": {
         "sql": "SELECT DISTINCT k FROM t",
+        "column": "k",
         "rows": 2,
         "histogram": [
           {
@@ -642,26 +644,30 @@
           }
         ],
         "domains": {
-          "k": {
-            "values": [
-              1,
-              2,
-              null
-            ],
-            "nullable": true
+          "grouped": {
+            "n": {
+              "values": [
+                4
+              ],
+              "nullable": false
+            }
           },
-          "n": {
-            "values": [
-              4
-            ],
-            "nullable": false
-          },
-          "copies": {
-            "values": [
-              1,
-              2
-            ],
-            "nullable": false
+          "window": {
+            "k": {
+              "values": [
+                1,
+                2,
+                null
+              ],
+              "nullable": true
+            },
+            "copies": {
+              "values": [
+                1,
+                2
+              ],
+              "nullable": false
+            }
           }
         },
         "snapshot_order_independent": true
@@ -846,6 +852,8 @@
             "n": 4
           }
         ],
+        "selected_pairs": 4,
+        "rejected_pairs": 4,
         "set_terminal": [
           {
             "v": 10
@@ -876,7 +884,8 @@
             ],
             "nullable": false
           }
-        }
+        },
+        "snapshot_order_independent": true
       }
     },
     {
@@ -989,6 +998,26 @@
             "rows": 1
           }
         ]
+      },
+      "expected": {
+        "domains": {
+          "k": {
+            "values": [
+              1,
+              2,
+              null
+            ],
+            "nullable": true
+          },
+          "copies": {
+            "values": [
+              1,
+              2
+            ],
+            "nullable": false
+          }
+        },
+        "snapshot_order_independent": true
       },
       "expected_status": "Exact"
     },
@@ -1150,6 +1179,7 @@
         6
       ],
       "strategy": "physical_single_tuple_histogram_plan",
+      "snapshot_relative": "Impossible is relative to the supplied complete physical assignment, not an assertion about every possible source",
       "sources": {
         "l": [
           {
@@ -1225,7 +1255,24 @@
               "k": 2,
               "v": 30
             }
-          ]
+          ],
+          "domains": {
+            "k": {
+              "values": [
+                1,
+                2
+              ],
+              "nullable": false
+            },
+            "v": {
+              "values": [
+                10,
+                20,
+                30
+              ],
+              "nullable": false
+            }
+          }
         },
         {
           "sql": "SELECT k, v FROM l ORDER BY v LIMIT 2 OFFSET 1",
@@ -1266,7 +1313,23 @@
               "k": 2,
               "v": 30
             }
-          ]
+          ],
+          "domains": {
+            "k": {
+              "values": [
+                1,
+                2
+              ],
+              "nullable": false
+            },
+            "v": {
+              "values": [
+                20,
+                30
+              ],
+              "nullable": false
+            }
+          }
         }
       ],
       "wrong_tuple": {
@@ -1379,7 +1442,7 @@
         "case_id": "85-C168-N-qualify-fanout",
         "owner": "TASK-168",
         "classification": "Residual",
-        "disposition": "Implicit NULL and peer ordering is a dialect/session law; this QUALIFY shape fails closed with `rank query has no supported ranking function`, so the portable proof stays Residual and the native DuckDB bag is diagnostic only"
+        "disposition": "This QUALIFY shape fails closed because the portable rank interpreter has no supported ranking function (`rank query has no supported ranking function`); implicit NULL/peer ordering is not the claimed failure path and the native DuckDB bag is diagnostic only"
       }
     }
   ],
@@ -1390,9 +1453,9 @@
       "disposition": "typed Residual with no fabricated source or terminal bag"
     },
     {
-      "family": "QUALIFY ROW_NUMBER with implicit NULL/peer ordering",
+      "family": "QUALIFY ranking predicate without a supported ranking function",
       "owner": "TASK-168",
-      "disposition": "typed Residual; native DuckDB output is diagnostic only and does not certify a portable order law"
+      "disposition": "typed Residual through the unsupported-ranking path (`rank query has no supported ranking function`); native DuckDB output is diagnostic only and does not certify a portable order law"
     },
     {
       "family": "native engine behavior outside DuckDB",
