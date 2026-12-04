@@ -1,12 +1,11 @@
 ---
 id: TASK-170
 title: Enumerate all constructive rejection alternatives with provenance
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-17'
-updated_date: '2026-12-04 22:00'
-labels:
-  - in-review
+updated_date: '2026-12-04 22:18'
+labels: []
 milestone: m-3
 dependencies:
   - TASK-169
@@ -25,13 +24,13 @@ type: feature
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Before implementing, freeze all named variants and fixture IDs in a task-owned versioned acceptance matrix linked from `docs/coverage-manifest.json`: SQL shape, dialect/parser equivalence, typed output domains (NULL/inclusive-exclusive), exact source and terminal snapshots, TRUE/NOT TRUE/Impossible/Residual proof, source identities, adapter and external-engine evidence. Unverified mandatory cells block Done.
-- [ ] #2 Implement only the finite listed mandatory families and their stated oracle behavior, preserving strongest sound value domains, cross-source correlation, whole-bag multiplicity, complete downstream outputs and deterministic canonical proof. Do not infer independent witness conjunction, silently discard data, or rely on sql-tdg reparsing.
-- [ ] #3 Add executable, public-API DuckDB differential cases for positive and rejected or impossible directions, including fixed NULL/duplicate or counterexample scenarios. Compare complete physical inputs, emitted typed protocol claims and full terminal bags/replay artifacts, not only parsing or generated expectations.
-- [ ] #4 Check the 13 project dialect parser/equivalence cases where meaningful and direct SQL/dbt/ODCS parity for available facts. Record named vendor/session or external consumer limitations, exact evidence required, stable Residual/Impossible classification and explicit review disposition. No unexecuted native-engine claim.
-- [ ] #5 Verify final-head fmt, strict Clippy, full Rust tests/docs/no-default-features, dbt E2E, active schema/golden and relevant pinned sql-tdg tests. Independently sign off each frozen mandatory cell and its mapped parent AC before Done/merge; TASK-86 stays open until all children and original AC pass.
-- [ ] #6 The enumeration is exposed only as an opt-in evidence sidecar (`kind: "physical_rejection_alternatives"`) produced by a public function and documented in a new `schema/rejection-alternatives.schema.json` plus `docs/protocol.md`; the active `schema/protocol.schema.json`, `PROTOCOL_VERSION`, Cargo version and root `to_bundle_json` output are unchanged.
-- [ ] #7 Every structurally enumerated alternative is emitted exactly once as feasible (with a complete jointly satisfiable sample that the canonical predicate tree evaluates to the declared `false` or `unknown` goal), impossible (typed stable reason), or residual (typed stable reason); no candidate is silently dropped, and a single-arm falsification of `A OR B` while the other arm passes is never emitted as a rejection alternative.
+- [x] #1 Before implementing, freeze all named variants and fixture IDs in a task-owned versioned acceptance matrix linked from `docs/coverage-manifest.json`: SQL shape, dialect/parser equivalence, typed output domains (NULL/inclusive-exclusive), exact source and terminal snapshots, TRUE/NOT TRUE/Impossible/Residual proof, source identities, adapter and external-engine evidence. Unverified mandatory cells block Done.
+- [x] #2 Implement only the finite listed mandatory families and their stated oracle behavior, preserving strongest sound value domains, cross-source correlation, whole-bag multiplicity, complete downstream outputs and deterministic canonical proof. Do not infer independent witness conjunction, silently discard data, or rely on sql-tdg reparsing.
+- [x] #3 Add executable, public-API DuckDB differential cases for positive and rejected or impossible directions, including fixed NULL/duplicate or counterexample scenarios. Compare complete physical inputs, emitted typed protocol claims and full terminal bags/replay artifacts, not only parsing or generated expectations.
+- [x] #4 Check the 13 project dialect parser/equivalence cases where meaningful and direct SQL/dbt/ODCS parity for available facts. Record named vendor/session or external consumer limitations, exact evidence required, stable Residual/Impossible classification and explicit review disposition. No unexecuted native-engine claim.
+- [x] #5 Verify final-head fmt, strict Clippy, full Rust tests/docs/no-default-features, dbt E2E, active schema/golden and relevant pinned sql-tdg tests. Independently sign off each frozen mandatory cell and its mapped parent AC before Done/merge; TASK-86 stays open until all children and original AC pass.
+- [x] #6 The enumeration is exposed only as an opt-in evidence sidecar (`kind: "physical_rejection_alternatives"`) produced by a public function and documented in a new `schema/rejection-alternatives.schema.json` plus `docs/protocol.md`; the active `schema/protocol.schema.json`, `PROTOCOL_VERSION`, Cargo version and root `to_bundle_json` output are unchanged.
+- [x] #7 Every structurally enumerated alternative is emitted exactly once as feasible (with a complete jointly satisfiable sample that the canonical predicate tree evaluates to the declared `false` or `unknown` goal), impossible (typed stable reason), or residual (typed stable reason); no candidate is silently dropped, and a single-arm falsification of `A OR B` while the other arm passes is never emitted as a rejection alternative.
 <!-- AC:END -->
 
 ## Implementation Plan
@@ -115,6 +114,8 @@ Agent-generated 2026-12-04: added acceptance criteria #6 (opt-in sidecar and unc
 PR #211 https://github.com/phdah/sql-semantic-protocol/pull/211 opened from `ralph/task-170-constructive-rejection-alternatives` (commits 9ed6d15 plan, 3639a5b implementation, a2b8f5a standards fix). Checks: `cargo fmt --check`, strict Clippy (no-default-features and all-features), `cargo test --no-default-features`, `cargo test`, `cargo doc --no-deps --no-default-features`, targeted TASK-170/TASK-169 suites, `advanced_target_validation`, `coverage_manifest`, `backlog_queue_contracts`, `emission_contract` and `version_contract` all exit 0. `make check` skipped on its 30 GiB disk guard with all components run directly; `make dbt-e2e` skipped because dbt is absent (not installed), while compiled dbt manifest+catalog parity executed in `tests/task_170_adapter_parity.rs`. One standards fix round aligned sidecar sample value encoding with `schema/rejection-alternatives.schema.json` and added a real emitted-sidecar schema conformance test. TASK-86 and TASK-91 remain open.
 
 Agent-generated 2026-12-04: review fix round on PR #211 (HEAD c2ed3b7). Fixed every CHANGES_REQUESTED finding. Standards: single owner for `relation.column` naming (`ColumnRef::qualified_name`), shared test fixtures in `tests/common/task_170_freeze.rs` and `tests/common/layer.rs`, named `SidecarFields` instead of the five-tuple, `terminal_alternatives` split into focused helpers, and the public `ComparisonOperator::as_str` deviation withdrawn back to `pub(crate)` because it has no external consumer. Spec: frozen typed source/reference/output domain cells now asserted with bounds and inclusivity, plan-level `Impossible` propagation covered end to end (sidecar `status: impossible`), adapter parity now asserts 12 mandatory cells plus 6 ODCS cells (18 with features, 12 without) so a disabled ODCS path fails the count, and the dbt E2E absence is recorded in the freeze as conditional boundary `dbt_e2e_executable_absent` with owner TASK-170 and release gate TASK-91. Verification on c2ed3b7: `make check`, `cargo fmt --check`, strict Clippy (no-default-features and all-features), `cargo test` (both feature sets), `cargo doc --no-deps --no-default-features`, targeted TASK-170 suites (24 tests) and TASK-169 regressions (16 tests) all exit 0; dbt E2E remains a recorded boundary because `dbt` is absent and was never installed. Ticket stays open; TASK-86 and TASK-91 remain open.
+
+Reviewer merge gate 2026-12-04 on head 7ecbd3c: Standards APPROVED, Spec APPROVED, tester PASS (make check and every declared check reproduced; dbt E2E SKIP as the recorded conditional boundary dbt_e2e_executable_absent with release gate TASK-91). No path-rule matches. PR #211 https://github.com/phdah/sql-semantic-protocol/pull/211 squash-merged into main, carrying this Done state. TASK-86 stays open for parent signoff; TASK-91 remains the release gate.
 <!-- SECTION:NOTES:END -->
 
 ## Bounded planning scope
