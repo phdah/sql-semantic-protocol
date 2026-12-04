@@ -1,4 +1,4 @@
-.PHONY: build fmt lint test doc check dbt-e2e
+.PHONY: build debug fmt lint test doc check dbt-e2e
 
 DBT_E2E_PROJECT := tests/fixtures/dbt_core_project
 DBT_E2E_DATABASE := $(abspath target/dbt-core-e2e.duckdb)
@@ -7,6 +7,9 @@ CONFORMANCE_DATABASE := $(abspath target/protocol-conformance-e2e.duckdb)
 
 build:
 	cargo build
+
+debug:
+	cargo build --profile full-debug
 
 fmt:
 	cargo fmt --check
@@ -20,7 +23,13 @@ test:
 doc:
 	cargo doc --no-deps
 
-check: fmt lint test doc
+check:
+	@available=$$(df -Pk . | awk 'END { print $$4 }'); \
+	  if [ "$$available" -lt 31457280 ]; then \
+	    printf 'make check needs at least 30 GiB free (available: %s KiB)\n' "$$available" >&2; \
+	    exit 1; \
+	  fi
+	$(MAKE) fmt lint test doc
 
 dbt-e2e:
 	rm -rf $(DBT_E2E_PROJECT)/target $(DBT_E2E_DATABASE)

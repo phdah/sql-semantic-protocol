@@ -9,9 +9,13 @@ readme = "README.md"
 keywords = ["sql", "semantics", "lineage", "parser", "analysis"]
 
 [profile.dev]
-debug = 2       # full DWARF info (line numbers + variable/type info)
-opt-level = 0   # no optimisations → no inlining, no dead-code elision
+debug = 0
+opt-level = 0
 incremental = false
+
+[profile.full-debug]
+inherits = "dev"
+debug = 2
 
 [features]
 default = ["odcs"]
