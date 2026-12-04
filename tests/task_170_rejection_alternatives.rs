@@ -15,13 +15,14 @@ use schema_validator::SchemaValidator;
 use serde_json::{json, Value};
 use sql_semantic_protocol::{
     physical_rejection_alternatives_plan, to_bundle_json, to_physical_rejection_alternatives_json,
-    AnalysisBundle, ColumnDomain, ConstraintEnforcement, ConstraintEvidence, ConstraintProvenance,
-    ConstraintSourceKind, ConstraintValue, LiteralValue, OutcomeGoal,
+    AnalysisBundle, Bound, ColumnDomain, ColumnRef, ConstraintEnforcement, ConstraintEvidence,
+    ConstraintProvenance, ConstraintSourceKind, ConstraintValue, LiteralValue, OutcomeGoal,
     PhysicalRejectionAlternatives, PhysicalRejectionAlternativesProof, PhysicalWriteRow,
     PhysicalWriteState, RelationConstraint, RelationConstraintSet, SetMode,
     TerminalRejectionAlternatives, ValueDomain, PROTOCOL_VERSION,
 };
-use task_170::layer_id;
+use task_170::freeze_data::literal;
+use task_170::{case, freeze, layer_id, snapshot};
 
 fn row2(a: Option<i64>, b: Option<i64>) -> PhysicalWriteRow {
     PhysicalWriteRow::new(BTreeMap::from([
@@ -39,40 +40,6 @@ fn row2(a: Option<i64>, b: Option<i64>) -> PhysicalWriteRow {
         ),
     ]))
     .expect("nonempty column identities")
-}
-
-fn freeze() -> Value {
-    serde_json::from_str(include_str!("../docs/task-170-acceptance-freeze.json"))
-        .expect("valid TASK-170 freeze")
-}
-
-fn literal(value: &Value) -> LiteralValue {
-    match value {
-        Value::Null => LiteralValue::Null,
-        Value::Number(number) => LiteralValue::Number(number.to_string()),
-        Value::String(text) => LiteralValue::Text(text.clone()),
-        Value::Bool(flag) => LiteralValue::Boolean(*flag),
-        other => panic!("unsupported frozen literal: {other}"),
-    }
-}
-
-fn snapshot(case: &Value) -> PhysicalWriteState {
-    let rows = case["source_snapshot"]
-        .as_array()
-        .expect("frozen source snapshot")
-        .iter()
-        .map(|row| {
-            let values = row
-                .as_object()
-                .expect("frozen source row")
-                .iter()
-                .filter(|(column, _)| column.as_str() != "row_id")
-                .map(|(column, value)| (column.clone(), literal(value)))
-                .collect::<BTreeMap<_, _>>();
-            PhysicalWriteRow::new(values).expect("nonempty physical row")
-        })
-        .collect::<Vec<_>>();
-    PhysicalWriteState::new(task_170::RELATION, rows).expect("nonempty relation identity")
 }
 
 fn bundle_for(case: &Value, dialect: &str) -> AnalysisBundle {
@@ -101,8 +68,11 @@ fn goals(case: &Value, bundle: &AnalysisBundle) -> Vec<OutcomeGoal> {
 
 fn run_case(case: &Value, dialect: &str) -> (AnalysisBundle, PhysicalRejectionAlternativesProof) {
     let bundle = bundle_for(case, dialect);
-    let proof =
-        physical_rejection_alternatives_plan(&bundle, &goals(case, &bundle), &[snapshot(case)]);
+    let proof = physical_rejection_alternatives_plan(
+        &bundle,
+        &goals(case, &bundle),
+        &[snapshot(task_170::RELATION, case)],
+    );
     (bundle, proof)
 }
 
@@ -224,50 +194,202 @@ fn assert_exact_case(case: &Value) {
         "{label}: impossible outcomes"
     );
 
-    assert_output_domains(
-        terminal,
-        &case["typed_output_domains"][case["terminals"][0]["label"]
-            .as_str()
-            .expect("terminal label")],
+    // Frozen typed domains and reference cells (AC #1 and #2).
+    assert_reference_source_columns(terminal, case);
+    let label = case["terminals"][0]["label"]
+        .as_str()
+        .expect("terminal label");
+    assert_domain_cells(
+        terminal
+            .source_domains()
+            .iter()
+            .map(|domain| (qualified_column(domain.column()), domain))
+            .collect(),
+        &case["typed_source_domains"][label],
+        &format!("{label}: source domains"),
+    );
+    assert_domain_cells(
+        terminal
+            .output_domains()
+            .iter()
+            .map(|domain| (domain.column().name().to_string(), domain))
+            .collect(),
+        &case["typed_output_domains"][label],
+        &format!("{label}: output domains"),
     );
 }
 
-fn assert_output_domains(terminal: &TerminalRejectionAlternatives, frozen: &Value) {
-    for (column, expected) in frozen.as_object().expect("frozen output domains") {
-        let domain: &ColumnDomain = terminal
-            .output_domains()
-            .iter()
-            .find(|domain| domain.column().name() == column)
-            .unwrap_or_else(|| panic!("missing output domain {column}"));
-        let expected_kind = expected["kind"].as_str().expect("domain kind");
-        match domain.domain() {
-            ValueDomain::Empty => assert_eq!(expected_kind, "empty", "{column}"),
-            ValueDomain::Set(set) => {
-                assert_eq!(expected_kind, "set", "{column}");
-                assert_eq!(set.mode(), SetMode::Include, "{column}");
-                let mut actual = set
-                    .values()
-                    .iter()
-                    .map(|literal| literal.value().clone())
-                    .collect::<Vec<_>>();
-                actual.sort_by_key(|value| format!("{value:?}"));
-                let mut expected_values = expected["values"]
-                    .as_array()
-                    .expect("frozen values")
-                    .iter()
-                    .map(literal)
-                    .collect::<Vec<_>>();
-                expected_values.sort_by_key(|value| format!("{value:?}"));
-                assert_eq!(actual, expected_values, "{column}");
-                assert_eq!(
-                    domain.domain().admits_null(),
-                    Some(expected["contains_null"].as_bool().expect("contains_null")),
-                    "{column}"
-                );
-            }
-            other => panic!("unexpected output domain {other:?} for {column}"),
-        }
+fn qualified_column(column: &ColumnRef) -> String {
+    match column.relation() {
+        Some(relation) => format!("{relation}.{}", column.name()),
+        None => column.name().to_string(),
     }
+}
+
+fn assert_reference_source_columns(terminal: &TerminalRejectionAlternatives, case: &Value) {
+    let expected = case["reference_source_columns"]
+        .as_array()
+        .expect("frozen reference source columns")
+        .iter()
+        .map(|column| column.as_str().expect("column name").to_string())
+        .collect::<Vec<_>>();
+    let actual = terminal
+        .referenced_source_columns()
+        .iter()
+        .map(qualified_column)
+        .collect::<Vec<_>>();
+    assert_eq!(actual, expected, "referenced source columns");
+}
+
+fn assert_domain_cells(actual: BTreeMap<String, &ColumnDomain>, frozen: &Value, label: &str) {
+    let frozen = frozen.as_object().expect("frozen domains");
+    assert_eq!(
+        actual.keys().collect::<Vec<_>>(),
+        frozen.keys().collect::<Vec<_>>(),
+        "{label}: domain column set"
+    );
+    for (column, expected) in frozen {
+        let domain = *actual
+            .get(column)
+            .unwrap_or_else(|| panic!("{label}: missing domain for {column}"));
+        assert_domain(domain, expected, &format!("{label}/{column}"));
+    }
+}
+
+fn assert_domain(domain: &ColumnDomain, expected: &Value, label: &str) {
+    let expected_kind = expected["kind"].as_str().expect("domain kind");
+    match (domain.domain(), expected_kind) {
+        (ValueDomain::Unbounded, "unbounded") => assert_eq!(
+            domain.domain().admits_null(),
+            Some(expected["contains_null"].as_bool().expect("contains_null")),
+            "{label}: NULL admission"
+        ),
+        (ValueDomain::Ranges(ranges), "ranges") => {
+            assert_eq!(ranges.ranges().len(), 1, "{label}: one frozen range");
+            let range = &ranges.ranges()[0];
+            assert_frozen_bound(
+                range.lower(),
+                &expected["lower"],
+                expected["lower_inclusive"]
+                    .as_bool()
+                    .expect("lower inclusivity"),
+                label,
+            );
+            assert_frozen_bound(
+                range.upper(),
+                &expected["upper"],
+                expected["upper_inclusive"]
+                    .as_bool()
+                    .expect("upper inclusivity"),
+                label,
+            );
+            assert_eq!(
+                domain.domain().admits_null(),
+                Some(expected["contains_null"].as_bool().expect("contains_null")),
+                "{label}: NULL admission"
+            );
+        }
+        (ValueDomain::Set(set), "set") => {
+            let expected_mode = match expected.get("mode").and_then(Value::as_str) {
+                Some("exclude") => SetMode::Exclude,
+                Some("include") | None => SetMode::Include,
+                Some(other) => panic!("{label}: unsupported set mode {other}"),
+            };
+            assert_eq!(set.mode(), expected_mode, "{label}: set mode");
+            let mut actual_values = set
+                .values()
+                .iter()
+                .map(|literal| literal.value().clone())
+                .collect::<Vec<_>>();
+            actual_values.sort_by_key(|value| format!("{value:?}"));
+            let mut expected_values = expected["values"]
+                .as_array()
+                .expect("frozen values")
+                .iter()
+                .map(literal)
+                .collect::<Vec<_>>();
+            expected_values.sort_by_key(|value| format!("{value:?}"));
+            assert_eq!(actual_values, expected_values, "{label}: set values");
+            assert_eq!(
+                domain.domain().admits_null(),
+                Some(expected["contains_null"].as_bool().expect("contains_null")),
+                "{label}: NULL admission"
+            );
+            // Output sets additionally freeze their derived inclusive bounds.
+            if let Some(lower) = expected.get("lower") {
+                assert_set_bounds(set, lower, &expected["upper"], expected, label);
+            }
+        }
+        (ValueDomain::Empty, "empty") => {
+            assert_eq!(
+                domain.domain().admits_null(),
+                Some(expected["contains_null"].as_bool().expect("contains_null")),
+                "{label}: NULL admission"
+            );
+            assert!(expected["lower"].is_null(), "{label}: empty lower bound");
+            assert!(expected["upper"].is_null(), "{label}: empty upper bound");
+            assert_eq!(
+                expected["values"].as_array().expect("frozen values").len(),
+                0,
+                "{label}: empty value set"
+            );
+        }
+        (other, kind) => panic!("{label}: domain {other:?} does not match frozen kind {kind}"),
+    }
+}
+
+fn assert_frozen_bound(bound: Option<&Bound>, value: &Value, inclusive: bool, label: &str) {
+    match value {
+        Value::Null => assert!(bound.is_none(), "{label}: unexpected frozen bound"),
+        Value::Number(number) => {
+            let bound = bound.unwrap_or_else(|| panic!("{label}: missing frozen bound"));
+            assert_eq!(
+                bound.value().value(),
+                &LiteralValue::Number(number.to_string()),
+                "{label}: bound value"
+            );
+            assert_eq!(bound.inclusive(), inclusive, "{label}: bound inclusivity");
+        }
+        other => panic!("{label}: unsupported frozen bound {other}"),
+    }
+}
+
+fn assert_set_bounds(
+    set: &sql_semantic_protocol::SetDomain,
+    lower: &Value,
+    upper: &Value,
+    expected: &Value,
+    label: &str,
+) {
+    let mut non_null = set
+        .values()
+        .iter()
+        .filter_map(|literal| match literal.value() {
+            LiteralValue::Number(text) => text.parse::<i64>().ok(),
+            _ => None,
+        })
+        .collect::<Vec<_>>();
+    non_null.sort_unstable();
+    assert_eq!(
+        non_null.first().copied(),
+        lower.as_i64(),
+        "{label}: derived lower bound"
+    );
+    assert_eq!(
+        non_null.last().copied(),
+        upper.as_i64(),
+        "{label}: derived upper bound"
+    );
+    assert_eq!(
+        expected["lower_inclusive"].as_bool(),
+        Some(true),
+        "{label}: set lower inclusivity"
+    );
+    assert_eq!(
+        expected["upper_inclusive"].as_bool(),
+        Some(true),
+        "{label}: set upper inclusivity"
+    );
 }
 
 #[test]
@@ -287,13 +409,8 @@ fn every_frozen_exact_case_emits_exactly_the_authored_alternatives() {
 #[test]
 fn absent_terminal_keeps_its_alternatives_and_proven_absence() {
     let freeze = freeze();
-    let case = freeze["matrix"]
-        .as_array()
-        .unwrap()
-        .iter()
-        .find(|case| case["id"] == "86-C170-N-absence")
-        .unwrap();
-    let (bundle, proof) = run_case(case, "postgresql");
+    let frozen_case = case(&freeze, "86-C170-N-absence");
+    let (bundle, proof) = run_case(frozen_case, "postgresql");
     let document: Value =
         serde_json::from_str(&to_physical_rejection_alternatives_json(&bundle, &proof)).unwrap();
     assert_eq!(document["status"], "exact");
@@ -321,13 +438,8 @@ fn absent_terminal_keeps_its_alternatives_and_proven_absence() {
 #[test]
 fn opaque_leaf_propagates_the_task169_residual_without_alternatives() {
     let freeze = freeze();
-    let case = freeze["matrix"]
-        .as_array()
-        .unwrap()
-        .iter()
-        .find(|case| case["id"] == "86-C170-N-residual")
-        .unwrap();
-    let (bundle, proof) = run_case(case, "postgresql");
+    let frozen_case = case(&freeze, "86-C170-N-residual");
+    let (bundle, proof) = run_case(frozen_case, "postgresql");
     let PhysicalRejectionAlternativesProof::Residual {
         reason,
         terminal_id,
@@ -341,6 +453,36 @@ fn opaque_leaf_propagates_the_task169_residual_without_alternatives() {
         serde_json::from_str(&to_physical_rejection_alternatives_json(&bundle, &proof)).unwrap();
     assert_eq!(document["status"], "residual");
     assert_eq!(document["reason"], "terminal_boolean_witness_not_exact");
+    assert!(document["terminal_id"].is_null());
+    assert_eq!(document["terminals"], json!([]));
+}
+
+#[test]
+fn requested_row_deficit_propagates_the_plan_level_impossible_without_alternatives() {
+    let freeze = freeze();
+    let frozen_case = case(&freeze, "86-C170-P-and");
+    let bundle = bundle_for(frozen_case, "postgresql");
+    let goals =
+        [OutcomeGoal::new(layer_id(&bundle, "task-170-0"), Some(5), None, Vec::new()).unwrap()];
+    let proof = physical_rejection_alternatives_plan(
+        &bundle,
+        &goals,
+        &[snapshot(task_170::RELATION, frozen_case)],
+    );
+    assert!(
+        matches!(
+            &proof,
+            PhysicalRejectionAlternativesProof::Impossible {
+                reason,
+                terminal_id: None
+            } if reason == "requested_rows_unreachable"
+        ),
+        "a requested-row deficit is a plan-level Impossible: {proof:?}"
+    );
+    let document: Value =
+        serde_json::from_str(&to_physical_rejection_alternatives_json(&bundle, &proof)).unwrap();
+    assert_eq!(document["status"], "impossible");
+    assert_eq!(document["reason"], "requested_rows_unreachable");
     assert!(document["terminal_id"].is_null());
     assert_eq!(document["terminals"], json!([]));
 }
@@ -485,8 +627,11 @@ fn accepted_values_on_a_referenced_column_stays_a_terminal_residual() {
     )
     .unwrap();
     bundle.enrich_relation_constraints(&[constraints]);
-    let proof =
-        physical_rejection_alternatives_plan(&bundle, &goals(case, &bundle), &[snapshot(case)]);
+    let proof = physical_rejection_alternatives_plan(
+        &bundle,
+        &goals(case, &bundle),
+        &[snapshot(task_170::RELATION, case)],
+    );
     let (reason, terminal_id) = residual_reason(proof);
     assert_eq!(reason, "alternative_column_constraint_unproven");
     assert!(terminal_id.is_some());
@@ -503,8 +648,11 @@ fn an_enforced_not_null_column_records_an_impossible_unknown_leaf_outcome() {
     )
     .unwrap();
     bundle.enrich_relation_constraints(&[constraints]);
-    let proof =
-        physical_rejection_alternatives_plan(&bundle, &goals(case, &bundle), &[snapshot(case)]);
+    let proof = physical_rejection_alternatives_plan(
+        &bundle,
+        &goals(case, &bundle),
+        &[snapshot(task_170::RELATION, case)],
+    );
     let alternatives = exact(proof);
     let terminal = &alternatives.terminals()[0];
     assert!(

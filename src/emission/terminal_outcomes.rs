@@ -10,17 +10,10 @@ use crate::physical_realization::{
     TerminalAvailability,
 };
 
-pub(super) fn qualified_column_name(column: &ColumnRef) -> String {
-    match column.relation() {
-        Some(relation) => format!("{relation}.{}", column.name()),
-        None => column.name().to_string(),
-    }
-}
-
 fn row_values_to_value(values: &BTreeMap<ColumnRef, LiteralValue>) -> Value {
     let by_name = values
         .iter()
-        .map(|(column, value)| (qualified_column_name(column), value.clone()))
+        .map(|(column, value)| (column.qualified_name(), value.clone()))
         .collect::<BTreeMap<_, _>>();
     super::joint_terminals::row_to_value(&by_name)
 }

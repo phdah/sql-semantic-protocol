@@ -2,76 +2,28 @@
 //! facts for the same source. The opt-in rejection-alternative sidecar must be
 //! byte-identical across adapters for every frozen case.
 
-use std::collections::BTreeMap;
+#[path = "common/layer.rs"]
+mod layer;
 
+#[path = "common/task_170_freeze.rs"]
+mod task_170_freeze;
+
+use layer::layer_id;
 use serde_json::{json, Value};
 use sql_semantic_protocol::{
     analyze_configured_inputs_with_catalog, analyze_dbt_artifacts, dialect_from_name,
     parse_dbt_catalog, parse_dbt_manifest, physical_rejection_alternatives_plan,
-    to_physical_rejection_alternatives_json, AnalysisBundle, ConfiguredSqlInput, LiteralValue,
-    OutcomeGoal, PhysicalWriteRow, PhysicalWriteState, RelationCatalog, RelationSchema,
-    SchemaColumn, SqlInput,
+    to_physical_rejection_alternatives_json, AnalysisBundle, ConfiguredSqlInput, OutcomeGoal,
+    PhysicalWriteState, RelationCatalog, RelationSchema, SchemaColumn, SqlInput,
 };
+use task_170_freeze::{case, freeze, snapshot};
 const RELATION: &str = "warehouse.raw.t";
-
-fn layer_id(bundle: &AnalysisBundle, input_id: &str) -> String {
-    bundle
-        .layers()
-        .iter()
-        .find(|layer| layer.input_id() == input_id)
-        .expect("layer for input id")
-        .id()
-        .to_string()
-}
-
-fn freeze() -> Value {
-    serde_json::from_str(include_str!("../docs/task-170-acceptance-freeze.json"))
-        .expect("valid TASK-170 freeze")
-}
-
-fn case<'a>(freeze: &'a Value, id: &str) -> &'a Value {
-    freeze["matrix"]
-        .as_array()
-        .expect("frozen matrix")
-        .iter()
-        .find(|case| case["id"] == id)
-        .unwrap_or_else(|| panic!("missing frozen case {id}"))
-}
 
 fn adapter_sql(case: &Value) -> String {
     case["sql"]
         .as_str()
         .expect("frozen SQL")
         .replace(" FROM t", " FROM warehouse.raw.t")
-}
-
-fn literal(value: &Value) -> LiteralValue {
-    match value {
-        Value::Null => LiteralValue::Null,
-        Value::Number(number) => LiteralValue::Number(number.to_string()),
-        Value::String(text) => LiteralValue::Text(text.clone()),
-        Value::Bool(flag) => LiteralValue::Boolean(*flag),
-        other => panic!("unsupported frozen literal: {other}"),
-    }
-}
-
-fn snapshot(case: &Value) -> PhysicalWriteState {
-    let rows = case["source_snapshot"]
-        .as_array()
-        .expect("frozen source snapshot")
-        .iter()
-        .map(|row| {
-            let values = row
-                .as_object()
-                .expect("frozen row")
-                .iter()
-                .filter(|(column, _)| column.as_str() != "row_id")
-                .map(|(column, value)| (column.clone(), literal(value)))
-                .collect::<BTreeMap<_, _>>();
-            PhysicalWriteRow::new(values).expect("nonempty physical row")
-        })
-        .collect::<Vec<_>>();
-    PhysicalWriteState::new(RELATION, rows).expect("nonempty relation identity")
 }
 
 fn schema() -> RelationSchema {
@@ -201,17 +153,27 @@ fn signature(bundle: &AnalysisBundle, requested: u64, snapshot: &PhysicalWriteSt
     to_physical_rejection_alternatives_json(bundle, &proof)
 }
 
-fn compare_case(case: &Value) {
-    let label = case["id"].as_str().expect("case id");
-    let sql = adapter_sql(case);
-    let requested = case["terminals"][0]["requested_rows"]
+const FROZEN_CASE_IDS: [&str; 6] = [
+    "86-C170-P-and",
+    "86-C170-P-or",
+    "86-C170-P-nested",
+    "86-C170-P-twovalued",
+    "86-C170-N-absence",
+    "86-C170-N-residual",
+];
+
+/// Compare one case across adapters and return its ODCS-gated cell count.
+fn compare_case(frozen_case: &Value) -> usize {
+    let label = frozen_case["id"].as_str().expect("case id");
+    let sql = adapter_sql(frozen_case);
+    let requested = frozen_case["terminals"][0]["requested_rows"]
         .as_u64()
         .expect("requested rows");
-    let snapshot = snapshot(case);
+    let frozen_snapshot = snapshot(RELATION, frozen_case);
     let direct = direct(&sql);
-    let expected = signature(&direct, requested, &snapshot);
+    let expected = signature(&direct, requested, &frozen_snapshot);
     assert_eq!(
-        signature(&dbt(&sql), requested, &snapshot),
+        signature(&dbt(&sql), requested, &frozen_snapshot),
         expected,
         "{label}: compiled dbt manifest plus catalog"
     );
@@ -219,27 +181,40 @@ fn compare_case(case: &Value) {
     {
         let odcs = direct_over(&odcs_catalog(), &sql);
         assert_eq!(
-            signature(&odcs, requested, &snapshot),
+            signature(&odcs, requested, &frozen_snapshot),
             expected,
             "{label}: ODCS physical schema"
         );
+        1
+    }
+    #[cfg(not(feature = "odcs"))]
+    {
+        0
     }
 }
 
 #[test]
 fn sql_dbt_and_odcs_emit_identical_rejection_alternative_sidecars() {
     let freeze = freeze();
-    let mut cells = 0;
-    for id in [
-        "86-C170-P-and",
-        "86-C170-P-or",
-        "86-C170-P-nested",
-        "86-C170-P-twovalued",
-        "86-C170-N-absence",
-        "86-C170-N-residual",
-    ] {
-        compare_case(case(&freeze, id));
-        cells += 1;
+    let mut mandatory_cells = 0;
+    let mut odcs_cells = 0;
+    for id in FROZEN_CASE_IDS {
+        odcs_cells += compare_case(case(&freeze, id));
+        mandatory_cells += 2;
     }
-    assert_eq!(cells, 6, "six frozen cases across each available adapter");
+    assert_eq!(
+        mandatory_cells, 12,
+        "six cases x direct SQL and compiled dbt cells"
+    );
+    let expected_odcs = if cfg!(feature = "odcs") { 6 } else { 0 };
+    assert_eq!(
+        odcs_cells, expected_odcs,
+        "the ODCS-gated path must run for every frozen case when the feature is enabled"
+    );
+    let expected_total = if cfg!(feature = "odcs") { 18 } else { 12 };
+    assert_eq!(
+        mandatory_cells + odcs_cells,
+        expected_total,
+        "the frozen adapter matrix is 18 cells (12 under no-default-features)"
+    );
 }

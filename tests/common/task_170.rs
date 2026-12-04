@@ -1,14 +1,23 @@
 //! Shared fixtures for the TASK-170 constructive rejection-alternative suites.
 //!
-//! These helpers are intentionally tiny and local: importing the whole
-//! TASK-169 shared module into a crate that only needs one helper would leave
-//! the rest of that module dead and fail the strict test-target lint. The
-//! frozen TASK-170 fixtures themselves live only in the acceptance freeze.
+//! Only the helpers this suite actually uses are included, so no test target
+//! inherits dead code from another suite. The frozen matrix readers live in
+//! `task_170_freeze.rs` and the layer identity lookup lives in `layer.rs`, both
+//! reachable from every TASK-170 target without a duplicate definition.
 
 use sql_semantic_protocol::{
     analyze_configured_inputs_with_catalog, dialect_from_name, AnalysisBundle, ConfiguredSqlInput,
     RelationCatalog, RelationSchema, SchemaColumn, SqlInput,
 };
+
+#[path = "layer.rs"]
+mod layer;
+
+#[path = "task_170_freeze.rs"]
+pub mod freeze_data;
+
+pub use self::freeze_data::{case, freeze, snapshot};
+pub use self::layer::layer_id;
 
 /// Build a typed schema for `relation` with signed 32-bit INTEGER columns.
 pub fn schema(relation: &str, columns: &[&str]) -> RelationSchema {
@@ -50,17 +59,6 @@ pub fn analyze(
         &RelationCatalog::from_schemas(&[schema(relation, columns)]).expect("catalog"),
     )
     .unwrap_or_else(|error| panic!("{dialect}: fixture must analyze: {error}"))
-}
-
-/// The canonical layer identity for one configured input id.
-pub fn layer_id(bundle: &AnalysisBundle, input_id: &str) -> String {
-    bundle
-        .layers()
-        .iter()
-        .find(|layer| layer.input_id() == input_id)
-        .expect("layer for input id")
-        .id()
-        .to_string()
 }
 
 /// Build the typed schema relation name used by the shared fixtures.

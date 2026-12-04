@@ -14,23 +14,9 @@ use duckdb::Connection;
 use serde_json::Value;
 use sql_semantic_protocol::{
     physical_rejection_alternatives_plan, LiteralValue, OutcomeGoal,
-    PhysicalRejectionAlternativesProof, PhysicalWriteRow, PhysicalWriteState, SetMode, ValueDomain,
+    PhysicalRejectionAlternativesProof, SetMode, ValueDomain,
 };
-use task_170::layer_id;
-
-fn freeze() -> Value {
-    serde_json::from_str(include_str!("../docs/task-170-acceptance-freeze.json"))
-        .expect("valid TASK-170 freeze")
-}
-
-fn case<'a>(freeze: &'a Value, id: &str) -> &'a Value {
-    freeze["matrix"]
-        .as_array()
-        .expect("frozen matrix")
-        .iter()
-        .find(|case| case["id"] == id)
-        .unwrap_or_else(|| panic!("missing frozen case {id}"))
-}
+use task_170::{case, freeze, layer_id, snapshot};
 
 fn predicate(case_id: &str) -> &'static str {
     match case_id {
@@ -40,16 +26,6 @@ fn predicate(case_id: &str) -> &'static str {
         "86-C170-P-twovalued" => "a IS NOT NULL AND b > 0",
         "86-C170-N-absence" => "a > 5 AND b > 5",
         other => panic!("no DuckDB predicate for {other}"),
-    }
-}
-
-fn literal(value: &Value) -> LiteralValue {
-    match value {
-        Value::Null => LiteralValue::Null,
-        Value::Number(number) => LiteralValue::Number(number.to_string()),
-        Value::String(text) => LiteralValue::Text(text.clone()),
-        Value::Bool(flag) => LiteralValue::Boolean(*flag),
-        other => panic!("unsupported frozen literal: {other}"),
     }
 }
 
@@ -72,25 +48,6 @@ fn row_values(value: &Value) -> BTreeMap<String, Option<i64>> {
         .collect()
 }
 
-fn snapshot(case: &Value) -> PhysicalWriteState {
-    let rows = case["source_snapshot"]
-        .as_array()
-        .expect("frozen source snapshot")
-        .iter()
-        .map(|row| {
-            let values = row
-                .as_object()
-                .expect("frozen row")
-                .iter()
-                .filter(|(column, _)| column.as_str() != "row_id")
-                .map(|(column, value)| (column.clone(), literal(value)))
-                .collect::<BTreeMap<_, _>>();
-            PhysicalWriteRow::new(values).expect("nonempty row")
-        })
-        .collect::<Vec<_>>();
-    PhysicalWriteState::new(task_170::RELATION, rows).expect("nonempty relation")
-}
-
 fn run(case: &Value) -> (PhysicalRejectionAlternativesProof, String) {
     let sql = case["sql"].as_str().expect("frozen SQL");
     let nested = case["id"].as_str().is_some_and(|id| id.contains("nested"));
@@ -111,7 +68,11 @@ fn run(case: &Value) -> (PhysicalRejectionAlternativesProof, String) {
         Vec::new(),
     )
     .unwrap()];
-    let proof = physical_rejection_alternatives_plan(&bundle, &goals, &[snapshot(case)]);
+    let proof = physical_rejection_alternatives_plan(
+        &bundle,
+        &goals,
+        &[snapshot(task_170::RELATION, case)],
+    );
     let sidecar = sql_semantic_protocol::to_physical_rejection_alternatives_json(&bundle, &proof);
     (proof, sidecar)
 }

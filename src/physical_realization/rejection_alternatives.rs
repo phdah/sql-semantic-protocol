@@ -796,13 +796,6 @@ fn has_unproven_column_constraint(
         })
 }
 
-fn qualified(column: &ColumnRef) -> String {
-    match column.relation() {
-        Some(relation) => format!("{relation}.{}", column.name()),
-        None => column.name().to_string(),
-    }
-}
-
 fn alternative_id(
     goal: RejectionGoal,
     leaves: &[Leaf],
@@ -814,7 +807,7 @@ fn alternative_id(
         .map(|(leaf, requirement)| {
             format!(
                 "{}={}",
-                qualified(&leaf.column),
+                leaf.column.qualified_name(),
                 requirement.outcome.as_str()
             )
         })
@@ -823,25 +816,21 @@ fn alternative_id(
     format!("{}/{parts}", goal.as_str())
 }
 
-fn terminal_alternatives(
+/// Decompose one terminal into the bounded structural leaves that this plan can
+/// enumerate, failing closed on every unsupported predicate shape.
+fn terminal_leaves(
     bundle: &AnalysisBundle,
     summary: &PhysicalTerminalSummary,
-) -> Result<TerminalRejectionAlternatives, PhysicalRejectionAlternativesProof> {
-    let terminal_id = summary.terminal_id().to_string();
-    let fail = |reason: &'static str| PhysicalRejectionAlternativesProof::Residual {
-        reason: reason.to_string(),
-        terminal_id: Some(terminal_id.clone()),
-    };
-
+) -> Result<Vec<Leaf>, &'static str> {
     let mut leaves = Vec::new();
-    collect_leaves(summary.condition(), "root", &mut leaves).map_err(fail)?;
+    collect_leaves(summary.condition(), "root", &mut leaves)?;
     if leaves.len() > 4 {
-        return Err(fail(reason::PREDICATE_TOO_WIDE));
+        return Err(reason::PREDICATE_TOO_WIDE);
     }
     let mut distinct = BTreeSet::new();
     for leaf in &leaves {
         if !distinct.insert(leaf.column.clone()) {
-            return Err(fail(reason::REPEATED_COLUMN));
+            return Err(reason::REPEATED_COLUMN);
         }
     }
     let referenced = leaves
@@ -849,102 +838,125 @@ fn terminal_alternatives(
         .map(|leaf| leaf.column.clone())
         .collect::<Vec<_>>();
     if has_unproven_column_constraint(bundle, summary.source_relation(), &referenced) {
-        return Err(fail(reason::COLUMN_CONSTRAINT_UNPROVEN));
+        return Err(reason::COLUMN_CONSTRAINT_UNPROVEN);
     }
+    Ok(leaves)
+}
 
+/// Derive every feasible outcome region for the terminal's leaves.
+fn terminal_leaf_outcomes(
+    bundle: &AnalysisBundle,
+    summary: &PhysicalTerminalSummary,
+    leaves: &[Leaf],
+) -> Result<(Vec<Vec<LeafOutcome>>, Vec<ImpossibleLeafOutcome>), &'static str> {
     let Some(schema) = bundle
         .source_schemas()
         .iter()
         .find(|schema| schema.relation() == summary.source_relation())
     else {
-        return Err(fail(reason::SCHEMA_MISSING));
+        return Err(reason::SCHEMA_MISSING);
     };
-
     let mut impossible_outcomes = Vec::new();
     let mut outcomes = Vec::with_capacity(leaves.len());
-    for leaf in &leaves {
+    for leaf in leaves {
         let admits_null = column_admits_null(bundle, summary.source_relation(), &leaf.column);
         let bounds = physical_integer_evidence(schema, &leaf.column);
-        let leaf_outcomes =
-            leaf_outcomes(leaf, admits_null, bounds, &mut impossible_outcomes).map_err(fail)?;
-        outcomes.push(leaf_outcomes);
+        outcomes.push(leaf_outcomes(
+            leaf,
+            admits_null,
+            bounds,
+            &mut impossible_outcomes,
+        )?);
     }
+    Ok((outcomes, impossible_outcomes))
+}
 
+/// Enumerate complete joint assignments and keep those whose canonical tree
+/// evaluates to FALSE or UNKNOWN.
+fn enumerate_candidates(
+    leaves: &[Leaf],
+    outcomes: &[Vec<LeafOutcome>],
+    condition: &BooleanRowConstraint,
+) -> Result<Vec<Candidate>, &'static str> {
     let mut candidates = Vec::new();
-    if outcomes.iter().all(|items| !items.is_empty()) {
-        let mut indices = vec![0usize; leaves.len()];
-        'product: loop {
-            let mut sample_values = BTreeMap::new();
-            let mut requirements = Vec::with_capacity(leaves.len());
-            for (index, choice) in indices.iter().enumerate() {
-                let Some(outcome) = outcomes[index].get(*choice) else {
-                    return Err(fail(reason::SAMPLE_INCOMPLETE));
-                };
-                sample_values.insert(leaves[index].column.clone(), outcome.sample.clone());
-                requirements.push(RejectionRequirement {
-                    leaf_path: leaves[index].path.clone(),
-                    column: leaves[index].column.clone(),
-                    outcome: outcome.outcome,
-                    condition: outcome.condition.clone(),
-                });
-            }
+    if outcomes.iter().any(|items| items.is_empty()) {
+        return Ok(candidates);
+    }
+    let mut indices = vec![0usize; leaves.len()];
+    'product: loop {
+        let mut sample_values = BTreeMap::new();
+        let mut requirements = Vec::with_capacity(leaves.len());
+        for (index, choice) in indices.iter().enumerate() {
+            let Some(outcome) = outcomes[index].get(*choice) else {
+                return Err(reason::SAMPLE_INCOMPLETE);
+            };
+            sample_values.insert(leaves[index].column.clone(), outcome.sample.clone());
+            requirements.push(RejectionRequirement {
+                leaf_path: leaves[index].path.clone(),
+                column: leaves[index].column.clone(),
+                outcome: outcome.outcome,
+                condition: outcome.condition.clone(),
+            });
+        }
 
-            // Every leaf requirement must itself hold on the complete sample,
-            // and the whole canonical tree must produce exactly one of the
-            // declared rejection goals. A mismatch is never silently kept.
-            for (leaf, requirement) in leaves.iter().zip(&requirements) {
-                let Some(truth) = leaf.as_constraint().evaluate_row(&sample_values) else {
-                    return Err(fail(reason::SAMPLE_INCOMPLETE));
-                };
-                if truth != requirement.outcome.as_sql_truth() {
-                    return Err(fail(reason::SAMPLE_CONTRADICTS_TREE));
-                }
+        // Every leaf requirement must itself hold on the complete sample, and
+        // the whole canonical tree must produce exactly one declared goal. A
+        // mismatch is never silently kept.
+        for (leaf, requirement) in leaves.iter().zip(&requirements) {
+            let Some(truth) = leaf.as_constraint().evaluate_row(&sample_values) else {
+                return Err(reason::SAMPLE_INCOMPLETE);
+            };
+            if truth != requirement.outcome.as_sql_truth() {
+                return Err(reason::SAMPLE_CONTRADICTS_TREE);
             }
-            let Some(tree_truth) = summary.condition().evaluate_row(&sample_values) else {
-                return Err(fail(reason::SAMPLE_INCOMPLETE));
-            };
-            let goal = match tree_truth {
-                SqlTruth::False => Some(RejectionGoal::False),
-                SqlTruth::Unknown => Some(RejectionGoal::Unknown),
-                SqlTruth::True => None,
-            };
-            if let Some(goal) = goal {
-                let non_true_leaves = requirements
-                    .iter()
-                    .enumerate()
-                    .filter(|(_, requirement)| requirement.outcome != RejectionLeafOutcome::True)
-                    .map(|(index, _)| index)
-                    .collect();
-                let alternative = RejectingAlternative {
-                    alternative_id: alternative_id(goal, &leaves, &requirements),
+        }
+        let Some(tree_truth) = condition.evaluate_row(&sample_values) else {
+            return Err(reason::SAMPLE_INCOMPLETE);
+        };
+        let goal = match tree_truth {
+            SqlTruth::False => Some(RejectionGoal::False),
+            SqlTruth::Unknown => Some(RejectionGoal::Unknown),
+            SqlTruth::True => None,
+        };
+        if let Some(goal) = goal {
+            let non_true_leaves = requirements
+                .iter()
+                .enumerate()
+                .filter(|(_, requirement)| requirement.outcome != RejectionLeafOutcome::True)
+                .map(|(index, _)| index)
+                .collect();
+            candidates.push(Candidate {
+                goal,
+                alternative: RejectingAlternative {
+                    alternative_id: alternative_id(goal, leaves, &requirements),
                     goal,
                     requirements,
                     sample_values,
                     sample_truth: goal,
-                };
-                candidates.push(Candidate {
-                    goal,
-                    alternative,
-                    non_true_leaves,
-                });
-            }
+                },
+                non_true_leaves,
+            });
+        }
 
-            // Odometer over the per-leaf outcome choices.
-            let mut position = indices.len();
-            loop {
-                if position == 0 {
-                    break 'product;
-                }
-                position -= 1;
-                indices[position] += 1;
-                if indices[position] < outcomes[position].len() {
-                    break;
-                }
-                indices[position] = 0;
+        // Odometer over the per-leaf outcome choices.
+        let mut position = indices.len();
+        loop {
+            if position == 0 {
+                break 'product;
             }
+            position -= 1;
+            indices[position] += 1;
+            if indices[position] < outcomes[position].len() {
+                break;
+            }
+            indices[position] = 0;
         }
     }
+    Ok(candidates)
+}
 
+/// Keep only the minimal non-TRUE leaf sets per goal, then sort and dedupe.
+fn minimal_alternatives(candidates: &[Candidate]) -> Vec<RejectingAlternative> {
     let mut kept = Vec::new();
     for goal in [RejectionGoal::False, RejectionGoal::Unknown] {
         let group = candidates
@@ -973,6 +985,24 @@ fn terminal_alternatives(
     kept.dedup_by(|left, right| {
         left.goal == right.goal && left.alternative_id == right.alternative_id
     });
+    kept
+}
+
+fn terminal_alternatives(
+    bundle: &AnalysisBundle,
+    summary: &PhysicalTerminalSummary,
+) -> Result<TerminalRejectionAlternatives, PhysicalRejectionAlternativesProof> {
+    let terminal_id = summary.terminal_id().to_string();
+    let fail = |reason: &'static str| PhysicalRejectionAlternativesProof::Residual {
+        reason: reason.to_string(),
+        terminal_id: Some(terminal_id.clone()),
+    };
+
+    let leaves = terminal_leaves(bundle, summary).map_err(fail)?;
+    let (outcomes, impossible_outcomes) =
+        terminal_leaf_outcomes(bundle, summary, &leaves).map_err(fail)?;
+    let candidates = enumerate_candidates(&leaves, &outcomes, summary.condition()).map_err(fail)?;
+    let alternatives = minimal_alternatives(&candidates);
 
     Ok(TerminalRejectionAlternatives {
         terminal_id: summary.terminal_id().to_string(),
@@ -985,7 +1015,7 @@ fn terminal_alternatives(
         source_domains: summary.source_domains().to_vec(),
         output_columns: summary.output_columns().to_vec(),
         output_domains: summary.output_domains().to_vec(),
-        alternatives: kept,
+        alternatives,
         impossible_outcomes,
     })
 }

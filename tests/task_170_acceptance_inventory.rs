@@ -148,6 +148,14 @@ fn child_and_parent_acceptance_maps_are_complete() {
     assert!(boundaries
         .iter()
         .any(|boundary| { boundary["reason"] == "alternative_integer_bounds_missing" }));
+    let dbt_boundary = boundaries
+        .iter()
+        .find(|boundary| boundary["reason"] == "dbt_e2e_executable_absent")
+        .expect("the dbt E2E disposition is a frozen conditional boundary");
+    assert_eq!(dbt_boundary["owner"], "TASK-170");
+    assert_eq!(dbt_boundary["release_gate"], "TASK-91");
+    assert_eq!(verification()["dbt_e2e"]["owner"], "TASK-170");
+    assert_eq!(verification()["dbt_e2e"]["release_gate"], "TASK-91");
 }
 
 #[test]

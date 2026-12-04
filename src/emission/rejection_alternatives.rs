@@ -5,7 +5,6 @@
 //! is an opt-in evidence sidecar with `kind: "physical_rejection_alternatives"`.
 
 use super::joint_terminals::exact_scalar;
-use super::terminal_outcomes::qualified_column_name;
 use super::*;
 use crate::physical_realization::{
     ImpossibleLeafOutcome, PhysicalRejectionAlternativesProof, RejectingAlternative,
@@ -15,7 +14,7 @@ use crate::physical_realization::{
 fn sample_values_to_value(values: &BTreeMap<ColumnRef, LiteralValue>) -> Value {
     json!(values
         .iter()
-        .map(|(column, value)| (qualified_column_name(column), exact_scalar(value)))
+        .map(|(column, value)| (column.qualified_name(), exact_scalar(value)))
         .collect::<BTreeMap<_, _>>())
 }
 
@@ -72,6 +71,16 @@ fn absence_reason(terminal: &TerminalRejectionAlternatives) -> Value {
         .map_or(Value::Null, |reason| json!(reason.as_str()))
 }
 
+/// Status-dependent sidecar fields, kept named so the five roles cannot be
+/// transposed at the match site.
+struct SidecarFields {
+    status: &'static str,
+    sources: Vec<Value>,
+    terminals: Vec<Value>,
+    reason: Value,
+    terminal_id: Value,
+}
+
 fn terminal_to_value(terminal: &TerminalRejectionAlternatives) -> Value {
     json!({
         "terminal_id": terminal.terminal_id(),
@@ -120,53 +129,47 @@ pub fn to_physical_rejection_alternatives_json(
     bundle: &AnalysisBundle,
     proof: &PhysicalRejectionAlternativesProof,
 ) -> String {
-    let (status, sources, terminals, reason, terminal_id): (
-        &str,
-        Vec<Value>,
-        Vec<Value>,
-        Value,
-        Value,
-    ) = match proof {
-        PhysicalRejectionAlternativesProof::Exact(alternatives) => (
-            "exact",
-            vec![json!({"relation": alternatives.snapshot().relation()})],
-            alternatives
+    let fields = match proof {
+        PhysicalRejectionAlternativesProof::Exact(alternatives) => SidecarFields {
+            status: "exact",
+            sources: vec![json!({"relation": alternatives.snapshot().relation()})],
+            terminals: alternatives
                 .terminals()
                 .iter()
                 .map(terminal_to_value)
                 .collect(),
-            Value::Null,
-            Value::Null,
-        ),
+            reason: Value::Null,
+            terminal_id: Value::Null,
+        },
         PhysicalRejectionAlternativesProof::Impossible {
             reason,
             terminal_id,
-        } => (
-            "impossible",
-            Vec::new(),
-            Vec::new(),
-            json!(reason),
-            terminal_id.as_deref().map_or(Value::Null, |id| json!(id)),
-        ),
+        } => SidecarFields {
+            status: "impossible",
+            sources: Vec::new(),
+            terminals: Vec::new(),
+            reason: json!(reason),
+            terminal_id: terminal_id.as_deref().map_or(Value::Null, |id| json!(id)),
+        },
         PhysicalRejectionAlternativesProof::Residual {
             reason,
             terminal_id,
-        } => (
-            "residual",
-            Vec::new(),
-            Vec::new(),
-            json!(reason),
-            terminal_id.as_deref().map_or(Value::Null, |id| json!(id)),
-        ),
+        } => SidecarFields {
+            status: "residual",
+            sources: Vec::new(),
+            terminals: Vec::new(),
+            reason: json!(reason),
+            terminal_id: terminal_id.as_deref().map_or(Value::Null, |id| json!(id)),
+        },
     };
     json!({
         "protocol_version": bundle.protocol_version(),
         "kind": "physical_rejection_alternatives",
-        "status": status,
-        "sources": sources,
-        "terminals": terminals,
-        "reason": reason,
-        "terminal_id": terminal_id,
+        "status": fields.status,
+        "sources": fields.sources,
+        "terminals": fields.terminals,
+        "reason": fields.reason,
+        "terminal_id": fields.terminal_id,
     })
     .to_string()
 }

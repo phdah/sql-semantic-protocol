@@ -92,7 +92,9 @@ The `dbt` executable is absent from the lane image, so the separate
 `make dbt-e2e` target was not run and no runtime install was attempted. The
 compiled dbt manifest+catalog path is still executed by
 `tests/task_170_adapter_parity.rs`; a native dbt-core run remains a release
-gate, not a fabricated claim.
+gate, not a fabricated claim. The freeze records this as the conditional
+boundary `dbt_e2e_executable_absent` with owner TASK-170 and release gate
+TASK-91, and the verification file points at that boundary.
 
 `make check` passed once with 36.8 GiB free. A later rerun tripped the make
 target's 30 GiB free-space guard at 28533612 KiB available. This is not a test

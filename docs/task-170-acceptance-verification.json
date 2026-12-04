@@ -265,8 +265,11 @@
     "pre_existing_doc_warnings": "4 unresolved-link warnings in src/constructive/types.rs, unrelated to TASK-170"
   },
   "dbt_e2e": {
-    "status": "skipped",
+    "status": "skipped_conditional_boundary",
     "reason": "the dbt executable is absent from the lane image and no runtime install was performed",
+    "freeze_boundary": "docs/task-170-acceptance-freeze.json#conditional_boundaries[dbt_e2e_executable_absent]",
+    "owner": "TASK-170",
+    "release_gate": "TASK-91",
     "evidence": "compiled dbt manifest+catalog adapter parity is executed by tests/task_170_adapter_parity.rs; make check does not include the separate dbt-e2e target"
   },
   "make_check_guard": {

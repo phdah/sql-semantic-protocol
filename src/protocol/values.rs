@@ -349,6 +349,16 @@ impl ColumnRef {
     pub fn name(&self) -> &str {
         &self.name
     }
+
+    /// Canonical `relation.column` spelling, or the bare column when the
+    /// relation is unknown. Serialized and diagnostic names must share this
+    /// single owner.
+    pub(crate) fn qualified_name(&self) -> String {
+        match self.relation() {
+            Some(relation) => format!("{relation}.{}", self.name),
+            None => self.name.clone(),
+        }
+    }
 }
 
 /// A derived value domain for one referenced column.

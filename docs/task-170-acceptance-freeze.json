@@ -143,6 +143,15 @@
       "reason": "inherited TASK-169 reason",
       "terminal_id": null,
       "disposition": "propagated from TASK-169"
+    },
+    {
+      "trigger": "dbt E2E executable absent from the lane image",
+      "classification": "conditional execution boundary",
+      "reason": "dbt_e2e_executable_absent",
+      "terminal_id": null,
+      "owner": "TASK-170",
+      "release_gate": "TASK-91",
+      "disposition": "compiled dbt manifest plus catalog parity executes for every frozen case; a native dbt-core E2E run remains unexecuted, requires the dbt executable, and is a named release-gate obligation; no runtime install is attempted"
     }
   ],
   "matrix": [
