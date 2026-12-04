@@ -3,8 +3,8 @@ id: TASK-199
 title: Independently sign off final dialect release gate
 status: To Do
 assignee: []
-created_date: '2026-10-17'
-updated_date: '2026-12-03'
+created_date: '2026-12-03'
+updated_date: '2026-12-04'
 labels:
   - blocked
 milestone: m-3
@@ -12,6 +12,7 @@ dependencies:
   - TASK-215
 references:
   - TASK-88
+  - TASK-180
   - TASK-66
 priority: high
 type: feature
@@ -28,7 +29,7 @@ type: feature
 - **Stable fixture IDs:** `88-C199-P`, `88-C199-N` (reuse historical `88-C180-P/N`).
 - **Finite variants:** all 13 dialect rows and conditionals; SQL/dbt/ODCS; physical outcomes.
 - **Independent oracle/verification baseline:** Full parser equivalence CI across TASK-66 frozen variants and all owned conditionals reviewed without false exactness.
-- **Conditional/external evidence boundary:** Any unowned conditional or failed mandatory outcome blocks TASK-88 Done and TASK-91. Owner TASK-180; release disposition pending review.
+- **Conditional/external evidence boundary:** Any unowned conditional or failed mandatory outcome blocks TASK-88 Done and TASK-91. Owner TASK-199; release disposition pending review.
 - **Original parent AC:** #1, #2, #3, #4, #5, #6, #7, #8.
 
 ## Acceptance Criteria
@@ -41,7 +42,9 @@ type: feature
 - [ ] #5 Verify final-head fmt, strict Clippy, full Rust tests/docs/no-default-features, dbt E2E, active schema/golden and relevant pinned sql-tdg tests. Independently sign off each frozen mandatory cell and its mapped parent AC before Done/merge; TASK-88 stays open until all children and original AC pass.
 <!-- AC:END -->
 
-## Implementation Notes
+## Historical TASK-180 implementation notes (pre-split)
+
+These notes are archived provenance and describe the prior unsplit PR; the active ticket and merge boundaries are defined in the description and final gate identity below.
 
 <!-- SECTION:NOTES:BEGIN -->
 2026-11-19: TASK-191 and PR #205 are merged. Began TASK-180's independent final gate on `feat/task-180-dialect-release-gate`. Frozen 163 original SQL cases x 13 dialects = 2,119 explicit cells in `docs/task-180-acceptance-freeze.json`, grounded in original SQL and TASK-192..197 review evidence. `tests/task_180_independent_dialect_gate.rs` independently reconciles the frozen cells with the original inventory, adapter review and TASK-191 boundary, and replays original DuckDB positive, FALSE, UNKNOWN and rejected complete bags.
@@ -71,7 +74,7 @@ This is **not final acceptance**: the original unsupported/conditional and missi
 Parked after the fix round: the remaining Spec-axis finding is the repeated one. AC #2 and AC #5 require an independent final signoff of the 1,781 outstanding cells of the 2,119-cell matrix and the 481 vendor/session dispositions plus exact-head consumer evidence. The implementation builder must not fabricate those independent approvals. Plan: keep PR #206 open as preparation evidence; the dedicated independent signoff workstream must verify and approve the remaining cells, or the release-gate scope must be split so the source-typed `ALTER SET DEFAULT` implementation can land in a focused mergeable PR. Do not mark TASK-180 Done or merge PR #206 until that independent signoff exists.
 <!-- SECTION:NOTES:END -->
 
-## Next
+## Historical next steps (superseded by the split)
 
 After this child, including completed/merged TASK-191 boundary dispositions, audit and sign off TASK-88 separately; TASK-91 controls release readiness.
 

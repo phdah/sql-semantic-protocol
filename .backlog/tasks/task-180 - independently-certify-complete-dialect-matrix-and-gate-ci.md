@@ -3,8 +3,8 @@ id: TASK-180
 title: Independently certify complete dialect matrix and gate CI
 status: Done
 assignee: []
-created_date: '2026-12-03'
-updated_date: '2026-12-03'
+created_date: '2026-10-17'
+updated_date: '2026-12-04'
 labels: []
 milestone: m-3
 dependencies:
@@ -20,7 +20,7 @@ type: feature
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
-Land PR #206's existing bounded implementation and evidence infrastructure without certifying the entire release matrix. Maintainer-requested scope split; TASK-199 inherits its original AC #2/#5 and final release gate. No production behavior is removed, no candidate promoted, and no release flag is enabled.
+Land PR #206's existing bounded implementation and evidence infrastructure without certifying the entire release matrix. Maintainer-requested scope split; TASK-199 inherits the original TASK-180 AC #2/#5 and final release gate. No production behavior is removed, no candidate promoted, and no release flag is enabled.
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Bounded fixture IDs and evidence gates
@@ -41,7 +41,7 @@ Land PR #206's existing bounded implementation and evidence infrastructure witho
 
 ## Implementation Notes
 
-The prior Ralph review found original AC #1/#3/#4 met and AC #2/#5 incomplete; the builder fixed the reported standards findings. The implementation head passed repository CI. The split changes backlog/ownership only, not the semantic proof ledger. Independent review and CI of this scope split remain normal PR merge gates. The breaking public enum/wire change remains declared on PR #206. No release signoff is implied.
+The prior Ralph review found original AC #1/#3/#4 met and AC #2/#5 incomplete; the builder fixed the reported standards findings. The implementation head passed repository CI. The split changes backlog ownership and queue-contract tests; three equivalent Boolean simplifications address Rust 1.95 strict Clippy without changing semantic behavior or the proof ledger. Independent review and CI of this scope split remain normal PR merge gates. The breaking public enum/wire change remains declared on PR #206. No release signoff is implied.
 
 ## Ralph delivery identity
 

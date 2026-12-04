@@ -1,6 +1,6 @@
 # TASK-180 implementation and complete source-review handoff
 
-**Target:** [PR #206](https://github.com/phdah/sql-semantic-protocol/pull/206), TASK-180 AC #2 and #5. This is evidence for the *separate independent final signoff agent*, not a claim that TASK-180 is Done.
+**Historical target:** [PR #206](https://github.com/phdah/sql-semantic-protocol/pull/206), original TASK-180 AC #2 and #5 (now owned by TASK-199). This is evidence for the *separate independent final signoff agent*, not a claim that the global matrix is signed off.
 
 ## Scope and review accounting
 
