@@ -1,0 +1,2333 @@
+{
+  "schema_version": 1,
+  "task_id": "TASK-201",
+  "parent": "TASK-88",
+  "review_date": "2026-12-05",
+  "reviewed_commit": "6ef6f503b80911a20b568e7570b785052516f2a7",
+  "reviewed_commit_role": "semantic_implementation_commit",
+  "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
+  "case_count": 7,
+  "cell_count": 91,
+  "cases": [
+    {
+      "id": "88-C177-S037",
+      "original_sql": "SELECT id FROM orders WHERE created_at BETWEEN TIMESTAMP '2020-03-08 01:00:00' AND TIMESTAMP '2020-03-08 03:00:00'",
+      "feature_id": "predicates.temporal",
+      "owner": "TASK-192",
+      "owner_review_ref": "docs/task-192-independent-semantic-review.json#88-C177-S037",
+      "adapter_review_ref": "docs/task-197-acceptance-ledger-v2.json#88-C177-S037",
+      "native_oracle": "docs/task-192-native-partitions.json",
+      "semantic_implementation_refs": [
+        "src/analysis/predicates.rs:390-399",
+        "src/analysis/exactness.rs:806-817",
+        "src/analysis/exactness.rs:6-66",
+        "src/analysis/queries.rs:371-382",
+        "src/boolean_witness.rs:1430-1470"
+      ],
+      "typed_outcome_policy": {
+        "projected_domain_kind": "unbounded",
+        "condition_exactness": "conditional",
+        "residual_reason": null,
+        "undeclared_session_laws": [
+          "session_time_zone"
+        ],
+        "strongest_sound_typed_witness": "condition_exact_temporal_between_only_with_declared_session_time_zone_else_conditional_unbounded_projection",
+        "forbidden_claim": "no_exact_temporal_between_without_declared_session_time_zone"
+      },
+      "negative_control": "IS NOT TRUE is exactly FALSE plus UNKNOWN; no implicit session timezone, DST or timestamp coercion law is assumed"
+    },
+    {
+      "id": "88-C177-S038",
+      "original_sql": "SELECT id FROM customers WHERE name COLLATE en_US = 'abc'",
+      "feature_id": "predicates.comparison_environment",
+      "owner": "TASK-192",
+      "owner_review_ref": "docs/task-192-independent-semantic-review.json#88-C177-S038",
+      "adapter_review_ref": "docs/task-197-acceptance-ledger-v2.json#88-C177-S038",
+      "native_oracle": "docs/task-192-native-partitions.json",
+      "semantic_implementation_refs": [
+        "src/analysis/predicates.rs:442-455",
+        "src/analysis/expressions.rs:422-428",
+        "src/analysis/functions.rs:495-508",
+        "src/analysis/exactness.rs:826-831"
+      ],
+      "typed_outcome_policy": {
+        "projected_domain_kind": "unbounded",
+        "condition_exactness": "residual",
+        "residual_reason": "computed_expression",
+        "undeclared_session_laws": [],
+        "strongest_sound_typed_witness": "explicit_unsupported_collate_expression_residual",
+        "forbidden_claim": "no_exact_true_not_true_for_collate_without_certified_collation_law"
+      },
+      "negative_control": "COLLATE cannot borrow a binary LIKE proof; IS NOT TRUE is exactly FALSE plus UNKNOWN and no warehouse collation law is assumed"
+    },
+    {
+      "id": "88-C177-S039",
+      "original_sql": "SELECT id FROM customers WHERE name = 'abc '",
+      "feature_id": "predicates.comparison_environment",
+      "owner": "TASK-192",
+      "owner_review_ref": "docs/task-192-independent-semantic-review.json#88-C177-S039",
+      "adapter_review_ref": "docs/task-197-acceptance-ledger-v2.json#88-C177-S039",
+      "native_oracle": "docs/task-192-native-partitions.json",
+      "semantic_implementation_refs": [
+        "src/analysis/exactness.rs:6-66",
+        "src/analysis/queries.rs:371-382",
+        "src/analysis/queries.rs:448-458",
+        "src/boolean_witness.rs:825-855"
+      ],
+      "typed_outcome_policy": {
+        "projected_domain_kind": "unbounded",
+        "condition_exactness": "conditional",
+        "residual_reason": null,
+        "undeclared_session_laws": [
+          "binary_collation",
+          "no_char_padding"
+        ],
+        "strongest_sound_typed_witness": "exact_typed_true_not_true_only_with_binary_collation_and_no_char_padding",
+        "forbidden_claim": "no_exact_trailing_space_equality_without_binary_collation_and_no_char_padding"
+      },
+      "negative_control": "IS NOT TRUE is exactly FALSE plus UNKNOWN; fixed CHAR padding remains an unproved source law even with both caller declarations"
+    },
+    {
+      "id": "88-C177-S040",
+      "original_sql": "SELECT id FROM orders WHERE amount = 'NaN'",
+      "feature_id": "predicates.comparison_environment",
+      "owner": "TASK-192",
+      "owner_review_ref": "docs/task-192-independent-semantic-review.json#88-C177-S040",
+      "adapter_review_ref": "docs/task-197-acceptance-ledger-v2.json#88-C177-S040",
+      "native_oracle": "docs/task-192-native-partitions.json",
+      "semantic_implementation_refs": [
+        "src/analysis/exactness.rs:291-315",
+        "src/analysis/exactness.rs:355-368",
+        "src/analysis/exactness.rs:6-66"
+      ],
+      "typed_outcome_policy": {
+        "projected_domain_kind": "unbounded",
+        "condition_exactness": "residual",
+        "residual_reason": "comparison_semantics",
+        "undeclared_session_laws": [
+          "binary_collation",
+          "no_char_padding"
+        ],
+        "strongest_sound_typed_witness": "explicit_comparison_semantics_residual_nan_implicit_cast",
+        "forbidden_claim": "no_exact_float_text_comparison_without_certified_implicit_nan_cast"
+      },
+      "negative_control": "IS NOT TRUE is exactly FALSE plus UNKNOWN; the DuckDB NaN self-equality counterexample keeps the implicit text-to-float cast unproved"
+    },
+    {
+      "id": "88-C177-S041",
+      "original_sql": "SELECT id FROM orders WHERE amount = -0.0",
+      "feature_id": "predicates.comparison_environment",
+      "owner": "TASK-192",
+      "owner_review_ref": "docs/task-192-independent-semantic-review.json#88-C177-S041",
+      "adapter_review_ref": "docs/task-197-acceptance-ledger-v2.json#88-C177-S041",
+      "native_oracle": "docs/task-192-native-partitions.json",
+      "semantic_implementation_refs": [
+        "src/analysis/functions.rs:429-455",
+        "src/analysis/exactness.rs:709-733",
+        "src/analysis/exactness.rs:6-66"
+      ],
+      "typed_outcome_policy": {
+        "projected_domain_kind": "unbounded",
+        "condition_exactness": "residual",
+        "residual_reason": "computed_expression",
+        "undeclared_session_laws": [],
+        "strongest_sound_typed_witness": "explicit_computed_expression_residual_signed_zero",
+        "forbidden_claim": "no_exact_signed_zero_comparison_without_certified_unary_semantics"
+      },
+      "negative_control": "IS NOT TRUE is exactly FALSE plus UNKNOWN; signed zero does not make the unary expression a literal"
+    },
+    {
+      "id": "88-C177-S042",
+      "original_sql": "SELECT id FROM orders ORDER BY amount NULLS LAST",
+      "feature_id": "predicates.comparison_environment",
+      "owner": "TASK-192",
+      "owner_review_ref": "docs/task-192-independent-semantic-review.json#88-C177-S042",
+      "adapter_review_ref": "docs/task-197-acceptance-ledger-v2.json#88-C177-S042",
+      "native_oracle": "docs/task-192-native-partitions.json",
+      "semantic_implementation_refs": [
+        "src/analysis/features.rs:99-110",
+        "src/analysis/exactness.rs:469-490",
+        "src/analysis/exactness.rs:498-512"
+      ],
+      "typed_outcome_policy": {
+        "projected_domain_kind": "unbounded",
+        "condition_exactness": "exact",
+        "residual_reason": null,
+        "undeclared_session_laws": [],
+        "strongest_sound_typed_witness": "exact_row_filter_with_explicit_unsupported_order_by_warning",
+        "forbidden_claim": "no_claim_that_order_by_semantics_are_implemented_or_native_order_is_portable"
+      },
+      "negative_control": "ORDER BY semantics are not represented; the explicit warning is mandatory and the native total order is only the source-bounded oracle"
+    },
+    {
+      "id": "88-C177-S179",
+      "original_sql": "SELECT CAST(ROW(1, 'a') AS STRUCT(a INT, b VARCHAR)) AS v",
+      "feature_id": "types.structural",
+      "owner": "TASK-192",
+      "owner_review_ref": "docs/task-192-independent-semantic-review.json#88-C177-S179",
+      "adapter_review_ref": "docs/task-197-acceptance-ledger-v2.json#88-C177-S179",
+      "native_oracle": "docs/task-192-native-partitions.json",
+      "semantic_implementation_refs": [
+        "src/analysis/expressions.rs:365-399",
+        "src/analysis/functions.rs:524-535",
+        "src/analysis/exactness.rs:156-167"
+      ],
+      "typed_outcome_policy": {
+        "projected_domain_kind": "unknown",
+        "condition_exactness": "exact",
+        "residual_reason": null,
+        "undeclared_session_laws": [],
+        "strongest_sound_typed_witness": "explicit_unknown_structural_cast_with_unsupported_expression_warning",
+        "forbidden_claim": "no_typed_struct_domain_or_vendor_struct_cast_law"
+      },
+      "negative_control": "bigquery and generic reject the original STRUCT syntax with SQL parse error; accepted dialects keep the nested cast Unknown rather than inventing a typed struct domain"
+    }
+  ],
+  "cells": [
+    {
+      "id": "88-C177-S037/ansi",
+      "dialect": "ansi",
+      "reviewed_implementation_refs": [
+        "src/analysis/predicates.rs:390-399",
+        "src/analysis/exactness.rs:806-817",
+        "src/analysis/exactness.rs:6-66",
+        "src/analysis/queries.rs:371-382",
+        "src/boolean_witness.rs:1430-1470"
+      ],
+      "public_api_outcome": "ProtocolStatement::Query; projected id ValueDomain::Unbounded; condition conditional session_time_zone; condition becomes Exact only when SessionTimeZone is declared",
+      "native_evidence_ref": "docs/task-192-native-partitions.json#88-C177-S037: independent DuckDB 7-row UTC orders physical rowid TRUE [3,6] FALSE [0,1,2,4] UNKNOWN [5] NOT TRUE [0,1,2,4,5]; inclusive 01:00:00 and 03:00:00 literal boundary",
+      "negative_control": "IS NOT TRUE is exactly FALSE plus UNKNOWN; no implicit session timezone, DST or timestamp coercion law is assumed",
+      "adapter_classification": "direct_dbt_odcs_representable",
+      "proof_status": "reviewed_conditional_residual",
+      "evidence_refs": [
+        "docs/task-201-acceptance-freeze.json#88-C177-S037/ansi",
+        "tests/task_201_environment_structural_certification.rs::public_api_emits_strongest_sound_outcome_for_every_owned_cell",
+        "tests/task_201_environment_structural_certification.rs::independent_duckdb_source_terminal_and_negative_bags_match_frozen_oracles",
+        "tests/task_192_adapter_parity.rs::task_201_owned_environment_and_structural_cases_compare_direct_dbt_and_odcs"
+      ],
+      "reviewed_commit": "6ef6f503b80911a20b568e7570b785052516f2a7",
+      "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
+      "native_execution_attested": false
+    },
+    {
+      "id": "88-C177-S037/bigquery",
+      "dialect": "bigquery",
+      "reviewed_implementation_refs": [
+        "src/analysis/predicates.rs:390-399",
+        "src/analysis/exactness.rs:806-817",
+        "src/analysis/exactness.rs:6-66",
+        "src/analysis/queries.rs:371-382",
+        "src/boolean_witness.rs:1430-1470"
+      ],
+      "public_api_outcome": "ProtocolStatement::Query; projected id ValueDomain::Unbounded; condition conditional session_time_zone; condition becomes Exact only when SessionTimeZone is declared",
+      "native_evidence_ref": "docs/task-192-native-partitions.json#88-C177-S037: independent DuckDB 7-row UTC orders physical rowid TRUE [3,6] FALSE [0,1,2,4] UNKNOWN [5] NOT TRUE [0,1,2,4,5]; inclusive 01:00:00 and 03:00:00 literal boundary",
+      "negative_control": "IS NOT TRUE is exactly FALSE plus UNKNOWN; no implicit session timezone, DST or timestamp coercion law is assumed",
+      "adapter_classification": "direct_dbt_odcs_representable",
+      "proof_status": "reviewed_conditional_residual",
+      "evidence_refs": [
+        "docs/task-201-acceptance-freeze.json#88-C177-S037/bigquery",
+        "tests/task_201_environment_structural_certification.rs::public_api_emits_strongest_sound_outcome_for_every_owned_cell",
+        "tests/task_201_environment_structural_certification.rs::independent_duckdb_source_terminal_and_negative_bags_match_frozen_oracles",
+        "tests/task_192_adapter_parity.rs::task_201_owned_environment_and_structural_cases_compare_direct_dbt_and_odcs"
+      ],
+      "reviewed_commit": "6ef6f503b80911a20b568e7570b785052516f2a7",
+      "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
+      "native_execution_attested": false
+    },
+    {
+      "id": "88-C177-S037/clickhouse",
+      "dialect": "clickhouse",
+      "reviewed_implementation_refs": [
+        "src/analysis/predicates.rs:390-399",
+        "src/analysis/exactness.rs:806-817",
+        "src/analysis/exactness.rs:6-66",
+        "src/analysis/queries.rs:371-382",
+        "src/boolean_witness.rs:1430-1470"
+      ],
+      "public_api_outcome": "ProtocolStatement::Query; projected id ValueDomain::Unbounded; condition conditional session_time_zone; condition becomes Exact only when SessionTimeZone is declared",
+      "native_evidence_ref": "docs/task-192-native-partitions.json#88-C177-S037: independent DuckDB 7-row UTC orders physical rowid TRUE [3,6] FALSE [0,1,2,4] UNKNOWN [5] NOT TRUE [0,1,2,4,5]; inclusive 01:00:00 and 03:00:00 literal boundary",
+      "negative_control": "IS NOT TRUE is exactly FALSE plus UNKNOWN; no implicit session timezone, DST or timestamp coercion law is assumed",
+      "adapter_classification": "direct_dbt_odcs_representable",
+      "proof_status": "reviewed_conditional_residual",
+      "evidence_refs": [
+        "docs/task-201-acceptance-freeze.json#88-C177-S037/clickhouse",
+        "tests/task_201_environment_structural_certification.rs::public_api_emits_strongest_sound_outcome_for_every_owned_cell",
+        "tests/task_201_environment_structural_certification.rs::independent_duckdb_source_terminal_and_negative_bags_match_frozen_oracles",
+        "tests/task_192_adapter_parity.rs::task_201_owned_environment_and_structural_cases_compare_direct_dbt_and_odcs"
+      ],
+      "reviewed_commit": "6ef6f503b80911a20b568e7570b785052516f2a7",
+      "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
+      "native_execution_attested": false
+    },
+    {
+      "id": "88-C177-S037/databricks",
+      "dialect": "databricks",
+      "reviewed_implementation_refs": [
+        "src/analysis/predicates.rs:390-399",
+        "src/analysis/exactness.rs:806-817",
+        "src/analysis/exactness.rs:6-66",
+        "src/analysis/queries.rs:371-382",
+        "src/boolean_witness.rs:1430-1470"
+      ],
+      "public_api_outcome": "ProtocolStatement::Query; projected id ValueDomain::Unbounded; condition conditional session_time_zone; condition becomes Exact only when SessionTimeZone is declared",
+      "native_evidence_ref": "docs/task-192-native-partitions.json#88-C177-S037: independent DuckDB 7-row UTC orders physical rowid TRUE [3,6] FALSE [0,1,2,4] UNKNOWN [5] NOT TRUE [0,1,2,4,5]; inclusive 01:00:00 and 03:00:00 literal boundary",
+      "negative_control": "IS NOT TRUE is exactly FALSE plus UNKNOWN; no implicit session timezone, DST or timestamp coercion law is assumed",
+      "adapter_classification": "direct_dbt_odcs_representable",
+      "proof_status": "reviewed_conditional_residual",
+      "evidence_refs": [
+        "docs/task-201-acceptance-freeze.json#88-C177-S037/databricks",
+        "tests/task_201_environment_structural_certification.rs::public_api_emits_strongest_sound_outcome_for_every_owned_cell",
+        "tests/task_201_environment_structural_certification.rs::independent_duckdb_source_terminal_and_negative_bags_match_frozen_oracles",
+        "tests/task_192_adapter_parity.rs::task_201_owned_environment_and_structural_cases_compare_direct_dbt_and_odcs"
+      ],
+      "reviewed_commit": "6ef6f503b80911a20b568e7570b785052516f2a7",
+      "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
+      "native_execution_attested": false
+    },
+    {
+      "id": "88-C177-S037/duckdb",
+      "dialect": "duckdb",
+      "reviewed_implementation_refs": [
+        "src/analysis/predicates.rs:390-399",
+        "src/analysis/exactness.rs:806-817",
+        "src/analysis/exactness.rs:6-66",
+        "src/analysis/queries.rs:371-382",
+        "src/boolean_witness.rs:1430-1470"
+      ],
+      "public_api_outcome": "ProtocolStatement::Query; projected id ValueDomain::Unbounded; condition conditional session_time_zone; condition becomes Exact only when SessionTimeZone is declared",
+      "native_evidence_ref": "docs/task-192-native-partitions.json#88-C177-S037: independent DuckDB 7-row UTC orders physical rowid TRUE [3,6] FALSE [0,1,2,4] UNKNOWN [5] NOT TRUE [0,1,2,4,5]; inclusive 01:00:00 and 03:00:00 literal boundary",
+      "negative_control": "IS NOT TRUE is exactly FALSE plus UNKNOWN; no implicit session timezone, DST or timestamp coercion law is assumed",
+      "adapter_classification": "direct_dbt_odcs_representable",
+      "proof_status": "reviewed_conditional_residual",
+      "evidence_refs": [
+        "docs/task-201-acceptance-freeze.json#88-C177-S037/duckdb",
+        "tests/task_201_environment_structural_certification.rs::public_api_emits_strongest_sound_outcome_for_every_owned_cell",
+        "tests/task_201_environment_structural_certification.rs::independent_duckdb_source_terminal_and_negative_bags_match_frozen_oracles",
+        "tests/task_192_adapter_parity.rs::task_201_owned_environment_and_structural_cases_compare_direct_dbt_and_odcs"
+      ],
+      "reviewed_commit": "6ef6f503b80911a20b568e7570b785052516f2a7",
+      "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
+      "native_execution_attested": false
+    },
+    {
+      "id": "88-C177-S037/generic",
+      "dialect": "generic",
+      "reviewed_implementation_refs": [
+        "src/analysis/predicates.rs:390-399",
+        "src/analysis/exactness.rs:806-817",
+        "src/analysis/exactness.rs:6-66",
+        "src/analysis/queries.rs:371-382",
+        "src/boolean_witness.rs:1430-1470"
+      ],
+      "public_api_outcome": "ProtocolStatement::Query; projected id ValueDomain::Unbounded; condition conditional session_time_zone; condition becomes Exact only when SessionTimeZone is declared",
+      "native_evidence_ref": "docs/task-192-native-partitions.json#88-C177-S037: independent DuckDB 7-row UTC orders physical rowid TRUE [3,6] FALSE [0,1,2,4] UNKNOWN [5] NOT TRUE [0,1,2,4,5]; inclusive 01:00:00 and 03:00:00 literal boundary",
+      "negative_control": "IS NOT TRUE is exactly FALSE plus UNKNOWN; no implicit session timezone, DST or timestamp coercion law is assumed",
+      "adapter_classification": "direct_dbt_odcs_representable",
+      "proof_status": "reviewed_conditional_residual",
+      "evidence_refs": [
+        "docs/task-201-acceptance-freeze.json#88-C177-S037/generic",
+        "tests/task_201_environment_structural_certification.rs::public_api_emits_strongest_sound_outcome_for_every_owned_cell",
+        "tests/task_201_environment_structural_certification.rs::independent_duckdb_source_terminal_and_negative_bags_match_frozen_oracles",
+        "tests/task_192_adapter_parity.rs::task_201_owned_environment_and_structural_cases_compare_direct_dbt_and_odcs"
+      ],
+      "reviewed_commit": "6ef6f503b80911a20b568e7570b785052516f2a7",
+      "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
+      "native_execution_attested": false
+    },
+    {
+      "id": "88-C177-S037/hive",
+      "dialect": "hive",
+      "reviewed_implementation_refs": [
+        "src/analysis/predicates.rs:390-399",
+        "src/analysis/exactness.rs:806-817",
+        "src/analysis/exactness.rs:6-66",
+        "src/analysis/queries.rs:371-382",
+        "src/boolean_witness.rs:1430-1470"
+      ],
+      "public_api_outcome": "ProtocolStatement::Query; projected id ValueDomain::Unbounded; condition conditional session_time_zone; condition becomes Exact only when SessionTimeZone is declared",
+      "native_evidence_ref": "docs/task-192-native-partitions.json#88-C177-S037: independent DuckDB 7-row UTC orders physical rowid TRUE [3,6] FALSE [0,1,2,4] UNKNOWN [5] NOT TRUE [0,1,2,4,5]; inclusive 01:00:00 and 03:00:00 literal boundary",
+      "negative_control": "IS NOT TRUE is exactly FALSE plus UNKNOWN; no implicit session timezone, DST or timestamp coercion law is assumed",
+      "adapter_classification": "direct_dbt_odcs_representable",
+      "proof_status": "reviewed_conditional_residual",
+      "evidence_refs": [
+        "docs/task-201-acceptance-freeze.json#88-C177-S037/hive",
+        "tests/task_201_environment_structural_certification.rs::public_api_emits_strongest_sound_outcome_for_every_owned_cell",
+        "tests/task_201_environment_structural_certification.rs::independent_duckdb_source_terminal_and_negative_bags_match_frozen_oracles",
+        "tests/task_192_adapter_parity.rs::task_201_owned_environment_and_structural_cases_compare_direct_dbt_and_odcs"
+      ],
+      "reviewed_commit": "6ef6f503b80911a20b568e7570b785052516f2a7",
+      "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
+      "native_execution_attested": false
+    },
+    {
+      "id": "88-C177-S037/mssql",
+      "dialect": "mssql",
+      "reviewed_implementation_refs": [
+        "src/analysis/predicates.rs:390-399",
+        "src/analysis/exactness.rs:806-817",
+        "src/analysis/exactness.rs:6-66",
+        "src/analysis/queries.rs:371-382",
+        "src/boolean_witness.rs:1430-1470"
+      ],
+      "public_api_outcome": "ProtocolStatement::Query; projected id ValueDomain::Unbounded; condition conditional session_time_zone; condition becomes Exact only when SessionTimeZone is declared",
+      "native_evidence_ref": "docs/task-192-native-partitions.json#88-C177-S037: independent DuckDB 7-row UTC orders physical rowid TRUE [3,6] FALSE [0,1,2,4] UNKNOWN [5] NOT TRUE [0,1,2,4,5]; inclusive 01:00:00 and 03:00:00 literal boundary",
+      "negative_control": "IS NOT TRUE is exactly FALSE plus UNKNOWN; no implicit session timezone, DST or timestamp coercion law is assumed",
+      "adapter_classification": "direct_dbt_odcs_representable",
+      "proof_status": "reviewed_conditional_residual",
+      "evidence_refs": [
+        "docs/task-201-acceptance-freeze.json#88-C177-S037/mssql",
+        "tests/task_201_environment_structural_certification.rs::public_api_emits_strongest_sound_outcome_for_every_owned_cell",
+        "tests/task_201_environment_structural_certification.rs::independent_duckdb_source_terminal_and_negative_bags_match_frozen_oracles",
+        "tests/task_192_adapter_parity.rs::task_201_owned_environment_and_structural_cases_compare_direct_dbt_and_odcs"
+      ],
+      "reviewed_commit": "6ef6f503b80911a20b568e7570b785052516f2a7",
+      "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
+      "native_execution_attested": false
+    },
+    {
+      "id": "88-C177-S037/mysql",
+      "dialect": "mysql",
+      "reviewed_implementation_refs": [
+        "src/analysis/predicates.rs:390-399",
+        "src/analysis/exactness.rs:806-817",
+        "src/analysis/exactness.rs:6-66",
+        "src/analysis/queries.rs:371-382",
+        "src/boolean_witness.rs:1430-1470"
+      ],
+      "public_api_outcome": "ProtocolStatement::Query; projected id ValueDomain::Unbounded; condition conditional session_time_zone; condition becomes Exact only when SessionTimeZone is declared",
+      "native_evidence_ref": "docs/task-192-native-partitions.json#88-C177-S037: independent DuckDB 7-row UTC orders physical rowid TRUE [3,6] FALSE [0,1,2,4] UNKNOWN [5] NOT TRUE [0,1,2,4,5]; inclusive 01:00:00 and 03:00:00 literal boundary",
+      "negative_control": "IS NOT TRUE is exactly FALSE plus UNKNOWN; no implicit session timezone, DST or timestamp coercion law is assumed",
+      "adapter_classification": "direct_dbt_odcs_representable",
+      "proof_status": "reviewed_conditional_residual",
+      "evidence_refs": [
+        "docs/task-201-acceptance-freeze.json#88-C177-S037/mysql",
+        "tests/task_201_environment_structural_certification.rs::public_api_emits_strongest_sound_outcome_for_every_owned_cell",
+        "tests/task_201_environment_structural_certification.rs::independent_duckdb_source_terminal_and_negative_bags_match_frozen_oracles",
+        "tests/task_192_adapter_parity.rs::task_201_owned_environment_and_structural_cases_compare_direct_dbt_and_odcs"
+      ],
+      "reviewed_commit": "6ef6f503b80911a20b568e7570b785052516f2a7",
+      "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
+      "native_execution_attested": false
+    },
+    {
+      "id": "88-C177-S037/postgresql",
+      "dialect": "postgresql",
+      "reviewed_implementation_refs": [
+        "src/analysis/predicates.rs:390-399",
+        "src/analysis/exactness.rs:806-817",
+        "src/analysis/exactness.rs:6-66",
+        "src/analysis/queries.rs:371-382",
+        "src/boolean_witness.rs:1430-1470"
+      ],
+      "public_api_outcome": "ProtocolStatement::Query; projected id ValueDomain::Unbounded; condition conditional session_time_zone; condition becomes Exact only when SessionTimeZone is declared",
+      "native_evidence_ref": "docs/task-192-native-partitions.json#88-C177-S037: independent DuckDB 7-row UTC orders physical rowid TRUE [3,6] FALSE [0,1,2,4] UNKNOWN [5] NOT TRUE [0,1,2,4,5]; inclusive 01:00:00 and 03:00:00 literal boundary",
+      "negative_control": "IS NOT TRUE is exactly FALSE plus UNKNOWN; no implicit session timezone, DST or timestamp coercion law is assumed",
+      "adapter_classification": "direct_dbt_odcs_representable",
+      "proof_status": "reviewed_conditional_residual",
+      "evidence_refs": [
+        "docs/task-201-acceptance-freeze.json#88-C177-S037/postgresql",
+        "tests/task_201_environment_structural_certification.rs::public_api_emits_strongest_sound_outcome_for_every_owned_cell",
+        "tests/task_201_environment_structural_certification.rs::independent_duckdb_source_terminal_and_negative_bags_match_frozen_oracles",
+        "tests/task_192_adapter_parity.rs::task_201_owned_environment_and_structural_cases_compare_direct_dbt_and_odcs"
+      ],
+      "reviewed_commit": "6ef6f503b80911a20b568e7570b785052516f2a7",
+      "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
+      "native_execution_attested": false
+    },
+    {
+      "id": "88-C177-S037/redshift",
+      "dialect": "redshift",
+      "reviewed_implementation_refs": [
+        "src/analysis/predicates.rs:390-399",
+        "src/analysis/exactness.rs:806-817",
+        "src/analysis/exactness.rs:6-66",
+        "src/analysis/queries.rs:371-382",
+        "src/boolean_witness.rs:1430-1470"
+      ],
+      "public_api_outcome": "ProtocolStatement::Query; projected id ValueDomain::Unbounded; condition conditional session_time_zone; condition becomes Exact only when SessionTimeZone is declared",
+      "native_evidence_ref": "docs/task-192-native-partitions.json#88-C177-S037: independent DuckDB 7-row UTC orders physical rowid TRUE [3,6] FALSE [0,1,2,4] UNKNOWN [5] NOT TRUE [0,1,2,4,5]; inclusive 01:00:00 and 03:00:00 literal boundary",
+      "negative_control": "IS NOT TRUE is exactly FALSE plus UNKNOWN; no implicit session timezone, DST or timestamp coercion law is assumed",
+      "adapter_classification": "direct_dbt_odcs_representable",
+      "proof_status": "reviewed_conditional_residual",
+      "evidence_refs": [
+        "docs/task-201-acceptance-freeze.json#88-C177-S037/redshift",
+        "tests/task_201_environment_structural_certification.rs::public_api_emits_strongest_sound_outcome_for_every_owned_cell",
+        "tests/task_201_environment_structural_certification.rs::independent_duckdb_source_terminal_and_negative_bags_match_frozen_oracles",
+        "tests/task_192_adapter_parity.rs::task_201_owned_environment_and_structural_cases_compare_direct_dbt_and_odcs"
+      ],
+      "reviewed_commit": "6ef6f503b80911a20b568e7570b785052516f2a7",
+      "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
+      "native_execution_attested": false
+    },
+    {
+      "id": "88-C177-S037/snowflake",
+      "dialect": "snowflake",
+      "reviewed_implementation_refs": [
+        "src/analysis/predicates.rs:390-399",
+        "src/analysis/exactness.rs:806-817",
+        "src/analysis/exactness.rs:6-66",
+        "src/analysis/queries.rs:371-382",
+        "src/boolean_witness.rs:1430-1470"
+      ],
+      "public_api_outcome": "ProtocolStatement::Query; projected id ValueDomain::Unbounded; condition conditional session_time_zone; condition becomes Exact only when SessionTimeZone is declared",
+      "native_evidence_ref": "docs/task-192-native-partitions.json#88-C177-S037: independent DuckDB 7-row UTC orders physical rowid TRUE [3,6] FALSE [0,1,2,4] UNKNOWN [5] NOT TRUE [0,1,2,4,5]; inclusive 01:00:00 and 03:00:00 literal boundary",
+      "negative_control": "IS NOT TRUE is exactly FALSE plus UNKNOWN; no implicit session timezone, DST or timestamp coercion law is assumed",
+      "adapter_classification": "direct_dbt_odcs_representable",
+      "proof_status": "reviewed_conditional_residual",
+      "evidence_refs": [
+        "docs/task-201-acceptance-freeze.json#88-C177-S037/snowflake",
+        "tests/task_201_environment_structural_certification.rs::public_api_emits_strongest_sound_outcome_for_every_owned_cell",
+        "tests/task_201_environment_structural_certification.rs::independent_duckdb_source_terminal_and_negative_bags_match_frozen_oracles",
+        "tests/task_192_adapter_parity.rs::task_201_owned_environment_and_structural_cases_compare_direct_dbt_and_odcs"
+      ],
+      "reviewed_commit": "6ef6f503b80911a20b568e7570b785052516f2a7",
+      "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
+      "native_execution_attested": false
+    },
+    {
+      "id": "88-C177-S037/sqlite",
+      "dialect": "sqlite",
+      "reviewed_implementation_refs": [
+        "src/analysis/predicates.rs:390-399",
+        "src/analysis/exactness.rs:806-817",
+        "src/analysis/exactness.rs:6-66",
+        "src/analysis/queries.rs:371-382",
+        "src/boolean_witness.rs:1430-1470"
+      ],
+      "public_api_outcome": "ProtocolStatement::Query; projected id ValueDomain::Unbounded; condition conditional session_time_zone; condition becomes Exact only when SessionTimeZone is declared",
+      "native_evidence_ref": "docs/task-192-native-partitions.json#88-C177-S037: independent DuckDB 7-row UTC orders physical rowid TRUE [3,6] FALSE [0,1,2,4] UNKNOWN [5] NOT TRUE [0,1,2,4,5]; inclusive 01:00:00 and 03:00:00 literal boundary",
+      "negative_control": "IS NOT TRUE is exactly FALSE plus UNKNOWN; no implicit session timezone, DST or timestamp coercion law is assumed",
+      "adapter_classification": "direct_dbt_odcs_representable",
+      "proof_status": "reviewed_conditional_residual",
+      "evidence_refs": [
+        "docs/task-201-acceptance-freeze.json#88-C177-S037/sqlite",
+        "tests/task_201_environment_structural_certification.rs::public_api_emits_strongest_sound_outcome_for_every_owned_cell",
+        "tests/task_201_environment_structural_certification.rs::independent_duckdb_source_terminal_and_negative_bags_match_frozen_oracles",
+        "tests/task_192_adapter_parity.rs::task_201_owned_environment_and_structural_cases_compare_direct_dbt_and_odcs"
+      ],
+      "reviewed_commit": "6ef6f503b80911a20b568e7570b785052516f2a7",
+      "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
+      "native_execution_attested": false
+    },
+    {
+      "id": "88-C177-S038/ansi",
+      "dialect": "ansi",
+      "reviewed_implementation_refs": [
+        "src/analysis/predicates.rs:442-455",
+        "src/analysis/expressions.rs:422-428",
+        "src/analysis/functions.rs:495-508",
+        "src/analysis/exactness.rs:826-831"
+      ],
+      "public_api_outcome": "ProtocolStatement::Query; projected id ValueDomain::Unbounded; condition residual computed_expression; COLLATE is an explicit unsupported expression with one unsupported_expression warning",
+      "native_evidence_ref": "docs/task-192-native-partitions.json#88-C177-S038: independent DuckDB 10-row customers physical rowid TRUE [5] FALSE [0,1,2,3,4,7,8,9] UNKNOWN [6]; NULL name at rowid 6 and complete partition",
+      "negative_control": "COLLATE cannot borrow a binary LIKE proof; IS NOT TRUE is exactly FALSE plus UNKNOWN and no warehouse collation law is assumed",
+      "adapter_classification": "direct_dbt_odcs_representable",
+      "proof_status": "reviewed_conditional_residual",
+      "evidence_refs": [
+        "docs/task-201-acceptance-freeze.json#88-C177-S038/ansi",
+        "tests/task_201_environment_structural_certification.rs::public_api_emits_strongest_sound_outcome_for_every_owned_cell",
+        "tests/task_201_environment_structural_certification.rs::independent_duckdb_source_terminal_and_negative_bags_match_frozen_oracles",
+        "tests/task_192_adapter_parity.rs::task_201_owned_environment_and_structural_cases_compare_direct_dbt_and_odcs"
+      ],
+      "reviewed_commit": "6ef6f503b80911a20b568e7570b785052516f2a7",
+      "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
+      "native_execution_attested": false
+    },
+    {
+      "id": "88-C177-S038/bigquery",
+      "dialect": "bigquery",
+      "reviewed_implementation_refs": [
+        "src/analysis/predicates.rs:442-455",
+        "src/analysis/expressions.rs:422-428",
+        "src/analysis/functions.rs:495-508",
+        "src/analysis/exactness.rs:826-831"
+      ],
+      "public_api_outcome": "ProtocolStatement::Query; projected id ValueDomain::Unbounded; condition residual computed_expression; COLLATE is an explicit unsupported expression with one unsupported_expression warning",
+      "native_evidence_ref": "docs/task-192-native-partitions.json#88-C177-S038: independent DuckDB 10-row customers physical rowid TRUE [5] FALSE [0,1,2,3,4,7,8,9] UNKNOWN [6]; NULL name at rowid 6 and complete partition",
+      "negative_control": "COLLATE cannot borrow a binary LIKE proof; IS NOT TRUE is exactly FALSE plus UNKNOWN and no warehouse collation law is assumed",
+      "adapter_classification": "direct_dbt_odcs_representable",
+      "proof_status": "reviewed_conditional_residual",
+      "evidence_refs": [
+        "docs/task-201-acceptance-freeze.json#88-C177-S038/bigquery",
+        "tests/task_201_environment_structural_certification.rs::public_api_emits_strongest_sound_outcome_for_every_owned_cell",
+        "tests/task_201_environment_structural_certification.rs::independent_duckdb_source_terminal_and_negative_bags_match_frozen_oracles",
+        "tests/task_192_adapter_parity.rs::task_201_owned_environment_and_structural_cases_compare_direct_dbt_and_odcs"
+      ],
+      "reviewed_commit": "6ef6f503b80911a20b568e7570b785052516f2a7",
+      "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
+      "native_execution_attested": false
+    },
+    {
+      "id": "88-C177-S038/clickhouse",
+      "dialect": "clickhouse",
+      "reviewed_implementation_refs": [
+        "src/analysis/predicates.rs:442-455",
+        "src/analysis/expressions.rs:422-428",
+        "src/analysis/functions.rs:495-508",
+        "src/analysis/exactness.rs:826-831"
+      ],
+      "public_api_outcome": "ProtocolStatement::Query; projected id ValueDomain::Unbounded; condition residual computed_expression; COLLATE is an explicit unsupported expression with one unsupported_expression warning",
+      "native_evidence_ref": "docs/task-192-native-partitions.json#88-C177-S038: independent DuckDB 10-row customers physical rowid TRUE [5] FALSE [0,1,2,3,4,7,8,9] UNKNOWN [6]; NULL name at rowid 6 and complete partition",
+      "negative_control": "COLLATE cannot borrow a binary LIKE proof; IS NOT TRUE is exactly FALSE plus UNKNOWN and no warehouse collation law is assumed",
+      "adapter_classification": "direct_dbt_odcs_representable",
+      "proof_status": "reviewed_conditional_residual",
+      "evidence_refs": [
+        "docs/task-201-acceptance-freeze.json#88-C177-S038/clickhouse",
+        "tests/task_201_environment_structural_certification.rs::public_api_emits_strongest_sound_outcome_for_every_owned_cell",
+        "tests/task_201_environment_structural_certification.rs::independent_duckdb_source_terminal_and_negative_bags_match_frozen_oracles",
+        "tests/task_192_adapter_parity.rs::task_201_owned_environment_and_structural_cases_compare_direct_dbt_and_odcs"
+      ],
+      "reviewed_commit": "6ef6f503b80911a20b568e7570b785052516f2a7",
+      "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
+      "native_execution_attested": false
+    },
+    {
+      "id": "88-C177-S038/databricks",
+      "dialect": "databricks",
+      "reviewed_implementation_refs": [
+        "src/analysis/predicates.rs:442-455",
+        "src/analysis/expressions.rs:422-428",
+        "src/analysis/functions.rs:495-508",
+        "src/analysis/exactness.rs:826-831"
+      ],
+      "public_api_outcome": "ProtocolStatement::Query; projected id ValueDomain::Unbounded; condition residual computed_expression; COLLATE is an explicit unsupported expression with one unsupported_expression warning",
+      "native_evidence_ref": "docs/task-192-native-partitions.json#88-C177-S038: independent DuckDB 10-row customers physical rowid TRUE [5] FALSE [0,1,2,3,4,7,8,9] UNKNOWN [6]; NULL name at rowid 6 and complete partition",
+      "negative_control": "COLLATE cannot borrow a binary LIKE proof; IS NOT TRUE is exactly FALSE plus UNKNOWN and no warehouse collation law is assumed",
+      "adapter_classification": "direct_dbt_odcs_representable",
+      "proof_status": "reviewed_conditional_residual",
+      "evidence_refs": [
+        "docs/task-201-acceptance-freeze.json#88-C177-S038/databricks",
+        "tests/task_201_environment_structural_certification.rs::public_api_emits_strongest_sound_outcome_for_every_owned_cell",
+        "tests/task_201_environment_structural_certification.rs::independent_duckdb_source_terminal_and_negative_bags_match_frozen_oracles",
+        "tests/task_192_adapter_parity.rs::task_201_owned_environment_and_structural_cases_compare_direct_dbt_and_odcs"
+      ],
+      "reviewed_commit": "6ef6f503b80911a20b568e7570b785052516f2a7",
+      "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
+      "native_execution_attested": false
+    },
+    {
+      "id": "88-C177-S038/duckdb",
+      "dialect": "duckdb",
+      "reviewed_implementation_refs": [
+        "src/analysis/predicates.rs:442-455",
+        "src/analysis/expressions.rs:422-428",
+        "src/analysis/functions.rs:495-508",
+        "src/analysis/exactness.rs:826-831"
+      ],
+      "public_api_outcome": "ProtocolStatement::Query; projected id ValueDomain::Unbounded; condition residual computed_expression; COLLATE is an explicit unsupported expression with one unsupported_expression warning",
+      "native_evidence_ref": "docs/task-192-native-partitions.json#88-C177-S038: independent DuckDB 10-row customers physical rowid TRUE [5] FALSE [0,1,2,3,4,7,8,9] UNKNOWN [6]; NULL name at rowid 6 and complete partition",
+      "negative_control": "COLLATE cannot borrow a binary LIKE proof; IS NOT TRUE is exactly FALSE plus UNKNOWN and no warehouse collation law is assumed",
+      "adapter_classification": "direct_dbt_odcs_representable",
+      "proof_status": "reviewed_conditional_residual",
+      "evidence_refs": [
+        "docs/task-201-acceptance-freeze.json#88-C177-S038/duckdb",
+        "tests/task_201_environment_structural_certification.rs::public_api_emits_strongest_sound_outcome_for_every_owned_cell",
+        "tests/task_201_environment_structural_certification.rs::independent_duckdb_source_terminal_and_negative_bags_match_frozen_oracles",
+        "tests/task_192_adapter_parity.rs::task_201_owned_environment_and_structural_cases_compare_direct_dbt_and_odcs"
+      ],
+      "reviewed_commit": "6ef6f503b80911a20b568e7570b785052516f2a7",
+      "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
+      "native_execution_attested": false
+    },
+    {
+      "id": "88-C177-S038/generic",
+      "dialect": "generic",
+      "reviewed_implementation_refs": [
+        "src/analysis/predicates.rs:442-455",
+        "src/analysis/expressions.rs:422-428",
+        "src/analysis/functions.rs:495-508",
+        "src/analysis/exactness.rs:826-831"
+      ],
+      "public_api_outcome": "ProtocolStatement::Query; projected id ValueDomain::Unbounded; condition residual computed_expression; COLLATE is an explicit unsupported expression with one unsupported_expression warning",
+      "native_evidence_ref": "docs/task-192-native-partitions.json#88-C177-S038: independent DuckDB 10-row customers physical rowid TRUE [5] FALSE [0,1,2,3,4,7,8,9] UNKNOWN [6]; NULL name at rowid 6 and complete partition",
+      "negative_control": "COLLATE cannot borrow a binary LIKE proof; IS NOT TRUE is exactly FALSE plus UNKNOWN and no warehouse collation law is assumed",
+      "adapter_classification": "direct_dbt_odcs_representable",
+      "proof_status": "reviewed_conditional_residual",
+      "evidence_refs": [
+        "docs/task-201-acceptance-freeze.json#88-C177-S038/generic",
+        "tests/task_201_environment_structural_certification.rs::public_api_emits_strongest_sound_outcome_for_every_owned_cell",
+        "tests/task_201_environment_structural_certification.rs::independent_duckdb_source_terminal_and_negative_bags_match_frozen_oracles",
+        "tests/task_192_adapter_parity.rs::task_201_owned_environment_and_structural_cases_compare_direct_dbt_and_odcs"
+      ],
+      "reviewed_commit": "6ef6f503b80911a20b568e7570b785052516f2a7",
+      "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
+      "native_execution_attested": false
+    },
+    {
+      "id": "88-C177-S038/hive",
+      "dialect": "hive",
+      "reviewed_implementation_refs": [
+        "src/analysis/predicates.rs:442-455",
+        "src/analysis/expressions.rs:422-428",
+        "src/analysis/functions.rs:495-508",
+        "src/analysis/exactness.rs:826-831"
+      ],
+      "public_api_outcome": "ProtocolStatement::Query; projected id ValueDomain::Unbounded; condition residual computed_expression; COLLATE is an explicit unsupported expression with one unsupported_expression warning",
+      "native_evidence_ref": "docs/task-192-native-partitions.json#88-C177-S038: independent DuckDB 10-row customers physical rowid TRUE [5] FALSE [0,1,2,3,4,7,8,9] UNKNOWN [6]; NULL name at rowid 6 and complete partition",
+      "negative_control": "COLLATE cannot borrow a binary LIKE proof; IS NOT TRUE is exactly FALSE plus UNKNOWN and no warehouse collation law is assumed",
+      "adapter_classification": "direct_dbt_odcs_representable",
+      "proof_status": "reviewed_conditional_residual",
+      "evidence_refs": [
+        "docs/task-201-acceptance-freeze.json#88-C177-S038/hive",
+        "tests/task_201_environment_structural_certification.rs::public_api_emits_strongest_sound_outcome_for_every_owned_cell",
+        "tests/task_201_environment_structural_certification.rs::independent_duckdb_source_terminal_and_negative_bags_match_frozen_oracles",
+        "tests/task_192_adapter_parity.rs::task_201_owned_environment_and_structural_cases_compare_direct_dbt_and_odcs"
+      ],
+      "reviewed_commit": "6ef6f503b80911a20b568e7570b785052516f2a7",
+      "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
+      "native_execution_attested": false
+    },
+    {
+      "id": "88-C177-S038/mssql",
+      "dialect": "mssql",
+      "reviewed_implementation_refs": [
+        "src/analysis/predicates.rs:442-455",
+        "src/analysis/expressions.rs:422-428",
+        "src/analysis/functions.rs:495-508",
+        "src/analysis/exactness.rs:826-831"
+      ],
+      "public_api_outcome": "ProtocolStatement::Query; projected id ValueDomain::Unbounded; condition residual computed_expression; COLLATE is an explicit unsupported expression with one unsupported_expression warning",
+      "native_evidence_ref": "docs/task-192-native-partitions.json#88-C177-S038: independent DuckDB 10-row customers physical rowid TRUE [5] FALSE [0,1,2,3,4,7,8,9] UNKNOWN [6]; NULL name at rowid 6 and complete partition",
+      "negative_control": "COLLATE cannot borrow a binary LIKE proof; IS NOT TRUE is exactly FALSE plus UNKNOWN and no warehouse collation law is assumed",
+      "adapter_classification": "direct_dbt_odcs_representable",
+      "proof_status": "reviewed_conditional_residual",
+      "evidence_refs": [
+        "docs/task-201-acceptance-freeze.json#88-C177-S038/mssql",
+        "tests/task_201_environment_structural_certification.rs::public_api_emits_strongest_sound_outcome_for_every_owned_cell",
+        "tests/task_201_environment_structural_certification.rs::independent_duckdb_source_terminal_and_negative_bags_match_frozen_oracles",
+        "tests/task_192_adapter_parity.rs::task_201_owned_environment_and_structural_cases_compare_direct_dbt_and_odcs"
+      ],
+      "reviewed_commit": "6ef6f503b80911a20b568e7570b785052516f2a7",
+      "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
+      "native_execution_attested": false
+    },
+    {
+      "id": "88-C177-S038/mysql",
+      "dialect": "mysql",
+      "reviewed_implementation_refs": [
+        "src/analysis/predicates.rs:442-455",
+        "src/analysis/expressions.rs:422-428",
+        "src/analysis/functions.rs:495-508",
+        "src/analysis/exactness.rs:826-831"
+      ],
+      "public_api_outcome": "ProtocolStatement::Query; projected id ValueDomain::Unbounded; condition residual computed_expression; COLLATE is an explicit unsupported expression with one unsupported_expression warning",
+      "native_evidence_ref": "docs/task-192-native-partitions.json#88-C177-S038: independent DuckDB 10-row customers physical rowid TRUE [5] FALSE [0,1,2,3,4,7,8,9] UNKNOWN [6]; NULL name at rowid 6 and complete partition",
+      "negative_control": "COLLATE cannot borrow a binary LIKE proof; IS NOT TRUE is exactly FALSE plus UNKNOWN and no warehouse collation law is assumed",
+      "adapter_classification": "direct_dbt_odcs_representable",
+      "proof_status": "reviewed_conditional_residual",
+      "evidence_refs": [
+        "docs/task-201-acceptance-freeze.json#88-C177-S038/mysql",
+        "tests/task_201_environment_structural_certification.rs::public_api_emits_strongest_sound_outcome_for_every_owned_cell",
+        "tests/task_201_environment_structural_certification.rs::independent_duckdb_source_terminal_and_negative_bags_match_frozen_oracles",
+        "tests/task_192_adapter_parity.rs::task_201_owned_environment_and_structural_cases_compare_direct_dbt_and_odcs"
+      ],
+      "reviewed_commit": "6ef6f503b80911a20b568e7570b785052516f2a7",
+      "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
+      "native_execution_attested": false
+    },
+    {
+      "id": "88-C177-S038/postgresql",
+      "dialect": "postgresql",
+      "reviewed_implementation_refs": [
+        "src/analysis/predicates.rs:442-455",
+        "src/analysis/expressions.rs:422-428",
+        "src/analysis/functions.rs:495-508",
+        "src/analysis/exactness.rs:826-831"
+      ],
+      "public_api_outcome": "ProtocolStatement::Query; projected id ValueDomain::Unbounded; condition residual computed_expression; COLLATE is an explicit unsupported expression with one unsupported_expression warning",
+      "native_evidence_ref": "docs/task-192-native-partitions.json#88-C177-S038: independent DuckDB 10-row customers physical rowid TRUE [5] FALSE [0,1,2,3,4,7,8,9] UNKNOWN [6]; NULL name at rowid 6 and complete partition",
+      "negative_control": "COLLATE cannot borrow a binary LIKE proof; IS NOT TRUE is exactly FALSE plus UNKNOWN and no warehouse collation law is assumed",
+      "adapter_classification": "direct_dbt_odcs_representable",
+      "proof_status": "reviewed_conditional_residual",
+      "evidence_refs": [
+        "docs/task-201-acceptance-freeze.json#88-C177-S038/postgresql",
+        "tests/task_201_environment_structural_certification.rs::public_api_emits_strongest_sound_outcome_for_every_owned_cell",
+        "tests/task_201_environment_structural_certification.rs::independent_duckdb_source_terminal_and_negative_bags_match_frozen_oracles",
+        "tests/task_192_adapter_parity.rs::task_201_owned_environment_and_structural_cases_compare_direct_dbt_and_odcs"
+      ],
+      "reviewed_commit": "6ef6f503b80911a20b568e7570b785052516f2a7",
+      "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
+      "native_execution_attested": false
+    },
+    {
+      "id": "88-C177-S038/redshift",
+      "dialect": "redshift",
+      "reviewed_implementation_refs": [
+        "src/analysis/predicates.rs:442-455",
+        "src/analysis/expressions.rs:422-428",
+        "src/analysis/functions.rs:495-508",
+        "src/analysis/exactness.rs:826-831"
+      ],
+      "public_api_outcome": "ProtocolStatement::Query; projected id ValueDomain::Unbounded; condition residual computed_expression; COLLATE is an explicit unsupported expression with one unsupported_expression warning",
+      "native_evidence_ref": "docs/task-192-native-partitions.json#88-C177-S038: independent DuckDB 10-row customers physical rowid TRUE [5] FALSE [0,1,2,3,4,7,8,9] UNKNOWN [6]; NULL name at rowid 6 and complete partition",
+      "negative_control": "COLLATE cannot borrow a binary LIKE proof; IS NOT TRUE is exactly FALSE plus UNKNOWN and no warehouse collation law is assumed",
+      "adapter_classification": "direct_dbt_odcs_representable",
+      "proof_status": "reviewed_conditional_residual",
+      "evidence_refs": [
+        "docs/task-201-acceptance-freeze.json#88-C177-S038/redshift",
+        "tests/task_201_environment_structural_certification.rs::public_api_emits_strongest_sound_outcome_for_every_owned_cell",
+        "tests/task_201_environment_structural_certification.rs::independent_duckdb_source_terminal_and_negative_bags_match_frozen_oracles",
+        "tests/task_192_adapter_parity.rs::task_201_owned_environment_and_structural_cases_compare_direct_dbt_and_odcs"
+      ],
+      "reviewed_commit": "6ef6f503b80911a20b568e7570b785052516f2a7",
+      "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
+      "native_execution_attested": false
+    },
+    {
+      "id": "88-C177-S038/snowflake",
+      "dialect": "snowflake",
+      "reviewed_implementation_refs": [
+        "src/analysis/predicates.rs:442-455",
+        "src/analysis/expressions.rs:422-428",
+        "src/analysis/functions.rs:495-508",
+        "src/analysis/exactness.rs:826-831"
+      ],
+      "public_api_outcome": "ProtocolStatement::Query; projected id ValueDomain::Unbounded; condition residual computed_expression; COLLATE is an explicit unsupported expression with one unsupported_expression warning",
+      "native_evidence_ref": "docs/task-192-native-partitions.json#88-C177-S038: independent DuckDB 10-row customers physical rowid TRUE [5] FALSE [0,1,2,3,4,7,8,9] UNKNOWN [6]; NULL name at rowid 6 and complete partition",
+      "negative_control": "COLLATE cannot borrow a binary LIKE proof; IS NOT TRUE is exactly FALSE plus UNKNOWN and no warehouse collation law is assumed",
+      "adapter_classification": "direct_dbt_odcs_representable",
+      "proof_status": "reviewed_conditional_residual",
+      "evidence_refs": [
+        "docs/task-201-acceptance-freeze.json#88-C177-S038/snowflake",
+        "tests/task_201_environment_structural_certification.rs::public_api_emits_strongest_sound_outcome_for_every_owned_cell",
+        "tests/task_201_environment_structural_certification.rs::independent_duckdb_source_terminal_and_negative_bags_match_frozen_oracles",
+        "tests/task_192_adapter_parity.rs::task_201_owned_environment_and_structural_cases_compare_direct_dbt_and_odcs"
+      ],
+      "reviewed_commit": "6ef6f503b80911a20b568e7570b785052516f2a7",
+      "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
+      "native_execution_attested": false
+    },
+    {
+      "id": "88-C177-S038/sqlite",
+      "dialect": "sqlite",
+      "reviewed_implementation_refs": [
+        "src/analysis/predicates.rs:442-455",
+        "src/analysis/expressions.rs:422-428",
+        "src/analysis/functions.rs:495-508",
+        "src/analysis/exactness.rs:826-831"
+      ],
+      "public_api_outcome": "ProtocolStatement::Query; projected id ValueDomain::Unbounded; condition residual computed_expression; COLLATE is an explicit unsupported expression with one unsupported_expression warning",
+      "native_evidence_ref": "docs/task-192-native-partitions.json#88-C177-S038: independent DuckDB 10-row customers physical rowid TRUE [5] FALSE [0,1,2,3,4,7,8,9] UNKNOWN [6]; NULL name at rowid 6 and complete partition",
+      "negative_control": "COLLATE cannot borrow a binary LIKE proof; IS NOT TRUE is exactly FALSE plus UNKNOWN and no warehouse collation law is assumed",
+      "adapter_classification": "direct_dbt_odcs_representable",
+      "proof_status": "reviewed_conditional_residual",
+      "evidence_refs": [
+        "docs/task-201-acceptance-freeze.json#88-C177-S038/sqlite",
+        "tests/task_201_environment_structural_certification.rs::public_api_emits_strongest_sound_outcome_for_every_owned_cell",
+        "tests/task_201_environment_structural_certification.rs::independent_duckdb_source_terminal_and_negative_bags_match_frozen_oracles",
+        "tests/task_192_adapter_parity.rs::task_201_owned_environment_and_structural_cases_compare_direct_dbt_and_odcs"
+      ],
+      "reviewed_commit": "6ef6f503b80911a20b568e7570b785052516f2a7",
+      "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
+      "native_execution_attested": false
+    },
+    {
+      "id": "88-C177-S039/ansi",
+      "dialect": "ansi",
+      "reviewed_implementation_refs": [
+        "src/analysis/exactness.rs:6-66",
+        "src/analysis/queries.rs:371-382",
+        "src/analysis/queries.rs:448-458",
+        "src/boolean_witness.rs:825-855"
+      ],
+      "public_api_outcome": "ProtocolStatement::Query; projected id ValueDomain::Unbounded; condition conditional binary_collation and no_char_padding; Exact typed TRUE/NOT TRUE only with both declared laws on a variable-length text source",
+      "native_evidence_ref": "docs/task-192-native-partitions.json#88-C177-S039: independent DuckDB 10-row customers physical rowid TRUE [8] FALSE [0,1,2,3,4,5,7,9] UNKNOWN [6]; padding counterexample name='abc' rowid 5 versus name='abc ' rowid 8",
+      "negative_control": "IS NOT TRUE is exactly FALSE plus UNKNOWN; fixed CHAR padding remains an unproved source law even with both caller declarations",
+      "adapter_classification": "direct_dbt_odcs_representable",
+      "proof_status": "reviewed_conditional_residual",
+      "evidence_refs": [
+        "docs/task-201-acceptance-freeze.json#88-C177-S039/ansi",
+        "tests/task_201_environment_structural_certification.rs::public_api_emits_strongest_sound_outcome_for_every_owned_cell",
+        "tests/task_201_environment_structural_certification.rs::independent_duckdb_source_terminal_and_negative_bags_match_frozen_oracles",
+        "tests/task_192_adapter_parity.rs::task_201_owned_environment_and_structural_cases_compare_direct_dbt_and_odcs"
+      ],
+      "reviewed_commit": "6ef6f503b80911a20b568e7570b785052516f2a7",
+      "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
+      "native_execution_attested": false
+    },
+    {
+      "id": "88-C177-S039/bigquery",
+      "dialect": "bigquery",
+      "reviewed_implementation_refs": [
+        "src/analysis/exactness.rs:6-66",
+        "src/analysis/queries.rs:371-382",
+        "src/analysis/queries.rs:448-458",
+        "src/boolean_witness.rs:825-855"
+      ],
+      "public_api_outcome": "ProtocolStatement::Query; projected id ValueDomain::Unbounded; condition conditional binary_collation and no_char_padding; Exact typed TRUE/NOT TRUE only with both declared laws on a variable-length text source",
+      "native_evidence_ref": "docs/task-192-native-partitions.json#88-C177-S039: independent DuckDB 10-row customers physical rowid TRUE [8] FALSE [0,1,2,3,4,5,7,9] UNKNOWN [6]; padding counterexample name='abc' rowid 5 versus name='abc ' rowid 8",
+      "negative_control": "IS NOT TRUE is exactly FALSE plus UNKNOWN; fixed CHAR padding remains an unproved source law even with both caller declarations",
+      "adapter_classification": "direct_dbt_odcs_representable",
+      "proof_status": "reviewed_conditional_residual",
+      "evidence_refs": [
+        "docs/task-201-acceptance-freeze.json#88-C177-S039/bigquery",
+        "tests/task_201_environment_structural_certification.rs::public_api_emits_strongest_sound_outcome_for_every_owned_cell",
+        "tests/task_201_environment_structural_certification.rs::independent_duckdb_source_terminal_and_negative_bags_match_frozen_oracles",
+        "tests/task_192_adapter_parity.rs::task_201_owned_environment_and_structural_cases_compare_direct_dbt_and_odcs"
+      ],
+      "reviewed_commit": "6ef6f503b80911a20b568e7570b785052516f2a7",
+      "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
+      "native_execution_attested": false
+    },
+    {
+      "id": "88-C177-S039/clickhouse",
+      "dialect": "clickhouse",
+      "reviewed_implementation_refs": [
+        "src/analysis/exactness.rs:6-66",
+        "src/analysis/queries.rs:371-382",
+        "src/analysis/queries.rs:448-458",
+        "src/boolean_witness.rs:825-855"
+      ],
+      "public_api_outcome": "ProtocolStatement::Query; projected id ValueDomain::Unbounded; condition conditional binary_collation and no_char_padding; Exact typed TRUE/NOT TRUE only with both declared laws on a variable-length text source",
+      "native_evidence_ref": "docs/task-192-native-partitions.json#88-C177-S039: independent DuckDB 10-row customers physical rowid TRUE [8] FALSE [0,1,2,3,4,5,7,9] UNKNOWN [6]; padding counterexample name='abc' rowid 5 versus name='abc ' rowid 8",
+      "negative_control": "IS NOT TRUE is exactly FALSE plus UNKNOWN; fixed CHAR padding remains an unproved source law even with both caller declarations",
+      "adapter_classification": "direct_dbt_odcs_representable",
+      "proof_status": "reviewed_conditional_residual",
+      "evidence_refs": [
+        "docs/task-201-acceptance-freeze.json#88-C177-S039/clickhouse",
+        "tests/task_201_environment_structural_certification.rs::public_api_emits_strongest_sound_outcome_for_every_owned_cell",
+        "tests/task_201_environment_structural_certification.rs::independent_duckdb_source_terminal_and_negative_bags_match_frozen_oracles",
+        "tests/task_192_adapter_parity.rs::task_201_owned_environment_and_structural_cases_compare_direct_dbt_and_odcs"
+      ],
+      "reviewed_commit": "6ef6f503b80911a20b568e7570b785052516f2a7",
+      "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
+      "native_execution_attested": false
+    },
+    {
+      "id": "88-C177-S039/databricks",
+      "dialect": "databricks",
+      "reviewed_implementation_refs": [
+        "src/analysis/exactness.rs:6-66",
+        "src/analysis/queries.rs:371-382",
+        "src/analysis/queries.rs:448-458",
+        "src/boolean_witness.rs:825-855"
+      ],
+      "public_api_outcome": "ProtocolStatement::Query; projected id ValueDomain::Unbounded; condition conditional binary_collation and no_char_padding; Exact typed TRUE/NOT TRUE only with both declared laws on a variable-length text source",
+      "native_evidence_ref": "docs/task-192-native-partitions.json#88-C177-S039: independent DuckDB 10-row customers physical rowid TRUE [8] FALSE [0,1,2,3,4,5,7,9] UNKNOWN [6]; padding counterexample name='abc' rowid 5 versus name='abc ' rowid 8",
+      "negative_control": "IS NOT TRUE is exactly FALSE plus UNKNOWN; fixed CHAR padding remains an unproved source law even with both caller declarations",
+      "adapter_classification": "direct_dbt_odcs_representable",
+      "proof_status": "reviewed_conditional_residual",
+      "evidence_refs": [
+        "docs/task-201-acceptance-freeze.json#88-C177-S039/databricks",
+        "tests/task_201_environment_structural_certification.rs::public_api_emits_strongest_sound_outcome_for_every_owned_cell",
+        "tests/task_201_environment_structural_certification.rs::independent_duckdb_source_terminal_and_negative_bags_match_frozen_oracles",
+        "tests/task_192_adapter_parity.rs::task_201_owned_environment_and_structural_cases_compare_direct_dbt_and_odcs"
+      ],
+      "reviewed_commit": "6ef6f503b80911a20b568e7570b785052516f2a7",
+      "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
+      "native_execution_attested": false
+    },
+    {
+      "id": "88-C177-S039/duckdb",
+      "dialect": "duckdb",
+      "reviewed_implementation_refs": [
+        "src/analysis/exactness.rs:6-66",
+        "src/analysis/queries.rs:371-382",
+        "src/analysis/queries.rs:448-458",
+        "src/boolean_witness.rs:825-855"
+      ],
+      "public_api_outcome": "ProtocolStatement::Query; projected id ValueDomain::Unbounded; condition conditional binary_collation and no_char_padding; Exact typed TRUE/NOT TRUE only with both declared laws on a variable-length text source",
+      "native_evidence_ref": "docs/task-192-native-partitions.json#88-C177-S039: independent DuckDB 10-row customers physical rowid TRUE [8] FALSE [0,1,2,3,4,5,7,9] UNKNOWN [6]; padding counterexample name='abc' rowid 5 versus name='abc ' rowid 8",
+      "negative_control": "IS NOT TRUE is exactly FALSE plus UNKNOWN; fixed CHAR padding remains an unproved source law even with both caller declarations",
+      "adapter_classification": "direct_dbt_odcs_representable",
+      "proof_status": "reviewed_conditional_residual",
+      "evidence_refs": [
+        "docs/task-201-acceptance-freeze.json#88-C177-S039/duckdb",
+        "tests/task_201_environment_structural_certification.rs::public_api_emits_strongest_sound_outcome_for_every_owned_cell",
+        "tests/task_201_environment_structural_certification.rs::independent_duckdb_source_terminal_and_negative_bags_match_frozen_oracles",
+        "tests/task_192_adapter_parity.rs::task_201_owned_environment_and_structural_cases_compare_direct_dbt_and_odcs"
+      ],
+      "reviewed_commit": "6ef6f503b80911a20b568e7570b785052516f2a7",
+      "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
+      "native_execution_attested": false
+    },
+    {
+      "id": "88-C177-S039/generic",
+      "dialect": "generic",
+      "reviewed_implementation_refs": [
+        "src/analysis/exactness.rs:6-66",
+        "src/analysis/queries.rs:371-382",
+        "src/analysis/queries.rs:448-458",
+        "src/boolean_witness.rs:825-855"
+      ],
+      "public_api_outcome": "ProtocolStatement::Query; projected id ValueDomain::Unbounded; condition conditional binary_collation and no_char_padding; Exact typed TRUE/NOT TRUE only with both declared laws on a variable-length text source",
+      "native_evidence_ref": "docs/task-192-native-partitions.json#88-C177-S039: independent DuckDB 10-row customers physical rowid TRUE [8] FALSE [0,1,2,3,4,5,7,9] UNKNOWN [6]; padding counterexample name='abc' rowid 5 versus name='abc ' rowid 8",
+      "negative_control": "IS NOT TRUE is exactly FALSE plus UNKNOWN; fixed CHAR padding remains an unproved source law even with both caller declarations",
+      "adapter_classification": "direct_dbt_odcs_representable",
+      "proof_status": "reviewed_conditional_residual",
+      "evidence_refs": [
+        "docs/task-201-acceptance-freeze.json#88-C177-S039/generic",
+        "tests/task_201_environment_structural_certification.rs::public_api_emits_strongest_sound_outcome_for_every_owned_cell",
+        "tests/task_201_environment_structural_certification.rs::independent_duckdb_source_terminal_and_negative_bags_match_frozen_oracles",
+        "tests/task_192_adapter_parity.rs::task_201_owned_environment_and_structural_cases_compare_direct_dbt_and_odcs"
+      ],
+      "reviewed_commit": "6ef6f503b80911a20b568e7570b785052516f2a7",
+      "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
+      "native_execution_attested": false
+    },
+    {
+      "id": "88-C177-S039/hive",
+      "dialect": "hive",
+      "reviewed_implementation_refs": [
+        "src/analysis/exactness.rs:6-66",
+        "src/analysis/queries.rs:371-382",
+        "src/analysis/queries.rs:448-458",
+        "src/boolean_witness.rs:825-855"
+      ],
+      "public_api_outcome": "ProtocolStatement::Query; projected id ValueDomain::Unbounded; condition conditional binary_collation and no_char_padding; Exact typed TRUE/NOT TRUE only with both declared laws on a variable-length text source",
+      "native_evidence_ref": "docs/task-192-native-partitions.json#88-C177-S039: independent DuckDB 10-row customers physical rowid TRUE [8] FALSE [0,1,2,3,4,5,7,9] UNKNOWN [6]; padding counterexample name='abc' rowid 5 versus name='abc ' rowid 8",
+      "negative_control": "IS NOT TRUE is exactly FALSE plus UNKNOWN; fixed CHAR padding remains an unproved source law even with both caller declarations",
+      "adapter_classification": "direct_dbt_odcs_representable",
+      "proof_status": "reviewed_conditional_residual",
+      "evidence_refs": [
+        "docs/task-201-acceptance-freeze.json#88-C177-S039/hive",
+        "tests/task_201_environment_structural_certification.rs::public_api_emits_strongest_sound_outcome_for_every_owned_cell",
+        "tests/task_201_environment_structural_certification.rs::independent_duckdb_source_terminal_and_negative_bags_match_frozen_oracles",
+        "tests/task_192_adapter_parity.rs::task_201_owned_environment_and_structural_cases_compare_direct_dbt_and_odcs"
+      ],
+      "reviewed_commit": "6ef6f503b80911a20b568e7570b785052516f2a7",
+      "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
+      "native_execution_attested": false
+    },
+    {
+      "id": "88-C177-S039/mssql",
+      "dialect": "mssql",
+      "reviewed_implementation_refs": [
+        "src/analysis/exactness.rs:6-66",
+        "src/analysis/queries.rs:371-382",
+        "src/analysis/queries.rs:448-458",
+        "src/boolean_witness.rs:825-855"
+      ],
+      "public_api_outcome": "ProtocolStatement::Query; projected id ValueDomain::Unbounded; condition conditional binary_collation and no_char_padding; Exact typed TRUE/NOT TRUE only with both declared laws on a variable-length text source",
+      "native_evidence_ref": "docs/task-192-native-partitions.json#88-C177-S039: independent DuckDB 10-row customers physical rowid TRUE [8] FALSE [0,1,2,3,4,5,7,9] UNKNOWN [6]; padding counterexample name='abc' rowid 5 versus name='abc ' rowid 8",
+      "negative_control": "IS NOT TRUE is exactly FALSE plus UNKNOWN; fixed CHAR padding remains an unproved source law even with both caller declarations",
+      "adapter_classification": "direct_dbt_odcs_representable",
+      "proof_status": "reviewed_conditional_residual",
+      "evidence_refs": [
+        "docs/task-201-acceptance-freeze.json#88-C177-S039/mssql",
+        "tests/task_201_environment_structural_certification.rs::public_api_emits_strongest_sound_outcome_for_every_owned_cell",
+        "tests/task_201_environment_structural_certification.rs::independent_duckdb_source_terminal_and_negative_bags_match_frozen_oracles",
+        "tests/task_192_adapter_parity.rs::task_201_owned_environment_and_structural_cases_compare_direct_dbt_and_odcs"
+      ],
+      "reviewed_commit": "6ef6f503b80911a20b568e7570b785052516f2a7",
+      "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
+      "native_execution_attested": false
+    },
+    {
+      "id": "88-C177-S039/mysql",
+      "dialect": "mysql",
+      "reviewed_implementation_refs": [
+        "src/analysis/exactness.rs:6-66",
+        "src/analysis/queries.rs:371-382",
+        "src/analysis/queries.rs:448-458",
+        "src/boolean_witness.rs:825-855"
+      ],
+      "public_api_outcome": "ProtocolStatement::Query; projected id ValueDomain::Unbounded; condition conditional binary_collation and no_char_padding; Exact typed TRUE/NOT TRUE only with both declared laws on a variable-length text source",
+      "native_evidence_ref": "docs/task-192-native-partitions.json#88-C177-S039: independent DuckDB 10-row customers physical rowid TRUE [8] FALSE [0,1,2,3,4,5,7,9] UNKNOWN [6]; padding counterexample name='abc' rowid 5 versus name='abc ' rowid 8",
+      "negative_control": "IS NOT TRUE is exactly FALSE plus UNKNOWN; fixed CHAR padding remains an unproved source law even with both caller declarations",
+      "adapter_classification": "direct_dbt_odcs_representable",
+      "proof_status": "reviewed_conditional_residual",
+      "evidence_refs": [
+        "docs/task-201-acceptance-freeze.json#88-C177-S039/mysql",
+        "tests/task_201_environment_structural_certification.rs::public_api_emits_strongest_sound_outcome_for_every_owned_cell",
+        "tests/task_201_environment_structural_certification.rs::independent_duckdb_source_terminal_and_negative_bags_match_frozen_oracles",
+        "tests/task_192_adapter_parity.rs::task_201_owned_environment_and_structural_cases_compare_direct_dbt_and_odcs"
+      ],
+      "reviewed_commit": "6ef6f503b80911a20b568e7570b785052516f2a7",
+      "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
+      "native_execution_attested": false
+    },
+    {
+      "id": "88-C177-S039/postgresql",
+      "dialect": "postgresql",
+      "reviewed_implementation_refs": [
+        "src/analysis/exactness.rs:6-66",
+        "src/analysis/queries.rs:371-382",
+        "src/analysis/queries.rs:448-458",
+        "src/boolean_witness.rs:825-855"
+      ],
+      "public_api_outcome": "ProtocolStatement::Query; projected id ValueDomain::Unbounded; condition conditional binary_collation and no_char_padding; Exact typed TRUE/NOT TRUE only with both declared laws on a variable-length text source",
+      "native_evidence_ref": "docs/task-192-native-partitions.json#88-C177-S039: independent DuckDB 10-row customers physical rowid TRUE [8] FALSE [0,1,2,3,4,5,7,9] UNKNOWN [6]; padding counterexample name='abc' rowid 5 versus name='abc ' rowid 8",
+      "negative_control": "IS NOT TRUE is exactly FALSE plus UNKNOWN; fixed CHAR padding remains an unproved source law even with both caller declarations",
+      "adapter_classification": "direct_dbt_odcs_representable",
+      "proof_status": "reviewed_conditional_residual",
+      "evidence_refs": [
+        "docs/task-201-acceptance-freeze.json#88-C177-S039/postgresql",
+        "tests/task_201_environment_structural_certification.rs::public_api_emits_strongest_sound_outcome_for_every_owned_cell",
+        "tests/task_201_environment_structural_certification.rs::independent_duckdb_source_terminal_and_negative_bags_match_frozen_oracles",
+        "tests/task_192_adapter_parity.rs::task_201_owned_environment_and_structural_cases_compare_direct_dbt_and_odcs"
+      ],
+      "reviewed_commit": "6ef6f503b80911a20b568e7570b785052516f2a7",
+      "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
+      "native_execution_attested": false
+    },
+    {
+      "id": "88-C177-S039/redshift",
+      "dialect": "redshift",
+      "reviewed_implementation_refs": [
+        "src/analysis/exactness.rs:6-66",
+        "src/analysis/queries.rs:371-382",
+        "src/analysis/queries.rs:448-458",
+        "src/boolean_witness.rs:825-855"
+      ],
+      "public_api_outcome": "ProtocolStatement::Query; projected id ValueDomain::Unbounded; condition conditional binary_collation and no_char_padding; Exact typed TRUE/NOT TRUE only with both declared laws on a variable-length text source",
+      "native_evidence_ref": "docs/task-192-native-partitions.json#88-C177-S039: independent DuckDB 10-row customers physical rowid TRUE [8] FALSE [0,1,2,3,4,5,7,9] UNKNOWN [6]; padding counterexample name='abc' rowid 5 versus name='abc ' rowid 8",
+      "negative_control": "IS NOT TRUE is exactly FALSE plus UNKNOWN; fixed CHAR padding remains an unproved source law even with both caller declarations",
+      "adapter_classification": "direct_dbt_odcs_representable",
+      "proof_status": "reviewed_conditional_residual",
+      "evidence_refs": [
+        "docs/task-201-acceptance-freeze.json#88-C177-S039/redshift",
+        "tests/task_201_environment_structural_certification.rs::public_api_emits_strongest_sound_outcome_for_every_owned_cell",
+        "tests/task_201_environment_structural_certification.rs::independent_duckdb_source_terminal_and_negative_bags_match_frozen_oracles",
+        "tests/task_192_adapter_parity.rs::task_201_owned_environment_and_structural_cases_compare_direct_dbt_and_odcs"
+      ],
+      "reviewed_commit": "6ef6f503b80911a20b568e7570b785052516f2a7",
+      "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
+      "native_execution_attested": false
+    },
+    {
+      "id": "88-C177-S039/snowflake",
+      "dialect": "snowflake",
+      "reviewed_implementation_refs": [
+        "src/analysis/exactness.rs:6-66",
+        "src/analysis/queries.rs:371-382",
+        "src/analysis/queries.rs:448-458",
+        "src/boolean_witness.rs:825-855"
+      ],
+      "public_api_outcome": "ProtocolStatement::Query; projected id ValueDomain::Unbounded; condition conditional binary_collation and no_char_padding; Exact typed TRUE/NOT TRUE only with both declared laws on a variable-length text source",
+      "native_evidence_ref": "docs/task-192-native-partitions.json#88-C177-S039: independent DuckDB 10-row customers physical rowid TRUE [8] FALSE [0,1,2,3,4,5,7,9] UNKNOWN [6]; padding counterexample name='abc' rowid 5 versus name='abc ' rowid 8",
+      "negative_control": "IS NOT TRUE is exactly FALSE plus UNKNOWN; fixed CHAR padding remains an unproved source law even with both caller declarations",
+      "adapter_classification": "direct_dbt_odcs_representable",
+      "proof_status": "reviewed_conditional_residual",
+      "evidence_refs": [
+        "docs/task-201-acceptance-freeze.json#88-C177-S039/snowflake",
+        "tests/task_201_environment_structural_certification.rs::public_api_emits_strongest_sound_outcome_for_every_owned_cell",
+        "tests/task_201_environment_structural_certification.rs::independent_duckdb_source_terminal_and_negative_bags_match_frozen_oracles",
+        "tests/task_192_adapter_parity.rs::task_201_owned_environment_and_structural_cases_compare_direct_dbt_and_odcs"
+      ],
+      "reviewed_commit": "6ef6f503b80911a20b568e7570b785052516f2a7",
+      "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
+      "native_execution_attested": false
+    },
+    {
+      "id": "88-C177-S039/sqlite",
+      "dialect": "sqlite",
+      "reviewed_implementation_refs": [
+        "src/analysis/exactness.rs:6-66",
+        "src/analysis/queries.rs:371-382",
+        "src/analysis/queries.rs:448-458",
+        "src/boolean_witness.rs:825-855"
+      ],
+      "public_api_outcome": "ProtocolStatement::Query; projected id ValueDomain::Unbounded; condition conditional binary_collation and no_char_padding; Exact typed TRUE/NOT TRUE only with both declared laws on a variable-length text source",
+      "native_evidence_ref": "docs/task-192-native-partitions.json#88-C177-S039: independent DuckDB 10-row customers physical rowid TRUE [8] FALSE [0,1,2,3,4,5,7,9] UNKNOWN [6]; padding counterexample name='abc' rowid 5 versus name='abc ' rowid 8",
+      "negative_control": "IS NOT TRUE is exactly FALSE plus UNKNOWN; fixed CHAR padding remains an unproved source law even with both caller declarations",
+      "adapter_classification": "direct_dbt_odcs_representable",
+      "proof_status": "reviewed_conditional_residual",
+      "evidence_refs": [
+        "docs/task-201-acceptance-freeze.json#88-C177-S039/sqlite",
+        "tests/task_201_environment_structural_certification.rs::public_api_emits_strongest_sound_outcome_for_every_owned_cell",
+        "tests/task_201_environment_structural_certification.rs::independent_duckdb_source_terminal_and_negative_bags_match_frozen_oracles",
+        "tests/task_192_adapter_parity.rs::task_201_owned_environment_and_structural_cases_compare_direct_dbt_and_odcs"
+      ],
+      "reviewed_commit": "6ef6f503b80911a20b568e7570b785052516f2a7",
+      "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
+      "native_execution_attested": false
+    },
+    {
+      "id": "88-C177-S040/ansi",
+      "dialect": "ansi",
+      "reviewed_implementation_refs": [
+        "src/analysis/exactness.rs:291-315",
+        "src/analysis/exactness.rs:355-368",
+        "src/analysis/exactness.rs:6-66"
+      ],
+      "public_api_outcome": "ProtocolStatement::Query; projected id ValueDomain::Unbounded; condition residual comparison_semantics at where:nan_implicit_cast; stays residual even with NoNan and SignedZeroEquivalent",
+      "native_evidence_ref": "docs/task-192-native-partitions.json#88-C177-S040: independent DuckDB 5-row NaN orders source physical rowid TRUE [0,1] FALSE [2,4] UNKNOWN [3]; nullable terminal bag [[1],[1]]",
+      "negative_control": "IS NOT TRUE is exactly FALSE plus UNKNOWN; the DuckDB NaN self-equality counterexample keeps the implicit text-to-float cast unproved",
+      "adapter_classification": "direct_dbt_odcs_representable",
+      "proof_status": "reviewed_conditional_residual",
+      "evidence_refs": [
+        "docs/task-201-acceptance-freeze.json#88-C177-S040/ansi",
+        "tests/task_201_environment_structural_certification.rs::public_api_emits_strongest_sound_outcome_for_every_owned_cell",
+        "tests/task_201_environment_structural_certification.rs::independent_duckdb_source_terminal_and_negative_bags_match_frozen_oracles",
+        "tests/task_192_adapter_parity.rs::task_201_owned_environment_and_structural_cases_compare_direct_dbt_and_odcs"
+      ],
+      "reviewed_commit": "6ef6f503b80911a20b568e7570b785052516f2a7",
+      "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
+      "native_execution_attested": false
+    },
+    {
+      "id": "88-C177-S040/bigquery",
+      "dialect": "bigquery",
+      "reviewed_implementation_refs": [
+        "src/analysis/exactness.rs:291-315",
+        "src/analysis/exactness.rs:355-368",
+        "src/analysis/exactness.rs:6-66"
+      ],
+      "public_api_outcome": "ProtocolStatement::Query; projected id ValueDomain::Unbounded; condition residual comparison_semantics at where:nan_implicit_cast; stays residual even with NoNan and SignedZeroEquivalent",
+      "native_evidence_ref": "docs/task-192-native-partitions.json#88-C177-S040: independent DuckDB 5-row NaN orders source physical rowid TRUE [0,1] FALSE [2,4] UNKNOWN [3]; nullable terminal bag [[1],[1]]",
+      "negative_control": "IS NOT TRUE is exactly FALSE plus UNKNOWN; the DuckDB NaN self-equality counterexample keeps the implicit text-to-float cast unproved",
+      "adapter_classification": "direct_dbt_odcs_representable",
+      "proof_status": "reviewed_conditional_residual",
+      "evidence_refs": [
+        "docs/task-201-acceptance-freeze.json#88-C177-S040/bigquery",
+        "tests/task_201_environment_structural_certification.rs::public_api_emits_strongest_sound_outcome_for_every_owned_cell",
+        "tests/task_201_environment_structural_certification.rs::independent_duckdb_source_terminal_and_negative_bags_match_frozen_oracles",
+        "tests/task_192_adapter_parity.rs::task_201_owned_environment_and_structural_cases_compare_direct_dbt_and_odcs"
+      ],
+      "reviewed_commit": "6ef6f503b80911a20b568e7570b785052516f2a7",
+      "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
+      "native_execution_attested": false
+    },
+    {
+      "id": "88-C177-S040/clickhouse",
+      "dialect": "clickhouse",
+      "reviewed_implementation_refs": [
+        "src/analysis/exactness.rs:291-315",
+        "src/analysis/exactness.rs:355-368",
+        "src/analysis/exactness.rs:6-66"
+      ],
+      "public_api_outcome": "ProtocolStatement::Query; projected id ValueDomain::Unbounded; condition residual comparison_semantics at where:nan_implicit_cast; stays residual even with NoNan and SignedZeroEquivalent",
+      "native_evidence_ref": "docs/task-192-native-partitions.json#88-C177-S040: independent DuckDB 5-row NaN orders source physical rowid TRUE [0,1] FALSE [2,4] UNKNOWN [3]; nullable terminal bag [[1],[1]]",
+      "negative_control": "IS NOT TRUE is exactly FALSE plus UNKNOWN; the DuckDB NaN self-equality counterexample keeps the implicit text-to-float cast unproved",
+      "adapter_classification": "direct_dbt_odcs_representable",
+      "proof_status": "reviewed_conditional_residual",
+      "evidence_refs": [
+        "docs/task-201-acceptance-freeze.json#88-C177-S040/clickhouse",
+        "tests/task_201_environment_structural_certification.rs::public_api_emits_strongest_sound_outcome_for_every_owned_cell",
+        "tests/task_201_environment_structural_certification.rs::independent_duckdb_source_terminal_and_negative_bags_match_frozen_oracles",
+        "tests/task_192_adapter_parity.rs::task_201_owned_environment_and_structural_cases_compare_direct_dbt_and_odcs"
+      ],
+      "reviewed_commit": "6ef6f503b80911a20b568e7570b785052516f2a7",
+      "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
+      "native_execution_attested": false
+    },
+    {
+      "id": "88-C177-S040/databricks",
+      "dialect": "databricks",
+      "reviewed_implementation_refs": [
+        "src/analysis/exactness.rs:291-315",
+        "src/analysis/exactness.rs:355-368",
+        "src/analysis/exactness.rs:6-66"
+      ],
+      "public_api_outcome": "ProtocolStatement::Query; projected id ValueDomain::Unbounded; condition residual comparison_semantics at where:nan_implicit_cast; stays residual even with NoNan and SignedZeroEquivalent",
+      "native_evidence_ref": "docs/task-192-native-partitions.json#88-C177-S040: independent DuckDB 5-row NaN orders source physical rowid TRUE [0,1] FALSE [2,4] UNKNOWN [3]; nullable terminal bag [[1],[1]]",
+      "negative_control": "IS NOT TRUE is exactly FALSE plus UNKNOWN; the DuckDB NaN self-equality counterexample keeps the implicit text-to-float cast unproved",
+      "adapter_classification": "direct_dbt_odcs_representable",
+      "proof_status": "reviewed_conditional_residual",
+      "evidence_refs": [
+        "docs/task-201-acceptance-freeze.json#88-C177-S040/databricks",
+        "tests/task_201_environment_structural_certification.rs::public_api_emits_strongest_sound_outcome_for_every_owned_cell",
+        "tests/task_201_environment_structural_certification.rs::independent_duckdb_source_terminal_and_negative_bags_match_frozen_oracles",
+        "tests/task_192_adapter_parity.rs::task_201_owned_environment_and_structural_cases_compare_direct_dbt_and_odcs"
+      ],
+      "reviewed_commit": "6ef6f503b80911a20b568e7570b785052516f2a7",
+      "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
+      "native_execution_attested": false
+    },
+    {
+      "id": "88-C177-S040/duckdb",
+      "dialect": "duckdb",
+      "reviewed_implementation_refs": [
+        "src/analysis/exactness.rs:291-315",
+        "src/analysis/exactness.rs:355-368",
+        "src/analysis/exactness.rs:6-66"
+      ],
+      "public_api_outcome": "ProtocolStatement::Query; projected id ValueDomain::Unbounded; condition residual comparison_semantics at where:nan_implicit_cast; stays residual even with NoNan and SignedZeroEquivalent",
+      "native_evidence_ref": "docs/task-192-native-partitions.json#88-C177-S040: independent DuckDB 5-row NaN orders source physical rowid TRUE [0,1] FALSE [2,4] UNKNOWN [3]; nullable terminal bag [[1],[1]]",
+      "negative_control": "IS NOT TRUE is exactly FALSE plus UNKNOWN; the DuckDB NaN self-equality counterexample keeps the implicit text-to-float cast unproved",
+      "adapter_classification": "direct_dbt_odcs_representable",
+      "proof_status": "reviewed_conditional_residual",
+      "evidence_refs": [
+        "docs/task-201-acceptance-freeze.json#88-C177-S040/duckdb",
+        "tests/task_201_environment_structural_certification.rs::public_api_emits_strongest_sound_outcome_for_every_owned_cell",
+        "tests/task_201_environment_structural_certification.rs::independent_duckdb_source_terminal_and_negative_bags_match_frozen_oracles",
+        "tests/task_192_adapter_parity.rs::task_201_owned_environment_and_structural_cases_compare_direct_dbt_and_odcs"
+      ],
+      "reviewed_commit": "6ef6f503b80911a20b568e7570b785052516f2a7",
+      "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
+      "native_execution_attested": false
+    },
+    {
+      "id": "88-C177-S040/generic",
+      "dialect": "generic",
+      "reviewed_implementation_refs": [
+        "src/analysis/exactness.rs:291-315",
+        "src/analysis/exactness.rs:355-368",
+        "src/analysis/exactness.rs:6-66"
+      ],
+      "public_api_outcome": "ProtocolStatement::Query; projected id ValueDomain::Unbounded; condition residual comparison_semantics at where:nan_implicit_cast; stays residual even with NoNan and SignedZeroEquivalent",
+      "native_evidence_ref": "docs/task-192-native-partitions.json#88-C177-S040: independent DuckDB 5-row NaN orders source physical rowid TRUE [0,1] FALSE [2,4] UNKNOWN [3]; nullable terminal bag [[1],[1]]",
+      "negative_control": "IS NOT TRUE is exactly FALSE plus UNKNOWN; the DuckDB NaN self-equality counterexample keeps the implicit text-to-float cast unproved",
+      "adapter_classification": "direct_dbt_odcs_representable",
+      "proof_status": "reviewed_conditional_residual",
+      "evidence_refs": [
+        "docs/task-201-acceptance-freeze.json#88-C177-S040/generic",
+        "tests/task_201_environment_structural_certification.rs::public_api_emits_strongest_sound_outcome_for_every_owned_cell",
+        "tests/task_201_environment_structural_certification.rs::independent_duckdb_source_terminal_and_negative_bags_match_frozen_oracles",
+        "tests/task_192_adapter_parity.rs::task_201_owned_environment_and_structural_cases_compare_direct_dbt_and_odcs"
+      ],
+      "reviewed_commit": "6ef6f503b80911a20b568e7570b785052516f2a7",
+      "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
+      "native_execution_attested": false
+    },
+    {
+      "id": "88-C177-S040/hive",
+      "dialect": "hive",
+      "reviewed_implementation_refs": [
+        "src/analysis/exactness.rs:291-315",
+        "src/analysis/exactness.rs:355-368",
+        "src/analysis/exactness.rs:6-66"
+      ],
+      "public_api_outcome": "ProtocolStatement::Query; projected id ValueDomain::Unbounded; condition residual comparison_semantics at where:nan_implicit_cast; stays residual even with NoNan and SignedZeroEquivalent",
+      "native_evidence_ref": "docs/task-192-native-partitions.json#88-C177-S040: independent DuckDB 5-row NaN orders source physical rowid TRUE [0,1] FALSE [2,4] UNKNOWN [3]; nullable terminal bag [[1],[1]]",
+      "negative_control": "IS NOT TRUE is exactly FALSE plus UNKNOWN; the DuckDB NaN self-equality counterexample keeps the implicit text-to-float cast unproved",
+      "adapter_classification": "direct_dbt_odcs_representable",
+      "proof_status": "reviewed_conditional_residual",
+      "evidence_refs": [
+        "docs/task-201-acceptance-freeze.json#88-C177-S040/hive",
+        "tests/task_201_environment_structural_certification.rs::public_api_emits_strongest_sound_outcome_for_every_owned_cell",
+        "tests/task_201_environment_structural_certification.rs::independent_duckdb_source_terminal_and_negative_bags_match_frozen_oracles",
+        "tests/task_192_adapter_parity.rs::task_201_owned_environment_and_structural_cases_compare_direct_dbt_and_odcs"
+      ],
+      "reviewed_commit": "6ef6f503b80911a20b568e7570b785052516f2a7",
+      "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
+      "native_execution_attested": false
+    },
+    {
+      "id": "88-C177-S040/mssql",
+      "dialect": "mssql",
+      "reviewed_implementation_refs": [
+        "src/analysis/exactness.rs:291-315",
+        "src/analysis/exactness.rs:355-368",
+        "src/analysis/exactness.rs:6-66"
+      ],
+      "public_api_outcome": "ProtocolStatement::Query; projected id ValueDomain::Unbounded; condition residual comparison_semantics at where:nan_implicit_cast; stays residual even with NoNan and SignedZeroEquivalent",
+      "native_evidence_ref": "docs/task-192-native-partitions.json#88-C177-S040: independent DuckDB 5-row NaN orders source physical rowid TRUE [0,1] FALSE [2,4] UNKNOWN [3]; nullable terminal bag [[1],[1]]",
+      "negative_control": "IS NOT TRUE is exactly FALSE plus UNKNOWN; the DuckDB NaN self-equality counterexample keeps the implicit text-to-float cast unproved",
+      "adapter_classification": "direct_dbt_odcs_representable",
+      "proof_status": "reviewed_conditional_residual",
+      "evidence_refs": [
+        "docs/task-201-acceptance-freeze.json#88-C177-S040/mssql",
+        "tests/task_201_environment_structural_certification.rs::public_api_emits_strongest_sound_outcome_for_every_owned_cell",
+        "tests/task_201_environment_structural_certification.rs::independent_duckdb_source_terminal_and_negative_bags_match_frozen_oracles",
+        "tests/task_192_adapter_parity.rs::task_201_owned_environment_and_structural_cases_compare_direct_dbt_and_odcs"
+      ],
+      "reviewed_commit": "6ef6f503b80911a20b568e7570b785052516f2a7",
+      "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
+      "native_execution_attested": false
+    },
+    {
+      "id": "88-C177-S040/mysql",
+      "dialect": "mysql",
+      "reviewed_implementation_refs": [
+        "src/analysis/exactness.rs:291-315",
+        "src/analysis/exactness.rs:355-368",
+        "src/analysis/exactness.rs:6-66"
+      ],
+      "public_api_outcome": "ProtocolStatement::Query; projected id ValueDomain::Unbounded; condition residual comparison_semantics at where:nan_implicit_cast; stays residual even with NoNan and SignedZeroEquivalent",
+      "native_evidence_ref": "docs/task-192-native-partitions.json#88-C177-S040: independent DuckDB 5-row NaN orders source physical rowid TRUE [0,1] FALSE [2,4] UNKNOWN [3]; nullable terminal bag [[1],[1]]",
+      "negative_control": "IS NOT TRUE is exactly FALSE plus UNKNOWN; the DuckDB NaN self-equality counterexample keeps the implicit text-to-float cast unproved",
+      "adapter_classification": "direct_dbt_odcs_representable",
+      "proof_status": "reviewed_conditional_residual",
+      "evidence_refs": [
+        "docs/task-201-acceptance-freeze.json#88-C177-S040/mysql",
+        "tests/task_201_environment_structural_certification.rs::public_api_emits_strongest_sound_outcome_for_every_owned_cell",
+        "tests/task_201_environment_structural_certification.rs::independent_duckdb_source_terminal_and_negative_bags_match_frozen_oracles",
+        "tests/task_192_adapter_parity.rs::task_201_owned_environment_and_structural_cases_compare_direct_dbt_and_odcs"
+      ],
+      "reviewed_commit": "6ef6f503b80911a20b568e7570b785052516f2a7",
+      "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
+      "native_execution_attested": false
+    },
+    {
+      "id": "88-C177-S040/postgresql",
+      "dialect": "postgresql",
+      "reviewed_implementation_refs": [
+        "src/analysis/exactness.rs:291-315",
+        "src/analysis/exactness.rs:355-368",
+        "src/analysis/exactness.rs:6-66"
+      ],
+      "public_api_outcome": "ProtocolStatement::Query; projected id ValueDomain::Unbounded; condition residual comparison_semantics at where:nan_implicit_cast; stays residual even with NoNan and SignedZeroEquivalent",
+      "native_evidence_ref": "docs/task-192-native-partitions.json#88-C177-S040: independent DuckDB 5-row NaN orders source physical rowid TRUE [0,1] FALSE [2,4] UNKNOWN [3]; nullable terminal bag [[1],[1]]",
+      "negative_control": "IS NOT TRUE is exactly FALSE plus UNKNOWN; the DuckDB NaN self-equality counterexample keeps the implicit text-to-float cast unproved",
+      "adapter_classification": "direct_dbt_odcs_representable",
+      "proof_status": "reviewed_conditional_residual",
+      "evidence_refs": [
+        "docs/task-201-acceptance-freeze.json#88-C177-S040/postgresql",
+        "tests/task_201_environment_structural_certification.rs::public_api_emits_strongest_sound_outcome_for_every_owned_cell",
+        "tests/task_201_environment_structural_certification.rs::independent_duckdb_source_terminal_and_negative_bags_match_frozen_oracles",
+        "tests/task_192_adapter_parity.rs::task_201_owned_environment_and_structural_cases_compare_direct_dbt_and_odcs"
+      ],
+      "reviewed_commit": "6ef6f503b80911a20b568e7570b785052516f2a7",
+      "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
+      "native_execution_attested": false
+    },
+    {
+      "id": "88-C177-S040/redshift",
+      "dialect": "redshift",
+      "reviewed_implementation_refs": [
+        "src/analysis/exactness.rs:291-315",
+        "src/analysis/exactness.rs:355-368",
+        "src/analysis/exactness.rs:6-66"
+      ],
+      "public_api_outcome": "ProtocolStatement::Query; projected id ValueDomain::Unbounded; condition residual comparison_semantics at where:nan_implicit_cast; stays residual even with NoNan and SignedZeroEquivalent",
+      "native_evidence_ref": "docs/task-192-native-partitions.json#88-C177-S040: independent DuckDB 5-row NaN orders source physical rowid TRUE [0,1] FALSE [2,4] UNKNOWN [3]; nullable terminal bag [[1],[1]]",
+      "negative_control": "IS NOT TRUE is exactly FALSE plus UNKNOWN; the DuckDB NaN self-equality counterexample keeps the implicit text-to-float cast unproved",
+      "adapter_classification": "direct_dbt_odcs_representable",
+      "proof_status": "reviewed_conditional_residual",
+      "evidence_refs": [
+        "docs/task-201-acceptance-freeze.json#88-C177-S040/redshift",
+        "tests/task_201_environment_structural_certification.rs::public_api_emits_strongest_sound_outcome_for_every_owned_cell",
+        "tests/task_201_environment_structural_certification.rs::independent_duckdb_source_terminal_and_negative_bags_match_frozen_oracles",
+        "tests/task_192_adapter_parity.rs::task_201_owned_environment_and_structural_cases_compare_direct_dbt_and_odcs"
+      ],
+      "reviewed_commit": "6ef6f503b80911a20b568e7570b785052516f2a7",
+      "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
+      "native_execution_attested": false
+    },
+    {
+      "id": "88-C177-S040/snowflake",
+      "dialect": "snowflake",
+      "reviewed_implementation_refs": [
+        "src/analysis/exactness.rs:291-315",
+        "src/analysis/exactness.rs:355-368",
+        "src/analysis/exactness.rs:6-66"
+      ],
+      "public_api_outcome": "ProtocolStatement::Query; projected id ValueDomain::Unbounded; condition residual comparison_semantics at where:nan_implicit_cast; stays residual even with NoNan and SignedZeroEquivalent",
+      "native_evidence_ref": "docs/task-192-native-partitions.json#88-C177-S040: independent DuckDB 5-row NaN orders source physical rowid TRUE [0,1] FALSE [2,4] UNKNOWN [3]; nullable terminal bag [[1],[1]]",
+      "negative_control": "IS NOT TRUE is exactly FALSE plus UNKNOWN; the DuckDB NaN self-equality counterexample keeps the implicit text-to-float cast unproved",
+      "adapter_classification": "direct_dbt_odcs_representable",
+      "proof_status": "reviewed_conditional_residual",
+      "evidence_refs": [
+        "docs/task-201-acceptance-freeze.json#88-C177-S040/snowflake",
+        "tests/task_201_environment_structural_certification.rs::public_api_emits_strongest_sound_outcome_for_every_owned_cell",
+        "tests/task_201_environment_structural_certification.rs::independent_duckdb_source_terminal_and_negative_bags_match_frozen_oracles",
+        "tests/task_192_adapter_parity.rs::task_201_owned_environment_and_structural_cases_compare_direct_dbt_and_odcs"
+      ],
+      "reviewed_commit": "6ef6f503b80911a20b568e7570b785052516f2a7",
+      "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
+      "native_execution_attested": false
+    },
+    {
+      "id": "88-C177-S040/sqlite",
+      "dialect": "sqlite",
+      "reviewed_implementation_refs": [
+        "src/analysis/exactness.rs:291-315",
+        "src/analysis/exactness.rs:355-368",
+        "src/analysis/exactness.rs:6-66"
+      ],
+      "public_api_outcome": "ProtocolStatement::Query; projected id ValueDomain::Unbounded; condition residual comparison_semantics at where:nan_implicit_cast; stays residual even with NoNan and SignedZeroEquivalent",
+      "native_evidence_ref": "docs/task-192-native-partitions.json#88-C177-S040: independent DuckDB 5-row NaN orders source physical rowid TRUE [0,1] FALSE [2,4] UNKNOWN [3]; nullable terminal bag [[1],[1]]",
+      "negative_control": "IS NOT TRUE is exactly FALSE plus UNKNOWN; the DuckDB NaN self-equality counterexample keeps the implicit text-to-float cast unproved",
+      "adapter_classification": "direct_dbt_odcs_representable",
+      "proof_status": "reviewed_conditional_residual",
+      "evidence_refs": [
+        "docs/task-201-acceptance-freeze.json#88-C177-S040/sqlite",
+        "tests/task_201_environment_structural_certification.rs::public_api_emits_strongest_sound_outcome_for_every_owned_cell",
+        "tests/task_201_environment_structural_certification.rs::independent_duckdb_source_terminal_and_negative_bags_match_frozen_oracles",
+        "tests/task_192_adapter_parity.rs::task_201_owned_environment_and_structural_cases_compare_direct_dbt_and_odcs"
+      ],
+      "reviewed_commit": "6ef6f503b80911a20b568e7570b785052516f2a7",
+      "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
+      "native_execution_attested": false
+    },
+    {
+      "id": "88-C177-S041/ansi",
+      "dialect": "ansi",
+      "reviewed_implementation_refs": [
+        "src/analysis/functions.rs:429-455",
+        "src/analysis/exactness.rs:709-733",
+        "src/analysis/exactness.rs:6-66"
+      ],
+      "public_api_outcome": "ProtocolStatement::Query; projected id ValueDomain::Unbounded; condition residual computed_expression; the unary minus operand stays computed even with SignedZeroEquivalent",
+      "native_evidence_ref": "docs/task-192-native-partitions.json#88-C177-S041: independent DuckDB 4-row floating orders physical rowid TRUE [0,1] FALSE [2] UNKNOWN [3]; nullable terminal bag [[1],[2]]; both +0.0 and -0.0 match",
+      "negative_control": "IS NOT TRUE is exactly FALSE plus UNKNOWN; signed zero does not make the unary expression a literal",
+      "adapter_classification": "direct_dbt_odcs_representable",
+      "proof_status": "reviewed_conditional_residual",
+      "evidence_refs": [
+        "docs/task-201-acceptance-freeze.json#88-C177-S041/ansi",
+        "tests/task_201_environment_structural_certification.rs::public_api_emits_strongest_sound_outcome_for_every_owned_cell",
+        "tests/task_201_environment_structural_certification.rs::independent_duckdb_source_terminal_and_negative_bags_match_frozen_oracles",
+        "tests/task_192_adapter_parity.rs::task_201_owned_environment_and_structural_cases_compare_direct_dbt_and_odcs"
+      ],
+      "reviewed_commit": "6ef6f503b80911a20b568e7570b785052516f2a7",
+      "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
+      "native_execution_attested": false
+    },
+    {
+      "id": "88-C177-S041/bigquery",
+      "dialect": "bigquery",
+      "reviewed_implementation_refs": [
+        "src/analysis/functions.rs:429-455",
+        "src/analysis/exactness.rs:709-733",
+        "src/analysis/exactness.rs:6-66"
+      ],
+      "public_api_outcome": "ProtocolStatement::Query; projected id ValueDomain::Unbounded; condition residual computed_expression; the unary minus operand stays computed even with SignedZeroEquivalent",
+      "native_evidence_ref": "docs/task-192-native-partitions.json#88-C177-S041: independent DuckDB 4-row floating orders physical rowid TRUE [0,1] FALSE [2] UNKNOWN [3]; nullable terminal bag [[1],[2]]; both +0.0 and -0.0 match",
+      "negative_control": "IS NOT TRUE is exactly FALSE plus UNKNOWN; signed zero does not make the unary expression a literal",
+      "adapter_classification": "direct_dbt_odcs_representable",
+      "proof_status": "reviewed_conditional_residual",
+      "evidence_refs": [
+        "docs/task-201-acceptance-freeze.json#88-C177-S041/bigquery",
+        "tests/task_201_environment_structural_certification.rs::public_api_emits_strongest_sound_outcome_for_every_owned_cell",
+        "tests/task_201_environment_structural_certification.rs::independent_duckdb_source_terminal_and_negative_bags_match_frozen_oracles",
+        "tests/task_192_adapter_parity.rs::task_201_owned_environment_and_structural_cases_compare_direct_dbt_and_odcs"
+      ],
+      "reviewed_commit": "6ef6f503b80911a20b568e7570b785052516f2a7",
+      "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
+      "native_execution_attested": false
+    },
+    {
+      "id": "88-C177-S041/clickhouse",
+      "dialect": "clickhouse",
+      "reviewed_implementation_refs": [
+        "src/analysis/functions.rs:429-455",
+        "src/analysis/exactness.rs:709-733",
+        "src/analysis/exactness.rs:6-66"
+      ],
+      "public_api_outcome": "ProtocolStatement::Query; projected id ValueDomain::Unbounded; condition residual computed_expression; the unary minus operand stays computed even with SignedZeroEquivalent",
+      "native_evidence_ref": "docs/task-192-native-partitions.json#88-C177-S041: independent DuckDB 4-row floating orders physical rowid TRUE [0,1] FALSE [2] UNKNOWN [3]; nullable terminal bag [[1],[2]]; both +0.0 and -0.0 match",
+      "negative_control": "IS NOT TRUE is exactly FALSE plus UNKNOWN; signed zero does not make the unary expression a literal",
+      "adapter_classification": "direct_dbt_odcs_representable",
+      "proof_status": "reviewed_conditional_residual",
+      "evidence_refs": [
+        "docs/task-201-acceptance-freeze.json#88-C177-S041/clickhouse",
+        "tests/task_201_environment_structural_certification.rs::public_api_emits_strongest_sound_outcome_for_every_owned_cell",
+        "tests/task_201_environment_structural_certification.rs::independent_duckdb_source_terminal_and_negative_bags_match_frozen_oracles",
+        "tests/task_192_adapter_parity.rs::task_201_owned_environment_and_structural_cases_compare_direct_dbt_and_odcs"
+      ],
+      "reviewed_commit": "6ef6f503b80911a20b568e7570b785052516f2a7",
+      "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
+      "native_execution_attested": false
+    },
+    {
+      "id": "88-C177-S041/databricks",
+      "dialect": "databricks",
+      "reviewed_implementation_refs": [
+        "src/analysis/functions.rs:429-455",
+        "src/analysis/exactness.rs:709-733",
+        "src/analysis/exactness.rs:6-66"
+      ],
+      "public_api_outcome": "ProtocolStatement::Query; projected id ValueDomain::Unbounded; condition residual computed_expression; the unary minus operand stays computed even with SignedZeroEquivalent",
+      "native_evidence_ref": "docs/task-192-native-partitions.json#88-C177-S041: independent DuckDB 4-row floating orders physical rowid TRUE [0,1] FALSE [2] UNKNOWN [3]; nullable terminal bag [[1],[2]]; both +0.0 and -0.0 match",
+      "negative_control": "IS NOT TRUE is exactly FALSE plus UNKNOWN; signed zero does not make the unary expression a literal",
+      "adapter_classification": "direct_dbt_odcs_representable",
+      "proof_status": "reviewed_conditional_residual",
+      "evidence_refs": [
+        "docs/task-201-acceptance-freeze.json#88-C177-S041/databricks",
+        "tests/task_201_environment_structural_certification.rs::public_api_emits_strongest_sound_outcome_for_every_owned_cell",
+        "tests/task_201_environment_structural_certification.rs::independent_duckdb_source_terminal_and_negative_bags_match_frozen_oracles",
+        "tests/task_192_adapter_parity.rs::task_201_owned_environment_and_structural_cases_compare_direct_dbt_and_odcs"
+      ],
+      "reviewed_commit": "6ef6f503b80911a20b568e7570b785052516f2a7",
+      "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
+      "native_execution_attested": false
+    },
+    {
+      "id": "88-C177-S041/duckdb",
+      "dialect": "duckdb",
+      "reviewed_implementation_refs": [
+        "src/analysis/functions.rs:429-455",
+        "src/analysis/exactness.rs:709-733",
+        "src/analysis/exactness.rs:6-66"
+      ],
+      "public_api_outcome": "ProtocolStatement::Query; projected id ValueDomain::Unbounded; condition residual computed_expression; the unary minus operand stays computed even with SignedZeroEquivalent",
+      "native_evidence_ref": "docs/task-192-native-partitions.json#88-C177-S041: independent DuckDB 4-row floating orders physical rowid TRUE [0,1] FALSE [2] UNKNOWN [3]; nullable terminal bag [[1],[2]]; both +0.0 and -0.0 match",
+      "negative_control": "IS NOT TRUE is exactly FALSE plus UNKNOWN; signed zero does not make the unary expression a literal",
+      "adapter_classification": "direct_dbt_odcs_representable",
+      "proof_status": "reviewed_conditional_residual",
+      "evidence_refs": [
+        "docs/task-201-acceptance-freeze.json#88-C177-S041/duckdb",
+        "tests/task_201_environment_structural_certification.rs::public_api_emits_strongest_sound_outcome_for_every_owned_cell",
+        "tests/task_201_environment_structural_certification.rs::independent_duckdb_source_terminal_and_negative_bags_match_frozen_oracles",
+        "tests/task_192_adapter_parity.rs::task_201_owned_environment_and_structural_cases_compare_direct_dbt_and_odcs"
+      ],
+      "reviewed_commit": "6ef6f503b80911a20b568e7570b785052516f2a7",
+      "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
+      "native_execution_attested": false
+    },
+    {
+      "id": "88-C177-S041/generic",
+      "dialect": "generic",
+      "reviewed_implementation_refs": [
+        "src/analysis/functions.rs:429-455",
+        "src/analysis/exactness.rs:709-733",
+        "src/analysis/exactness.rs:6-66"
+      ],
+      "public_api_outcome": "ProtocolStatement::Query; projected id ValueDomain::Unbounded; condition residual computed_expression; the unary minus operand stays computed even with SignedZeroEquivalent",
+      "native_evidence_ref": "docs/task-192-native-partitions.json#88-C177-S041: independent DuckDB 4-row floating orders physical rowid TRUE [0,1] FALSE [2] UNKNOWN [3]; nullable terminal bag [[1],[2]]; both +0.0 and -0.0 match",
+      "negative_control": "IS NOT TRUE is exactly FALSE plus UNKNOWN; signed zero does not make the unary expression a literal",
+      "adapter_classification": "direct_dbt_odcs_representable",
+      "proof_status": "reviewed_conditional_residual",
+      "evidence_refs": [
+        "docs/task-201-acceptance-freeze.json#88-C177-S041/generic",
+        "tests/task_201_environment_structural_certification.rs::public_api_emits_strongest_sound_outcome_for_every_owned_cell",
+        "tests/task_201_environment_structural_certification.rs::independent_duckdb_source_terminal_and_negative_bags_match_frozen_oracles",
+        "tests/task_192_adapter_parity.rs::task_201_owned_environment_and_structural_cases_compare_direct_dbt_and_odcs"
+      ],
+      "reviewed_commit": "6ef6f503b80911a20b568e7570b785052516f2a7",
+      "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
+      "native_execution_attested": false
+    },
+    {
+      "id": "88-C177-S041/hive",
+      "dialect": "hive",
+      "reviewed_implementation_refs": [
+        "src/analysis/functions.rs:429-455",
+        "src/analysis/exactness.rs:709-733",
+        "src/analysis/exactness.rs:6-66"
+      ],
+      "public_api_outcome": "ProtocolStatement::Query; projected id ValueDomain::Unbounded; condition residual computed_expression; the unary minus operand stays computed even with SignedZeroEquivalent",
+      "native_evidence_ref": "docs/task-192-native-partitions.json#88-C177-S041: independent DuckDB 4-row floating orders physical rowid TRUE [0,1] FALSE [2] UNKNOWN [3]; nullable terminal bag [[1],[2]]; both +0.0 and -0.0 match",
+      "negative_control": "IS NOT TRUE is exactly FALSE plus UNKNOWN; signed zero does not make the unary expression a literal",
+      "adapter_classification": "direct_dbt_odcs_representable",
+      "proof_status": "reviewed_conditional_residual",
+      "evidence_refs": [
+        "docs/task-201-acceptance-freeze.json#88-C177-S041/hive",
+        "tests/task_201_environment_structural_certification.rs::public_api_emits_strongest_sound_outcome_for_every_owned_cell",
+        "tests/task_201_environment_structural_certification.rs::independent_duckdb_source_terminal_and_negative_bags_match_frozen_oracles",
+        "tests/task_192_adapter_parity.rs::task_201_owned_environment_and_structural_cases_compare_direct_dbt_and_odcs"
+      ],
+      "reviewed_commit": "6ef6f503b80911a20b568e7570b785052516f2a7",
+      "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
+      "native_execution_attested": false
+    },
+    {
+      "id": "88-C177-S041/mssql",
+      "dialect": "mssql",
+      "reviewed_implementation_refs": [
+        "src/analysis/functions.rs:429-455",
+        "src/analysis/exactness.rs:709-733",
+        "src/analysis/exactness.rs:6-66"
+      ],
+      "public_api_outcome": "ProtocolStatement::Query; projected id ValueDomain::Unbounded; condition residual computed_expression; the unary minus operand stays computed even with SignedZeroEquivalent",
+      "native_evidence_ref": "docs/task-192-native-partitions.json#88-C177-S041: independent DuckDB 4-row floating orders physical rowid TRUE [0,1] FALSE [2] UNKNOWN [3]; nullable terminal bag [[1],[2]]; both +0.0 and -0.0 match",
+      "negative_control": "IS NOT TRUE is exactly FALSE plus UNKNOWN; signed zero does not make the unary expression a literal",
+      "adapter_classification": "direct_dbt_odcs_representable",
+      "proof_status": "reviewed_conditional_residual",
+      "evidence_refs": [
+        "docs/task-201-acceptance-freeze.json#88-C177-S041/mssql",
+        "tests/task_201_environment_structural_certification.rs::public_api_emits_strongest_sound_outcome_for_every_owned_cell",
+        "tests/task_201_environment_structural_certification.rs::independent_duckdb_source_terminal_and_negative_bags_match_frozen_oracles",
+        "tests/task_192_adapter_parity.rs::task_201_owned_environment_and_structural_cases_compare_direct_dbt_and_odcs"
+      ],
+      "reviewed_commit": "6ef6f503b80911a20b568e7570b785052516f2a7",
+      "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
+      "native_execution_attested": false
+    },
+    {
+      "id": "88-C177-S041/mysql",
+      "dialect": "mysql",
+      "reviewed_implementation_refs": [
+        "src/analysis/functions.rs:429-455",
+        "src/analysis/exactness.rs:709-733",
+        "src/analysis/exactness.rs:6-66"
+      ],
+      "public_api_outcome": "ProtocolStatement::Query; projected id ValueDomain::Unbounded; condition residual computed_expression; the unary minus operand stays computed even with SignedZeroEquivalent",
+      "native_evidence_ref": "docs/task-192-native-partitions.json#88-C177-S041: independent DuckDB 4-row floating orders physical rowid TRUE [0,1] FALSE [2] UNKNOWN [3]; nullable terminal bag [[1],[2]]; both +0.0 and -0.0 match",
+      "negative_control": "IS NOT TRUE is exactly FALSE plus UNKNOWN; signed zero does not make the unary expression a literal",
+      "adapter_classification": "direct_dbt_odcs_representable",
+      "proof_status": "reviewed_conditional_residual",
+      "evidence_refs": [
+        "docs/task-201-acceptance-freeze.json#88-C177-S041/mysql",
+        "tests/task_201_environment_structural_certification.rs::public_api_emits_strongest_sound_outcome_for_every_owned_cell",
+        "tests/task_201_environment_structural_certification.rs::independent_duckdb_source_terminal_and_negative_bags_match_frozen_oracles",
+        "tests/task_192_adapter_parity.rs::task_201_owned_environment_and_structural_cases_compare_direct_dbt_and_odcs"
+      ],
+      "reviewed_commit": "6ef6f503b80911a20b568e7570b785052516f2a7",
+      "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
+      "native_execution_attested": false
+    },
+    {
+      "id": "88-C177-S041/postgresql",
+      "dialect": "postgresql",
+      "reviewed_implementation_refs": [
+        "src/analysis/functions.rs:429-455",
+        "src/analysis/exactness.rs:709-733",
+        "src/analysis/exactness.rs:6-66"
+      ],
+      "public_api_outcome": "ProtocolStatement::Query; projected id ValueDomain::Unbounded; condition residual computed_expression; the unary minus operand stays computed even with SignedZeroEquivalent",
+      "native_evidence_ref": "docs/task-192-native-partitions.json#88-C177-S041: independent DuckDB 4-row floating orders physical rowid TRUE [0,1] FALSE [2] UNKNOWN [3]; nullable terminal bag [[1],[2]]; both +0.0 and -0.0 match",
+      "negative_control": "IS NOT TRUE is exactly FALSE plus UNKNOWN; signed zero does not make the unary expression a literal",
+      "adapter_classification": "direct_dbt_odcs_representable",
+      "proof_status": "reviewed_conditional_residual",
+      "evidence_refs": [
+        "docs/task-201-acceptance-freeze.json#88-C177-S041/postgresql",
+        "tests/task_201_environment_structural_certification.rs::public_api_emits_strongest_sound_outcome_for_every_owned_cell",
+        "tests/task_201_environment_structural_certification.rs::independent_duckdb_source_terminal_and_negative_bags_match_frozen_oracles",
+        "tests/task_192_adapter_parity.rs::task_201_owned_environment_and_structural_cases_compare_direct_dbt_and_odcs"
+      ],
+      "reviewed_commit": "6ef6f503b80911a20b568e7570b785052516f2a7",
+      "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
+      "native_execution_attested": false
+    },
+    {
+      "id": "88-C177-S041/redshift",
+      "dialect": "redshift",
+      "reviewed_implementation_refs": [
+        "src/analysis/functions.rs:429-455",
+        "src/analysis/exactness.rs:709-733",
+        "src/analysis/exactness.rs:6-66"
+      ],
+      "public_api_outcome": "ProtocolStatement::Query; projected id ValueDomain::Unbounded; condition residual computed_expression; the unary minus operand stays computed even with SignedZeroEquivalent",
+      "native_evidence_ref": "docs/task-192-native-partitions.json#88-C177-S041: independent DuckDB 4-row floating orders physical rowid TRUE [0,1] FALSE [2] UNKNOWN [3]; nullable terminal bag [[1],[2]]; both +0.0 and -0.0 match",
+      "negative_control": "IS NOT TRUE is exactly FALSE plus UNKNOWN; signed zero does not make the unary expression a literal",
+      "adapter_classification": "direct_dbt_odcs_representable",
+      "proof_status": "reviewed_conditional_residual",
+      "evidence_refs": [
+        "docs/task-201-acceptance-freeze.json#88-C177-S041/redshift",
+        "tests/task_201_environment_structural_certification.rs::public_api_emits_strongest_sound_outcome_for_every_owned_cell",
+        "tests/task_201_environment_structural_certification.rs::independent_duckdb_source_terminal_and_negative_bags_match_frozen_oracles",
+        "tests/task_192_adapter_parity.rs::task_201_owned_environment_and_structural_cases_compare_direct_dbt_and_odcs"
+      ],
+      "reviewed_commit": "6ef6f503b80911a20b568e7570b785052516f2a7",
+      "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
+      "native_execution_attested": false
+    },
+    {
+      "id": "88-C177-S041/snowflake",
+      "dialect": "snowflake",
+      "reviewed_implementation_refs": [
+        "src/analysis/functions.rs:429-455",
+        "src/analysis/exactness.rs:709-733",
+        "src/analysis/exactness.rs:6-66"
+      ],
+      "public_api_outcome": "ProtocolStatement::Query; projected id ValueDomain::Unbounded; condition residual computed_expression; the unary minus operand stays computed even with SignedZeroEquivalent",
+      "native_evidence_ref": "docs/task-192-native-partitions.json#88-C177-S041: independent DuckDB 4-row floating orders physical rowid TRUE [0,1] FALSE [2] UNKNOWN [3]; nullable terminal bag [[1],[2]]; both +0.0 and -0.0 match",
+      "negative_control": "IS NOT TRUE is exactly FALSE plus UNKNOWN; signed zero does not make the unary expression a literal",
+      "adapter_classification": "direct_dbt_odcs_representable",
+      "proof_status": "reviewed_conditional_residual",
+      "evidence_refs": [
+        "docs/task-201-acceptance-freeze.json#88-C177-S041/snowflake",
+        "tests/task_201_environment_structural_certification.rs::public_api_emits_strongest_sound_outcome_for_every_owned_cell",
+        "tests/task_201_environment_structural_certification.rs::independent_duckdb_source_terminal_and_negative_bags_match_frozen_oracles",
+        "tests/task_192_adapter_parity.rs::task_201_owned_environment_and_structural_cases_compare_direct_dbt_and_odcs"
+      ],
+      "reviewed_commit": "6ef6f503b80911a20b568e7570b785052516f2a7",
+      "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
+      "native_execution_attested": false
+    },
+    {
+      "id": "88-C177-S041/sqlite",
+      "dialect": "sqlite",
+      "reviewed_implementation_refs": [
+        "src/analysis/functions.rs:429-455",
+        "src/analysis/exactness.rs:709-733",
+        "src/analysis/exactness.rs:6-66"
+      ],
+      "public_api_outcome": "ProtocolStatement::Query; projected id ValueDomain::Unbounded; condition residual computed_expression; the unary minus operand stays computed even with SignedZeroEquivalent",
+      "native_evidence_ref": "docs/task-192-native-partitions.json#88-C177-S041: independent DuckDB 4-row floating orders physical rowid TRUE [0,1] FALSE [2] UNKNOWN [3]; nullable terminal bag [[1],[2]]; both +0.0 and -0.0 match",
+      "negative_control": "IS NOT TRUE is exactly FALSE plus UNKNOWN; signed zero does not make the unary expression a literal",
+      "adapter_classification": "direct_dbt_odcs_representable",
+      "proof_status": "reviewed_conditional_residual",
+      "evidence_refs": [
+        "docs/task-201-acceptance-freeze.json#88-C177-S041/sqlite",
+        "tests/task_201_environment_structural_certification.rs::public_api_emits_strongest_sound_outcome_for_every_owned_cell",
+        "tests/task_201_environment_structural_certification.rs::independent_duckdb_source_terminal_and_negative_bags_match_frozen_oracles",
+        "tests/task_192_adapter_parity.rs::task_201_owned_environment_and_structural_cases_compare_direct_dbt_and_odcs"
+      ],
+      "reviewed_commit": "6ef6f503b80911a20b568e7570b785052516f2a7",
+      "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
+      "native_execution_attested": false
+    },
+    {
+      "id": "88-C177-S042/ansi",
+      "dialect": "ansi",
+      "reviewed_implementation_refs": [
+        "src/analysis/features.rs:99-110",
+        "src/analysis/exactness.rs:469-490",
+        "src/analysis/exactness.rs:498-512"
+      ],
+      "public_api_outcome": "ProtocolStatement::Query; projected id ValueDomain::Unbounded; condition exact with exactly one unsupported_order_by warning and no WHERE residual",
+      "native_evidence_ref": "docs/task-192-native-partitions.json#88-C177-S042: independent DuckDB 6-row orders unsorted terminal [4,1,1,null,2,3] with ORDER BY amount NULLS LAST; native total order pinned",
+      "negative_control": "ORDER BY semantics are not represented; the explicit warning is mandatory and the native total order is only the source-bounded oracle",
+      "adapter_classification": "direct_dbt_odcs_representable",
+      "proof_status": "reviewed_conditional_residual",
+      "evidence_refs": [
+        "docs/task-201-acceptance-freeze.json#88-C177-S042/ansi",
+        "tests/task_201_environment_structural_certification.rs::public_api_emits_strongest_sound_outcome_for_every_owned_cell",
+        "tests/task_201_environment_structural_certification.rs::independent_duckdb_source_terminal_and_negative_bags_match_frozen_oracles",
+        "tests/task_192_adapter_parity.rs::task_201_owned_environment_and_structural_cases_compare_direct_dbt_and_odcs"
+      ],
+      "reviewed_commit": "6ef6f503b80911a20b568e7570b785052516f2a7",
+      "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
+      "native_execution_attested": false
+    },
+    {
+      "id": "88-C177-S042/bigquery",
+      "dialect": "bigquery",
+      "reviewed_implementation_refs": [
+        "src/analysis/features.rs:99-110",
+        "src/analysis/exactness.rs:469-490",
+        "src/analysis/exactness.rs:498-512"
+      ],
+      "public_api_outcome": "ProtocolStatement::Query; projected id ValueDomain::Unbounded; condition exact with exactly one unsupported_order_by warning and no WHERE residual",
+      "native_evidence_ref": "docs/task-192-native-partitions.json#88-C177-S042: independent DuckDB 6-row orders unsorted terminal [4,1,1,null,2,3] with ORDER BY amount NULLS LAST; native total order pinned",
+      "negative_control": "ORDER BY semantics are not represented; the explicit warning is mandatory and the native total order is only the source-bounded oracle",
+      "adapter_classification": "direct_dbt_odcs_representable",
+      "proof_status": "reviewed_conditional_residual",
+      "evidence_refs": [
+        "docs/task-201-acceptance-freeze.json#88-C177-S042/bigquery",
+        "tests/task_201_environment_structural_certification.rs::public_api_emits_strongest_sound_outcome_for_every_owned_cell",
+        "tests/task_201_environment_structural_certification.rs::independent_duckdb_source_terminal_and_negative_bags_match_frozen_oracles",
+        "tests/task_192_adapter_parity.rs::task_201_owned_environment_and_structural_cases_compare_direct_dbt_and_odcs"
+      ],
+      "reviewed_commit": "6ef6f503b80911a20b568e7570b785052516f2a7",
+      "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
+      "native_execution_attested": false
+    },
+    {
+      "id": "88-C177-S042/clickhouse",
+      "dialect": "clickhouse",
+      "reviewed_implementation_refs": [
+        "src/analysis/features.rs:99-110",
+        "src/analysis/exactness.rs:469-490",
+        "src/analysis/exactness.rs:498-512"
+      ],
+      "public_api_outcome": "ProtocolStatement::Query; projected id ValueDomain::Unbounded; condition exact with exactly one unsupported_order_by warning and no WHERE residual",
+      "native_evidence_ref": "docs/task-192-native-partitions.json#88-C177-S042: independent DuckDB 6-row orders unsorted terminal [4,1,1,null,2,3] with ORDER BY amount NULLS LAST; native total order pinned",
+      "negative_control": "ORDER BY semantics are not represented; the explicit warning is mandatory and the native total order is only the source-bounded oracle",
+      "adapter_classification": "direct_dbt_odcs_representable",
+      "proof_status": "reviewed_conditional_residual",
+      "evidence_refs": [
+        "docs/task-201-acceptance-freeze.json#88-C177-S042/clickhouse",
+        "tests/task_201_environment_structural_certification.rs::public_api_emits_strongest_sound_outcome_for_every_owned_cell",
+        "tests/task_201_environment_structural_certification.rs::independent_duckdb_source_terminal_and_negative_bags_match_frozen_oracles",
+        "tests/task_192_adapter_parity.rs::task_201_owned_environment_and_structural_cases_compare_direct_dbt_and_odcs"
+      ],
+      "reviewed_commit": "6ef6f503b80911a20b568e7570b785052516f2a7",
+      "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
+      "native_execution_attested": false
+    },
+    {
+      "id": "88-C177-S042/databricks",
+      "dialect": "databricks",
+      "reviewed_implementation_refs": [
+        "src/analysis/features.rs:99-110",
+        "src/analysis/exactness.rs:469-490",
+        "src/analysis/exactness.rs:498-512"
+      ],
+      "public_api_outcome": "ProtocolStatement::Query; projected id ValueDomain::Unbounded; condition exact with exactly one unsupported_order_by warning and no WHERE residual",
+      "native_evidence_ref": "docs/task-192-native-partitions.json#88-C177-S042: independent DuckDB 6-row orders unsorted terminal [4,1,1,null,2,3] with ORDER BY amount NULLS LAST; native total order pinned",
+      "negative_control": "ORDER BY semantics are not represented; the explicit warning is mandatory and the native total order is only the source-bounded oracle",
+      "adapter_classification": "direct_dbt_odcs_representable",
+      "proof_status": "reviewed_conditional_residual",
+      "evidence_refs": [
+        "docs/task-201-acceptance-freeze.json#88-C177-S042/databricks",
+        "tests/task_201_environment_structural_certification.rs::public_api_emits_strongest_sound_outcome_for_every_owned_cell",
+        "tests/task_201_environment_structural_certification.rs::independent_duckdb_source_terminal_and_negative_bags_match_frozen_oracles",
+        "tests/task_192_adapter_parity.rs::task_201_owned_environment_and_structural_cases_compare_direct_dbt_and_odcs"
+      ],
+      "reviewed_commit": "6ef6f503b80911a20b568e7570b785052516f2a7",
+      "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
+      "native_execution_attested": false
+    },
+    {
+      "id": "88-C177-S042/duckdb",
+      "dialect": "duckdb",
+      "reviewed_implementation_refs": [
+        "src/analysis/features.rs:99-110",
+        "src/analysis/exactness.rs:469-490",
+        "src/analysis/exactness.rs:498-512"
+      ],
+      "public_api_outcome": "ProtocolStatement::Query; projected id ValueDomain::Unbounded; condition exact with exactly one unsupported_order_by warning and no WHERE residual",
+      "native_evidence_ref": "docs/task-192-native-partitions.json#88-C177-S042: independent DuckDB 6-row orders unsorted terminal [4,1,1,null,2,3] with ORDER BY amount NULLS LAST; native total order pinned",
+      "negative_control": "ORDER BY semantics are not represented; the explicit warning is mandatory and the native total order is only the source-bounded oracle",
+      "adapter_classification": "direct_dbt_odcs_representable",
+      "proof_status": "reviewed_conditional_residual",
+      "evidence_refs": [
+        "docs/task-201-acceptance-freeze.json#88-C177-S042/duckdb",
+        "tests/task_201_environment_structural_certification.rs::public_api_emits_strongest_sound_outcome_for_every_owned_cell",
+        "tests/task_201_environment_structural_certification.rs::independent_duckdb_source_terminal_and_negative_bags_match_frozen_oracles",
+        "tests/task_192_adapter_parity.rs::task_201_owned_environment_and_structural_cases_compare_direct_dbt_and_odcs"
+      ],
+      "reviewed_commit": "6ef6f503b80911a20b568e7570b785052516f2a7",
+      "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
+      "native_execution_attested": false
+    },
+    {
+      "id": "88-C177-S042/generic",
+      "dialect": "generic",
+      "reviewed_implementation_refs": [
+        "src/analysis/features.rs:99-110",
+        "src/analysis/exactness.rs:469-490",
+        "src/analysis/exactness.rs:498-512"
+      ],
+      "public_api_outcome": "ProtocolStatement::Query; projected id ValueDomain::Unbounded; condition exact with exactly one unsupported_order_by warning and no WHERE residual",
+      "native_evidence_ref": "docs/task-192-native-partitions.json#88-C177-S042: independent DuckDB 6-row orders unsorted terminal [4,1,1,null,2,3] with ORDER BY amount NULLS LAST; native total order pinned",
+      "negative_control": "ORDER BY semantics are not represented; the explicit warning is mandatory and the native total order is only the source-bounded oracle",
+      "adapter_classification": "direct_dbt_odcs_representable",
+      "proof_status": "reviewed_conditional_residual",
+      "evidence_refs": [
+        "docs/task-201-acceptance-freeze.json#88-C177-S042/generic",
+        "tests/task_201_environment_structural_certification.rs::public_api_emits_strongest_sound_outcome_for_every_owned_cell",
+        "tests/task_201_environment_structural_certification.rs::independent_duckdb_source_terminal_and_negative_bags_match_frozen_oracles",
+        "tests/task_192_adapter_parity.rs::task_201_owned_environment_and_structural_cases_compare_direct_dbt_and_odcs"
+      ],
+      "reviewed_commit": "6ef6f503b80911a20b568e7570b785052516f2a7",
+      "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
+      "native_execution_attested": false
+    },
+    {
+      "id": "88-C177-S042/hive",
+      "dialect": "hive",
+      "reviewed_implementation_refs": [
+        "src/analysis/features.rs:99-110",
+        "src/analysis/exactness.rs:469-490",
+        "src/analysis/exactness.rs:498-512"
+      ],
+      "public_api_outcome": "ProtocolStatement::Query; projected id ValueDomain::Unbounded; condition exact with exactly one unsupported_order_by warning and no WHERE residual",
+      "native_evidence_ref": "docs/task-192-native-partitions.json#88-C177-S042: independent DuckDB 6-row orders unsorted terminal [4,1,1,null,2,3] with ORDER BY amount NULLS LAST; native total order pinned",
+      "negative_control": "ORDER BY semantics are not represented; the explicit warning is mandatory and the native total order is only the source-bounded oracle",
+      "adapter_classification": "direct_dbt_odcs_representable",
+      "proof_status": "reviewed_conditional_residual",
+      "evidence_refs": [
+        "docs/task-201-acceptance-freeze.json#88-C177-S042/hive",
+        "tests/task_201_environment_structural_certification.rs::public_api_emits_strongest_sound_outcome_for_every_owned_cell",
+        "tests/task_201_environment_structural_certification.rs::independent_duckdb_source_terminal_and_negative_bags_match_frozen_oracles",
+        "tests/task_192_adapter_parity.rs::task_201_owned_environment_and_structural_cases_compare_direct_dbt_and_odcs"
+      ],
+      "reviewed_commit": "6ef6f503b80911a20b568e7570b785052516f2a7",
+      "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
+      "native_execution_attested": false
+    },
+    {
+      "id": "88-C177-S042/mssql",
+      "dialect": "mssql",
+      "reviewed_implementation_refs": [
+        "src/analysis/features.rs:99-110",
+        "src/analysis/exactness.rs:469-490",
+        "src/analysis/exactness.rs:498-512"
+      ],
+      "public_api_outcome": "ProtocolStatement::Query; projected id ValueDomain::Unbounded; condition exact with exactly one unsupported_order_by warning and no WHERE residual",
+      "native_evidence_ref": "docs/task-192-native-partitions.json#88-C177-S042: independent DuckDB 6-row orders unsorted terminal [4,1,1,null,2,3] with ORDER BY amount NULLS LAST; native total order pinned",
+      "negative_control": "ORDER BY semantics are not represented; the explicit warning is mandatory and the native total order is only the source-bounded oracle",
+      "adapter_classification": "direct_dbt_odcs_representable",
+      "proof_status": "reviewed_conditional_residual",
+      "evidence_refs": [
+        "docs/task-201-acceptance-freeze.json#88-C177-S042/mssql",
+        "tests/task_201_environment_structural_certification.rs::public_api_emits_strongest_sound_outcome_for_every_owned_cell",
+        "tests/task_201_environment_structural_certification.rs::independent_duckdb_source_terminal_and_negative_bags_match_frozen_oracles",
+        "tests/task_192_adapter_parity.rs::task_201_owned_environment_and_structural_cases_compare_direct_dbt_and_odcs"
+      ],
+      "reviewed_commit": "6ef6f503b80911a20b568e7570b785052516f2a7",
+      "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
+      "native_execution_attested": false
+    },
+    {
+      "id": "88-C177-S042/mysql",
+      "dialect": "mysql",
+      "reviewed_implementation_refs": [
+        "src/analysis/features.rs:99-110",
+        "src/analysis/exactness.rs:469-490",
+        "src/analysis/exactness.rs:498-512"
+      ],
+      "public_api_outcome": "ProtocolStatement::Query; projected id ValueDomain::Unbounded; condition exact with exactly one unsupported_order_by warning and no WHERE residual",
+      "native_evidence_ref": "docs/task-192-native-partitions.json#88-C177-S042: independent DuckDB 6-row orders unsorted terminal [4,1,1,null,2,3] with ORDER BY amount NULLS LAST; native total order pinned",
+      "negative_control": "ORDER BY semantics are not represented; the explicit warning is mandatory and the native total order is only the source-bounded oracle",
+      "adapter_classification": "direct_dbt_odcs_representable",
+      "proof_status": "reviewed_conditional_residual",
+      "evidence_refs": [
+        "docs/task-201-acceptance-freeze.json#88-C177-S042/mysql",
+        "tests/task_201_environment_structural_certification.rs::public_api_emits_strongest_sound_outcome_for_every_owned_cell",
+        "tests/task_201_environment_structural_certification.rs::independent_duckdb_source_terminal_and_negative_bags_match_frozen_oracles",
+        "tests/task_192_adapter_parity.rs::task_201_owned_environment_and_structural_cases_compare_direct_dbt_and_odcs"
+      ],
+      "reviewed_commit": "6ef6f503b80911a20b568e7570b785052516f2a7",
+      "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
+      "native_execution_attested": false
+    },
+    {
+      "id": "88-C177-S042/postgresql",
+      "dialect": "postgresql",
+      "reviewed_implementation_refs": [
+        "src/analysis/features.rs:99-110",
+        "src/analysis/exactness.rs:469-490",
+        "src/analysis/exactness.rs:498-512"
+      ],
+      "public_api_outcome": "ProtocolStatement::Query; projected id ValueDomain::Unbounded; condition exact with exactly one unsupported_order_by warning and no WHERE residual",
+      "native_evidence_ref": "docs/task-192-native-partitions.json#88-C177-S042: independent DuckDB 6-row orders unsorted terminal [4,1,1,null,2,3] with ORDER BY amount NULLS LAST; native total order pinned",
+      "negative_control": "ORDER BY semantics are not represented; the explicit warning is mandatory and the native total order is only the source-bounded oracle",
+      "adapter_classification": "direct_dbt_odcs_representable",
+      "proof_status": "reviewed_conditional_residual",
+      "evidence_refs": [
+        "docs/task-201-acceptance-freeze.json#88-C177-S042/postgresql",
+        "tests/task_201_environment_structural_certification.rs::public_api_emits_strongest_sound_outcome_for_every_owned_cell",
+        "tests/task_201_environment_structural_certification.rs::independent_duckdb_source_terminal_and_negative_bags_match_frozen_oracles",
+        "tests/task_192_adapter_parity.rs::task_201_owned_environment_and_structural_cases_compare_direct_dbt_and_odcs"
+      ],
+      "reviewed_commit": "6ef6f503b80911a20b568e7570b785052516f2a7",
+      "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
+      "native_execution_attested": false
+    },
+    {
+      "id": "88-C177-S042/redshift",
+      "dialect": "redshift",
+      "reviewed_implementation_refs": [
+        "src/analysis/features.rs:99-110",
+        "src/analysis/exactness.rs:469-490",
+        "src/analysis/exactness.rs:498-512"
+      ],
+      "public_api_outcome": "ProtocolStatement::Query; projected id ValueDomain::Unbounded; condition exact with exactly one unsupported_order_by warning and no WHERE residual",
+      "native_evidence_ref": "docs/task-192-native-partitions.json#88-C177-S042: independent DuckDB 6-row orders unsorted terminal [4,1,1,null,2,3] with ORDER BY amount NULLS LAST; native total order pinned",
+      "negative_control": "ORDER BY semantics are not represented; the explicit warning is mandatory and the native total order is only the source-bounded oracle",
+      "adapter_classification": "direct_dbt_odcs_representable",
+      "proof_status": "reviewed_conditional_residual",
+      "evidence_refs": [
+        "docs/task-201-acceptance-freeze.json#88-C177-S042/redshift",
+        "tests/task_201_environment_structural_certification.rs::public_api_emits_strongest_sound_outcome_for_every_owned_cell",
+        "tests/task_201_environment_structural_certification.rs::independent_duckdb_source_terminal_and_negative_bags_match_frozen_oracles",
+        "tests/task_192_adapter_parity.rs::task_201_owned_environment_and_structural_cases_compare_direct_dbt_and_odcs"
+      ],
+      "reviewed_commit": "6ef6f503b80911a20b568e7570b785052516f2a7",
+      "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
+      "native_execution_attested": false
+    },
+    {
+      "id": "88-C177-S042/snowflake",
+      "dialect": "snowflake",
+      "reviewed_implementation_refs": [
+        "src/analysis/features.rs:99-110",
+        "src/analysis/exactness.rs:469-490",
+        "src/analysis/exactness.rs:498-512"
+      ],
+      "public_api_outcome": "ProtocolStatement::Query; projected id ValueDomain::Unbounded; condition exact with exactly one unsupported_order_by warning and no WHERE residual",
+      "native_evidence_ref": "docs/task-192-native-partitions.json#88-C177-S042: independent DuckDB 6-row orders unsorted terminal [4,1,1,null,2,3] with ORDER BY amount NULLS LAST; native total order pinned",
+      "negative_control": "ORDER BY semantics are not represented; the explicit warning is mandatory and the native total order is only the source-bounded oracle",
+      "adapter_classification": "direct_dbt_odcs_representable",
+      "proof_status": "reviewed_conditional_residual",
+      "evidence_refs": [
+        "docs/task-201-acceptance-freeze.json#88-C177-S042/snowflake",
+        "tests/task_201_environment_structural_certification.rs::public_api_emits_strongest_sound_outcome_for_every_owned_cell",
+        "tests/task_201_environment_structural_certification.rs::independent_duckdb_source_terminal_and_negative_bags_match_frozen_oracles",
+        "tests/task_192_adapter_parity.rs::task_201_owned_environment_and_structural_cases_compare_direct_dbt_and_odcs"
+      ],
+      "reviewed_commit": "6ef6f503b80911a20b568e7570b785052516f2a7",
+      "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
+      "native_execution_attested": false
+    },
+    {
+      "id": "88-C177-S042/sqlite",
+      "dialect": "sqlite",
+      "reviewed_implementation_refs": [
+        "src/analysis/features.rs:99-110",
+        "src/analysis/exactness.rs:469-490",
+        "src/analysis/exactness.rs:498-512"
+      ],
+      "public_api_outcome": "ProtocolStatement::Query; projected id ValueDomain::Unbounded; condition exact with exactly one unsupported_order_by warning and no WHERE residual",
+      "native_evidence_ref": "docs/task-192-native-partitions.json#88-C177-S042: independent DuckDB 6-row orders unsorted terminal [4,1,1,null,2,3] with ORDER BY amount NULLS LAST; native total order pinned",
+      "negative_control": "ORDER BY semantics are not represented; the explicit warning is mandatory and the native total order is only the source-bounded oracle",
+      "adapter_classification": "direct_dbt_odcs_representable",
+      "proof_status": "reviewed_conditional_residual",
+      "evidence_refs": [
+        "docs/task-201-acceptance-freeze.json#88-C177-S042/sqlite",
+        "tests/task_201_environment_structural_certification.rs::public_api_emits_strongest_sound_outcome_for_every_owned_cell",
+        "tests/task_201_environment_structural_certification.rs::independent_duckdb_source_terminal_and_negative_bags_match_frozen_oracles",
+        "tests/task_192_adapter_parity.rs::task_201_owned_environment_and_structural_cases_compare_direct_dbt_and_odcs"
+      ],
+      "reviewed_commit": "6ef6f503b80911a20b568e7570b785052516f2a7",
+      "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
+      "native_execution_attested": false
+    },
+    {
+      "id": "88-C177-S179/ansi",
+      "dialect": "ansi",
+      "reviewed_implementation_refs": [
+        "src/analysis/expressions.rs:365-399",
+        "src/analysis/functions.rs:524-535",
+        "src/analysis/exactness.rs:156-167"
+      ],
+      "public_api_outcome": "Accepted dialects: ProtocolStatement::Query; projected v ValueDomain::Unknown for the STRUCT cast; condition exact; exactly one unsupported_expression warning. bigquery and generic: fail-closed SQL parse error, no protocol emitted",
+      "native_evidence_ref": "docs/task-192-native-partitions.json#88-C177-S179: one DuckDB STRUCT scalar with fields a=1 and b='a'; bigquery/generic parser-rejected, duckdb historical class D repaired in TASK-178",
+      "negative_control": "bigquery and generic reject the original STRUCT syntax with SQL parse error; accepted dialects keep the nested cast Unknown rather than inventing a typed struct domain",
+      "adapter_classification": "unrepresentable_source_free_scalar",
+      "proof_status": "reviewed_conditional_residual",
+      "evidence_refs": [
+        "docs/task-201-acceptance-freeze.json#88-C177-S179/ansi",
+        "tests/task_201_environment_structural_certification.rs::public_api_emits_strongest_sound_outcome_for_every_owned_cell",
+        "tests/task_201_environment_structural_certification.rs::independent_duckdb_source_terminal_and_negative_bags_match_frozen_oracles",
+        "tests/task_192_adapter_parity.rs::task_201_owned_environment_and_structural_cases_compare_direct_dbt_and_odcs"
+      ],
+      "reviewed_commit": "6ef6f503b80911a20b568e7570b785052516f2a7",
+      "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
+      "native_execution_attested": false
+    },
+    {
+      "id": "88-C177-S179/bigquery",
+      "dialect": "bigquery",
+      "reviewed_implementation_refs": [
+        "src/analysis/expressions.rs:365-399",
+        "src/analysis/functions.rs:524-535",
+        "src/analysis/exactness.rs:156-167"
+      ],
+      "public_api_outcome": "Accepted dialects: ProtocolStatement::Query; projected v ValueDomain::Unknown for the STRUCT cast; condition exact; exactly one unsupported_expression warning. bigquery and generic: fail-closed SQL parse error, no protocol emitted",
+      "native_evidence_ref": "docs/task-192-native-partitions.json#88-C177-S179: one DuckDB STRUCT scalar with fields a=1 and b='a'; bigquery/generic parser-rejected, duckdb historical class D repaired in TASK-178",
+      "negative_control": "bigquery and generic reject the original STRUCT syntax with SQL parse error; accepted dialects keep the nested cast Unknown rather than inventing a typed struct domain",
+      "adapter_classification": "unrepresentable_source_free_scalar",
+      "proof_status": "reviewed_conditional_residual",
+      "evidence_refs": [
+        "docs/task-201-acceptance-freeze.json#88-C177-S179/bigquery",
+        "tests/task_201_environment_structural_certification.rs::public_api_emits_strongest_sound_outcome_for_every_owned_cell",
+        "tests/task_201_environment_structural_certification.rs::independent_duckdb_source_terminal_and_negative_bags_match_frozen_oracles",
+        "tests/task_192_adapter_parity.rs::task_201_owned_environment_and_structural_cases_compare_direct_dbt_and_odcs"
+      ],
+      "reviewed_commit": "6ef6f503b80911a20b568e7570b785052516f2a7",
+      "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
+      "native_execution_attested": false
+    },
+    {
+      "id": "88-C177-S179/clickhouse",
+      "dialect": "clickhouse",
+      "reviewed_implementation_refs": [
+        "src/analysis/expressions.rs:365-399",
+        "src/analysis/functions.rs:524-535",
+        "src/analysis/exactness.rs:156-167"
+      ],
+      "public_api_outcome": "Accepted dialects: ProtocolStatement::Query; projected v ValueDomain::Unknown for the STRUCT cast; condition exact; exactly one unsupported_expression warning. bigquery and generic: fail-closed SQL parse error, no protocol emitted",
+      "native_evidence_ref": "docs/task-192-native-partitions.json#88-C177-S179: one DuckDB STRUCT scalar with fields a=1 and b='a'; bigquery/generic parser-rejected, duckdb historical class D repaired in TASK-178",
+      "negative_control": "bigquery and generic reject the original STRUCT syntax with SQL parse error; accepted dialects keep the nested cast Unknown rather than inventing a typed struct domain",
+      "adapter_classification": "unrepresentable_source_free_scalar",
+      "proof_status": "reviewed_conditional_residual",
+      "evidence_refs": [
+        "docs/task-201-acceptance-freeze.json#88-C177-S179/clickhouse",
+        "tests/task_201_environment_structural_certification.rs::public_api_emits_strongest_sound_outcome_for_every_owned_cell",
+        "tests/task_201_environment_structural_certification.rs::independent_duckdb_source_terminal_and_negative_bags_match_frozen_oracles",
+        "tests/task_192_adapter_parity.rs::task_201_owned_environment_and_structural_cases_compare_direct_dbt_and_odcs"
+      ],
+      "reviewed_commit": "6ef6f503b80911a20b568e7570b785052516f2a7",
+      "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
+      "native_execution_attested": false
+    },
+    {
+      "id": "88-C177-S179/databricks",
+      "dialect": "databricks",
+      "reviewed_implementation_refs": [
+        "src/analysis/expressions.rs:365-399",
+        "src/analysis/functions.rs:524-535",
+        "src/analysis/exactness.rs:156-167"
+      ],
+      "public_api_outcome": "Accepted dialects: ProtocolStatement::Query; projected v ValueDomain::Unknown for the STRUCT cast; condition exact; exactly one unsupported_expression warning. bigquery and generic: fail-closed SQL parse error, no protocol emitted",
+      "native_evidence_ref": "docs/task-192-native-partitions.json#88-C177-S179: one DuckDB STRUCT scalar with fields a=1 and b='a'; bigquery/generic parser-rejected, duckdb historical class D repaired in TASK-178",
+      "negative_control": "bigquery and generic reject the original STRUCT syntax with SQL parse error; accepted dialects keep the nested cast Unknown rather than inventing a typed struct domain",
+      "adapter_classification": "unrepresentable_source_free_scalar",
+      "proof_status": "reviewed_conditional_residual",
+      "evidence_refs": [
+        "docs/task-201-acceptance-freeze.json#88-C177-S179/databricks",
+        "tests/task_201_environment_structural_certification.rs::public_api_emits_strongest_sound_outcome_for_every_owned_cell",
+        "tests/task_201_environment_structural_certification.rs::independent_duckdb_source_terminal_and_negative_bags_match_frozen_oracles",
+        "tests/task_192_adapter_parity.rs::task_201_owned_environment_and_structural_cases_compare_direct_dbt_and_odcs"
+      ],
+      "reviewed_commit": "6ef6f503b80911a20b568e7570b785052516f2a7",
+      "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
+      "native_execution_attested": false
+    },
+    {
+      "id": "88-C177-S179/duckdb",
+      "dialect": "duckdb",
+      "reviewed_implementation_refs": [
+        "src/analysis/expressions.rs:365-399",
+        "src/analysis/functions.rs:524-535",
+        "src/analysis/exactness.rs:156-167"
+      ],
+      "public_api_outcome": "Accepted dialects: ProtocolStatement::Query; projected v ValueDomain::Unknown for the STRUCT cast; condition exact; exactly one unsupported_expression warning. bigquery and generic: fail-closed SQL parse error, no protocol emitted",
+      "native_evidence_ref": "docs/task-192-native-partitions.json#88-C177-S179: one DuckDB STRUCT scalar with fields a=1 and b='a'; bigquery/generic parser-rejected, duckdb historical class D repaired in TASK-178",
+      "negative_control": "bigquery and generic reject the original STRUCT syntax with SQL parse error; accepted dialects keep the nested cast Unknown rather than inventing a typed struct domain",
+      "adapter_classification": "unrepresentable_source_free_scalar",
+      "proof_status": "reviewed_conditional_residual",
+      "evidence_refs": [
+        "docs/task-201-acceptance-freeze.json#88-C177-S179/duckdb",
+        "tests/task_201_environment_structural_certification.rs::public_api_emits_strongest_sound_outcome_for_every_owned_cell",
+        "tests/task_201_environment_structural_certification.rs::independent_duckdb_source_terminal_and_negative_bags_match_frozen_oracles",
+        "tests/task_192_adapter_parity.rs::task_201_owned_environment_and_structural_cases_compare_direct_dbt_and_odcs"
+      ],
+      "reviewed_commit": "6ef6f503b80911a20b568e7570b785052516f2a7",
+      "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
+      "native_execution_attested": false
+    },
+    {
+      "id": "88-C177-S179/generic",
+      "dialect": "generic",
+      "reviewed_implementation_refs": [
+        "src/analysis/expressions.rs:365-399",
+        "src/analysis/functions.rs:524-535",
+        "src/analysis/exactness.rs:156-167"
+      ],
+      "public_api_outcome": "Accepted dialects: ProtocolStatement::Query; projected v ValueDomain::Unknown for the STRUCT cast; condition exact; exactly one unsupported_expression warning. bigquery and generic: fail-closed SQL parse error, no protocol emitted",
+      "native_evidence_ref": "docs/task-192-native-partitions.json#88-C177-S179: one DuckDB STRUCT scalar with fields a=1 and b='a'; bigquery/generic parser-rejected, duckdb historical class D repaired in TASK-178",
+      "negative_control": "bigquery and generic reject the original STRUCT syntax with SQL parse error; accepted dialects keep the nested cast Unknown rather than inventing a typed struct domain",
+      "adapter_classification": "unrepresentable_source_free_scalar",
+      "proof_status": "reviewed_conditional_residual",
+      "evidence_refs": [
+        "docs/task-201-acceptance-freeze.json#88-C177-S179/generic",
+        "tests/task_201_environment_structural_certification.rs::public_api_emits_strongest_sound_outcome_for_every_owned_cell",
+        "tests/task_201_environment_structural_certification.rs::independent_duckdb_source_terminal_and_negative_bags_match_frozen_oracles",
+        "tests/task_192_adapter_parity.rs::task_201_owned_environment_and_structural_cases_compare_direct_dbt_and_odcs"
+      ],
+      "reviewed_commit": "6ef6f503b80911a20b568e7570b785052516f2a7",
+      "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
+      "native_execution_attested": false
+    },
+    {
+      "id": "88-C177-S179/hive",
+      "dialect": "hive",
+      "reviewed_implementation_refs": [
+        "src/analysis/expressions.rs:365-399",
+        "src/analysis/functions.rs:524-535",
+        "src/analysis/exactness.rs:156-167"
+      ],
+      "public_api_outcome": "Accepted dialects: ProtocolStatement::Query; projected v ValueDomain::Unknown for the STRUCT cast; condition exact; exactly one unsupported_expression warning. bigquery and generic: fail-closed SQL parse error, no protocol emitted",
+      "native_evidence_ref": "docs/task-192-native-partitions.json#88-C177-S179: one DuckDB STRUCT scalar with fields a=1 and b='a'; bigquery/generic parser-rejected, duckdb historical class D repaired in TASK-178",
+      "negative_control": "bigquery and generic reject the original STRUCT syntax with SQL parse error; accepted dialects keep the nested cast Unknown rather than inventing a typed struct domain",
+      "adapter_classification": "unrepresentable_source_free_scalar",
+      "proof_status": "reviewed_conditional_residual",
+      "evidence_refs": [
+        "docs/task-201-acceptance-freeze.json#88-C177-S179/hive",
+        "tests/task_201_environment_structural_certification.rs::public_api_emits_strongest_sound_outcome_for_every_owned_cell",
+        "tests/task_201_environment_structural_certification.rs::independent_duckdb_source_terminal_and_negative_bags_match_frozen_oracles",
+        "tests/task_192_adapter_parity.rs::task_201_owned_environment_and_structural_cases_compare_direct_dbt_and_odcs"
+      ],
+      "reviewed_commit": "6ef6f503b80911a20b568e7570b785052516f2a7",
+      "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
+      "native_execution_attested": false
+    },
+    {
+      "id": "88-C177-S179/mssql",
+      "dialect": "mssql",
+      "reviewed_implementation_refs": [
+        "src/analysis/expressions.rs:365-399",
+        "src/analysis/functions.rs:524-535",
+        "src/analysis/exactness.rs:156-167"
+      ],
+      "public_api_outcome": "Accepted dialects: ProtocolStatement::Query; projected v ValueDomain::Unknown for the STRUCT cast; condition exact; exactly one unsupported_expression warning. bigquery and generic: fail-closed SQL parse error, no protocol emitted",
+      "native_evidence_ref": "docs/task-192-native-partitions.json#88-C177-S179: one DuckDB STRUCT scalar with fields a=1 and b='a'; bigquery/generic parser-rejected, duckdb historical class D repaired in TASK-178",
+      "negative_control": "bigquery and generic reject the original STRUCT syntax with SQL parse error; accepted dialects keep the nested cast Unknown rather than inventing a typed struct domain",
+      "adapter_classification": "unrepresentable_source_free_scalar",
+      "proof_status": "reviewed_conditional_residual",
+      "evidence_refs": [
+        "docs/task-201-acceptance-freeze.json#88-C177-S179/mssql",
+        "tests/task_201_environment_structural_certification.rs::public_api_emits_strongest_sound_outcome_for_every_owned_cell",
+        "tests/task_201_environment_structural_certification.rs::independent_duckdb_source_terminal_and_negative_bags_match_frozen_oracles",
+        "tests/task_192_adapter_parity.rs::task_201_owned_environment_and_structural_cases_compare_direct_dbt_and_odcs"
+      ],
+      "reviewed_commit": "6ef6f503b80911a20b568e7570b785052516f2a7",
+      "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
+      "native_execution_attested": false
+    },
+    {
+      "id": "88-C177-S179/mysql",
+      "dialect": "mysql",
+      "reviewed_implementation_refs": [
+        "src/analysis/expressions.rs:365-399",
+        "src/analysis/functions.rs:524-535",
+        "src/analysis/exactness.rs:156-167"
+      ],
+      "public_api_outcome": "Accepted dialects: ProtocolStatement::Query; projected v ValueDomain::Unknown for the STRUCT cast; condition exact; exactly one unsupported_expression warning. bigquery and generic: fail-closed SQL parse error, no protocol emitted",
+      "native_evidence_ref": "docs/task-192-native-partitions.json#88-C177-S179: one DuckDB STRUCT scalar with fields a=1 and b='a'; bigquery/generic parser-rejected, duckdb historical class D repaired in TASK-178",
+      "negative_control": "bigquery and generic reject the original STRUCT syntax with SQL parse error; accepted dialects keep the nested cast Unknown rather than inventing a typed struct domain",
+      "adapter_classification": "unrepresentable_source_free_scalar",
+      "proof_status": "reviewed_conditional_residual",
+      "evidence_refs": [
+        "docs/task-201-acceptance-freeze.json#88-C177-S179/mysql",
+        "tests/task_201_environment_structural_certification.rs::public_api_emits_strongest_sound_outcome_for_every_owned_cell",
+        "tests/task_201_environment_structural_certification.rs::independent_duckdb_source_terminal_and_negative_bags_match_frozen_oracles",
+        "tests/task_192_adapter_parity.rs::task_201_owned_environment_and_structural_cases_compare_direct_dbt_and_odcs"
+      ],
+      "reviewed_commit": "6ef6f503b80911a20b568e7570b785052516f2a7",
+      "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
+      "native_execution_attested": false
+    },
+    {
+      "id": "88-C177-S179/postgresql",
+      "dialect": "postgresql",
+      "reviewed_implementation_refs": [
+        "src/analysis/expressions.rs:365-399",
+        "src/analysis/functions.rs:524-535",
+        "src/analysis/exactness.rs:156-167"
+      ],
+      "public_api_outcome": "Accepted dialects: ProtocolStatement::Query; projected v ValueDomain::Unknown for the STRUCT cast; condition exact; exactly one unsupported_expression warning. bigquery and generic: fail-closed SQL parse error, no protocol emitted",
+      "native_evidence_ref": "docs/task-192-native-partitions.json#88-C177-S179: one DuckDB STRUCT scalar with fields a=1 and b='a'; bigquery/generic parser-rejected, duckdb historical class D repaired in TASK-178",
+      "negative_control": "bigquery and generic reject the original STRUCT syntax with SQL parse error; accepted dialects keep the nested cast Unknown rather than inventing a typed struct domain",
+      "adapter_classification": "unrepresentable_source_free_scalar",
+      "proof_status": "reviewed_conditional_residual",
+      "evidence_refs": [
+        "docs/task-201-acceptance-freeze.json#88-C177-S179/postgresql",
+        "tests/task_201_environment_structural_certification.rs::public_api_emits_strongest_sound_outcome_for_every_owned_cell",
+        "tests/task_201_environment_structural_certification.rs::independent_duckdb_source_terminal_and_negative_bags_match_frozen_oracles",
+        "tests/task_192_adapter_parity.rs::task_201_owned_environment_and_structural_cases_compare_direct_dbt_and_odcs"
+      ],
+      "reviewed_commit": "6ef6f503b80911a20b568e7570b785052516f2a7",
+      "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
+      "native_execution_attested": false
+    },
+    {
+      "id": "88-C177-S179/redshift",
+      "dialect": "redshift",
+      "reviewed_implementation_refs": [
+        "src/analysis/expressions.rs:365-399",
+        "src/analysis/functions.rs:524-535",
+        "src/analysis/exactness.rs:156-167"
+      ],
+      "public_api_outcome": "Accepted dialects: ProtocolStatement::Query; projected v ValueDomain::Unknown for the STRUCT cast; condition exact; exactly one unsupported_expression warning. bigquery and generic: fail-closed SQL parse error, no protocol emitted",
+      "native_evidence_ref": "docs/task-192-native-partitions.json#88-C177-S179: one DuckDB STRUCT scalar with fields a=1 and b='a'; bigquery/generic parser-rejected, duckdb historical class D repaired in TASK-178",
+      "negative_control": "bigquery and generic reject the original STRUCT syntax with SQL parse error; accepted dialects keep the nested cast Unknown rather than inventing a typed struct domain",
+      "adapter_classification": "unrepresentable_source_free_scalar",
+      "proof_status": "reviewed_conditional_residual",
+      "evidence_refs": [
+        "docs/task-201-acceptance-freeze.json#88-C177-S179/redshift",
+        "tests/task_201_environment_structural_certification.rs::public_api_emits_strongest_sound_outcome_for_every_owned_cell",
+        "tests/task_201_environment_structural_certification.rs::independent_duckdb_source_terminal_and_negative_bags_match_frozen_oracles",
+        "tests/task_192_adapter_parity.rs::task_201_owned_environment_and_structural_cases_compare_direct_dbt_and_odcs"
+      ],
+      "reviewed_commit": "6ef6f503b80911a20b568e7570b785052516f2a7",
+      "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
+      "native_execution_attested": false
+    },
+    {
+      "id": "88-C177-S179/snowflake",
+      "dialect": "snowflake",
+      "reviewed_implementation_refs": [
+        "src/analysis/expressions.rs:365-399",
+        "src/analysis/functions.rs:524-535",
+        "src/analysis/exactness.rs:156-167"
+      ],
+      "public_api_outcome": "Accepted dialects: ProtocolStatement::Query; projected v ValueDomain::Unknown for the STRUCT cast; condition exact; exactly one unsupported_expression warning. bigquery and generic: fail-closed SQL parse error, no protocol emitted",
+      "native_evidence_ref": "docs/task-192-native-partitions.json#88-C177-S179: one DuckDB STRUCT scalar with fields a=1 and b='a'; bigquery/generic parser-rejected, duckdb historical class D repaired in TASK-178",
+      "negative_control": "bigquery and generic reject the original STRUCT syntax with SQL parse error; accepted dialects keep the nested cast Unknown rather than inventing a typed struct domain",
+      "adapter_classification": "unrepresentable_source_free_scalar",
+      "proof_status": "reviewed_conditional_residual",
+      "evidence_refs": [
+        "docs/task-201-acceptance-freeze.json#88-C177-S179/snowflake",
+        "tests/task_201_environment_structural_certification.rs::public_api_emits_strongest_sound_outcome_for_every_owned_cell",
+        "tests/task_201_environment_structural_certification.rs::independent_duckdb_source_terminal_and_negative_bags_match_frozen_oracles",
+        "tests/task_192_adapter_parity.rs::task_201_owned_environment_and_structural_cases_compare_direct_dbt_and_odcs"
+      ],
+      "reviewed_commit": "6ef6f503b80911a20b568e7570b785052516f2a7",
+      "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
+      "native_execution_attested": false
+    },
+    {
+      "id": "88-C177-S179/sqlite",
+      "dialect": "sqlite",
+      "reviewed_implementation_refs": [
+        "src/analysis/expressions.rs:365-399",
+        "src/analysis/functions.rs:524-535",
+        "src/analysis/exactness.rs:156-167"
+      ],
+      "public_api_outcome": "Accepted dialects: ProtocolStatement::Query; projected v ValueDomain::Unknown for the STRUCT cast; condition exact; exactly one unsupported_expression warning. bigquery and generic: fail-closed SQL parse error, no protocol emitted",
+      "native_evidence_ref": "docs/task-192-native-partitions.json#88-C177-S179: one DuckDB STRUCT scalar with fields a=1 and b='a'; bigquery/generic parser-rejected, duckdb historical class D repaired in TASK-178",
+      "negative_control": "bigquery and generic reject the original STRUCT syntax with SQL parse error; accepted dialects keep the nested cast Unknown rather than inventing a typed struct domain",
+      "adapter_classification": "unrepresentable_source_free_scalar",
+      "proof_status": "reviewed_conditional_residual",
+      "evidence_refs": [
+        "docs/task-201-acceptance-freeze.json#88-C177-S179/sqlite",
+        "tests/task_201_environment_structural_certification.rs::public_api_emits_strongest_sound_outcome_for_every_owned_cell",
+        "tests/task_201_environment_structural_certification.rs::independent_duckdb_source_terminal_and_negative_bags_match_frozen_oracles",
+        "tests/task_192_adapter_parity.rs::task_201_owned_environment_and_structural_cases_compare_direct_dbt_and_odcs"
+      ],
+      "reviewed_commit": "6ef6f503b80911a20b568e7570b785052516f2a7",
+      "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
+      "native_execution_attested": false
+    }
+  ]
+}
