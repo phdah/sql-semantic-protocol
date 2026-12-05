@@ -55,14 +55,17 @@ combined row for incompatible seeds.
 
 ## Original parent TASK-86 acceptance map
 
-| Parent AC | Evidence |
-| --- | --- |
-| 3 | Public-API seeded plan plus 39 dialect cells and SQL/dbt/ODCS adapter cell tests. |
-| 7 | Per-seed selections, reached/unreached alternative ids and typed domains. |
-| 8 | Compatible/incompatible/impossible/residual dispositions with stable reasons. |
-| 9 | Frozen matrix, verification JSON, audit and coverage-manifest linkage. |
-| 5 | Executed fmt, strict Clippy, tests, docs and target tests; conditional dbt E2E recorded. |
-| 6 | Opt-in sidecar only; root schema, `PROTOCOL_VERSION`, Cargo version and `to_bundle_json` unchanged. |
+Each row cites the executable evidence this child owns and states the bounded
+part proven here plus what the parent still needs from TASK-172.
+
+| Parent AC | Bounded executable evidence here | Remains for TASK-86 / TASK-172 |
+| --- | --- | --- |
+| 3 | Joint feasibility over one shared source and two terminals: per-seed compatible merge, conflicting shared column and enforced NOT NULL impossible leaf in `tests/task_171_seeded_reachability.rs`, replayed against complete native source and terminal bags in `tests/task_171_duckdb_seeded.rs`. | Disjoint or multiple sources, grouping, row-shaping, window/set/CTE composition and full project-wide constraint preservation stay in TASK-172. |
+| 7 | Every feasible TASK-170 alternative is selected: `tests/task_171_seeded_reachability.rs` asserts reached ids equal feasible ids, rejected columns, impossible outcomes and typed domains; `tests/task_171_duckdb_seeded.rs` re-evaluates each selected whole-terminal predicate from its complete sample. No re-enumeration or SQL reparsing. | Complete grouped/window/set and project-wide alternative enumeration stays in TASK-172. |
+| 8 | `tests/task_171_seeded_reachability.rs` checks the SplitMix64 seeded selections over 0..=15, both rejected columns, every feasible alternative reached, enforced NOT NULL preservation and Impossible/Residual provenance; `tests/task_171_duckdb_seeded.rs` replays compatible and incompatible seeds. | Distribution quality and consumer RNG remain sql-tdg/TASK-91; project-wide seeds stay in TASK-172. |
+| 9 | Per-seed whole-tree nonmembership replay: `tests/task_171_duckdb_seeded.rs` re-evaluates each selected alternative's complete sample against the full terminal predicate on native bags, and `tests/task_171_seeded_reachability.rs` asserts the frozen selection reaches its declared whole-predicate FALSE/UNKNOWN goal with no unreached feasible alternative or dropped conflict. | The composed A OR B counterexample across all alternative branches and lineage paths remains with TASK-170/TASK-172 for parent signoff. |
+| 5 | Executable fixture/terminal presence-absence: `tests/task_171_duckdb_seeded.rs` rebuilds the complete source bag and compares every complete terminal output bag; `tests/task_171_seeded_reachability.rs` asserts requested/present rows, availability and typed source/output domains for each frozen terminal. | Full-db-project fixture coverage across every project terminal stays in TASK-172. |
+| 6 | Unit tests in `src/physical_realization/seeded_reachability.rs`; cross-dialect `tests/task_171_dialect_matrix.rs` (39 cells); differential `tests/task_171_adapter_parity.rs` (SQL/dbt/ODCS, nine cells) plus `tests/task_171_seeded_reachability.rs` and `tests/task_171_duckdb_seeded.rs` covering feasible, impossible, NULL, duplicate and residual cases. The additive sidecar schema and docs are `schema/seeded-reachability.schema.json` and `docs/protocol.md`; the active root schema is unchanged. | Additional parent families and project-wide composition stay in TASK-172. |
 
 ## Conditional boundaries
 

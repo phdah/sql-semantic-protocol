@@ -9,6 +9,8 @@
 mod schema_validator;
 #[path = "common/task_171.rs"]
 mod task_171;
+#[path = "common/task_171_input.rs"]
+mod task_171_input;
 
 use std::collections::BTreeMap;
 
@@ -22,88 +24,7 @@ use sql_semantic_protocol::{
     TerminalSeededReachability, ValueDomain, PROTOCOL_VERSION,
 };
 use task_171::{case, freeze, layer_id, snapshot};
-
-fn statements(case: &Value) -> Vec<String> {
-    if let Some(statements) = case["statements"]
-        .as_array()
-        .filter(|items| !items.is_empty())
-    {
-        return statements
-            .iter()
-            .map(|statement| {
-                statement["sql"]
-                    .as_str()
-                    .expect("frozen statement SQL")
-                    .to_string()
-            })
-            .collect();
-    }
-    case["terminals"]
-        .as_array()
-        .expect("frozen terminals")
-        .iter()
-        .map(|terminal| {
-            terminal["sql"]
-                .as_str()
-                .expect("frozen terminal SQL")
-                .to_string()
-        })
-        .collect()
-}
-
-fn columns(case: &Value) -> Vec<&str> {
-    case["source_schema"]
-        .as_array()
-        .expect("frozen source schema")
-        .iter()
-        .map(|column| column["column"].as_str().expect("column name"))
-        .collect()
-}
-
-fn bundle_for(case: &Value, dialect: &str) -> AnalysisBundle {
-    let sql = statements(case);
-    let sql = sql.iter().map(String::as_str).collect::<Vec<_>>();
-    let columns = columns(case);
-    task_171::analyze(&sql, dialect, task_171::RELATION, &columns)
-}
-
-fn goals(case: &Value, bundle: &AnalysisBundle) -> Vec<OutcomeGoal> {
-    if let Some(statements) = case["statements"]
-        .as_array()
-        .filter(|items| !items.is_empty())
-    {
-        return statements
-            .iter()
-            .map(|statement| {
-                OutcomeGoal::new(
-                    layer_id(bundle, statement["input_id"].as_str().expect("input id")),
-                    Some(
-                        statement["requested_rows"]
-                            .as_u64()
-                            .expect("requested rows"),
-                    ),
-                    None,
-                    Vec::new(),
-                )
-                .expect("valid outcome goal")
-            })
-            .collect();
-    }
-    case["terminals"]
-        .as_array()
-        .expect("frozen terminals")
-        .iter()
-        .map(|terminal| {
-            OutcomeGoal::new(
-                layer_id(bundle, terminal["input_id"].as_str().expect("input id")),
-                Some(terminal["requested_rows"].as_u64().expect("requested rows")),
-                None,
-                Vec::new(),
-            )
-            .expect("valid outcome goal")
-        })
-        .collect()
-}
+use task_171_input::{bundle_for, goals};
 
 fn seeds() -> Vec<u64> {
     (0..=15).collect()

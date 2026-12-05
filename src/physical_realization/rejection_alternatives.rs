@@ -757,12 +757,7 @@ pub(super) fn enforced_not_null_columns(
         .iter()
         .filter(|set| set.relation() == relation)
         .flat_map(|set| set.constraints())
-        .filter(|constraint| {
-            matches!(
-                constraint,
-                RelationConstraint::PrimaryKey(_) | RelationConstraint::NotNull(_)
-            )
-        })
+        .filter(|constraint| !constraint.admits_null())
         .filter(|constraint| {
             constraint
                 .evidence()
@@ -776,12 +771,6 @@ pub(super) fn enforced_not_null_columns(
                 .map(|name| ColumnRef::new(Some(relation.to_string()), name.clone()))
         })
         .collect()
-}
-
-fn column_admits_null(bundle: &AnalysisBundle, relation: &str, column: &ColumnRef) -> bool {
-    !enforced_not_null_columns(bundle, relation)
-        .iter()
-        .any(|forced| forced.name() == column.name())
 }
 
 fn has_unproven_column_constraint(
@@ -868,10 +857,13 @@ fn terminal_leaf_outcomes(
     else {
         return Err(reason::SCHEMA_MISSING);
     };
+    let enforced_not_null = enforced_not_null_columns(bundle, summary.source_relation());
     let mut impossible_outcomes = Vec::new();
     let mut outcomes = Vec::with_capacity(leaves.len());
     for leaf in leaves {
-        let admits_null = column_admits_null(bundle, summary.source_relation(), &leaf.column);
+        let admits_null = !enforced_not_null
+            .iter()
+            .any(|forced| forced.name() == leaf.column.name());
         let bounds = physical_integer_evidence(schema, &leaf.column);
         outcomes.push(leaf_outcomes(
             leaf,

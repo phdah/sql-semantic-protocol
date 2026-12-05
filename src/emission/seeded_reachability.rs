@@ -4,28 +4,13 @@
 //! document and the active `protocol.schema.json` contract are unchanged; this
 //! is an opt-in evidence sidecar with `kind: "physical_seeded_reachability"`.
 
+use super::evidence_values::{impossible_outcome_to_value, sample_values_to_value};
 use super::joint_terminals::exact_scalar;
 use super::*;
 use crate::physical_realization::{
-    GlobalCompatibility, ImpossibleLeafOutcome, PhysicalSeededReachabilityProof, SeedAssignment,
-    SeedSelection, TerminalSeededReachability,
+    GlobalCompatibility, PhysicalSeededReachabilityProof, SeedAssignment, SeedSelection,
+    TerminalSeededReachability,
 };
-
-fn sample_values_to_value(values: &BTreeMap<ColumnRef, LiteralValue>) -> Value {
-    json!(values
-        .iter()
-        .map(|(column, value)| (column.qualified_name(), exact_scalar(value)))
-        .collect::<BTreeMap<_, _>>())
-}
-
-fn impossible_outcome_to_value(outcome: &ImpossibleLeafOutcome) -> Value {
-    json!({
-        "leaf_path": outcome.leaf_path(),
-        "column": column_ref_to_value(outcome.column()),
-        "outcome": outcome.outcome().as_str(),
-        "reason": outcome.reason(),
-    })
-}
 
 fn terminal_to_value(terminal: &TerminalSeededReachability) -> Value {
     json!({
@@ -112,7 +97,7 @@ fn assignment_to_value(assignment: &SeedAssignment) -> Value {
     })
 }
 
-/// Status-dependent sidecar fields, kept named so the five roles cannot be
+/// Status-dependent sidecar fields, kept named so the six roles cannot be
 /// transposed at the match site.
 struct SidecarFields {
     status: &'static str,

@@ -40,6 +40,7 @@ mod composition;
 mod constraints;
 mod constructive;
 mod document;
+mod evidence_values;
 mod expressions;
 mod graph;
 mod joint_terminals;

@@ -1,7 +1,9 @@
 //! Shared readers for the frozen TASK-170 acceptance matrix.
 //!
 //! The generic frozen scalar and snapshot readers are owned by
-//! `frozen_reader.rs` and re-exported here so every suite shares one copy.
+//! `frozen_reader.rs`, which is re-exported here so every suite shares one copy;
+//! `snapshot` is re-exported directly and `literal` stays available through
+//! `frozen_reader::literal`.
 
 use serde_json::Value;
 

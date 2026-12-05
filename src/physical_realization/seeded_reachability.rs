@@ -20,15 +20,16 @@ const MIX_MUL_1: u64 = 0xBF58_476D_1CE4_E5B9;
 const MIX_MUL_2: u64 = 0x94D0_49BB_1331_11EB;
 
 /// Stable machine-readable reasons emitted by the seeded reachability plan.
-pub mod reason {
+mod reason {
     /// The caller supplied no seeds to select from.
-    pub const SEED_SET_EMPTY: &str = "seeded_seed_set_empty";
+    pub(super) const SEED_SET_EMPTY: &str = "seeded_seed_set_empty";
     /// A terminal has no feasible alternative to select.
-    pub const NO_FEASIBLE_ALTERNATIVE: &str = "seeded_no_feasible_alternative";
+    pub(super) const NO_FEASIBLE_ALTERNATIVE: &str = "seeded_no_feasible_alternative";
     /// Two terminals assign different literals to one shared source column.
-    pub const CONFLICTING_SHARED_COLUMN: &str = "seeded_assignment_conflicting_shared_column";
+    pub(super) const CONFLICTING_SHARED_COLUMN: &str =
+        "seeded_assignment_conflicting_shared_column";
     /// An assigned literal violates an enforced NOT NULL or PRIMARY KEY.
-    pub const ENFORCED_CONSTRAINT_VIOLATION: &str =
+    pub(super) const ENFORCED_CONSTRAINT_VIOLATION: &str =
         "seeded_assignment_violates_enforced_constraint";
 }
 
