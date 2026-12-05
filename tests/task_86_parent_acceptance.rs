@@ -75,6 +75,24 @@ fn acceptance_section(document: &str) -> &str {
         .expect("acceptance end")
 }
 
+/// The numbered criteria in an acceptance section as `(number, text)` pairs.
+///
+/// Both the checked and unchecked Backlog.md checkbox forms are accepted so the
+/// guard tracks the immutable acceptance contract rather than the current,
+/// mutable completion status.
+fn criterion_entries(section: &str) -> Vec<(u32, &str)> {
+    section
+        .lines()
+        .filter_map(|line| {
+            let rest = line.strip_prefix("- [")?;
+            let (_, rest) = rest.split_once("] ")?;
+            let rest = rest.strip_prefix('#')?;
+            let (number, text) = rest.split_once(' ')?;
+            Some((number.parse().ok()?, text))
+        })
+        .collect()
+}
+
 fn child_case_ids(child: &Value) -> BTreeSet<String> {
     child["matrix"]
         .as_array()
@@ -677,16 +695,24 @@ fn ticket_ac_guard_keeps_the_nine_original_criteria_verbatim() {
     let freeze = parent_freeze();
     let criteria = freeze["original_acceptance_criteria"].as_array().unwrap();
     assert_eq!(criteria.len(), 9);
+    // The acceptance contract is the numbered criterion text, not the mutable
+    // Backlog.md checkbox state: the reviewer checks #2..#9 and marks the task
+    // Done after this lands, and that must not turn the guard red.
+    let entries = criterion_entries(acceptance_section(ticket()));
+    assert_eq!(
+        entries.len(),
+        9,
+        "ticket must keep exactly nine numbered criteria"
+    );
     for (index, criterion) in criteria.iter().enumerate() {
         assert_eq!(criterion["number"].as_u64().unwrap(), index as u64 + 1);
-        assert!(
-            ticket().contains(criterion["text"].as_str().unwrap()),
+        assert_eq!(
+            entries[index],
+            (index as u32 + 1, criterion["text"].as_str().unwrap()),
             "ticket AC #{} changed",
             index + 1
         );
     }
-    assert!(ticket().contains("- [x] #1 Coordinate with sql-tdg TASK-35"));
-    assert!(!ticket().contains("- [x] #2 Represent per-source-row"));
 
     // No child freeze or child ticket was edited by this parent closure.
     let inventory = freeze["child_inventory"].as_object().unwrap();
