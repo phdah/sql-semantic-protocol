@@ -1,10 +1,10 @@
 ---
 id: TASK-172
 title: Compose project-wide positive negative snapshots and certify TASK-86
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-10-17'
-updated_date: '2026-10-17'
+updated_date: '2026-12-05 12:42'
 labels: []
 milestone: m-3
 dependencies:
@@ -39,6 +39,43 @@ type: feature
 - [ ] #4 Check the 13 project dialect parser/equivalence cases where meaningful and direct SQL/dbt/ODCS parity for available facts. Record named vendor/session or external consumer limitations, exact evidence required, stable Residual/Impossible classification and explicit review disposition. No unexecuted native-engine claim.
 - [ ] #5 Verify final-head fmt, strict Clippy, full Rust tests/docs/no-default-features, dbt E2E, active schema/golden and relevant pinned sql-tdg tests. Independently sign off each frozen mandatory cell and its mapped parent AC before Done/merge; TASK-86 stays open until all children and original AC pass.
 <!-- AC:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+## Agent plan (2026-12-05)
+
+Bounded single-PR plan: add a project-wide per-terminal snapshot sidecar as a dispatcher over the existing exact planners; no new SQL semantics and no root protocol change.
+
+### Bounded matrix (freeze preview)
+
+Fixtures `86-C172-P` and `86-C172-N`; five cases; 65 parser cells (5 x 13 dialects); 15 adapter cells (5 x 3, 5 ODCS-gated).
+
+- `86-C172-P-complementary`: source `t(a,b)` rows `(1,-1),(-1,1)`; terminals `T_a: SELECT a,b FROM t WHERE a>0`, `T_b: ... WHERE b>0`; `T_a` TRUE/FALSE complement `T_b`; bags `{(1,-1)}` and `{(-1,1)}`.
+- `86-C172-P-grouped`: `g(k,v)` rows `(1,10),(1,20),(2,5),(2,NULL),(NULL,7),(1,NULL),(3,NULL)`; `G_pos: GROUP BY k HAVING SUM(v)>15` bag `{(1,30)}`, `G_abs: HAVING COUNT(*)>100` zero groups proven absent, row filter `F: v>5`.
+- `86-C172-P-window`: `w(id,k,v)` rows `(0,1,10),(1,1,20),(2,2,5),(3,2,NULL),(4,NULL,7),(5,1,30)`; `W: QUALIFY ROW_NUMBER() OVER (PARTITION BY k ORDER BY id)=1` selected 0,2,4, rejected 1,3,5 as `not_true`; row filter `F: v>10` selects 1,5.
+- `86-C172-P-set`: `s1` rows `(1,10),(1,10),(2,5),(NULL,7)`, `s2` rows `(1,10),(2,6),(NULL,7)`; `S: s1 EXCEPT ALL s2` tuple counts `(1,10)=1,(2,5)=1,(2,6)=0,(NULL,7)=0`; row filter `F: v>5` selects s1 rows 0,1,3.
+- `86-C172-N-impossible`: `T_a` requested 2 with only 1 TRUE row -> `Impossible { requested_rows_unreachable, T_a }`.
+- `86-C172-N-residual`: `R: SELECT k,v FROM g WHERE opaque(v)=1` -> `Residual { terminal_boolean_witness_not_exact, R }`.
+
+### Steps
+
+0. Freeze first: author `docs/task-172-acceptance-freeze.json` before semantic changes (TASK-107 plus newer sibling shape), with `frozen_before_semantic_changes: true`, the freeze commit as `frozen_basis_commit`, exact per-case snapshots, membership, domains, dialect and adapter cells, DuckDB oracle, TASK-35 citation, parent/child AC maps, and conditional boundaries. Link it from `docs/coverage-manifest.json`.
+1. Add `src/physical_realization/project_snapshots.rs` (registered in `src/physical_realization.rs`, re-exported from `src/lib.rs`): shape detection (set > window > grouped > row filter), source-set equality against supplied snapshots, dispatch to `physical_terminal_outcome_vectors_plan`, `physical_finite_aggregate_bag_plan`, `physical_finite_window_bag_plan`, `physical_finite_set_tree_plan`; whole-plan `Exact`/`Impossible`/`Residual`; deterministic source/terminal/cell ordering; join/CTE/unsupported goals fail closed. Add `PhysicalTerminalSummary::output_source_columns()` aligned with `output_columns()`.
+2. Add `src/emission/project_snapshots.rs` emitting `kind: "physical_project_terminal_snapshots"` plus `schema/project-terminal-snapshots.schema.json` (closed, status-conditioned). Move `set_domain_to_value` to `src/emission/evidence_values.rs` for reuse.
+3. Tests: `tests/common/task_172*.rs` helpers; `tests/task_172_project_snapshots.rs` (five frozen cases, full bags, typed domains, determinism, unchanged root/version), `tests/task_172_duckdb_snapshots.rs` (complete native bags, duplicates, NULLs), `tests/task_172_parent_certification.rs` (re-execute TASK-169/170/171 plans and map nine parent AC).
+4. `tests/task_172_dialect_matrix.rs` (65 byte-identical cells, explicit parser boundaries) and `tests/task_172_adapter_parity.rs` (direct SQL, dbt manifest+catalog, ODCS; 15 cells, two-source set case included).
+5. `docs/task-172-acceptance-verification.json`, `docs/task-172-acceptance-audit.md`, manifest entry, `docs/protocol.md` and `docs/code-map.md` updates, `tests/task_172_acceptance_inventory.rs` guards.
+6. Checks: `make check`, `cargo fmt --check`, `cargo clippy --all-targets --no-default-features -- -D warnings`, `cargo test --no-default-features`, `cargo doc --no-deps --no-default-features`, plus all-features lint/test for ODCS. dbt E2E and pinned sql-tdg are conditional boundaries (tool absent) owned by TASK-172, release gate TASK-91, never claimed as executed.
+
+Do not change feature rows, active root schema, PROTOCOL_VERSION, Cargo version or root `to_bundle_json`. TASK-86 stays open; parent signoff false.
+<!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Agent-generated 2026-12-05: planner refined TASK-172. No description change and no acceptance criteria added (existing 5 criteria sufficient). Wrote the Implementation Plan section (agent plan 2026-12-05) with the bounded five-case matrix, module/emitter/schema steps, test seams, checks and conditional boundaries. Assumptions adopted: (1) composition layer over existing exact planners, not new SQL semantics; (2) opt-in sidecar keeps root protocol, schema and version unchanged; (3) project-wide means one AnalysisBundle with terminal goals over caller-attested complete source bags whose union equals the supplied snapshots; (4) grouped membership is group-correlated (HAVING truth, not independent per-row predicate); (5) window rejection emits not_true only; (6) set membership is tuple-level with NULL-safe EXCEPT ALL multiplicity; (7) TASK-35 decision already recorded in docs/coverage-signoff.md section 1, cited not re-decided; (8) joins/CTEs composed elsewhere (TASK-167/168/85/89); (9) TASK-172 certifies parent AC evidence but leaves TASK-86 and TASK-91 open. Questions/answers: artifact=sidecar; composition=dispatcher; TASK-170/171 evidence=re-execute and reference; status=whole-plan with terminal_id; filter bags=project TRUE source rows via aligned output source columns; grouped=group-correlated; window=not_true; set=tuple-level; goal shapes=exact row goals only, others Residual; dialects=all 13 (65 cells); adapter parity=include two-source set case; TASK-86 closure=leave open; frozen basis=freeze commit hash; DuckDB absence=block exact cases rather than skip. Planner size judgement: one PR, no ticket split.
+<!-- SECTION:NOTES:END -->
 
 ## Next
 
