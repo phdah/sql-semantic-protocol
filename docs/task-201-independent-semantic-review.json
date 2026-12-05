@@ -1740,7 +1740,7 @@
         "src/analysis/exactness.rs:498-512"
       ],
       "public_api_outcome": "ProtocolStatement::Query; projected id ValueDomain::Unbounded; condition exact with exactly one unsupported_order_by warning and no WHERE residual",
-      "native_evidence_ref": "docs/task-192-native-partitions.json#88-C177-S042: independent DuckDB 6-row orders unsorted terminal [4,1,1,null,2,3] with ORDER BY amount NULLS LAST; native total order pinned",
+      "native_evidence_ref": "docs/task-192-native-partitions.json#88-C177-S042: independent DuckDB 6-row orders ordered terminal [4,1,1,null,2,3] with ORDER BY amount NULLS LAST; native total order pinned",
       "negative_control": "ORDER BY semantics are not represented; the explicit warning is mandatory and the native total order is only the source-bounded oracle",
       "adapter_classification": "direct_dbt_odcs_representable",
       "proof_status": "reviewed_conditional_residual",
@@ -1763,7 +1763,7 @@
         "src/analysis/exactness.rs:498-512"
       ],
       "public_api_outcome": "ProtocolStatement::Query; projected id ValueDomain::Unbounded; condition exact with exactly one unsupported_order_by warning and no WHERE residual",
-      "native_evidence_ref": "docs/task-192-native-partitions.json#88-C177-S042: independent DuckDB 6-row orders unsorted terminal [4,1,1,null,2,3] with ORDER BY amount NULLS LAST; native total order pinned",
+      "native_evidence_ref": "docs/task-192-native-partitions.json#88-C177-S042: independent DuckDB 6-row orders ordered terminal [4,1,1,null,2,3] with ORDER BY amount NULLS LAST; native total order pinned",
       "negative_control": "ORDER BY semantics are not represented; the explicit warning is mandatory and the native total order is only the source-bounded oracle",
       "adapter_classification": "direct_dbt_odcs_representable",
       "proof_status": "reviewed_conditional_residual",
@@ -1786,7 +1786,7 @@
         "src/analysis/exactness.rs:498-512"
       ],
       "public_api_outcome": "ProtocolStatement::Query; projected id ValueDomain::Unbounded; condition exact with exactly one unsupported_order_by warning and no WHERE residual",
-      "native_evidence_ref": "docs/task-192-native-partitions.json#88-C177-S042: independent DuckDB 6-row orders unsorted terminal [4,1,1,null,2,3] with ORDER BY amount NULLS LAST; native total order pinned",
+      "native_evidence_ref": "docs/task-192-native-partitions.json#88-C177-S042: independent DuckDB 6-row orders ordered terminal [4,1,1,null,2,3] with ORDER BY amount NULLS LAST; native total order pinned",
       "negative_control": "ORDER BY semantics are not represented; the explicit warning is mandatory and the native total order is only the source-bounded oracle",
       "adapter_classification": "direct_dbt_odcs_representable",
       "proof_status": "reviewed_conditional_residual",
@@ -1809,7 +1809,7 @@
         "src/analysis/exactness.rs:498-512"
       ],
       "public_api_outcome": "ProtocolStatement::Query; projected id ValueDomain::Unbounded; condition exact with exactly one unsupported_order_by warning and no WHERE residual",
-      "native_evidence_ref": "docs/task-192-native-partitions.json#88-C177-S042: independent DuckDB 6-row orders unsorted terminal [4,1,1,null,2,3] with ORDER BY amount NULLS LAST; native total order pinned",
+      "native_evidence_ref": "docs/task-192-native-partitions.json#88-C177-S042: independent DuckDB 6-row orders ordered terminal [4,1,1,null,2,3] with ORDER BY amount NULLS LAST; native total order pinned",
       "negative_control": "ORDER BY semantics are not represented; the explicit warning is mandatory and the native total order is only the source-bounded oracle",
       "adapter_classification": "direct_dbt_odcs_representable",
       "proof_status": "reviewed_conditional_residual",
@@ -1832,7 +1832,7 @@
         "src/analysis/exactness.rs:498-512"
       ],
       "public_api_outcome": "ProtocolStatement::Query; projected id ValueDomain::Unbounded; condition exact with exactly one unsupported_order_by warning and no WHERE residual",
-      "native_evidence_ref": "docs/task-192-native-partitions.json#88-C177-S042: independent DuckDB 6-row orders unsorted terminal [4,1,1,null,2,3] with ORDER BY amount NULLS LAST; native total order pinned",
+      "native_evidence_ref": "docs/task-192-native-partitions.json#88-C177-S042: independent DuckDB 6-row orders ordered terminal [4,1,1,null,2,3] with ORDER BY amount NULLS LAST; native total order pinned",
       "negative_control": "ORDER BY semantics are not represented; the explicit warning is mandatory and the native total order is only the source-bounded oracle",
       "adapter_classification": "direct_dbt_odcs_representable",
       "proof_status": "reviewed_conditional_residual",
@@ -1855,7 +1855,7 @@
         "src/analysis/exactness.rs:498-512"
       ],
       "public_api_outcome": "ProtocolStatement::Query; projected id ValueDomain::Unbounded; condition exact with exactly one unsupported_order_by warning and no WHERE residual",
-      "native_evidence_ref": "docs/task-192-native-partitions.json#88-C177-S042: independent DuckDB 6-row orders unsorted terminal [4,1,1,null,2,3] with ORDER BY amount NULLS LAST; native total order pinned",
+      "native_evidence_ref": "docs/task-192-native-partitions.json#88-C177-S042: independent DuckDB 6-row orders ordered terminal [4,1,1,null,2,3] with ORDER BY amount NULLS LAST; native total order pinned",
       "negative_control": "ORDER BY semantics are not represented; the explicit warning is mandatory and the native total order is only the source-bounded oracle",
       "adapter_classification": "direct_dbt_odcs_representable",
       "proof_status": "reviewed_conditional_residual",
@@ -1878,7 +1878,7 @@
         "src/analysis/exactness.rs:498-512"
       ],
       "public_api_outcome": "ProtocolStatement::Query; projected id ValueDomain::Unbounded; condition exact with exactly one unsupported_order_by warning and no WHERE residual",
-      "native_evidence_ref": "docs/task-192-native-partitions.json#88-C177-S042: independent DuckDB 6-row orders unsorted terminal [4,1,1,null,2,3] with ORDER BY amount NULLS LAST; native total order pinned",
+      "native_evidence_ref": "docs/task-192-native-partitions.json#88-C177-S042: independent DuckDB 6-row orders ordered terminal [4,1,1,null,2,3] with ORDER BY amount NULLS LAST; native total order pinned",
       "negative_control": "ORDER BY semantics are not represented; the explicit warning is mandatory and the native total order is only the source-bounded oracle",
       "adapter_classification": "direct_dbt_odcs_representable",
       "proof_status": "reviewed_conditional_residual",
@@ -1901,7 +1901,7 @@
         "src/analysis/exactness.rs:498-512"
       ],
       "public_api_outcome": "ProtocolStatement::Query; projected id ValueDomain::Unbounded; condition exact with exactly one unsupported_order_by warning and no WHERE residual",
-      "native_evidence_ref": "docs/task-192-native-partitions.json#88-C177-S042: independent DuckDB 6-row orders unsorted terminal [4,1,1,null,2,3] with ORDER BY amount NULLS LAST; native total order pinned",
+      "native_evidence_ref": "docs/task-192-native-partitions.json#88-C177-S042: independent DuckDB 6-row orders ordered terminal [4,1,1,null,2,3] with ORDER BY amount NULLS LAST; native total order pinned",
       "negative_control": "ORDER BY semantics are not represented; the explicit warning is mandatory and the native total order is only the source-bounded oracle",
       "adapter_classification": "direct_dbt_odcs_representable",
       "proof_status": "reviewed_conditional_residual",
@@ -1924,7 +1924,7 @@
         "src/analysis/exactness.rs:498-512"
       ],
       "public_api_outcome": "ProtocolStatement::Query; projected id ValueDomain::Unbounded; condition exact with exactly one unsupported_order_by warning and no WHERE residual",
-      "native_evidence_ref": "docs/task-192-native-partitions.json#88-C177-S042: independent DuckDB 6-row orders unsorted terminal [4,1,1,null,2,3] with ORDER BY amount NULLS LAST; native total order pinned",
+      "native_evidence_ref": "docs/task-192-native-partitions.json#88-C177-S042: independent DuckDB 6-row orders ordered terminal [4,1,1,null,2,3] with ORDER BY amount NULLS LAST; native total order pinned",
       "negative_control": "ORDER BY semantics are not represented; the explicit warning is mandatory and the native total order is only the source-bounded oracle",
       "adapter_classification": "direct_dbt_odcs_representable",
       "proof_status": "reviewed_conditional_residual",
@@ -1947,7 +1947,7 @@
         "src/analysis/exactness.rs:498-512"
       ],
       "public_api_outcome": "ProtocolStatement::Query; projected id ValueDomain::Unbounded; condition exact with exactly one unsupported_order_by warning and no WHERE residual",
-      "native_evidence_ref": "docs/task-192-native-partitions.json#88-C177-S042: independent DuckDB 6-row orders unsorted terminal [4,1,1,null,2,3] with ORDER BY amount NULLS LAST; native total order pinned",
+      "native_evidence_ref": "docs/task-192-native-partitions.json#88-C177-S042: independent DuckDB 6-row orders ordered terminal [4,1,1,null,2,3] with ORDER BY amount NULLS LAST; native total order pinned",
       "negative_control": "ORDER BY semantics are not represented; the explicit warning is mandatory and the native total order is only the source-bounded oracle",
       "adapter_classification": "direct_dbt_odcs_representable",
       "proof_status": "reviewed_conditional_residual",
@@ -1970,7 +1970,7 @@
         "src/analysis/exactness.rs:498-512"
       ],
       "public_api_outcome": "ProtocolStatement::Query; projected id ValueDomain::Unbounded; condition exact with exactly one unsupported_order_by warning and no WHERE residual",
-      "native_evidence_ref": "docs/task-192-native-partitions.json#88-C177-S042: independent DuckDB 6-row orders unsorted terminal [4,1,1,null,2,3] with ORDER BY amount NULLS LAST; native total order pinned",
+      "native_evidence_ref": "docs/task-192-native-partitions.json#88-C177-S042: independent DuckDB 6-row orders ordered terminal [4,1,1,null,2,3] with ORDER BY amount NULLS LAST; native total order pinned",
       "negative_control": "ORDER BY semantics are not represented; the explicit warning is mandatory and the native total order is only the source-bounded oracle",
       "adapter_classification": "direct_dbt_odcs_representable",
       "proof_status": "reviewed_conditional_residual",
@@ -1993,7 +1993,7 @@
         "src/analysis/exactness.rs:498-512"
       ],
       "public_api_outcome": "ProtocolStatement::Query; projected id ValueDomain::Unbounded; condition exact with exactly one unsupported_order_by warning and no WHERE residual",
-      "native_evidence_ref": "docs/task-192-native-partitions.json#88-C177-S042: independent DuckDB 6-row orders unsorted terminal [4,1,1,null,2,3] with ORDER BY amount NULLS LAST; native total order pinned",
+      "native_evidence_ref": "docs/task-192-native-partitions.json#88-C177-S042: independent DuckDB 6-row orders ordered terminal [4,1,1,null,2,3] with ORDER BY amount NULLS LAST; native total order pinned",
       "negative_control": "ORDER BY semantics are not represented; the explicit warning is mandatory and the native total order is only the source-bounded oracle",
       "adapter_classification": "direct_dbt_odcs_representable",
       "proof_status": "reviewed_conditional_residual",
@@ -2016,7 +2016,7 @@
         "src/analysis/exactness.rs:498-512"
       ],
       "public_api_outcome": "ProtocolStatement::Query; projected id ValueDomain::Unbounded; condition exact with exactly one unsupported_order_by warning and no WHERE residual",
-      "native_evidence_ref": "docs/task-192-native-partitions.json#88-C177-S042: independent DuckDB 6-row orders unsorted terminal [4,1,1,null,2,3] with ORDER BY amount NULLS LAST; native total order pinned",
+      "native_evidence_ref": "docs/task-192-native-partitions.json#88-C177-S042: independent DuckDB 6-row orders ordered terminal [4,1,1,null,2,3] with ORDER BY amount NULLS LAST; native total order pinned",
       "negative_control": "ORDER BY semantics are not represented; the explicit warning is mandatory and the native total order is only the source-bounded oracle",
       "adapter_classification": "direct_dbt_odcs_representable",
       "proof_status": "reviewed_conditional_residual",
@@ -2046,8 +2046,7 @@
       "evidence_refs": [
         "docs/task-201-acceptance-freeze.json#88-C177-S179/ansi",
         "tests/task_201_environment_structural_certification.rs::public_api_emits_strongest_sound_outcome_for_every_owned_cell",
-        "tests/task_201_environment_structural_certification.rs::independent_duckdb_source_terminal_and_negative_bags_match_frozen_oracles",
-        "tests/task_192_adapter_parity.rs::task_201_owned_environment_and_structural_cases_compare_direct_dbt_and_odcs"
+        "tests/task_201_environment_structural_certification.rs::independent_duckdb_source_terminal_and_negative_bags_match_frozen_oracles"
       ],
       "reviewed_commit": "6ef6f503b80911a20b568e7570b785052516f2a7",
       "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
@@ -2069,8 +2068,7 @@
       "evidence_refs": [
         "docs/task-201-acceptance-freeze.json#88-C177-S179/bigquery",
         "tests/task_201_environment_structural_certification.rs::public_api_emits_strongest_sound_outcome_for_every_owned_cell",
-        "tests/task_201_environment_structural_certification.rs::independent_duckdb_source_terminal_and_negative_bags_match_frozen_oracles",
-        "tests/task_192_adapter_parity.rs::task_201_owned_environment_and_structural_cases_compare_direct_dbt_and_odcs"
+        "tests/task_201_environment_structural_certification.rs::independent_duckdb_source_terminal_and_negative_bags_match_frozen_oracles"
       ],
       "reviewed_commit": "6ef6f503b80911a20b568e7570b785052516f2a7",
       "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
@@ -2092,8 +2090,7 @@
       "evidence_refs": [
         "docs/task-201-acceptance-freeze.json#88-C177-S179/clickhouse",
         "tests/task_201_environment_structural_certification.rs::public_api_emits_strongest_sound_outcome_for_every_owned_cell",
-        "tests/task_201_environment_structural_certification.rs::independent_duckdb_source_terminal_and_negative_bags_match_frozen_oracles",
-        "tests/task_192_adapter_parity.rs::task_201_owned_environment_and_structural_cases_compare_direct_dbt_and_odcs"
+        "tests/task_201_environment_structural_certification.rs::independent_duckdb_source_terminal_and_negative_bags_match_frozen_oracles"
       ],
       "reviewed_commit": "6ef6f503b80911a20b568e7570b785052516f2a7",
       "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
@@ -2115,8 +2112,7 @@
       "evidence_refs": [
         "docs/task-201-acceptance-freeze.json#88-C177-S179/databricks",
         "tests/task_201_environment_structural_certification.rs::public_api_emits_strongest_sound_outcome_for_every_owned_cell",
-        "tests/task_201_environment_structural_certification.rs::independent_duckdb_source_terminal_and_negative_bags_match_frozen_oracles",
-        "tests/task_192_adapter_parity.rs::task_201_owned_environment_and_structural_cases_compare_direct_dbt_and_odcs"
+        "tests/task_201_environment_structural_certification.rs::independent_duckdb_source_terminal_and_negative_bags_match_frozen_oracles"
       ],
       "reviewed_commit": "6ef6f503b80911a20b568e7570b785052516f2a7",
       "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
@@ -2138,8 +2134,7 @@
       "evidence_refs": [
         "docs/task-201-acceptance-freeze.json#88-C177-S179/duckdb",
         "tests/task_201_environment_structural_certification.rs::public_api_emits_strongest_sound_outcome_for_every_owned_cell",
-        "tests/task_201_environment_structural_certification.rs::independent_duckdb_source_terminal_and_negative_bags_match_frozen_oracles",
-        "tests/task_192_adapter_parity.rs::task_201_owned_environment_and_structural_cases_compare_direct_dbt_and_odcs"
+        "tests/task_201_environment_structural_certification.rs::independent_duckdb_source_terminal_and_negative_bags_match_frozen_oracles"
       ],
       "reviewed_commit": "6ef6f503b80911a20b568e7570b785052516f2a7",
       "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
@@ -2161,8 +2156,7 @@
       "evidence_refs": [
         "docs/task-201-acceptance-freeze.json#88-C177-S179/generic",
         "tests/task_201_environment_structural_certification.rs::public_api_emits_strongest_sound_outcome_for_every_owned_cell",
-        "tests/task_201_environment_structural_certification.rs::independent_duckdb_source_terminal_and_negative_bags_match_frozen_oracles",
-        "tests/task_192_adapter_parity.rs::task_201_owned_environment_and_structural_cases_compare_direct_dbt_and_odcs"
+        "tests/task_201_environment_structural_certification.rs::independent_duckdb_source_terminal_and_negative_bags_match_frozen_oracles"
       ],
       "reviewed_commit": "6ef6f503b80911a20b568e7570b785052516f2a7",
       "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
@@ -2184,8 +2178,7 @@
       "evidence_refs": [
         "docs/task-201-acceptance-freeze.json#88-C177-S179/hive",
         "tests/task_201_environment_structural_certification.rs::public_api_emits_strongest_sound_outcome_for_every_owned_cell",
-        "tests/task_201_environment_structural_certification.rs::independent_duckdb_source_terminal_and_negative_bags_match_frozen_oracles",
-        "tests/task_192_adapter_parity.rs::task_201_owned_environment_and_structural_cases_compare_direct_dbt_and_odcs"
+        "tests/task_201_environment_structural_certification.rs::independent_duckdb_source_terminal_and_negative_bags_match_frozen_oracles"
       ],
       "reviewed_commit": "6ef6f503b80911a20b568e7570b785052516f2a7",
       "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
@@ -2207,8 +2200,7 @@
       "evidence_refs": [
         "docs/task-201-acceptance-freeze.json#88-C177-S179/mssql",
         "tests/task_201_environment_structural_certification.rs::public_api_emits_strongest_sound_outcome_for_every_owned_cell",
-        "tests/task_201_environment_structural_certification.rs::independent_duckdb_source_terminal_and_negative_bags_match_frozen_oracles",
-        "tests/task_192_adapter_parity.rs::task_201_owned_environment_and_structural_cases_compare_direct_dbt_and_odcs"
+        "tests/task_201_environment_structural_certification.rs::independent_duckdb_source_terminal_and_negative_bags_match_frozen_oracles"
       ],
       "reviewed_commit": "6ef6f503b80911a20b568e7570b785052516f2a7",
       "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
@@ -2230,8 +2222,7 @@
       "evidence_refs": [
         "docs/task-201-acceptance-freeze.json#88-C177-S179/mysql",
         "tests/task_201_environment_structural_certification.rs::public_api_emits_strongest_sound_outcome_for_every_owned_cell",
-        "tests/task_201_environment_structural_certification.rs::independent_duckdb_source_terminal_and_negative_bags_match_frozen_oracles",
-        "tests/task_192_adapter_parity.rs::task_201_owned_environment_and_structural_cases_compare_direct_dbt_and_odcs"
+        "tests/task_201_environment_structural_certification.rs::independent_duckdb_source_terminal_and_negative_bags_match_frozen_oracles"
       ],
       "reviewed_commit": "6ef6f503b80911a20b568e7570b785052516f2a7",
       "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
@@ -2253,8 +2244,7 @@
       "evidence_refs": [
         "docs/task-201-acceptance-freeze.json#88-C177-S179/postgresql",
         "tests/task_201_environment_structural_certification.rs::public_api_emits_strongest_sound_outcome_for_every_owned_cell",
-        "tests/task_201_environment_structural_certification.rs::independent_duckdb_source_terminal_and_negative_bags_match_frozen_oracles",
-        "tests/task_192_adapter_parity.rs::task_201_owned_environment_and_structural_cases_compare_direct_dbt_and_odcs"
+        "tests/task_201_environment_structural_certification.rs::independent_duckdb_source_terminal_and_negative_bags_match_frozen_oracles"
       ],
       "reviewed_commit": "6ef6f503b80911a20b568e7570b785052516f2a7",
       "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
@@ -2276,8 +2266,7 @@
       "evidence_refs": [
         "docs/task-201-acceptance-freeze.json#88-C177-S179/redshift",
         "tests/task_201_environment_structural_certification.rs::public_api_emits_strongest_sound_outcome_for_every_owned_cell",
-        "tests/task_201_environment_structural_certification.rs::independent_duckdb_source_terminal_and_negative_bags_match_frozen_oracles",
-        "tests/task_192_adapter_parity.rs::task_201_owned_environment_and_structural_cases_compare_direct_dbt_and_odcs"
+        "tests/task_201_environment_structural_certification.rs::independent_duckdb_source_terminal_and_negative_bags_match_frozen_oracles"
       ],
       "reviewed_commit": "6ef6f503b80911a20b568e7570b785052516f2a7",
       "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
@@ -2299,8 +2288,7 @@
       "evidence_refs": [
         "docs/task-201-acceptance-freeze.json#88-C177-S179/snowflake",
         "tests/task_201_environment_structural_certification.rs::public_api_emits_strongest_sound_outcome_for_every_owned_cell",
-        "tests/task_201_environment_structural_certification.rs::independent_duckdb_source_terminal_and_negative_bags_match_frozen_oracles",
-        "tests/task_192_adapter_parity.rs::task_201_owned_environment_and_structural_cases_compare_direct_dbt_and_odcs"
+        "tests/task_201_environment_structural_certification.rs::independent_duckdb_source_terminal_and_negative_bags_match_frozen_oracles"
       ],
       "reviewed_commit": "6ef6f503b80911a20b568e7570b785052516f2a7",
       "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
@@ -2322,8 +2310,7 @@
       "evidence_refs": [
         "docs/task-201-acceptance-freeze.json#88-C177-S179/sqlite",
         "tests/task_201_environment_structural_certification.rs::public_api_emits_strongest_sound_outcome_for_every_owned_cell",
-        "tests/task_201_environment_structural_certification.rs::independent_duckdb_source_terminal_and_negative_bags_match_frozen_oracles",
-        "tests/task_192_adapter_parity.rs::task_201_owned_environment_and_structural_cases_compare_direct_dbt_and_odcs"
+        "tests/task_201_environment_structural_certification.rs::independent_duckdb_source_terminal_and_negative_bags_match_frozen_oracles"
       ],
       "reviewed_commit": "6ef6f503b80911a20b568e7570b785052516f2a7",
       "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",

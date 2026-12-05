@@ -5,6 +5,8 @@
 //! evidence remains source-bounded; no external vendor/session execution is
 //! attested.
 
+mod common;
+
 use std::collections::BTreeSet;
 
 use duckdb::Connection;
@@ -41,21 +43,16 @@ const OWNED_CASES: [&str; 7] = [
     "88-C177-S179",
 ];
 
-const DIALECTS: [&str; 13] = [
-    "ansi",
-    "bigquery",
-    "clickhouse",
-    "databricks",
-    "duckdb",
-    "generic",
-    "hive",
-    "mssql",
-    "mysql",
-    "postgresql",
-    "redshift",
-    "snowflake",
-    "sqlite",
-];
+/// The 13 canonical certificate dialects, derived from the shared adapter
+/// matrix by dropping the non-canonical `postgres` alias. The freeze stores
+/// them in a different order, so callers compare them as sets.
+fn canonical_dialects() -> BTreeSet<&'static str> {
+    common::DIALECTS
+        .iter()
+        .copied()
+        .filter(|dialect| *dialect != "postgres")
+        .collect()
+}
 
 fn read(raw: &str) -> Value {
     serde_json::from_str(raw).expect("versioned TASK-201 evidence")
@@ -169,6 +166,28 @@ fn assert_implementation_refs_resolve(record: &Value, field: &str) {
             reference
                 .as_str()
                 .unwrap_or_else(|| panic!("{}: {field} must be a string", record["id"])),
+        );
+    }
+}
+
+/// Resolve one ledger evidence reference against the reviewed tree. A test
+/// reference (`path::test_name`) must name a real test function, a document
+/// anchor (`path#anchor`) must appear in the file, and a bare path must exist.
+fn assert_evidence_ref_resolves(reference: &str) {
+    let (path, needle) = if let Some((path, test_name)) = reference.split_once("::") {
+        (path, Some(format!("fn {test_name}")))
+    } else if let Some((path, anchor)) = reference.split_once('#') {
+        (path, Some(anchor.to_owned()))
+    } else {
+        (reference, None)
+    };
+    let full_path = format!("{}/{path}", env!("CARGO_MANIFEST_DIR"));
+    let contents = std::fs::read_to_string(&full_path)
+        .unwrap_or_else(|error| panic!("{reference}: unreadable evidence ref: {error}"));
+    if let Some(needle) = needle {
+        assert!(
+            contents.contains(&needle),
+            "{reference}: {path} does not contain {needle:?}"
         );
     }
 }
@@ -344,7 +363,9 @@ fn frozen_91_owned_cells_match_scope_registry_and_task_180_freeze() {
         .iter()
         .map(|dialect| dialect.as_str().expect("dialect name"))
         .collect();
-    assert_eq!(dialects, DIALECTS);
+    assert_eq!(dialects.len(), 13);
+    let freeze_dialects: BTreeSet<&str> = dialects.iter().copied().collect();
+    assert_eq!(freeze_dialects, canonical_dialects());
 
     let scope = read(SCOPE);
     let batch = scope["batches"]
@@ -429,7 +450,9 @@ fn frozen_91_owned_cells_match_scope_registry_and_task_180_freeze() {
             .iter()
             .map(|cell| cell["dialect"].as_str().expect("cell dialect"))
             .collect();
-        assert_eq!(cell_dialects, DIALECTS);
+        assert_eq!(cell_dialects.len(), 13);
+        let cell_dialect_set: BTreeSet<&str> = cell_dialects.iter().copied().collect();
+        assert_eq!(cell_dialect_set, canonical_dialects());
         for cell in cells {
             let cell_id = cell["id"].as_str().expect("cell identity");
             let dialect = cell["dialect"].as_str().expect("cell dialect");
@@ -564,13 +587,15 @@ fn public_api_emits_strongest_sound_outcome_for_every_owned_cell() {
                         "computed_expression",
                         "{cell_id}: explicit residual reason"
                     );
-                    assert!(
-                        statement["diagnostics"]
-                            .as_array()
-                            .is_some_and(|items| items
-                                .iter()
-                                .any(|diagnostic| diagnostic["code"] == "unsupported_expression")),
-                        "{cell_id}: COLLATE unsupported expression must be observable"
+                    let unsupported = statement["diagnostics"]
+                        .as_array()
+                        .expect("explicit diagnostics")
+                        .iter()
+                        .filter(|diagnostic| diagnostic["code"] == "unsupported_expression")
+                        .count();
+                    assert_eq!(
+                        unsupported, 1,
+                        "{cell_id}: COLLATE unsupported expression must be exactly one diagnostic"
                     );
                     assert_eq!(columns[0]["domain"]["kind"], "unbounded", "{cell_id}");
                     let (attested, status, _) =
@@ -966,7 +991,7 @@ fn independent_duckdb_source_terminal_and_negative_bags_match_frozen_oracles() {
     );
 
     // S042 preserves the full native total order; ORDER BY is not represented
-    // in the protocol, so the unsorted native rows are the independent oracle.
+    // in the protocol, so the ordered native rows are the independent oracle.
     let ordering = read(ORDERING_SOURCE);
     let db = Connection::open_in_memory().expect("DuckDB ordering source");
     db.execute_batch(
@@ -1101,6 +1126,20 @@ fn independent_review_ledger_and_signoff_promote_only_the_91_owned_cells() {
         assert_eq!(record["native_execution_attested"], false);
         assert_eq!(record["reviewed_commit"], REVIEWED_COMMIT);
         assert_implementation_refs_resolve(record, "reviewed_implementation_refs");
+        let evidence_refs = record["evidence_refs"]
+            .as_array()
+            .unwrap_or_else(|| panic!("{id}: evidence_refs must be an array"));
+        assert!(
+            !evidence_refs.is_empty(),
+            "{id}: evidence_refs must not be empty"
+        );
+        for reference in evidence_refs {
+            assert_evidence_ref_resolves(
+                reference
+                    .as_str()
+                    .unwrap_or_else(|| panic!("{id}: evidence ref must be a string")),
+            );
+        }
     }
     assert_eq!(reviewed, frozen);
 
@@ -1188,6 +1227,40 @@ fn independent_review_ledger_and_signoff_promote_only_the_91_owned_cells() {
             .all(|id| approved_ids.contains(id.as_str())),
         "TASK-200 approvals must remain in the signoff evidence"
     );
+
+    // The remaining 338 historical approvals belong to neither certification
+    // target and must be preserved untouched.
+    let prior_approved: Vec<_> = approved
+        .iter()
+        .filter(|record| {
+            record["id"]
+                .as_str()
+                .is_some_and(|id| !prior_cells.contains(id) && !frozen.contains(id))
+        })
+        .collect();
+    assert_eq!(prior_approved.len(), 338);
+    let mut prior_approved_ids = BTreeSet::new();
+    for record in prior_approved {
+        let id = record["id"].as_str().expect("prior approved cell id");
+        assert!(
+            prior_approved_ids.insert(id.to_owned()),
+            "{id}: duplicate prior approval"
+        );
+        assert!(
+            !prior_cells.contains(id),
+            "{id}: prior approval overlaps TASK-200"
+        );
+        assert!(
+            !frozen.contains(id),
+            "{id}: prior approval overlaps TASK-201"
+        );
+        assert!(
+            record["task_201_evidence_ref"].is_null(),
+            "{id}: prior approval must not carry a TASK-201 promotion field"
+        );
+    }
+    assert_eq!(prior_approved_ids.len(), 338);
+
     assert_eq!(signoff["task180_signed_off"], false);
     assert_eq!(signoff["parent88_signed_off"], false);
     assert_eq!(signoff["release91_approved"], false);
