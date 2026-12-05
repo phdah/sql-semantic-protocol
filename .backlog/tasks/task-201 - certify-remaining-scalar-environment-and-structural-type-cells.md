@@ -4,9 +4,8 @@ title: Certify remaining scalar environment and structural type cells
 status: Done
 assignee: []
 created_date: '2026-12-03'
-updated_date: '2026-12-05 21:29'
-labels:
-  - in-review
+updated_date: '2026-12-05 21:39'
+labels: []
 milestone: m-3
 dependencies:
   - TASK-200
@@ -114,6 +113,8 @@ Agent-generated 2026-12-05 (fix round after review, head e51f95e): resolved the 
 Agent-generated 2026-12-05: PR #216 (https://github.com/phdah/sql-semantic-protocol/pull/216) updated on branch ralph/TASK-201-certify-remaining-scalar-environment-structural-type-cells. Fix-round checks: cargo fmt clean; cargo clippy --all-targets --no-default-features -- -D warnings exit 0; cargo test --no-default-features exit 0 (486 test groups, 0 failed); cargo doc --no-deps --no-default-features builds (4 pre-existing warnings in src/constructive/types.rs, unchanged); focused task_201 4 passed, task_200 4 passed, task_192_adapter_parity 5 passed no-default and 7 passed default (ODCS branch). Plain `make check` is blocked only by the sandbox libduckdb TLS download and the 30 GiB disk guard; the equivalent recipe passes with the image's read-only DuckDB 1.5.6 artifact. TASK-201 marked Done with AC #1-#5 checked per the reviewer's pre-merge requirement.
 
 Agent-generated 2026-12-05 (fix round after review, head ee42b7a): resolved the 2 required findings from the second changes-requested review. (1) tests/task_201_environment_structural_certification.rs now includes `#[path = "common/dialects.rs"] mod dialects;` and both assertions use `dialects::canonical_dialects().collect()`; the local duplicate is gone. (2) The ticket plan lines were corrected to `reviewed_tree_commit`, the ordered S042 terminal [4,1,1,null,2,3], and the exact `approved.len() == 572` snapshot reconciled against `signoff.required_dialect_cells`, so the plan no longer contradicts the evidence. Checks on ee42b7a: cargo fmt --check exit 0; cargo clippy --all-targets --no-default-features -- -D warnings exit 0; cargo test --no-default-features exit 0; cargo doc --no-deps --no-default-features exit 0 (4 pre-existing warnings); make check CHECK_MIN_FREE_KIB=0 with the image DuckDB 1.5.6 artifact exit 0 (plain make check stops only at the 30 GiB sandbox disk guard); focused task_201 4 passed, task_200 4 passed, task_192_adapter_parity 5 passed. No test weakened or skipped; no src/ change; TASK-180/88/91 release flags remain false.
+
+Merged via PR #216 (squash) after reviewer merge gate: Standards APPROVED, Spec APPROVED, checks PASS on head 7b0783b.
 <!-- SECTION:NOTES:END -->
 
 ## Bounded fixture IDs and evidence gates
