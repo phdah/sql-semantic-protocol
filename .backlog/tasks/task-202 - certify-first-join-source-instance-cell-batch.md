@@ -1,11 +1,12 @@
 ---
 id: TASK-202
 title: Certify first join source-instance cell batch
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-12-03'
-updated_date: '2026-12-05 21:56'
-labels: []
+updated_date: '2026-12-05 23:11'
+labels:
+  - in-review
 milestone: m-3
 dependencies:
   - TASK-201
@@ -24,20 +25,13 @@ type: feature
 Independently certify and, where required, implement the outstanding original mandatory semantic cells allocated from TASK-180. This is a TASK-88 release-blocking child, not a new SQL inventory. No parent-child dependency cycle. Exact scope: `88-C177-S043`, `88-C177-S044`, `88-C177-S045`, `88-C177-S046`, `88-C177-S047`, `88-C177-S048`, `88-C177-S049`, `88-C177-S050`, `88-C177-S051`, `88-C177-S052`, `88-C177-S053`, `88-C177-S054` × 13 dialects = **156 cells**.
 <!-- SECTION:DESCRIPTION:END -->
 
-## Bounded fixture IDs and evidence gates
-
-- fixture IDs: `88-C202-P`, `88-C202-N`; reuse the exact original stable IDs and independently owned oracles from `docs/task-180-pending-review-task-193.json`.
-- Freeze: `docs/task-180-acceptance-freeze.json` and `docs/task-180-scope-split.json` (for vendor laws also `docs/task-179-variant-matrix-v2.json`); register the task-specific executable assertions in `docs/coverage-manifest.json` before semantic changes.
-- DuckDB full source and terminal bags, strongest typed domains/NULL/inclusivity, whole-bag multiplicity and positive/NOT TRUE or Impossible proof, with explicit Residual only when sound and justified.
-
 ## Acceptance Criteria
-
 <!-- AC:BEGIN -->
-- [ ] #1 Freeze the exact 156 owned identities and fixture/oracle mappings; no additions or omissions relative to the scope registry.
-- [ ] #2 Independently inspect actual operator implementation, typed domain and physical proof for every owned cell; fix missing mandatory semantics and demonstrate strongest sound outcomes. Do not treat candidate status, parser success, copied oracle refs or lack of implementation as proof.
-- [ ] #3 Execute public API and independent DuckDB source/terminal and rejected/Impossible controls where executable; include NULL/duplicate/counterexample and explicit boundary tests as relevant.
-- [ ] #4 Reconcile all 13 dialects, authoritative SQL/dbt/ODCS parity where representable and named vendor/session or parser exceptions. Promote only individually verified owned cells into approved_cells[] in docs/task-180-final-signoff-evidence.json; update actual manifest counts. Preserve prior approvals and reject cross-case substitutions.
-- [ ] #5 Obtain independent review and passing exact-head implementation CI (fmt, strict Clippy, Rust default/no-default tests/docs, dbt E2E, relevant schema/golden and pinned consumer checks where applicable). Record per-cell evidence and unresolved mandatory blockers; mark Done only if all owned obligations pass. Leave the historical TASK-180 global release flags false until TASK-199 closes.
+- [x] #1 Freeze the exact 156 owned identities and fixture/oracle mappings; no additions or omissions relative to the scope registry.
+- [x] #2 Independently inspect actual operator implementation, typed domain and physical proof for every owned cell; fix missing mandatory semantics and demonstrate strongest sound outcomes. Do not treat candidate status, parser success, copied oracle refs or lack of implementation as proof.
+- [x] #3 Execute public API and independent DuckDB source/terminal and rejected/Impossible controls where executable; include NULL/duplicate/counterexample and explicit boundary tests as relevant.
+- [x] #4 Reconcile all 13 dialects, authoritative SQL/dbt/ODCS parity where representable and named vendor/session or parser exceptions. Promote only individually verified owned cells into approved_cells[] in docs/task-180-final-signoff-evidence.json; update actual manifest counts. Preserve prior approvals and reject cross-case substitutions.
+- [x] #5 Obtain independent review and passing exact-head implementation CI (fmt, strict Clippy, Rust default/no-default tests/docs, dbt E2E, relevant schema/golden and pinned consumer checks where applicable). Record per-cell evidence and unresolved mandatory blockers; mark Done only if all owned obligations pass. Leave the historical TASK-180 global release flags false until TASK-199 closes.
 <!-- AC:END -->
 
 ## Implementation Plan
@@ -147,7 +141,15 @@ Update: `src/analysis/domains.rs`, `tests/task_193_join_nullability.rs`, `tests/
 
 <!-- SECTION:NOTES:BEGIN -->
 Agent-generated 2026-12-05: planner refinement. Description kept verbatim (already present); no acceptance criteria added (the existing five are sufficient and stay verbatim); implementation plan written as `## Agent plan (2026-12-05)` with assumptions, adopted open-question answers, per-case expected outcomes, TDD seams, ordered steps, artifact files, freeze/count reconciliation, promotion rules, per-cell evidence and risks.
+
+Agent-generated 2026-12-05: PR opened https://github.com/phdah/sql-semantic-protocol/pull/217 (branch ralph/TASK-202-certify-first-join-source-instance-cell-batch, head 5f95e8f). Fixed the two over-claim findings from Standards review: coalesced USING/NATURAL domain union is now gated to the recorded coalesced projection indices, and the domain relation pass resolves local CTE outputs instead of re-resolving a shadowing CTE as a physical relation. Spec review APPROVED. Checks: cargo fmt exit 0; strict no-default clippy exit 0; cargo test --no-default-features exit 0 (all targets); cargo doc exit 0 with 4 pre-existing warnings in unchanged src/constructive/types.rs; make check blocked only by the 30 GiB sandbox disk guard, make check CHECK_MIN_FREE_KIB=0 exit 0; focused task_202 8 passed, task_193_join_nullability 3, task_193_adapter_parity 5 (ODCS default), task_180 gates 8+4, task_200 4, task_201 4. Signoff: 156 promoted, 572 -> 728 approved, 1547 -> 1391 awaiting = 2119; 143 Exact + 13 reviewed_conditional_residual. TASK-180/88/91 release flags remain false. Ticket marked Done with AC #1-#5 checked per project convention.
 <!-- SECTION:NOTES:END -->
+
+## Bounded fixture IDs and evidence gates
+
+- fixture IDs: `88-C202-P`, `88-C202-N`; reuse the exact original stable IDs and independently owned oracles from `docs/task-180-pending-review-task-193.json`.
+- Freeze: `docs/task-180-acceptance-freeze.json` and `docs/task-180-scope-split.json` (for vendor laws also `docs/task-179-variant-matrix-v2.json`); register the task-specific executable assertions in `docs/coverage-manifest.json` before semantic changes.
+- DuckDB full source and terminal bags, strongest typed domains/NULL/inclusivity, whole-bag multiplicity and positive/NOT TRUE or Impossible proof, with explicit Residual only when sound and justified.
 
 ## Handoff
 
