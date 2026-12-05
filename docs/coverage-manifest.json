@@ -170,7 +170,9 @@
     "original_predicate_cell_reviews": 325,
     "predicate_cells_with_exact_typed_output_domains": 130,
     "predicate_cells_reviewed_conditional_residual": 195,
-    "original_cells_still_awaiting_individual_release_review": 1781,
+    "original_cells_still_awaiting_individual_release_review": 1638,
+    "task_200_certified_cells": 143,
+    "approved_cells_after_task_200": 481,
     "s086_independently_reviewed_impossible_cells": 13,
     "mssql_original_lateral_ast_divergence_reviewed": "explicit_conditional_residual_boolean_literal_versus_identifier",
     "mssql_lateral_native_vendor_attested": false,
@@ -4504,6 +4506,30 @@
       "release_approved": false
     }
   },
+  "task_200_scalar_certification": {
+    "owner": "TASK-200",
+    "parent": "TASK-88",
+    "status": "independently_reviewed_source_bounded_143_cells",
+    "freeze": "docs/task-200-acceptance-freeze.json",
+    "independent_review": "docs/task-200-independent-semantic-review.json",
+    "scope_source": "docs/task-180-scope-split.json",
+    "semantic_owner": "TASK-192",
+    "case_count": 11,
+    "cell_count": 143,
+    "dialect_count": 13,
+    "native_engine": "DuckDB",
+    "native_scope": "independent_DuckDB_source_terminal_and_error_oracles",
+    "evidence_test": "tests/task_200_scalar_certification.rs",
+    "adapter_test": "tests/task_192_adapter_parity.rs::task_200_owned_scalar_cases_compare_direct_dbt_and_odcs",
+    "native_oracles": [
+      "docs/task-192-acceptance-freeze.json",
+      "docs/task-192-native-partitions.json"
+    ],
+    "external_vendor_native_execution_attested": false,
+    "parent_task88_signed_off": false,
+    "release_approved": false
+  },
+
   "task_68_physical_source_evidence": {
     "status": "verified_bounded_physical_source_contract_release_blocked",
     "owner": "TASK-68",
