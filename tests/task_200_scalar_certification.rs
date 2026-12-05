@@ -23,6 +23,9 @@ const NATIVE: &str = include_str!("../docs/task-192-native-partitions.json");
 const ENV: &str = include_str!("../docs/task-177-predicate-environment-oracles.json");
 const SIGNOFF: &str = include_str!("../docs/task-180-final-signoff-evidence.json");
 const MANIFEST: &str = include_str!("../docs/coverage-manifest.json");
+/// The evidence commit that introduced the TASK-200 freeze, ledger and promoted
+/// signoff entries. A plan-commit reference (`e5df27e`) must never return.
+const EVIDENCE_COMMIT: &str = "a55dc6cc2bde00f3d5d869e5a1b7ae26f32d4827";
 
 const OWNED_CASES: [&str; 11] = [
     "88-C177-S020",
@@ -67,6 +70,50 @@ const DIALECTS: [&str; 13] = [
 
 fn read(raw: &str) -> Value {
     serde_json::from_str(raw).expect("versioned TASK-200 evidence")
+}
+
+/// Resolve a `path:start` or `path:start-end` implementation reference against
+/// the file at `CARGO_MANIFEST_DIR`, asserting a non-empty in-bounds span.
+fn assert_implementation_ref_resolves(reference: &str) {
+    let (path, span) = reference
+        .rsplit_once(':')
+        .unwrap_or_else(|| panic!("{reference}: implementation ref lacks path:start[-end]"));
+    let (start, end) = match span.split_once('-') {
+        Some((start, end)) => (start, end),
+        None => (span, span),
+    };
+    let start: usize = start
+        .parse()
+        .unwrap_or_else(|_| panic!("{reference}: non-numeric start line"));
+    let end: usize = end
+        .parse()
+        .unwrap_or_else(|_| panic!("{reference}: non-numeric end line"));
+    let full_path = format!("{}/{path}", env!("CARGO_MANIFEST_DIR"));
+    let contents = std::fs::read_to_string(&full_path)
+        .unwrap_or_else(|error| panic!("{reference}: unreadable implementation ref: {error}"));
+    let line_count = contents.lines().count();
+    assert!(
+        start >= 1 && start <= end && end <= line_count,
+        "{reference}: span {start}..={end} outside 1..={line_count}"
+    );
+}
+
+fn assert_implementation_refs_resolve(record: &Value, field: &str) {
+    let refs = record[field]
+        .as_array()
+        .unwrap_or_else(|| panic!("{}: missing {field}", record["id"]));
+    assert!(
+        !refs.is_empty(),
+        "{}: {field} must cite actual implementation",
+        record["id"]
+    );
+    for reference in refs {
+        assert_implementation_ref_resolves(
+            reference
+                .as_str()
+                .unwrap_or_else(|| panic!("{}: {field} must be a string", record["id"])),
+        );
+    }
 }
 
 fn freeze_case<'a>(freeze: &'a Value, id: &str) -> &'a Value {
@@ -690,6 +737,7 @@ fn independent_review_ledger_and_signoff_promote_only_the_143_owned_cells() {
     assert_eq!(ledger["parent"], "TASK-88");
     assert_eq!(ledger["case_count"], 11);
     assert_eq!(ledger["cell_count"], 143);
+    assert_eq!(ledger["reviewed_commit"], EVIDENCE_COMMIT);
 
     let frozen: BTreeSet<String> = freeze["cases"]
         .as_array()
@@ -721,6 +769,7 @@ fn independent_review_ledger_and_signoff_promote_only_the_143_owned_cells() {
             frozen_case["adapter_review_ref"]
         );
         assert_eq!(case["native_oracle"], frozen_case["native_oracle"]);
+        assert_implementation_refs_resolve(case, "semantic_implementation_refs");
     }
 
     let records = ledger["cells"].as_array().expect("143 cell records");
@@ -752,6 +801,8 @@ fn independent_review_ledger_and_signoff_promote_only_the_143_owned_cells() {
         }
         assert_eq!(record["proof_status"], "reviewed_conditional_residual");
         assert_eq!(record["native_execution_attested"], false);
+        assert_eq!(record["reviewed_commit"], EVIDENCE_COMMIT);
+        assert_implementation_refs_resolve(record, "reviewed_implementation_refs");
     }
     assert_eq!(reviewed, frozen);
 
@@ -801,6 +852,7 @@ fn independent_review_ledger_and_signoff_promote_only_the_143_owned_cells() {
         assert_eq!(record["dialect"], frozen_cell["dialect"]);
         assert_eq!(record["proof_status"], "reviewed_conditional_residual");
         assert_eq!(record["native_execution_attested"], false);
+        assert_eq!(record["reviewed_commit"], EVIDENCE_COMMIT);
         assert!(record["native_execution_evidence"].is_null());
     }
     assert_eq!(promoted_ids, frozen);
