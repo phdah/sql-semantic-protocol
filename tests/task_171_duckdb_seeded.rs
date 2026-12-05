@@ -6,16 +6,19 @@
 
 #[path = "common/task_171.rs"]
 mod task_171;
+#[path = "common/task_171_input.rs"]
+mod task_171_input;
 
 use std::collections::BTreeMap;
 
 use duckdb::Connection;
 use serde_json::Value;
 use sql_semantic_protocol::{
-    physical_seeded_reachability_plan, ColumnRef, GlobalCompatibility, LiteralValue, OutcomeGoal,
+    physical_seeded_reachability_plan, ColumnRef, GlobalCompatibility, LiteralValue,
     PhysicalSeededReachability, PhysicalSeededReachabilityProof, SetMode, ValueDomain,
 };
 use task_171::{case, freeze, layer_id, snapshot};
+use task_171_input::{bundle_for, goals};
 
 fn row_values(value: &Value) -> BTreeMap<String, Option<i64>> {
     value
@@ -31,29 +34,6 @@ fn row_values(value: &Value) -> BTreeMap<String, Option<i64>> {
                     Value::Number(number) => Some(number.as_i64().expect("integer fixture")),
                     other => panic!("unsupported row value {other}"),
                 },
-            )
-        })
-        .collect()
-}
-
-fn columns(case: &Value) -> Vec<String> {
-    case["source_schema"]
-        .as_array()
-        .expect("frozen source schema")
-        .iter()
-        .map(|column| column["column"].as_str().expect("column name").to_string())
-        .collect()
-}
-
-fn terminal_sqls(case: &Value) -> Vec<(String, String)> {
-    case["terminals"]
-        .as_array()
-        .expect("frozen terminals")
-        .iter()
-        .map(|terminal| {
-            (
-                terminal["label"].as_str().expect("label").to_string(),
-                terminal["sql"].as_str().expect("terminal SQL").to_string(),
             )
         })
         .collect()
@@ -75,7 +55,7 @@ fn predicate(sql: &str) -> &str {
     sql.split_once(" WHERE ").expect("frozen WHERE").1
 }
 
-fn create_table(db: &Connection, columns: &[String]) {
+fn create_table(db: &Connection, columns: &[&str]) {
     db.execute_batch("DROP TABLE IF EXISTS t;").unwrap();
     let columns = columns
         .iter()
@@ -86,15 +66,10 @@ fn create_table(db: &Connection, columns: &[String]) {
         .unwrap();
 }
 
-fn insert_row(
-    db: &Connection,
-    table: &str,
-    columns: &[String],
-    row: &BTreeMap<String, Option<i64>>,
-) {
+fn insert_row(db: &Connection, table: &str, columns: &[&str], row: &BTreeMap<String, Option<i64>>) {
     let values = columns
         .iter()
-        .map(|column| match row.get(column).copied().flatten() {
+        .map(|column| match row.get(*column).copied().flatten() {
             Some(value) => value.to_string(),
             None => "NULL".to_string(),
         })
@@ -132,28 +107,8 @@ fn planned(
     sql_semantic_protocol::AnalysisBundle,
     PhysicalSeededReachability,
 ) {
-    let sql = terminal_sqls(case)
-        .into_iter()
-        .map(|(_, sql)| sql)
-        .collect::<Vec<_>>();
-    let sql = sql.iter().map(String::as_str).collect::<Vec<_>>();
-    let columns = columns(case);
-    let column_refs = columns.iter().map(String::as_str).collect::<Vec<_>>();
-    let bundle = task_171::analyze(&sql, "postgresql", task_171::RELATION, &column_refs);
-    let goals = case["terminals"]
-        .as_array()
-        .expect("frozen terminals")
-        .iter()
-        .map(|terminal| {
-            OutcomeGoal::new(
-                layer_id(&bundle, terminal["input_id"].as_str().expect("input id")),
-                Some(terminal["requested_rows"].as_u64().expect("requested rows")),
-                None,
-                Vec::new(),
-            )
-            .unwrap()
-        })
-        .collect::<Vec<_>>();
+    let bundle = bundle_for(case, "postgresql");
+    let goals = goals(case, &bundle);
     let seeds = (0..=15).collect::<Vec<_>>();
     let proof = physical_seeded_reachability_plan(
         &bundle,
@@ -219,7 +174,7 @@ fn assert_exact_case(case: &Value) {
     let label = case["id"].as_str().expect("case id");
     let (bundle, exact) = planned(case);
     let db = Connection::open_in_memory().unwrap();
-    let columns = columns(case);
+    let columns = task_171_input::columns(case);
     create_table(&db, &columns);
 
     // Complete physical input, including NULLs and duplicate occurrences.
@@ -239,7 +194,7 @@ fn assert_exact_case(case: &Value) {
         .map(|row| {
             columns
                 .iter()
-                .map(|column| row.get(column).copied().flatten())
+                .map(|column| row.get(*column).copied().flatten())
                 .collect::<Vec<_>>()
         })
         .collect::<Vec<_>>();

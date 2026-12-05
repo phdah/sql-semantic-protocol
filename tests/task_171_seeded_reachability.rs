@@ -23,6 +23,7 @@ use sql_semantic_protocol::{
     PhysicalSeededReachabilityProof, RelationConstraint, RelationConstraintSet, SetMode,
     TerminalSeededReachability, ValueDomain, PROTOCOL_VERSION,
 };
+use task_171::freeze_data::frozen_reader::literal;
 use task_171::{case, freeze, layer_id, snapshot};
 use task_171_input::{bundle_for, goals};
 
@@ -95,7 +96,7 @@ fn frozen_bound(value: &Value, inclusive: &Value) -> Option<(LiteralValue, bool)
         None
     } else {
         Some((
-            frozen_plain_literal(value),
+            literal(value),
             inclusive.as_bool().expect("bound inclusivity"),
         ))
     }
@@ -140,7 +141,7 @@ fn assert_domain(domain: &ColumnDomain, expected: &Value, label: &str) {
                 .as_array()
                 .expect("frozen set values")
                 .iter()
-                .map(frozen_plain_literal)
+                .map(literal)
                 .collect::<Vec<_>>();
             expected_values.sort_by_key(|value| format!("{value:?}"));
             assert_eq!(actual, expected_values, "{label}: set values");
@@ -183,16 +184,6 @@ fn assert_domain(domain: &ColumnDomain, expected: &Value, label: &str) {
         expected["contains_null"].as_bool(),
         "{label}: NULL admission"
     );
-}
-
-fn frozen_plain_literal(value: &Value) -> LiteralValue {
-    match value {
-        Value::Null => LiteralValue::Null,
-        Value::Number(number) => LiteralValue::Number(number.to_string()),
-        Value::String(text) => LiteralValue::Text(text.clone()),
-        Value::Bool(flag) => LiteralValue::Boolean(*flag),
-        other => panic!("unsupported frozen literal {other}"),
-    }
 }
 
 fn index_for(frozen_seed: &Value, terminal: &str) -> usize {
