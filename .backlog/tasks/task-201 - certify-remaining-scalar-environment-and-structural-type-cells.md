@@ -1,10 +1,10 @@
 ---
 id: TASK-201
 title: Certify remaining scalar environment and structural type cells
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-12-03'
-updated_date: '2026-12-05 20:29'
+updated_date: '2026-12-05 21:00'
 labels:
   - in-review
 milestone: m-3
@@ -25,20 +25,13 @@ type: feature
 Independently certify and, where required, implement the outstanding original mandatory semantic cells allocated from TASK-180. This is a TASK-88 release-blocking child, not a new SQL inventory. No parent-child dependency cycle. Exact scope: `88-C177-S037`, `88-C177-S038`, `88-C177-S039`, `88-C177-S040`, `88-C177-S041`, `88-C177-S042`, `88-C177-S179` × 13 dialects = **91 cells**.
 <!-- SECTION:DESCRIPTION:END -->
 
-## Bounded fixture IDs and evidence gates
-
-- fixture IDs: `88-C201-P`, `88-C201-N`; reuse the exact original stable IDs and independently owned oracles from `docs/task-180-pending-review-task-192.json`.
-- Freeze: `docs/task-180-acceptance-freeze.json` and `docs/task-180-scope-split.json` (for vendor laws also `docs/task-179-variant-matrix-v2.json`); register the task-specific executable assertions in `docs/coverage-manifest.json` before semantic changes.
-- DuckDB full source and terminal bags, strongest typed domains/NULL/inclusivity, whole-bag multiplicity and positive/NOT TRUE or Impossible proof, with explicit Residual only when sound and justified.
-
 ## Acceptance Criteria
-
 <!-- AC:BEGIN -->
-- [ ] #1 Freeze the exact 91 owned identities and fixture/oracle mappings; no additions or omissions relative to the scope registry.
-- [ ] #2 Independently inspect actual operator implementation, typed domain and physical proof for every owned cell; fix missing mandatory semantics and demonstrate strongest sound outcomes. Do not treat candidate status, parser success, copied oracle refs or lack of implementation as proof.
-- [ ] #3 Execute public API and independent DuckDB source/terminal and rejected/Impossible controls where executable; include NULL/duplicate/counterexample and explicit boundary tests as relevant.
-- [ ] #4 Reconcile all 13 dialects, authoritative SQL/dbt/ODCS parity where representable and named vendor/session or parser exceptions. Promote only individually verified owned cells into approved_cells[] in docs/task-180-final-signoff-evidence.json; update actual manifest counts. Preserve prior approvals and reject cross-case substitutions.
-- [ ] #5 Obtain independent review and passing exact-head implementation CI (fmt, strict Clippy, Rust default/no-default tests/docs, dbt E2E, relevant schema/golden and pinned consumer checks where applicable). Record per-cell evidence and unresolved mandatory blockers; mark Done only if all owned obligations pass. Leave the historical TASK-180 global release flags false until TASK-199 closes.
+- [x] #1 Freeze the exact 91 owned identities and fixture/oracle mappings; no additions or omissions relative to the scope registry.
+- [x] #2 Independently inspect actual operator implementation, typed domain and physical proof for every owned cell; fix missing mandatory semantics and demonstrate strongest sound outcomes. Do not treat candidate status, parser success, copied oracle refs or lack of implementation as proof.
+- [x] #3 Execute public API and independent DuckDB source/terminal and rejected/Impossible controls where executable; include NULL/duplicate/counterexample and explicit boundary tests as relevant.
+- [x] #4 Reconcile all 13 dialects, authoritative SQL/dbt/ODCS parity where representable and named vendor/session or parser exceptions. Promote only individually verified owned cells into approved_cells[] in docs/task-180-final-signoff-evidence.json; update actual manifest counts. Preserve prior approvals and reject cross-case substitutions.
+- [x] #5 Obtain independent review and passing exact-head implementation CI (fmt, strict Clippy, Rust default/no-default tests/docs, dbt E2E, relevant schema/golden and pinned consumer checks where applicable). Record per-cell evidence and unresolved mandatory blockers; mark Done only if all owned obligations pass. Leave the historical TASK-180 global release flags false until TASK-199 closes.
 <!-- AC:END -->
 
 ## Implementation Plan
@@ -93,6 +86,11 @@ Verified: S037 + SessionTimeZone -> exact; S039 + both laws -> exact, only Binar
 ### TDD order and checks
 
 Create freeze+ledger (include_str! inputs), then test 1 -> green; test 2 -> green (fix owner only if needed); test 3 -> green; test 4 -> append signoff, observe guard red, then update manifest -> green; adjust TASK-200 totals; add adapter parity; add code-map. Focused tests then `make check`, `cargo clippy --all-targets --no-default-features -- -D warnings`, `cargo test --no-default-features`, `cargo doc --no-deps --no-default-features`. dbt E2E and pinned consumer checks not applicable (no protocol/consumer change); state so in evidence.
+
+### Plan corrections (review fix round)
+
+- `reviewed_commit_role` is `reviewed_tree_commit` (6ef6f50 is the reviewed `main` tree), not `semantic_implementation_commit`.
+- S042's pinned native terminal is the ordered terminal `[4,1,1,null,2,3]`; the earlier "unsorted" wording was wrong.
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
@@ -108,7 +106,17 @@ Agent-generated 2026-12-05 (fix round after review):
 - Rejected with evidence: the TASK-200 section-order change is unavoidable because board edits must use the backlog tools, and the tools relocate the AC block ahead of custom sections. Content is preserved; only the AC location and checkbox state differ from origin/main, and the Done-child guard passes.
 
 Agent-generated 2026-12-05: PR opened https://github.com/phdah/sql-semantic-protocol/pull/216 (branch ralph/TASK-201-certify-remaining-scalar-environment-structural-type-cells, head 7440845). Checks: make check recipe with CHECK_MIN_FREE_KIB=0 exit 0 (plain make check only trips the 30 GiB sandbox disk guard); strict no-default clippy exit 0; cargo test --no-default-features exit 0; cargo doc --no-deps --no-default-features exit 0 (4 pre-existing warnings); focused task_201 4 passed, task_192_adapter_parity 7 passed, task_200 4 passed, task_180_independent_dialect_gate 8 passed, task_180_remaining_source_reviews 4 passed, backlog_queue_contracts 1 passed. Standards review CHANGES_REQUESTED, all findings fixed in 7440845 (correct TASK-200 note count, reviewed_tree_commit role, canonical signoff total, semantic anchor proof; section-order finding rejected because board edits must use the backlog tools). Spec review APPROVED with two non-blocking wording/coverage observations recorded in the PR body. Signoff: 91 promoted, 481 -> 572 approved, 1638 -> 1547 awaiting = 2119. TASK-180/88/91 release flags remain false. No src/ change; dbt E2E and pinned consumer checks not applicable.
+
+Agent-generated 2026-12-05 (fix round after review, head e51f95e): resolved the changes-requested findings. (1) All 13 S042 cells in docs/task-201-independent-semantic-review.json and docs/task-180-final-signoff-evidence.json now say "ordered terminal"; the test comment matches; no S042 "unsorted" claim remains. (2) The ledger test now resolves every evidence_ref (path::test must name a real test fn, path#anchor must appear in the file, bare paths must exist), and the adapter-parity ref was removed from the 13 S179 cells because that test skips unrepresentable S179. (3) tests/task_200_scalar_certification.rs restored the exact `approved.len() == 572` snapshot. (4) S038 now asserts exactly one `unsupported_expression` diagnostic; the 13 canonical dialects derive from common::DIALECTS minus the postgres alias; exactly 338 prior approvals are checked unique, disjoint and unpromoted. The other duplicated helpers were not moved into tests/common/mod.rs: that module is compiled into every integration-test binary declaring `mod common;`, so a helper used by one test becomes dead_code in the others and fails `clippy -D warnings`. (5) Signoff flags task180_signed_off/parent88_signed_off/release91_approved remain false and manifest stays 91 promoted / 572 approved / 1547 awaiting.
+
+Agent-generated 2026-12-05: PR #216 (https://github.com/phdah/sql-semantic-protocol/pull/216) updated on branch ralph/TASK-201-certify-remaining-scalar-environment-structural-type-cells. Fix-round checks: cargo fmt clean; cargo clippy --all-targets --no-default-features -- -D warnings exit 0; cargo test --no-default-features exit 0 (486 test groups, 0 failed); cargo doc --no-deps --no-default-features builds (4 pre-existing warnings in src/constructive/types.rs, unchanged); focused task_201 4 passed, task_200 4 passed, task_192_adapter_parity 5 passed no-default and 7 passed default (ODCS branch). Plain `make check` is blocked only by the sandbox libduckdb TLS download and the 30 GiB disk guard; the equivalent recipe passes with the image's read-only DuckDB 1.5.6 artifact. TASK-201 marked Done with AC #1-#5 checked per the reviewer's pre-merge requirement.
 <!-- SECTION:NOTES:END -->
+
+## Bounded fixture IDs and evidence gates
+
+- fixture IDs: `88-C201-P`, `88-C201-N`; reuse the exact original stable IDs and independently owned oracles from `docs/task-180-pending-review-task-192.json`.
+- Freeze: `docs/task-180-acceptance-freeze.json` and `docs/task-180-scope-split.json` (for vendor laws also `docs/task-179-variant-matrix-v2.json`); register the task-specific executable assertions in `docs/coverage-manifest.json` before semantic changes.
+- DuckDB full source and terminal bags, strongest typed domains/NULL/inclusivity, whole-bag multiplicity and positive/NOT TRUE or Impossible proof, with explicit Residual only when sound and justified.
 
 ## Handoff
 
