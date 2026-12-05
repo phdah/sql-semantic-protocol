@@ -1,12 +1,11 @@
 ---
 id: TASK-86
 title: Define exact multi-terminal qualifying and rejected witness contracts
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-09'
-updated_date: '2026-12-05 17:37'
-labels:
-  - in-review
+updated_date: '2026-12-05 17:49'
+labels: []
 milestone: m-3
 dependencies:
   - TASK-67
@@ -20,6 +19,7 @@ dependencies:
   - TASK-172
 references:
   - sql-tdg TASK-35
+  - 'https://github.com/phdah/sql-semantic-protocol/pull/214'
 priority: high
 type: feature
 ---
@@ -33,17 +33,16 @@ Whole-project dbt generation must preserve all terminals while producing deliber
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
-
 <!-- AC:BEGIN -->
 - [x] #1 Coordinate with sql-tdg TASK-35: record maintainer-approved meaning of rejected source rows across terminals; do not choose semantics implicitly.
-- [ ] #2 Represent per-source-row membership vector for each terminal outcome with positive, FALSE/UNKNOWN nonmembership, proven absence, shared lineage and counterfactual membership where relevant.
-- [ ] #3 Prove jointly feasible positive/negative rows for shared and disjoint sources, conflicting terminal filters, grouping and row-shaping, maintaining all enforced constraints.
-- [ ] #4 Expose per-terminal provenance and stable outcome identities and independently classify impossible vs residual negative directions.
-- [ ] #5 Add executable full-db-project fixture tests showing exact presence/absence in every targeted terminal output.
-- [ ] #6 Add unit, cross-dialect and differential tests proportional to the feature, including feasible/impossible/NULL/duplicate/residual cases, and update API, protocol JSON schema, docs and relevant adapter paths.
-- [ ] #7 Enumerate all provably constructive per-terminal rejecting alternatives with typed predicate/column identities (including composed Boolean expressions), independent FALSE/UNKNOWN/absence proofs and provenance; the generator may choose among them without SQL reparsing.
-- [ ] #8 Specify a deterministic seeded-randomized selection contract that can reach every feasible alternative across seeds; demonstrate different rejected columns, preserve shared constraints, and distinguish globally impossible versus residual alternatives.
-- [ ] #9 Counterexamples such as falsifying one arm of A OR B while B passes must **not** be considered rejected; prove nonmembership of each selected terminal after all alternative branches/lineage paths.
+- [x] #2 Represent per-source-row membership vector for each terminal outcome with positive, FALSE/UNKNOWN nonmembership, proven absence, shared lineage and counterfactual membership where relevant.
+- [x] #3 Prove jointly feasible positive/negative rows for shared and disjoint sources, conflicting terminal filters, grouping and row-shaping, maintaining all enforced constraints.
+- [x] #4 Expose per-terminal provenance and stable outcome identities and independently classify impossible vs residual negative directions.
+- [x] #5 Add executable full-db-project fixture tests showing exact presence/absence in every targeted terminal output.
+- [x] #6 Add unit, cross-dialect and differential tests proportional to the feature, including feasible/impossible/NULL/duplicate/residual cases, and update API, protocol JSON schema, docs and relevant adapter paths.
+- [x] #7 Enumerate all provably constructive per-terminal rejecting alternatives with typed predicate/column identities (including composed Boolean expressions), independent FALSE/UNKNOWN/absence proofs and provenance; the generator may choose among them without SQL reparsing.
+- [x] #8 Specify a deterministic seeded-randomized selection contract that can reach every feasible alternative across seeds; demonstrate different rejected columns, preserve shared constraints, and distinguish globally impossible versus residual alternatives.
+- [x] #9 Counterexamples such as falsifying one arm of A OR B while B passes must **not** be considered rejected; prove nonmembership of each selected terminal after all alternative branches/lineage paths.
 <!-- AC:END -->
 
 ## Implementation Plan
@@ -189,6 +188,8 @@ No ticket split. This is one bounded parent-closure PR: one freeze, three test t
 Agent-generated 2026-12-05: planner refined TASK-86 as a parent-closure iteration over merged children TASK-169..172. No description change (already present, kept verbatim). No acceptance criteria added: the nine original ACs and the reviewed 2026-10-16 finite acceptance contract are sufficient; parent-closure obligations live in the frozen parent inventory. Wrote the Implementation Plan section (agent plan 2026-12-05) with the five parent fixtures, child inventory reconciliation (19 cases, 247 parser cells, 57 adapter cells), the AC-to-fixture map, 13 TDD seams, files, manifest entry shape, checks, adopted assumptions and risks. Groma: ticket unmarked, no scan or curation step. Selection: milestone m-3, all dependencies Done, 0 open ralph PRs (max_in_flight_prs 1).
 
 Agent-generated 2026-12-05: published PR https://github.com/phdah/sql-semantic-protocol/pull/214 on branch ralph/task-86-multioutcome-witness-contracts (head c51f496). Three rounds, all tester PASS. Round 1: parent freeze, three parent targets, audit, coverage-manifest entry, code-map and protocol.md updates. Round 2: removed a future-red assertion that pinned AC checkboxes, so the AC guard now reads the nine numbered criterion texts regardless of state. Round 3: resolved the Standards review blocking finding by reusing canonical fixture-input helpers through tests/common/task_86_input.rs, derived the TASK-169 adapter count from per-case verified statuses (57 total preserved), added oracle test-name existence checks, corrected the audit #8 wording, tightened the freeze provenance, and added the explicit dbt_e2e_executable_absent conditional boundary (owner TASK-86, release gate TASK-91). Spec review APPROVED; Standards review CHANGES_REQUESTED was fixed. Final-head evidence: cargo fmt --check exit 0; clippy no-default-features exit 0; cargo test --no-default-features exit 0; cargo doc --no-deps --no-default-features exit 0 (four pre-existing warnings); clippy all-features exit 0; cargo test --all-features exit 0; task_86_parent_acceptance 6, task_86_parent_vectors 4, task_86_parent_composition 4; child and guard regressions pass; git diff origin/main...HEAD -- src schema Cargo.toml Cargo.lock empty; clean tree. make check stops only at its 30 GiB disk guard (27,653,156 KiB free) with the wrapped targets green directly. dbt-core E2E is an explicit conditional boundary with release gate TASK-91; sql-tdg is not claimed. parent_signed_off and release_approved stay false; AC #2..#9 remain unchecked here for independent reviewer signoff and merge.
+
+Agent-generated 2026-12-05 reviewer iteration: PR #214 reviewed at head 57733e2 with a clean merge-tree against origin/main. Standards REVIEWER APPROVED, Spec REVIEWER APPROVED, tester STATUS PASS (make check, fmt, clippy no-default and all-features, test no-default and all-features, doc, three parent targets 6/4/4, backlog_queue_contracts, child regressions, coverage_manifest; src/schema/Cargo diff empty; tree clean). AC #2 through #9 checked against the executable evidence; #1 already met by the TASK-172 cite. Ticket set Done and squash-merged so Done lands with the PR. parent_signed_off and release_approved stay false; TASK-91 remains the release gate.
 <!-- SECTION:NOTES:END -->
 
 ## Reviewed finite acceptance contract (2026-10-16)
