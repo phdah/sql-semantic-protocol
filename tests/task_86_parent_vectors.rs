@@ -8,25 +8,49 @@
 #[path = "common/task_86_freeze.rs"]
 mod task_86_freeze;
 
-#[path = "common/frozen_reader.rs"]
-mod frozen_reader;
-
-#[path = "common/typed_analysis.rs"]
-mod typed_analysis;
+#[path = "common/domain_assert.rs"]
+mod domain_assert;
 
 #[path = "common/task_169.rs"]
 mod task_169;
+
+#[path = "common/task_86_input.rs"]
+pub mod task_86_input;
+
+mod task_170 {
+    pub use crate::task_86_input::task_170::*;
+}
+
+mod layer {
+    pub use crate::task_169::layer_id;
+}
+
+mod frozen_reader {
+    pub use crate::task_172_freeze::frozen_reader::*;
+}
+
+mod typed_analysis {
+    pub use crate::task_172::typed_analysis::*;
+}
+
+#[path = "common/task_172.rs"]
+pub mod task_172;
+
+#[path = "common/task_172_freeze.rs"]
+pub mod task_172_freeze;
+
+#[path = "common/task_172_input.rs"]
+pub mod task_172_input;
 
 use std::collections::{BTreeMap, BTreeSet};
 
 use serde_json::Value;
 use sql_semantic_protocol::{
-    physical_project_terminal_snapshot_plan, physical_rejection_alternatives_plan,
-    physical_terminal_outcome_vectors_plan, AnalysisBundle, ComparisonOperator, LiteralValue,
-    OutcomeGoal, PhysicalProjectTerminalMembership, PhysicalProjectTerminalSnapshotProof,
-    PhysicalRejectionAlternativesProof, PhysicalSourceRowVector,
-    PhysicalTerminalOutcomeVectorProof, PhysicalTerminalSummary, PhysicalWriteState,
-    RejectionLeafOutcome, RejectionRequirementCondition, SqlTruth,
+    physical_rejection_alternatives_plan, physical_terminal_outcome_vectors_plan, AnalysisBundle,
+    ComparisonOperator, LiteralValue, OutcomeGoal, PhysicalProjectTerminalMembership,
+    PhysicalProjectTerminalSnapshotProof, PhysicalRejectionAlternativesProof,
+    PhysicalSourceRowVector, PhysicalTerminalOutcomeVectorProof, PhysicalTerminalSummary,
+    PhysicalWriteState, RejectionLeafOutcome, RejectionRequirementCondition, SqlTruth,
 };
 use task_86_freeze::{case as parent_case, child_case};
 
@@ -109,6 +133,23 @@ fn goal(bundle: &AnalysisBundle, input_id: &str, rows: u64) -> OutcomeGoal {
 
 fn snapshot_169() -> PhysicalWriteState {
     task_169::snapshot("t")
+}
+
+/// The frozen TASK-169 typed domains for one parent membership terminal label.
+///
+/// The two positive child cases split the four labels, so the label lookup keeps
+/// the child freeze authoritative without copying a domain value.
+fn task_169_domains(label: &str) -> (Value, Value) {
+    for case_id in ["86-C169-P-vectors", "86-C169-P-columns"] {
+        let case = child_case("TASK-169", case_id);
+        if case["typed_output_domains"].get(label).is_some() {
+            return (
+                case["typed_source_domains"][label].clone(),
+                case["typed_output_domains"][label].clone(),
+            );
+        }
+    }
+    panic!("missing TASK-169 typed domains for {label}");
 }
 
 #[test]
@@ -219,6 +260,21 @@ fn task_169_operand_vectors_keep_positive_false_unknown_and_proven_absence() {
                 .collect::<Vec<_>>(),
             "{label}: output columns"
         );
+        let (frozen_source_domains, frozen_output_domains) = task_169_domains(label);
+        domain_assert::assert_domains(
+            summary.source_domains(),
+            &frozen_source_domains,
+            &format!("{label}: source domains"),
+            |domain| qualified_name(domain.column()),
+            frozen_reader::literal,
+        );
+        domain_assert::assert_domains(
+            summary.output_domains(),
+            &frozen_output_domains,
+            &format!("{label}: output domains"),
+            |domain| domain.column().name().to_string(),
+            frozen_reader::literal,
+        );
         let expected_truths = frozen["truths"].as_array().unwrap();
         assert_eq!(expected_truths.len(), vectors.rows().len());
         for (ordinal, row) in vectors.rows().iter().enumerate() {
@@ -304,6 +360,104 @@ fn task_169_or_right_arm_pass_is_membership_not_rejection() {
     );
 }
 
+fn run_169(case: &Value) -> (AnalysisBundle, PhysicalTerminalOutcomeVectorProof) {
+    let statements = case["sql"]
+        .as_array()
+        .expect("frozen SQL")
+        .iter()
+        .map(|sql| sql.as_str().expect("frozen statement"))
+        .collect::<Vec<_>>();
+    let bundle = analyze_169(&statements);
+    let goals = case["terminals"]
+        .as_array()
+        .expect("frozen terminals")
+        .iter()
+        .enumerate()
+        .map(|(index, terminal)| {
+            goal(
+                &bundle,
+                &format!("task-169-{index}"),
+                terminal["requested_rows"].as_u64().expect("requested rows"),
+            )
+        })
+        .collect::<Vec<_>>();
+    let proof = physical_terminal_outcome_vectors_plan(
+        &bundle,
+        &goals,
+        &[frozen_reader::snapshot("t", case)],
+    );
+    (bundle, proof)
+}
+
+#[test]
+fn task_169_negative_cases_keep_impossible_absence_and_residual() {
+    let impossible = child_case("TASK-169", "86-C169-N-impossible");
+    let (_, proof) = run_169(&impossible);
+    match &proof {
+        PhysicalTerminalOutcomeVectorProof::Impossible { reason } => assert_eq!(
+            reason.as_str(),
+            impossible["expected_reason"].as_str().unwrap(),
+            "requested rows beyond the closed world are impossible"
+        ),
+        other => panic!("expected impossible vectors, got {other:?}"),
+    }
+
+    let absence = child_case("TASK-169", "86-C169-N-absence");
+    let (bundle, proof) = run_169(&absence);
+    let PhysicalTerminalOutcomeVectorProof::Exact(vectors) = proof else {
+        panic!("expected exact empty-source vectors, got {proof:?}");
+    };
+    assert!(vectors.rows().is_empty(), "no cell for a missing row");
+    let terminals = absence["terminals"].as_array().unwrap();
+    assert_eq!(vectors.terminals().len(), terminals.len());
+    for (index, frozen) in terminals.iter().enumerate() {
+        let label = frozen["label"].as_str().unwrap();
+        let summary = &vectors.terminals()[index];
+        assert_eq!(
+            summary.terminal_id(),
+            task_169::layer_id(&bundle, &format!("task-169-{index}")),
+            "{label}: stable outcome identity"
+        );
+        assert_eq!(summary.present_rows(), 0, "{label}: no fabricated row");
+        assert_eq!(
+            summary.availability().as_str(),
+            frozen["availability"].as_str().unwrap(),
+            "{label}: availability"
+        );
+        assert_eq!(
+            summary
+                .availability()
+                .reason()
+                .map(|reason| reason.as_str()),
+            frozen["absence_reason"].as_str(),
+            "{label}: absence reason"
+        );
+        domain_assert::assert_domains(
+            summary.output_domains(),
+            &absence["typed_output_domains"][label],
+            &format!("{label}: empty output domains"),
+            |domain| domain.column().name().to_string(),
+            frozen_reader::literal,
+        );
+    }
+
+    let residual = child_case("TASK-169", "86-C169-N-residual");
+    let (bundle, proof) = run_169(&residual);
+    match &proof {
+        PhysicalTerminalOutcomeVectorProof::Residual { reason } => assert_eq!(
+            reason.as_str(),
+            residual["expected_reason"].as_str().unwrap(),
+            "the opaque branch keeps the stable residual reason"
+        ),
+        other => panic!("expected residual vectors, got {other:?}"),
+    }
+    assert_eq!(
+        bundle.layers().len(),
+        1,
+        "the residual fixture keeps one opaque statement layer"
+    );
+}
+
 fn task_170_columns(case: &Value) -> Vec<&'static str> {
     if case["id"].as_str().is_some_and(|id| id.contains("nested")) {
         vec!["a", "b", "c"]
@@ -314,12 +468,11 @@ fn task_170_columns(case: &Value) -> Vec<&'static str> {
 
 fn task_170_bundle(case: &Value) -> AnalysisBundle {
     let sql = case["sql"].as_str().expect("frozen SQL");
-    typed_analysis::analyze(
+    task_170::analyze(
         &[sql],
         "postgresql",
-        "t",
+        task_170::RELATION,
         &task_170_columns(case),
-        "task-170",
     )
 }
 
@@ -328,7 +481,7 @@ fn task_170_goal(case: &Value, bundle: &AnalysisBundle) -> Vec<OutcomeGoal> {
         .as_u64()
         .expect("requested rows");
     vec![OutcomeGoal::new(
-        task_169::layer_id(bundle, "task-170-0"),
+        task_170::layer_id(bundle, "task-170-0"),
         Some(requested),
         None,
         Vec::new(),
@@ -337,7 +490,7 @@ fn task_170_goal(case: &Value, bundle: &AnalysisBundle) -> Vec<OutcomeGoal> {
 }
 
 fn task_170_snapshot(case: &Value) -> PhysicalWriteState {
-    frozen_reader::snapshot("t", case)
+    task_170::snapshot(task_170::RELATION, case)
 }
 
 fn typed_scalar(value: &Value) -> LiteralValue {
@@ -383,78 +536,6 @@ fn sample_pair(
         .map(|(_, value)| format!("{value:?}"))
         .expect("sample b");
     (a, b)
-}
-
-fn plan_172_set(case: &Value) -> (AnalysisBundle, PhysicalProjectTerminalSnapshotProof) {
-    let sql = case["terminals"]
-        .as_array()
-        .expect("frozen terminals")
-        .iter()
-        .map(|terminal| terminal["sql"].as_str().expect("terminal SQL"))
-        .collect::<Vec<_>>();
-    let declared = case["source_schema"]
-        .as_array()
-        .expect("frozen source schema")
-        .iter()
-        .map(|relation| {
-            (
-                relation["relation"].as_str().expect("relation").to_string(),
-                relation["columns"]
-                    .as_array()
-                    .expect("columns")
-                    .iter()
-                    .map(|column| {
-                        (
-                            column["column"].as_str().unwrap().to_string(),
-                            column["type"].as_str().unwrap().to_string(),
-                        )
-                    })
-                    .collect::<Vec<_>>(),
-            )
-        })
-        .collect::<Vec<_>>();
-    let column_refs = declared
-        .iter()
-        .map(|(_, columns)| {
-            columns
-                .iter()
-                .map(|(column, sql_type)| (column.as_str(), sql_type.as_str()))
-                .collect::<Vec<_>>()
-        })
-        .collect::<Vec<_>>();
-    let relations = declared
-        .iter()
-        .zip(&column_refs)
-        .map(|((relation, _), columns)| (relation.as_str(), columns.as_slice()))
-        .collect::<Vec<_>>();
-    let bundle = typed_analysis::analyze_relations(&sql, "postgresql", &relations, "task-172-set")
-        .expect("TASK-172 set fixture analyzes");
-    let goals = case["terminals"]
-        .as_array()
-        .unwrap()
-        .iter()
-        .enumerate()
-        .map(|(index, terminal)| {
-            OutcomeGoal::new(
-                task_169::layer_id(&bundle, &format!("task-172-set-{index}")),
-                Some(terminal["requested_rows"].as_u64().expect("requested rows")),
-                None,
-                Vec::new(),
-            )
-            .expect("valid outcome goal")
-        })
-        .collect::<Vec<_>>();
-    let mut snapshots = case["source_snapshots"]
-        .as_object()
-        .expect("source snapshots")
-        .iter()
-        .map(|(relation, rows)| {
-            frozen_reader::state(relation, rows.as_array().expect("frozen rows"))
-        })
-        .collect::<Vec<_>>();
-    snapshots.sort_by(|left, right| left.relation().cmp(right.relation()));
-    let proof = physical_project_terminal_snapshot_plan(&bundle, &goals, &snapshots);
-    (bundle, proof)
 }
 
 #[test]
@@ -690,7 +771,7 @@ fn task_170_counterfactual_samples_are_whole_tree_rejections_and_never_single_ar
 
     // TASK-172 set zero-count tuples are absent from the terminal bag.
     let set_case = child_case("TASK-172", "86-C172-P-set");
-    let (set_bundle, set_proof) = plan_172_set(&set_case);
+    let (set_bundle, set_proof) = task_172_input::plan(&set_case, "postgresql", "task-172-set");
     let PhysicalProjectTerminalSnapshotProof::Exact(exact) = set_proof else {
         panic!("expected exact project set snapshots, got {set_proof:?}");
     };

@@ -4,8 +4,18 @@
   "kind": "parent-independent-closure-verification",
   "created": "2026-12-05",
   "frozen_basis_commit": "561fc5e",
-  "freeze_transcription": "This parent inventory was authored in the TASK-86 parent-closure working tree on top of branch head 561fc5e before the parent test targets were written. It aggregates the immutable child freezes TASK-169..172 without rewriting them: no child case, parser cell, adapter cell or classification is redefined here. The parent fixtures re-execute the child public APIs, so every expected value below is derived from the frozen child matrices and SQL three-valued logic, never from the implementation. The plan-named enforced NOT NULL on t.a and the blanket OR counterfactual-absence claim were corrected in this same v1 inventory after the parent test exposed them: the enforced NOT NULL is on t.b so T1 still rejects both t.a and t.b, and the frozen OR source includes (NULL,0) as an existing whole-tree UNKNOWN rejection while the other three OR samples remain counterfactual. No child value, classification or cell changed.",
+  "freeze_transcription": "The v1 inventory was authored in the TASK-86 parent-closure working tree on top of branch head 561fc5e before the parent test targets were written. It aggregates the immutable child freezes TASK-169..172 without rewriting them: no child case, parser cell, adapter cell or classification is redefined here. The parent fixtures re-execute the child public APIs, so every expected value below is derived from the frozen child matrices and SQL three-valued logic, never from the implementation. Two documented plan-level corrections were applied to this same v1 inventory during implementation before the final commit, after the first parent test run exposed them: the plan named an enforced NOT NULL on t.a, but the enforced NOT NULL is on t.b so T1 still rejects both t.a and t.b; and the frozen OR source includes (NULL,0) as an existing whole-tree UNKNOWN rejection while the other three OR samples remain counterfactual. No child freeze, child value, classification or cell changed.",
   "scope": "Independently reconcile the nine original TASK-86 acceptance criteria over the merged TASK-169..172 per-terminal vector, constructive rejection, seeded reachability and project-snapshot work. Parent fixtures exercise only public API evidence over the frozen child fixtures; the child freezes remain authoritative for 19 child cases, 247 parser cells and 57 adapter cells and are never reclassified.",
+  "conditional_boundaries": [
+    {
+      "trigger": "dbt executable end-to-end run",
+      "classification": "external executable absent",
+      "reason": "dbt_e2e_executable_absent",
+      "owner": "TASK-86",
+      "release_gate": "TASK-91",
+      "disposition": "the dbt executable is absent from the lane image and no runtime install is performed; the parent project oracle re-runs the TASK-172 DuckDB replay as the executable floor, and compiled manifest+catalog parity remains the child evidence"
+    }
+  ],
   "fixture_ids": [
     "86-PARENT-MEMBERSHIP-P",
     "86-PARENT-COUNTERFACTUAL-N",

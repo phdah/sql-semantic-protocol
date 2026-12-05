@@ -8,13 +8,13 @@ All four children are Done and merged on `main` at head `4837157`. Their frozen 
 
 | Child | Freeze | Cases | Parser cells | Adapter cells | Parent AC field |
 | --- | --- | --- | --- | --- | --- |
-| TASK-169 | `docs/task-169-acceptance-freeze.json` v1 | 5 | 65 | 15 (5 cases x SQL/dbt/ODCS) | `original_parent_ac` |
+| TASK-169 | `docs/task-169-acceptance-freeze.json` v1 | 5 | 65 | 15 (sum of per-case verified SQL/dbt/ODCS statuses) | `original_parent_ac` |
 | TASK-170 | `docs/task-170-acceptance-freeze.json` v1 | 6 | 78 | 18 | `original_parent_ac` |
 | TASK-171 | `docs/task-171-acceptance-freeze.json` v1 | 3 | 39 | 9 | `original_parent_ac` |
 | TASK-172 | `docs/task-172-acceptance-freeze.json` v1 | 5 | 65 | 15 | `original_parent_ac` |
 | **Total** | | **19** | **247** | **57** | |
 
-TASK-169 has no `total_adapter_cells` field, so the parent derives its 15 adapter cells from the five counted cases times the SQL/dbt/ODCS policy and fails on any drift. The parent records freeze digests and refuses a changed child freeze.
+TASK-169 has no `total_adapter_cells` field, so the parent derives its 15 adapter cells from each frozen case's adapter statuses (the three `verified_*` entries per case) and fails on any drift; TASK-170..172 use their declared `total_adapter_cells`. The parent records freeze digests and refuses a changed child freeze.
 
 ## Original acceptance criterion crosswalk
 
@@ -23,7 +23,7 @@ TASK-169 has no `total_adapter_cells` field, so the parent derives its 15 adapte
 | #1 Coordinate with sql-tdg TASK-35 | Child-owned by TASK-172. `docs/task-172-acceptance-freeze.json` `task_35_decision` cites `docs/coverage-signoff.md` section 1 with `already_approved_not_redecided`, and `tests/task_172_acceptance_inventory.rs::task_35_decision_is_cited_not_redecided` checks it. The parent variant `86-C172-T35-DECISION` records `parent_reowned: false`; no parent fixture re-decides the policy. |
 | #2 Per-source-row membership, FALSE/UNKNOWN nonmembership, absence, shared lineage and counterfactual membership | `86-PARENT-MEMBERSHIP-P` re-executes TASK-169 over the frozen six-row source: OR present rows 4 with vectors `[true,true,false,unknown,true,true]`, AND proven absent with `no_source_row_satisfies_predicate` and vectors `[false,false,false,false,unknown,false]`, `t#3` UNKNOWN distinct from FALSE, duplicate `t#1`/`t#5` separate occurrence identities, and T_A/T_B referencing their own `t.a`/`t.b` over the same source. `86-PARENT-COUNTERFACTUAL-N` adds TASK-170 counterfactual samples and TASK-172 set zero-count tuples. `86-PARENT-PROJECT-P` adds project-terminal membership. |
 | #3 Jointly feasible positive/negative rows for shared and disjoint sources, conflicting filters, grouping and row-shaping under enforced constraints | `86-PARENT-CONFLICT-P` uses one shared source for two incompatible terminal filters across seeds `0..=15`; `86-PARENT-PROJECT-P` composes four project sources with complementary row filters, grouped HAVING, a window terminal and a two-branch set terminal. An enforced NOT NULL on `t.b` preserves the source constraint and removes NULL samples. |
-| #4 Per-terminal provenance, stable outcome identities, Impossible vs Residual | Every parent fixture asserts canonical layer identities. `86-PARENT-NEGATIVE-N` separates TASK-172 `Impossible {requested_rows_unreachable}` from TASK-172, TASK-170 and TASK-171 `Residual {terminal_boolean_witness_not_exact}`; no negative direction is promoted to an exact terminal. |
+| #4 Per-terminal provenance, stable outcome identities, Impossible vs Residual | Every parent fixture asserts canonical layer identities. `86-PARENT-NEGATIVE-N` separates TASK-172 `Impossible {requested_rows_unreachable}` from TASK-172, TASK-170 and TASK-171 `Residual {terminal_boolean_witness_not_exact}`; no negative direction is promoted to an exact terminal. `tests/task_86_parent_vectors.rs` also re-executes TASK-169 `86-C169-N-impossible`, `86-C169-N-absence` and `86-C169-N-residual`, keeping the impossible, proven-absence and residual directions distinct. |
 | #5 Executable full-project fixtures with exact presence/absence per terminal | `86-PARENT-PROJECT-P` re-executes the four positive TASK-172 cases: nine terminals, complete bags, grouped key-1 survivor plus zero-group absence, window selected `w#0,w#2,w#4` and NOT TRUE `w#1,w#3,w#5`, and set NULL-safe multiplicity. The TASK-172 DuckDB replay target is re-run on the parent head. dbt-core E2E remains the explicit `dbt_e2e_executable_absent` conditional boundary with release gate TASK-91. |
 | #6 Unit, cross-dialect and differential evidence, API/schema/docs/adapter paths | The parent freeze records five fixtures, 65 parent parser cells (5 fixtures x 13 canonical dialects), zero new parent adapter cells, 57 reconciled child adapter cells, the root schema golden and this audit. `tests/task_86_parent_acceptance.rs` executes every parser cell across the 13 canonical dialects. No production, schema-wire or adapter outcome changed. |
 | #7 All constructive per-terminal rejecting alternatives with typed identities, independent FALSE/UNKNOWN/absence proofs and provenance | `86-PARENT-COUNTERFACTUAL-N` re-executes all five TASK-170 exact cases and compares every alternative identity, goal, leaf path, column, outcome, typed condition, complete joint sample and sample truth against the child freeze. It asserts the typed two-valued impossible leaf and refuses the forbidden single-arm OR alternative. `86-PARENT-CONFLICT-P` adds seeded reachability of the same alternatives. |
@@ -32,7 +32,7 @@ TASK-169 has no `total_adapter_cells` field, so the parent derives its 15 adapte
 
 ## Parent-owned frozen fixtures
 
-`docs/task-86-acceptance-freeze.json` v1 was authored before the parent tests. It records five fixtures with four Exact outcomes and one Mixed Impossible/Residual outcome, 65 parser cells and seven parent oracles. The parent cases re-execute the child public APIs only; no child fixture is copied or reclassified.
+`docs/task-86-acceptance-freeze.json` v1 was authored before the parent test targets. Two documented plan-level corrections were applied to v1 during implementation before the final commit, after the first parent test run exposed them. It records five fixtures with four Exact outcomes and one Mixed Impossible/Residual outcome, 65 parser cells and seven parent oracles. The parent cases re-execute the child public APIs only; no child fixture is copied or reclassified.
 
 - `86-PARENT-MEMBERSHIP-P`: TASK-169 OR/AND vectors plus column terminals over the shared six-row source. OR is present with four TRUE occurrences, AND is proven absent with no TRUE occurrence, the right-arm pass is membership, UNKNOWN is distinct from FALSE, and duplicate occurrences remain separate.
 - `86-PARENT-COUNTERFACTUAL-N`: TASK-170 exact alternatives over `AND`, `OR`, nested and two-valued predicates plus TASK-172 set zero-count tuples. Every alternative is emitted once with a complete joint sample whose whole canonical tree evaluates to its declared FALSE or UNKNOWN goal; the two-valued leaf keeps `two_valued_predicate_has_no_unknown`; the OR single-arm falsification is never an alternative; the set zero-count tuples `(NULL,7)` and `(2,6)` stay absent.
@@ -42,7 +42,7 @@ TASK-169 has no `total_adapter_cells` field, so the parent derives its 15 adapte
 
 ## Child inventory reconciliation
 
-The parent normalizes each child freeze without rewriting it. All four use `.matrix` cases and per-case `.dialect_cells`; adapter cells are derived as cases times three adapters and compared with the declared `total_adapter_cells` where present.
+The parent normalizes each child freeze without rewriting it. All four use `.matrix` cases and per-case `.dialect_cells`; TASK-169 adapter cells are derived from each case's `verified_*` adapter statuses, while TASK-170..172 use their declared `total_adapter_cells`.
 
 | Child | Cases | Parser cells | Adapter cells | Freeze digest (FNV-1a64) |
 | --- | --- | --- | --- | --- |
@@ -55,7 +55,7 @@ The parent normalizes each child freeze without rewriting it. All four use `.mat
 
 ## Plan corrections and observed classifications
 
-- The plan table's per-fixture `Parent AC` column is superseded by the later acceptance-criterion map in the same plan, which is authoritative. The freeze uses `#6` on all five parent fixtures and `#4`/`#8` on the conflict and negative fixtures accordingly.
+- The plan table's per-fixture `Parent AC` column is superseded by the later acceptance-criterion map in the same plan, which is authoritative. The freeze uses `#6` on all five parent fixtures, `#4` on the membership, conflict, project and negative fixtures, and `#8` only on the conflict fixture.
 - The plan named an enforced NOT NULL on `t.a`. `t.a` is the `a IS NOT NULL` leaf, so forbidding NULL there removes the only FALSE region that can reject `t.a` and would make the distinct-rejected-column requirement unprovable. The parent uses an enforced NOT NULL on `t.b`, matching the merged TASK-171 child oracle, which removes NULL `b` samples while T1 still rejects both `t.a` and `t.b`.
 - The plan stated that all OR counterfactual samples are absent from the physical source. The frozen OR source deliberately contains `(NULL,0)` as an existing whole-tree UNKNOWN rejection row. The parent freeze records that row as the present rejection sample and the other three OR samples as counterfactual; the parent test asserts the present row's frozen truth is `unknown` and the other three are absent. No child fixture was changed.
 - The plan described a child-owned TASK-172 `86-C172-N-impossible` and `86-C172-N-residual` as separate nested oracles. The parent freeze records them as the two negative oracles and the parent reader resolves nested oracle ids without reclassifying the counted `86-C172-N` matrix row.

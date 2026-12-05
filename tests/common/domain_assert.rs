@@ -1,9 +1,11 @@
-//! Shared frozen typed-domain assertions for the TASK-171/TASK-172 suites.
+//! Shared frozen typed-domain assertions for the TASK-169/TASK-171/TASK-172 suites.
 //!
-//! Both suites compare `ColumnDomain` values against a frozen JSON domain map;
+//! All suites compare `ColumnDomain` values against a frozen JSON domain map;
 //! only the column keying differs (qualified source identity versus unqualified
 //! output name), so the key and frozen scalar reader are caller-supplied while
-//! the domain-shape logic has one owner here.
+//! the domain-shape logic has one owner here. The older TASK-169 freeze encodes
+//! one range flat while TASK-172 nests it in a `ranges` array; both encodings are
+//! accepted so no suite duplicates the descriptor reader.
 
 use std::collections::BTreeMap;
 
@@ -57,11 +59,14 @@ pub fn assert_domain(
             assert_eq!(actual, expected_values, "{label}: set values");
         }
         (ValueDomain::Ranges(ranges), "ranges") => {
-            let frozen = expected["ranges"]
-                .as_array()
-                .expect("frozen ranges")
-                .first()
-                .expect("one frozen range");
+            // TASK-172 freezes encode one range in a `ranges` array; the
+            // earlier TASK-169 freeze encodes the same bound fields flat. Both
+            // are immutable frozen inputs, so accept either encoding rather
+            // than duplicating a descriptor reader per suite.
+            let frozen = match expected["ranges"].as_array() {
+                Some(frozen_ranges) => frozen_ranges.first().expect("one frozen range"),
+                None => expected,
+            };
             assert_eq!(ranges.ranges().len(), 1, "{label}: one frozen range");
             let range = &ranges.ranges()[0];
             assert_eq!(

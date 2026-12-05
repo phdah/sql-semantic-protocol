@@ -124,6 +124,26 @@ fn child_parser_cell_ids(child: &Value) -> BTreeSet<String> {
         .collect()
 }
 
+/// Count the adapter cells a child case records as executed.
+///
+/// A `verified_*` adapter status is a cell with evidence; the remaining
+/// `not_*` statuses are explicit unclaimed boundaries, not cells. This keeps the
+/// TASK-169 count derived from the frozen per-case policy instead of a fixed
+/// three-adapter assumption.
+fn verified_adapter_cells(case: &Value) -> usize {
+    case["adapters"]
+        .as_object()
+        .unwrap_or_else(|| panic!("missing adapters for {}", case["id"]))
+        .values()
+        .filter(|status| {
+            status
+                .as_str()
+                .expect("adapter status")
+                .starts_with("verified_")
+        })
+        .count()
+}
+
 fn relation_columns(value: &Value) -> Vec<(String, Vec<(String, String)>)> {
     value
         .as_array()
@@ -209,6 +229,17 @@ fn parent_freeze_reconciles_nine_original_ac_and_all_child_cells_without_reclass
         serde_json::json!(["Impossible", "Residual"])
     );
 
+    let boundaries = freeze["conditional_boundaries"]
+        .as_array()
+        .expect("conditional boundaries");
+    let dbt = boundaries
+        .iter()
+        .find(|boundary| boundary["reason"] == "dbt_e2e_executable_absent")
+        .expect("dbt E2E conditional boundary");
+    assert_eq!(dbt["classification"], "external executable absent");
+    assert_eq!(dbt["owner"], "TASK-86");
+    assert_eq!(dbt["release_gate"], "TASK-91");
+
     let inventory = freeze["child_inventory"]
         .as_object()
         .expect("child inventory");
@@ -270,13 +301,14 @@ fn parent_freeze_reconciles_nine_original_ac_and_all_child_cells_without_reclass
                 .collect::<BTreeSet<_>>();
             assert_eq!(dialects.len(), 13, "{task}: canonical dialect set");
         }
-        let derived_adapters = matrix.len() * 3;
+        let derived_adapters = match child.get("total_adapter_cells").and_then(Value::as_u64) {
+            Some(declared) => declared as usize,
+            None => {
+                assert_eq!(task, "TASK-169", "only TASK-169 omits total_adapter_cells");
+                matrix.iter().map(verified_adapter_cells).sum::<usize>()
+            }
+        };
         assert_eq!(entry["adapter_cell_count"], derived_adapters);
-        if let Some(declared) = child.get("total_adapter_cells").and_then(Value::as_u64) {
-            assert_eq!(declared as usize, derived_adapters, "{task}: adapter count");
-        } else {
-            assert_eq!(task, "TASK-169", "only TASK-169 omits total_adapter_cells");
-        }
         let prefix = format!("86-C{}-", &task[5..]);
         assert!(
             child_case_ids(&child)
@@ -352,11 +384,22 @@ fn parent_freeze_reconciles_nine_original_ac_and_all_child_cells_without_reclass
     );
     for oracle in oracles {
         assert!(fixture_ids.contains(oracle["fixture"].as_str().unwrap()));
-        assert!(oracle["verification"]
+        let verification = oracle["verification"]
             .as_str()
-            .unwrap()
-            .starts_with("tests/task_86_parent_"));
-        assert!(!oracle["test"].as_str().unwrap().is_empty());
+            .expect("oracle verification");
+        assert!(
+            verification.starts_with("tests/task_86_parent_"),
+            "{verification}: parent oracle target"
+        );
+        let test = oracle["test"].as_str().expect("oracle test");
+        assert!(!test.is_empty(), "{verification}: named oracle test");
+        let source = std::fs::read_to_string(repo_path(verification))
+            .unwrap_or_else(|error| panic!("{verification}: {error}"));
+        assert!(
+            source.contains(test_name(test)),
+            "{verification} must define {}",
+            test_name(test)
+        );
     }
 
     let mut derived_ac_to_child = BTreeMap::<String, BTreeSet<String>>::new();

@@ -11,27 +11,47 @@ mod domain_assert;
 #[path = "common/task_86_freeze.rs"]
 mod task_86_freeze;
 
-#[path = "common/frozen_reader.rs"]
-mod frozen_reader;
-
-#[path = "common/typed_analysis.rs"]
-mod typed_analysis;
-
 #[path = "common/layer.rs"]
 mod layer;
+
+#[path = "common/task_86_input.rs"]
+pub mod task_86_input;
+
+mod task_171 {
+    pub use crate::task_86_input::task_171::*;
+}
+
+mod frozen_reader {
+    pub use crate::task_172_freeze::frozen_reader::*;
+}
+
+mod typed_analysis {
+    pub use crate::task_172::typed_analysis::*;
+}
+
+#[path = "common/task_171_input.rs"]
+pub mod task_171_input;
+
+#[path = "common/task_172.rs"]
+pub mod task_172;
+
+#[path = "common/task_172_freeze.rs"]
+pub mod task_172_freeze;
+
+#[path = "common/task_172_input.rs"]
+pub mod task_172_input;
 
 use std::collections::BTreeSet;
 
 use serde_json::{json, Value};
 use sql_semantic_protocol::{
-    physical_project_terminal_snapshot_plan, physical_rejection_alternatives_plan,
-    physical_seeded_reachability_plan, to_physical_project_terminal_snapshots_json,
-    to_physical_rejection_alternatives_json, AnalysisBundle, ColumnRef, ConstraintEnforcement,
-    ConstraintEvidence, ConstraintProvenance, ConstraintSourceKind, GlobalCompatibility,
-    LiteralValue, OutcomeGoal, PhysicalProjectTerminalMembership,
-    PhysicalProjectTerminalSnapshotProof, PhysicalRejectionAlternativesProof,
-    PhysicalSeededReachability, PhysicalSeededReachabilityProof, PhysicalWriteState,
-    RelationConstraint, RelationConstraintSet, SqlTruth,
+    physical_rejection_alternatives_plan, physical_seeded_reachability_plan,
+    to_physical_project_terminal_snapshots_json, to_physical_rejection_alternatives_json,
+    AnalysisBundle, ColumnRef, ConstraintEnforcement, ConstraintEvidence, ConstraintProvenance,
+    ConstraintSourceKind, GlobalCompatibility, LiteralValue, OutcomeGoal,
+    PhysicalProjectTerminalMembership, PhysicalProjectTerminalSnapshotProof,
+    PhysicalRejectionAlternativesProof, PhysicalSeededReachability,
+    PhysicalSeededReachabilityProof, RelationConstraint, RelationConstraintSet, SqlTruth,
 };
 use task_86_freeze::{case as parent_case, child_case};
 
@@ -51,67 +71,13 @@ fn seeds(parent: &Value) -> Vec<u64> {
         .collect()
 }
 
-fn analyze_171(node: &Value) -> AnalysisBundle {
-    let sql = if let Some(statements) = node["statements"]
-        .as_array()
-        .filter(|items| !items.is_empty())
-    {
-        statements
-            .iter()
-            .map(|statement| statement["sql"].as_str().expect("statement SQL"))
-            .collect::<Vec<_>>()
-    } else {
-        node["terminals"]
-            .as_array()
-            .expect("frozen terminals")
-            .iter()
-            .map(|terminal| terminal["sql"].as_str().expect("terminal SQL"))
-            .collect::<Vec<_>>()
-    };
-    let columns = node["source_schema"]
-        .as_array()
-        .expect("frozen source schema")
-        .iter()
-        .map(|column| column["column"].as_str().expect("column"))
-        .collect::<Vec<_>>();
-    typed_analysis::analyze(&sql, "postgresql", "t", &columns, "task-171")
-}
-
-fn goals_171(node: &Value, bundle: &AnalysisBundle) -> Vec<OutcomeGoal> {
-    let nodes = if let Some(statements) = node["statements"]
-        .as_array()
-        .filter(|items| !items.is_empty())
-    {
-        statements.as_slice()
-    } else {
-        node["terminals"].as_array().expect("frozen terminals")
-    };
-    nodes
-        .iter()
-        .enumerate()
-        .map(|(index, node)| {
-            let input_id = node["input_id"]
-                .as_str()
-                .map(str::to_string)
-                .unwrap_or_else(|| format!("task-171-{index}"));
-            OutcomeGoal::new(
-                layer::layer_id(bundle, &input_id),
-                Some(node["requested_rows"].as_u64().expect("requested rows")),
-                None,
-                Vec::new(),
-            )
-            .expect("valid outcome goal")
-        })
-        .collect()
-}
-
 fn run_171(node: &Value, seeds: &[u64]) -> (AnalysisBundle, PhysicalSeededReachabilityProof) {
-    let bundle = analyze_171(node);
-    let goals = goals_171(node, &bundle);
+    let bundle = task_171_input::bundle_for(node, "postgresql");
+    let goals = task_171_input::goals(node, &bundle);
     let proof = physical_seeded_reachability_plan(
         &bundle,
         &goals,
-        &[frozen_reader::snapshot("t", node)],
+        &[task_171::snapshot(task_171::RELATION, node)],
         seeds,
     );
     (bundle, proof)
@@ -264,8 +230,8 @@ fn task_171_seeded_selection_reaches_every_feasible_alternative_with_distinct_co
     )
     .expect("valid constraint set");
     enriched.enrich_relation_constraints(&[constraints]);
-    let goals = goals_171(&case, &enriched);
-    let snapshot = frozen_reader::snapshot("t", &case);
+    let goals = task_171_input::goals(&case, &enriched);
+    let snapshot = task_171::snapshot(task_171::RELATION, &case);
     let first_proof = physical_seeded_reachability_plan(
         &enriched,
         &goals,
@@ -483,82 +449,6 @@ fn membership_json(membership: &PhysicalProjectTerminalMembership) -> Value {
     }
 }
 
-fn relation_columns(node: &Value) -> Vec<(String, Vec<(String, String)>)> {
-    node["source_schema"]
-        .as_array()
-        .expect("frozen source schema")
-        .iter()
-        .map(|relation| {
-            (
-                relation["relation"].as_str().expect("relation").to_string(),
-                relation["columns"]
-                    .as_array()
-                    .expect("columns")
-                    .iter()
-                    .map(|column| {
-                        (
-                            column["column"].as_str().unwrap().to_string(),
-                            column["type"].as_str().unwrap().to_string(),
-                        )
-                    })
-                    .collect::<Vec<_>>(),
-            )
-        })
-        .collect()
-}
-
-fn plan_172(node: &Value, prefix: &str) -> (AnalysisBundle, PhysicalProjectTerminalSnapshotProof) {
-    let sql = node["terminals"]
-        .as_array()
-        .expect("frozen terminals")
-        .iter()
-        .map(|terminal| terminal["sql"].as_str().expect("terminal SQL"))
-        .collect::<Vec<_>>();
-    let declared = relation_columns(node);
-    let column_refs = declared
-        .iter()
-        .map(|(_, columns)| {
-            columns
-                .iter()
-                .map(|(column, sql_type)| (column.as_str(), sql_type.as_str()))
-                .collect::<Vec<_>>()
-        })
-        .collect::<Vec<_>>();
-    let relations = declared
-        .iter()
-        .zip(&column_refs)
-        .map(|((relation, _), columns)| (relation.as_str(), columns.as_slice()))
-        .collect::<Vec<_>>();
-    let bundle = typed_analysis::analyze_relations(&sql, "postgresql", &relations, prefix)
-        .expect("TASK-172 fixture analyzes");
-    let goals = node["terminals"]
-        .as_array()
-        .unwrap()
-        .iter()
-        .enumerate()
-        .map(|(index, terminal)| {
-            OutcomeGoal::new(
-                layer::layer_id(&bundle, &format!("{prefix}-{index}")),
-                Some(terminal["requested_rows"].as_u64().expect("requested rows")),
-                None,
-                Vec::new(),
-            )
-            .expect("valid outcome goal")
-        })
-        .collect::<Vec<_>>();
-    let mut snapshots = node["source_snapshots"]
-        .as_object()
-        .expect("source snapshots")
-        .iter()
-        .map(|(relation, rows)| {
-            frozen_reader::state(relation, rows.as_array().expect("frozen rows"))
-        })
-        .collect::<Vec<PhysicalWriteState>>();
-    snapshots.sort_by(|left, right| left.relation().cmp(right.relation()));
-    let proof = physical_project_terminal_snapshot_plan(&bundle, &goals, &snapshots);
-    (bundle, proof)
-}
-
 fn child_terminal<'a>(node: &'a Value, input_id: &str) -> &'a Value {
     node["terminals"]
         .as_array()
@@ -592,7 +482,7 @@ fn task_172_project_snapshots_show_exact_presence_and_absence_in_every_terminal(
     for case_id in &case_ids {
         let node = child_case("TASK-172", case_id);
         let prefix = project_prefix(case_id);
-        let (bundle, proof) = plan_172(&node, &prefix);
+        let (bundle, proof) = task_172_input::plan(&node, "postgresql", &prefix);
         let PhysicalProjectTerminalSnapshotProof::Exact(exact) = proof else {
             panic!("expected exact project snapshots for {case_id}, got {proof:?}");
         };
@@ -699,7 +589,7 @@ fn task_172_project_snapshots_show_exact_presence_and_absence_in_every_terminal(
 
     // Named parent-level semantic anchors.
     let window = child_case("TASK-172", "86-C172-P-window");
-    let (bundle, proof) = plan_172(&window, "task-172-window");
+    let (bundle, proof) = task_172_input::plan(&window, "postgresql", "task-172-window");
     let PhysicalProjectTerminalSnapshotProof::Exact(exact) = proof else {
         panic!("expected exact window snapshots, got {proof:?}");
     };
@@ -720,7 +610,7 @@ fn task_172_project_snapshots_show_exact_presence_and_absence_in_every_terminal(
     assert_eq!(rejected_row_ids, &vec!["w#1", "w#3", "w#5"]);
 
     let grouped = child_case("TASK-172", "86-C172-P-grouped");
-    let (bundle, proof) = plan_172(&grouped, "task-172-grouped");
+    let (bundle, proof) = task_172_input::plan(&grouped, "postgresql", "task-172-grouped");
     let PhysicalProjectTerminalSnapshotProof::Exact(exact) = proof else {
         panic!("expected exact grouped snapshots, got {proof:?}");
     };
@@ -741,7 +631,7 @@ fn task_172_negative_oracles_distinguish_impossible_from_residual() {
     let parent = parent_case("86-PARENT-NEGATIVE-N");
     let impossible = &parent["impossible"];
     let node = child_case("TASK-172", impossible["case"].as_str().unwrap());
-    let (bundle, proof) = plan_172(&node, "task-172-impossible");
+    let (bundle, proof) = task_172_input::plan(&node, "postgresql", "task-172-impossible");
     let expected_terminal =
         layer::layer_id(&bundle, impossible["terminal_input_id"].as_str().unwrap());
     match &proof {
@@ -765,7 +655,7 @@ fn task_172_negative_oracles_distinguish_impossible_from_residual() {
 
     let residual = &parent["residual_project"];
     let node = child_case("TASK-172", residual["case"].as_str().unwrap());
-    let (bundle, proof) = plan_172(&node, "task-172-residual");
+    let (bundle, proof) = task_172_input::plan(&node, "postgresql", "task-172-residual");
     let expected_terminal =
         layer::layer_id(&bundle, residual["terminal_input_id"].as_str().unwrap());
     match &proof {
