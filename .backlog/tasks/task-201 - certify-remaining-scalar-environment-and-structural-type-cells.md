@@ -4,8 +4,9 @@ title: Certify remaining scalar environment and structural type cells
 status: In Progress
 assignee: []
 created_date: '2026-12-03'
-updated_date: '2026-12-05 20:24'
-labels: []
+updated_date: '2026-12-05 20:29'
+labels:
+  - in-review
 milestone: m-3
 dependencies:
   - TASK-200
@@ -105,6 +106,8 @@ Agent-generated 2026-12-05 (fix round after review):
 - Fixed: tests/task_200_scalar_certification.rs now reconciles approved + awaiting against the canonical `signoff.required_dialect_cells` instead of the hardcoded 2119.
 - Fixed: every cited implementation span now must contain a registered semantic anchor token, so the refs prove the claimed law rather than only in-bounds line numbers.
 - Rejected with evidence: the TASK-200 section-order change is unavoidable because board edits must use the backlog tools, and the tools relocate the AC block ahead of custom sections. Content is preserved; only the AC location and checkbox state differ from origin/main, and the Done-child guard passes.
+
+Agent-generated 2026-12-05: PR opened https://github.com/phdah/sql-semantic-protocol/pull/216 (branch ralph/TASK-201-certify-remaining-scalar-environment-structural-type-cells, head 7440845). Checks: make check recipe with CHECK_MIN_FREE_KIB=0 exit 0 (plain make check only trips the 30 GiB sandbox disk guard); strict no-default clippy exit 0; cargo test --no-default-features exit 0; cargo doc --no-deps --no-default-features exit 0 (4 pre-existing warnings); focused task_201 4 passed, task_192_adapter_parity 7 passed, task_200 4 passed, task_180_independent_dialect_gate 8 passed, task_180_remaining_source_reviews 4 passed, backlog_queue_contracts 1 passed. Standards review CHANGES_REQUESTED, all findings fixed in 7440845 (correct TASK-200 note count, reviewed_tree_commit role, canonical signoff total, semantic anchor proof; section-order finding rejected because board edits must use the backlog tools). Spec review APPROVED with two non-blocking wording/coverage observations recorded in the PR body. Signoff: 91 promoted, 481 -> 572 approved, 1638 -> 1547 awaiting = 2119. TASK-180/88/91 release flags remain false. No src/ change; dbt E2E and pinned consumer checks not applicable.
 <!-- SECTION:NOTES:END -->
 
 ## Handoff
