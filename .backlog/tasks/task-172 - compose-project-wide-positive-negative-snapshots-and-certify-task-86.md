@@ -1,18 +1,18 @@
 ---
 id: TASK-172
 title: Compose project-wide positive negative snapshots and certify TASK-86
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-17'
-updated_date: '2026-12-05 15:38'
-labels:
-  - in-review
+updated_date: '2026-12-05 16:00'
+labels: []
 milestone: m-3
 dependencies:
   - TASK-171
 references:
   - TASK-86
   - TASK-66
+  - 'https://github.com/phdah/sql-semantic-protocol/pull/213'
 priority: high
 type: feature
 ---
@@ -74,6 +74,12 @@ Agent-generated 2026-12-05: published PR https://github.com/phdah/sql-semantic-p
 
 Agent-generated 2026-12-05: reworked PR #213 after changes-requested review on head 72491aa; new head 71e0221. Resolved both hard Standards findings and both non-blocking smells. (1) The four TASK-169 terminal SQL constants and the six-occurrence snapshot now have one canonical owner in tests/common/task_169.rs; the parent certification and both TASK-169 suites consume them, no local copy remains. (2) The TASK-171 parent evidence uses tests/common/task_171_freeze.rs freeze/case/snapshot; the TASK-170 reader is no longer borrowed for TASK-171 data. (3) One shared task_172_freeze::oracles reader replaced the two local oracles_of copies. (4) physical_row_id is documented as deliberately partial, naming the pre-existing producers left outside scope. The frozen_reader module is now declared once per test crate in the enclosing modules (task_170/task_171 and the adapter tests) to avoid clippy::duplicate_mod. No behavior change and no tests weakened. Check evidence on 71e0221: wired make check exit 0 (fmt, lint, 2476 passed, 0 failed, 14 ignored pre-existing dbt E2E); cargo clippy --all-targets --no-default-features -D warnings exit 0; cargo test --no-default-features 2369 passed, 0 failed, 14 ignored; cargo doc --no-deps --no-default-features exit 0 with 4 pre-existing warnings in src/constructive/types.rs; cargo clippy --all-targets --all-features -D warnings exit 0; cargo test --all-features 2476 passed, 0 failed, 14 ignored. TASK-172 suites: project_snapshots 17, duckdb_snapshots 3, dialect_matrix 2, adapter_parity 1, parent_certification 5, acceptance_inventory 9. As-declared DuckDB download is blocked by the sandbox proxy TLS certificate and dbt E2E remains an absent-tool conditional boundary owned by TASK-172 under release gate TASK-91; both reported as SKIP, never counted as PASS. TASK-86 and TASK-91 stay open; parent_task86_signoff stays false.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Merged via PR #213. Adds the opt-in project-wide per-terminal snapshot sidecar (src/physical_realization/project_snapshots.rs dispatcher, src/emission/project_snapshots.rs, schema/project-terminal-snapshots.schema.json) over the existing exact planners, with the five frozen 86-C172 cases, 65 dialect cells, 15 adapter cells, DuckDB differential replay, and TASK-86 parent certification. Root protocol, active schema, version and to_bundle_json unchanged. Independent review: Standards and Spec APPROVED. Checks green on the reviewed head: fmt, strict clippy (both feature sets), cargo test 2369 (no-default-features) and 2476 (all-features), doc, make check. DuckDB tests executed 3 of 3. dbt E2E and pinned sql-tdg remain recorded conditional boundaries under release gate TASK-91. TASK-86 and TASK-91 stay open; parent_task86_signoff false.
+<!-- SECTION:FINAL_SUMMARY:END -->
 
 ## Bounded planning scope
 
