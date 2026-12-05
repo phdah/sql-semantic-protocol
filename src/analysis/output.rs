@@ -835,26 +835,46 @@ pub(super) fn refine_output_domains_from_column_domains(
                     column_domains,
                     sources,
                 );
-                let lineage_domain =
-                    column
-                        .plain_copy_source()
-                        .map_or(ValueDomain::Unbounded, |source| {
-                            column_domains
-                                .iter()
-                                .find(|candidate| {
-                                    candidate.column().relation() == Some(source.relation())
-                                        && candidate.column().name() == source.column()
-                                })
-                                .map_or(ValueDomain::Unbounded, |candidate| {
-                                    candidate.domain().clone()
-                                })
-                        });
+                let lineage_domain = coalesced_output_domain(&column, column_domains);
                 let domain = intersect_domains(column.domain(), &derived);
                 let domain = intersect_domains(&domain, &lineage_domain);
                 column.with_domain(domain)
             })
             .collect(),
     )
+}
+
+/// Least upper bound of every physical provenance domain for a plain output
+/// column. A single lineage source keeps the ordinary exact lookup. A
+/// coalesced `USING`/`NATURAL` column has one lineage entry per input and its
+/// value is the coalesce of those inputs, so the union of their domains is the
+/// strongest universally sound scalar domain. Under an ordinary inner equality
+/// both inputs share a NOT NULL law, so their union still excludes NULL; an
+/// outer null extension widens the union instead of over-claiming.
+fn coalesced_output_domain(column: &OutputColumn, column_domains: &[ColumnDomain]) -> ValueDomain {
+    // Only a plain projected column can inherit a source-column domain here.
+    // Computed expressions may reference source columns in their lineage, but
+    // their own output value is not that source value.
+    if !matches!(column.expression(), Expression::Column(_)) || column.lineage().is_empty() {
+        return ValueDomain::Unbounded;
+    }
+    let lookup = |source: &LineageSource| {
+        column_domains
+            .iter()
+            .find(|candidate| {
+                candidate.column().relation() == Some(source.relation())
+                    && candidate.column().name() == source.column()
+            })
+            .map_or(ValueDomain::Unbounded, |candidate| {
+                candidate.domain().clone()
+            })
+    };
+    column
+        .lineage()
+        .iter()
+        .fold(ValueDomain::Empty, |domain, source| {
+            union_domains(&domain, &lookup(source))
+        })
 }
 
 pub(super) fn derive_expression_domain_with_column_domains(
