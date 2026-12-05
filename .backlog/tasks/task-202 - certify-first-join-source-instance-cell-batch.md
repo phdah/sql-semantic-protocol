@@ -4,9 +4,8 @@ title: Certify first join source-instance cell batch
 status: Done
 assignee: []
 created_date: '2026-12-03'
-updated_date: '2026-12-05 23:11'
-labels:
-  - in-review
+updated_date: '2026-12-05 23:28'
+labels: []
 milestone: m-3
 dependencies:
   - TASK-201
@@ -143,6 +142,8 @@ Update: `src/analysis/domains.rs`, `tests/task_193_join_nullability.rs`, `tests/
 Agent-generated 2026-12-05: planner refinement. Description kept verbatim (already present); no acceptance criteria added (the existing five are sufficient and stay verbatim); implementation plan written as `## Agent plan (2026-12-05)` with assumptions, adopted open-question answers, per-case expected outcomes, TDD seams, ordered steps, artifact files, freeze/count reconciliation, promotion rules, per-cell evidence and risks.
 
 Agent-generated 2026-12-05: PR opened https://github.com/phdah/sql-semantic-protocol/pull/217 (branch ralph/TASK-202-certify-first-join-source-instance-cell-batch, head 5f95e8f). Fixed the two over-claim findings from Standards review: coalesced USING/NATURAL domain union is now gated to the recorded coalesced projection indices, and the domain relation pass resolves local CTE outputs instead of re-resolving a shadowing CTE as a physical relation. Spec review APPROVED. Checks: cargo fmt exit 0; strict no-default clippy exit 0; cargo test --no-default-features exit 0 (all targets); cargo doc exit 0 with 4 pre-existing warnings in unchanged src/constructive/types.rs; make check blocked only by the 30 GiB sandbox disk guard, make check CHECK_MIN_FREE_KIB=0 exit 0; focused task_202 8 passed, task_193_join_nullability 3, task_193_adapter_parity 5 (ODCS default), task_180 gates 8+4, task_200 4, task_201 4. Signoff: 156 promoted, 572 -> 728 approved, 1547 -> 1391 awaiting = 2119; 143 Exact + 13 reviewed_conditional_residual. TASK-180/88/91 release flags remain false. Ticket marked Done with AC #1-#5 checked per project convention.
+
+Reviewer merge 2026-12-05: Standards APPROVED, Spec APPROVED, checks PASS on head c6e15b9; audit comment https://github.com/phdah/sql-semantic-protocol/pull/217#issuecomment-7447597034. Removing in-review at merge.
 <!-- SECTION:NOTES:END -->
 
 ## Bounded fixture IDs and evidence gates
