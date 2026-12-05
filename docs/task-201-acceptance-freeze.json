@@ -1,0 +1,726 @@
+{
+  "schema_version": 1,
+  "task_id": "TASK-201",
+  "parent": "TASK-88",
+  "scope_source": "docs/task-180-scope-split.json",
+  "task_180_freeze": "docs/task-180-acceptance-freeze.json",
+  "pending_review_source": "docs/task-180-pending-review-task-192.json",
+  "positive_fixture_id": "88-C201-P",
+  "negative_fixture_id": "88-C201-N",
+  "dialect_count": 13,
+  "dialects": [
+    "ansi",
+    "bigquery",
+    "clickhouse",
+    "databricks",
+    "duckdb",
+    "generic",
+    "hive",
+    "mssql",
+    "mysql",
+    "postgresql",
+    "redshift",
+    "snowflake",
+    "sqlite"
+  ],
+  "case_count": 7,
+  "cell_count": 91,
+  "cases": [
+    {
+      "id": "88-C177-S037",
+      "original_sql": "SELECT id FROM orders WHERE created_at BETWEEN TIMESTAMP '2020-03-08 01:00:00' AND TIMESTAMP '2020-03-08 03:00:00'",
+      "feature_id": "predicates.temporal",
+      "owner": "TASK-192",
+      "owner_review_ref": "docs/task-192-independent-semantic-review.json#88-C177-S037",
+      "adapter_review_ref": "docs/task-197-acceptance-ledger-v2.json#88-C177-S037",
+      "native_oracle": "docs/task-192-native-partitions.json",
+      "typed_outcome_policy": {
+        "projected_domain_kind": "unbounded",
+        "condition_exactness": "conditional",
+        "residual_reason": null,
+        "undeclared_session_laws": [
+          "session_time_zone"
+        ],
+        "strongest_sound_typed_witness": "condition_exact_temporal_between_only_with_declared_session_time_zone_else_conditional_unbounded_projection",
+        "forbidden_claim": "no_exact_temporal_between_without_declared_session_time_zone"
+      },
+      "adapter_classification": "direct_dbt_odcs_representable",
+      "cells": [
+        {
+          "id": "88-C177-S037/ansi",
+          "dialect": "ansi",
+          "historical_canonical_class": "C",
+          "current_status": "accepted"
+        },
+        {
+          "id": "88-C177-S037/bigquery",
+          "dialect": "bigquery",
+          "historical_canonical_class": "C",
+          "current_status": "accepted"
+        },
+        {
+          "id": "88-C177-S037/clickhouse",
+          "dialect": "clickhouse",
+          "historical_canonical_class": "C",
+          "current_status": "accepted"
+        },
+        {
+          "id": "88-C177-S037/databricks",
+          "dialect": "databricks",
+          "historical_canonical_class": "C",
+          "current_status": "accepted"
+        },
+        {
+          "id": "88-C177-S037/duckdb",
+          "dialect": "duckdb",
+          "historical_canonical_class": "C",
+          "current_status": "accepted"
+        },
+        {
+          "id": "88-C177-S037/generic",
+          "dialect": "generic",
+          "historical_canonical_class": "C",
+          "current_status": "accepted"
+        },
+        {
+          "id": "88-C177-S037/hive",
+          "dialect": "hive",
+          "historical_canonical_class": "C",
+          "current_status": "accepted"
+        },
+        {
+          "id": "88-C177-S037/mssql",
+          "dialect": "mssql",
+          "historical_canonical_class": "C",
+          "current_status": "accepted"
+        },
+        {
+          "id": "88-C177-S037/mysql",
+          "dialect": "mysql",
+          "historical_canonical_class": "C",
+          "current_status": "accepted"
+        },
+        {
+          "id": "88-C177-S037/postgresql",
+          "dialect": "postgresql",
+          "historical_canonical_class": "C",
+          "current_status": "accepted"
+        },
+        {
+          "id": "88-C177-S037/redshift",
+          "dialect": "redshift",
+          "historical_canonical_class": "C",
+          "current_status": "accepted"
+        },
+        {
+          "id": "88-C177-S037/snowflake",
+          "dialect": "snowflake",
+          "historical_canonical_class": "C",
+          "current_status": "accepted"
+        },
+        {
+          "id": "88-C177-S037/sqlite",
+          "dialect": "sqlite",
+          "historical_canonical_class": "C",
+          "current_status": "accepted"
+        }
+      ]
+    },
+    {
+      "id": "88-C177-S038",
+      "original_sql": "SELECT id FROM customers WHERE name COLLATE en_US = 'abc'",
+      "feature_id": "predicates.comparison_environment",
+      "owner": "TASK-192",
+      "owner_review_ref": "docs/task-192-independent-semantic-review.json#88-C177-S038",
+      "adapter_review_ref": "docs/task-197-acceptance-ledger-v2.json#88-C177-S038",
+      "native_oracle": "docs/task-192-native-partitions.json",
+      "typed_outcome_policy": {
+        "projected_domain_kind": "unbounded",
+        "condition_exactness": "residual",
+        "residual_reason": "computed_expression",
+        "undeclared_session_laws": [],
+        "strongest_sound_typed_witness": "explicit_unsupported_collate_expression_residual",
+        "forbidden_claim": "no_exact_true_not_true_for_collate_without_certified_collation_law"
+      },
+      "adapter_classification": "direct_dbt_odcs_representable",
+      "cells": [
+        {
+          "id": "88-C177-S038/ansi",
+          "dialect": "ansi",
+          "historical_canonical_class": "C",
+          "current_status": "accepted"
+        },
+        {
+          "id": "88-C177-S038/bigquery",
+          "dialect": "bigquery",
+          "historical_canonical_class": "C",
+          "current_status": "accepted"
+        },
+        {
+          "id": "88-C177-S038/clickhouse",
+          "dialect": "clickhouse",
+          "historical_canonical_class": "C",
+          "current_status": "accepted"
+        },
+        {
+          "id": "88-C177-S038/databricks",
+          "dialect": "databricks",
+          "historical_canonical_class": "C",
+          "current_status": "accepted"
+        },
+        {
+          "id": "88-C177-S038/duckdb",
+          "dialect": "duckdb",
+          "historical_canonical_class": "C",
+          "current_status": "accepted"
+        },
+        {
+          "id": "88-C177-S038/generic",
+          "dialect": "generic",
+          "historical_canonical_class": "C",
+          "current_status": "accepted"
+        },
+        {
+          "id": "88-C177-S038/hive",
+          "dialect": "hive",
+          "historical_canonical_class": "C",
+          "current_status": "accepted"
+        },
+        {
+          "id": "88-C177-S038/mssql",
+          "dialect": "mssql",
+          "historical_canonical_class": "C",
+          "current_status": "accepted"
+        },
+        {
+          "id": "88-C177-S038/mysql",
+          "dialect": "mysql",
+          "historical_canonical_class": "C",
+          "current_status": "accepted"
+        },
+        {
+          "id": "88-C177-S038/postgresql",
+          "dialect": "postgresql",
+          "historical_canonical_class": "C",
+          "current_status": "accepted"
+        },
+        {
+          "id": "88-C177-S038/redshift",
+          "dialect": "redshift",
+          "historical_canonical_class": "C",
+          "current_status": "accepted"
+        },
+        {
+          "id": "88-C177-S038/snowflake",
+          "dialect": "snowflake",
+          "historical_canonical_class": "C",
+          "current_status": "accepted"
+        },
+        {
+          "id": "88-C177-S038/sqlite",
+          "dialect": "sqlite",
+          "historical_canonical_class": "C",
+          "current_status": "accepted"
+        }
+      ]
+    },
+    {
+      "id": "88-C177-S039",
+      "original_sql": "SELECT id FROM customers WHERE name = 'abc '",
+      "feature_id": "predicates.comparison_environment",
+      "owner": "TASK-192",
+      "owner_review_ref": "docs/task-192-independent-semantic-review.json#88-C177-S039",
+      "adapter_review_ref": "docs/task-197-acceptance-ledger-v2.json#88-C177-S039",
+      "native_oracle": "docs/task-192-native-partitions.json",
+      "typed_outcome_policy": {
+        "projected_domain_kind": "unbounded",
+        "condition_exactness": "conditional",
+        "residual_reason": null,
+        "undeclared_session_laws": [
+          "binary_collation",
+          "no_char_padding"
+        ],
+        "strongest_sound_typed_witness": "exact_typed_true_not_true_only_with_binary_collation_and_no_char_padding",
+        "forbidden_claim": "no_exact_trailing_space_equality_without_binary_collation_and_no_char_padding"
+      },
+      "adapter_classification": "direct_dbt_odcs_representable",
+      "cells": [
+        {
+          "id": "88-C177-S039/ansi",
+          "dialect": "ansi",
+          "historical_canonical_class": "C",
+          "current_status": "accepted"
+        },
+        {
+          "id": "88-C177-S039/bigquery",
+          "dialect": "bigquery",
+          "historical_canonical_class": "C",
+          "current_status": "accepted"
+        },
+        {
+          "id": "88-C177-S039/clickhouse",
+          "dialect": "clickhouse",
+          "historical_canonical_class": "C",
+          "current_status": "accepted"
+        },
+        {
+          "id": "88-C177-S039/databricks",
+          "dialect": "databricks",
+          "historical_canonical_class": "C",
+          "current_status": "accepted"
+        },
+        {
+          "id": "88-C177-S039/duckdb",
+          "dialect": "duckdb",
+          "historical_canonical_class": "C",
+          "current_status": "accepted"
+        },
+        {
+          "id": "88-C177-S039/generic",
+          "dialect": "generic",
+          "historical_canonical_class": "C",
+          "current_status": "accepted"
+        },
+        {
+          "id": "88-C177-S039/hive",
+          "dialect": "hive",
+          "historical_canonical_class": "C",
+          "current_status": "accepted"
+        },
+        {
+          "id": "88-C177-S039/mssql",
+          "dialect": "mssql",
+          "historical_canonical_class": "C",
+          "current_status": "accepted"
+        },
+        {
+          "id": "88-C177-S039/mysql",
+          "dialect": "mysql",
+          "historical_canonical_class": "C",
+          "current_status": "accepted"
+        },
+        {
+          "id": "88-C177-S039/postgresql",
+          "dialect": "postgresql",
+          "historical_canonical_class": "C",
+          "current_status": "accepted"
+        },
+        {
+          "id": "88-C177-S039/redshift",
+          "dialect": "redshift",
+          "historical_canonical_class": "C",
+          "current_status": "accepted"
+        },
+        {
+          "id": "88-C177-S039/snowflake",
+          "dialect": "snowflake",
+          "historical_canonical_class": "C",
+          "current_status": "accepted"
+        },
+        {
+          "id": "88-C177-S039/sqlite",
+          "dialect": "sqlite",
+          "historical_canonical_class": "C",
+          "current_status": "accepted"
+        }
+      ]
+    },
+    {
+      "id": "88-C177-S040",
+      "original_sql": "SELECT id FROM orders WHERE amount = 'NaN'",
+      "feature_id": "predicates.comparison_environment",
+      "owner": "TASK-192",
+      "owner_review_ref": "docs/task-192-independent-semantic-review.json#88-C177-S040",
+      "adapter_review_ref": "docs/task-197-acceptance-ledger-v2.json#88-C177-S040",
+      "native_oracle": "docs/task-192-native-partitions.json",
+      "typed_outcome_policy": {
+        "projected_domain_kind": "unbounded",
+        "condition_exactness": "residual",
+        "residual_reason": "comparison_semantics",
+        "undeclared_session_laws": [
+          "binary_collation",
+          "no_char_padding"
+        ],
+        "strongest_sound_typed_witness": "explicit_comparison_semantics_residual_nan_implicit_cast",
+        "forbidden_claim": "no_exact_float_text_comparison_without_certified_implicit_nan_cast"
+      },
+      "adapter_classification": "direct_dbt_odcs_representable",
+      "cells": [
+        {
+          "id": "88-C177-S040/ansi",
+          "dialect": "ansi",
+          "historical_canonical_class": "C",
+          "current_status": "accepted"
+        },
+        {
+          "id": "88-C177-S040/bigquery",
+          "dialect": "bigquery",
+          "historical_canonical_class": "C",
+          "current_status": "accepted"
+        },
+        {
+          "id": "88-C177-S040/clickhouse",
+          "dialect": "clickhouse",
+          "historical_canonical_class": "C",
+          "current_status": "accepted"
+        },
+        {
+          "id": "88-C177-S040/databricks",
+          "dialect": "databricks",
+          "historical_canonical_class": "C",
+          "current_status": "accepted"
+        },
+        {
+          "id": "88-C177-S040/duckdb",
+          "dialect": "duckdb",
+          "historical_canonical_class": "C",
+          "current_status": "accepted"
+        },
+        {
+          "id": "88-C177-S040/generic",
+          "dialect": "generic",
+          "historical_canonical_class": "C",
+          "current_status": "accepted"
+        },
+        {
+          "id": "88-C177-S040/hive",
+          "dialect": "hive",
+          "historical_canonical_class": "C",
+          "current_status": "accepted"
+        },
+        {
+          "id": "88-C177-S040/mssql",
+          "dialect": "mssql",
+          "historical_canonical_class": "C",
+          "current_status": "accepted"
+        },
+        {
+          "id": "88-C177-S040/mysql",
+          "dialect": "mysql",
+          "historical_canonical_class": "C",
+          "current_status": "accepted"
+        },
+        {
+          "id": "88-C177-S040/postgresql",
+          "dialect": "postgresql",
+          "historical_canonical_class": "C",
+          "current_status": "accepted"
+        },
+        {
+          "id": "88-C177-S040/redshift",
+          "dialect": "redshift",
+          "historical_canonical_class": "C",
+          "current_status": "accepted"
+        },
+        {
+          "id": "88-C177-S040/snowflake",
+          "dialect": "snowflake",
+          "historical_canonical_class": "C",
+          "current_status": "accepted"
+        },
+        {
+          "id": "88-C177-S040/sqlite",
+          "dialect": "sqlite",
+          "historical_canonical_class": "C",
+          "current_status": "accepted"
+        }
+      ]
+    },
+    {
+      "id": "88-C177-S041",
+      "original_sql": "SELECT id FROM orders WHERE amount = -0.0",
+      "feature_id": "predicates.comparison_environment",
+      "owner": "TASK-192",
+      "owner_review_ref": "docs/task-192-independent-semantic-review.json#88-C177-S041",
+      "adapter_review_ref": "docs/task-197-acceptance-ledger-v2.json#88-C177-S041",
+      "native_oracle": "docs/task-192-native-partitions.json",
+      "typed_outcome_policy": {
+        "projected_domain_kind": "unbounded",
+        "condition_exactness": "residual",
+        "residual_reason": "computed_expression",
+        "undeclared_session_laws": [],
+        "strongest_sound_typed_witness": "explicit_computed_expression_residual_signed_zero",
+        "forbidden_claim": "no_exact_signed_zero_comparison_without_certified_unary_semantics"
+      },
+      "adapter_classification": "direct_dbt_odcs_representable",
+      "cells": [
+        {
+          "id": "88-C177-S041/ansi",
+          "dialect": "ansi",
+          "historical_canonical_class": "C",
+          "current_status": "accepted"
+        },
+        {
+          "id": "88-C177-S041/bigquery",
+          "dialect": "bigquery",
+          "historical_canonical_class": "C",
+          "current_status": "accepted"
+        },
+        {
+          "id": "88-C177-S041/clickhouse",
+          "dialect": "clickhouse",
+          "historical_canonical_class": "C",
+          "current_status": "accepted"
+        },
+        {
+          "id": "88-C177-S041/databricks",
+          "dialect": "databricks",
+          "historical_canonical_class": "C",
+          "current_status": "accepted"
+        },
+        {
+          "id": "88-C177-S041/duckdb",
+          "dialect": "duckdb",
+          "historical_canonical_class": "C",
+          "current_status": "accepted"
+        },
+        {
+          "id": "88-C177-S041/generic",
+          "dialect": "generic",
+          "historical_canonical_class": "C",
+          "current_status": "accepted"
+        },
+        {
+          "id": "88-C177-S041/hive",
+          "dialect": "hive",
+          "historical_canonical_class": "C",
+          "current_status": "accepted"
+        },
+        {
+          "id": "88-C177-S041/mssql",
+          "dialect": "mssql",
+          "historical_canonical_class": "C",
+          "current_status": "accepted"
+        },
+        {
+          "id": "88-C177-S041/mysql",
+          "dialect": "mysql",
+          "historical_canonical_class": "C",
+          "current_status": "accepted"
+        },
+        {
+          "id": "88-C177-S041/postgresql",
+          "dialect": "postgresql",
+          "historical_canonical_class": "C",
+          "current_status": "accepted"
+        },
+        {
+          "id": "88-C177-S041/redshift",
+          "dialect": "redshift",
+          "historical_canonical_class": "C",
+          "current_status": "accepted"
+        },
+        {
+          "id": "88-C177-S041/snowflake",
+          "dialect": "snowflake",
+          "historical_canonical_class": "C",
+          "current_status": "accepted"
+        },
+        {
+          "id": "88-C177-S041/sqlite",
+          "dialect": "sqlite",
+          "historical_canonical_class": "C",
+          "current_status": "accepted"
+        }
+      ]
+    },
+    {
+      "id": "88-C177-S042",
+      "original_sql": "SELECT id FROM orders ORDER BY amount NULLS LAST",
+      "feature_id": "predicates.comparison_environment",
+      "owner": "TASK-192",
+      "owner_review_ref": "docs/task-192-independent-semantic-review.json#88-C177-S042",
+      "adapter_review_ref": "docs/task-197-acceptance-ledger-v2.json#88-C177-S042",
+      "native_oracle": "docs/task-192-native-partitions.json",
+      "typed_outcome_policy": {
+        "projected_domain_kind": "unbounded",
+        "condition_exactness": "exact",
+        "residual_reason": null,
+        "undeclared_session_laws": [],
+        "strongest_sound_typed_witness": "exact_row_filter_with_explicit_unsupported_order_by_warning",
+        "forbidden_claim": "no_claim_that_order_by_semantics_are_implemented_or_native_order_is_portable"
+      },
+      "adapter_classification": "direct_dbt_odcs_representable",
+      "cells": [
+        {
+          "id": "88-C177-S042/ansi",
+          "dialect": "ansi",
+          "historical_canonical_class": "C",
+          "current_status": "accepted"
+        },
+        {
+          "id": "88-C177-S042/bigquery",
+          "dialect": "bigquery",
+          "historical_canonical_class": "C",
+          "current_status": "accepted"
+        },
+        {
+          "id": "88-C177-S042/clickhouse",
+          "dialect": "clickhouse",
+          "historical_canonical_class": "C",
+          "current_status": "accepted"
+        },
+        {
+          "id": "88-C177-S042/databricks",
+          "dialect": "databricks",
+          "historical_canonical_class": "C",
+          "current_status": "accepted"
+        },
+        {
+          "id": "88-C177-S042/duckdb",
+          "dialect": "duckdb",
+          "historical_canonical_class": "C",
+          "current_status": "accepted"
+        },
+        {
+          "id": "88-C177-S042/generic",
+          "dialect": "generic",
+          "historical_canonical_class": "C",
+          "current_status": "accepted"
+        },
+        {
+          "id": "88-C177-S042/hive",
+          "dialect": "hive",
+          "historical_canonical_class": "C",
+          "current_status": "accepted"
+        },
+        {
+          "id": "88-C177-S042/mssql",
+          "dialect": "mssql",
+          "historical_canonical_class": "C",
+          "current_status": "accepted"
+        },
+        {
+          "id": "88-C177-S042/mysql",
+          "dialect": "mysql",
+          "historical_canonical_class": "C",
+          "current_status": "accepted"
+        },
+        {
+          "id": "88-C177-S042/postgresql",
+          "dialect": "postgresql",
+          "historical_canonical_class": "C",
+          "current_status": "accepted"
+        },
+        {
+          "id": "88-C177-S042/redshift",
+          "dialect": "redshift",
+          "historical_canonical_class": "C",
+          "current_status": "accepted"
+        },
+        {
+          "id": "88-C177-S042/snowflake",
+          "dialect": "snowflake",
+          "historical_canonical_class": "C",
+          "current_status": "accepted"
+        },
+        {
+          "id": "88-C177-S042/sqlite",
+          "dialect": "sqlite",
+          "historical_canonical_class": "C",
+          "current_status": "accepted"
+        }
+      ]
+    },
+    {
+      "id": "88-C177-S179",
+      "original_sql": "SELECT CAST(ROW(1, 'a') AS STRUCT(a INT, b VARCHAR)) AS v",
+      "feature_id": "types.structural",
+      "owner": "TASK-192",
+      "owner_review_ref": "docs/task-192-independent-semantic-review.json#88-C177-S179",
+      "adapter_review_ref": "docs/task-197-acceptance-ledger-v2.json#88-C177-S179",
+      "native_oracle": "docs/task-192-native-partitions.json",
+      "typed_outcome_policy": {
+        "projected_domain_kind": "unknown",
+        "condition_exactness": "exact",
+        "residual_reason": null,
+        "undeclared_session_laws": [],
+        "strongest_sound_typed_witness": "explicit_unknown_structural_cast_with_unsupported_expression_warning",
+        "forbidden_claim": "no_typed_struct_domain_or_vendor_struct_cast_law"
+      },
+      "adapter_classification": "unrepresentable_source_free_scalar",
+      "cells": [
+        {
+          "id": "88-C177-S179/ansi",
+          "dialect": "ansi",
+          "historical_canonical_class": "C",
+          "current_status": "accepted"
+        },
+        {
+          "id": "88-C177-S179/bigquery",
+          "dialect": "bigquery",
+          "historical_canonical_class": "R",
+          "current_status": "parser_rejected",
+          "expected_error": "SQL parse error"
+        },
+        {
+          "id": "88-C177-S179/clickhouse",
+          "dialect": "clickhouse",
+          "historical_canonical_class": "C",
+          "current_status": "accepted"
+        },
+        {
+          "id": "88-C177-S179/databricks",
+          "dialect": "databricks",
+          "historical_canonical_class": "C",
+          "current_status": "accepted"
+        },
+        {
+          "id": "88-C177-S179/duckdb",
+          "dialect": "duckdb",
+          "historical_canonical_class": "D",
+          "current_status": "accepted_historical_drift_repaired"
+        },
+        {
+          "id": "88-C177-S179/generic",
+          "dialect": "generic",
+          "historical_canonical_class": "R",
+          "current_status": "parser_rejected",
+          "expected_error": "SQL parse error"
+        },
+        {
+          "id": "88-C177-S179/hive",
+          "dialect": "hive",
+          "historical_canonical_class": "C",
+          "current_status": "accepted"
+        },
+        {
+          "id": "88-C177-S179/mssql",
+          "dialect": "mssql",
+          "historical_canonical_class": "C",
+          "current_status": "accepted"
+        },
+        {
+          "id": "88-C177-S179/mysql",
+          "dialect": "mysql",
+          "historical_canonical_class": "C",
+          "current_status": "accepted"
+        },
+        {
+          "id": "88-C177-S179/postgresql",
+          "dialect": "postgresql",
+          "historical_canonical_class": "C",
+          "current_status": "accepted"
+        },
+        {
+          "id": "88-C177-S179/redshift",
+          "dialect": "redshift",
+          "historical_canonical_class": "C",
+          "current_status": "accepted"
+        },
+        {
+          "id": "88-C177-S179/snowflake",
+          "dialect": "snowflake",
+          "historical_canonical_class": "C",
+          "current_status": "accepted"
+        },
+        {
+          "id": "88-C177-S179/sqlite",
+          "dialect": "sqlite",
+          "historical_canonical_class": "C",
+          "current_status": "accepted"
+        }
+      ]
+    }
+  ]
+}

@@ -810,7 +810,7 @@ fn independent_review_ledger_and_signoff_promote_only_the_143_owned_cells() {
     let approved = signoff["approved_cells"]
         .as_array()
         .expect("independent reviewed cells");
-    assert_eq!(approved.len(), 481);
+    assert_eq!(approved.len(), 572);
     let promoted: Vec<_> = approved
         .iter()
         .filter(|record| record["id"].as_str().is_some_and(|id| frozen.contains(id)))
@@ -863,8 +863,14 @@ fn independent_review_ledger_and_signoff_promote_only_the_143_owned_cells() {
     let manifest = read(MANIFEST);
     let gate = &manifest["task_180_complete_dialect_gate"];
     assert_eq!(
-        gate["original_cells_still_awaiting_individual_release_review"],
-        1638
+        approved.len()
+            + gate["original_cells_still_awaiting_individual_release_review"]
+                .as_u64()
+                .expect("awaiting count") as usize,
+        signoff["required_dialect_cells"]
+            .as_u64()
+            .expect("required dialect cells") as usize,
+        "approved plus awaiting must reconcile the complete original matrix"
     );
     assert_eq!(gate["task_200_certified_cells"], 143);
     assert_eq!(gate["approved_cells_after_task_200"], 481);
