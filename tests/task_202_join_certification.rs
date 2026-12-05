@@ -17,8 +17,8 @@ use serde_json::Value;
 use sql_semantic_protocol::{
     analyze_configured_inputs_with_catalog, analyze_inputs, analyze_sql, dialect_from_name,
     to_json, ComposedSemantics, ConditionExactnessStatus, ConfiguredSqlInput, JoinKind, JoinSide,
-    JoinWitnessDirection, LiteralValue, RelationCatalog, ResidualConditionReason, SetMode,
-    SqlInput, ValueDomain,
+    JoinWitnessDirection, LiteralValue, ProtocolStatement, RelationCatalog,
+    ResidualConditionReason, SetMode, SqlInput, ValueDomain,
 };
 
 const FREEZE: &str = include_str!("../docs/task-202-acceptance-freeze.json");
@@ -64,12 +64,12 @@ const CANONICAL_DIALECTS: [&str; 13] = [
 
 const IMPLEMENTATION_ANCHORS: &[(&str, &str)] = &[
     (
-        "src/analysis/domains.rs:88-101",
+        "src/analysis/domains.rs:88-106",
         "analyze_select_relations_with_locals",
     ),
-    ("src/analysis/domains.rs:167-185", "JoinKind::LeftSemi"),
-    ("src/analysis/domains.rs:187-225", "ComparisonOperator::Eq"),
-    ("src/analysis/output.rs:847-879", "coalesced_output_domain"),
+    ("src/analysis/domains.rs:173-191", "JoinKind::LeftSemi"),
+    ("src/analysis/domains.rs:193-230", "ComparisonOperator::Eq"),
+    ("src/analysis/output.rs:893-931", "coalesced_output_domain"),
     ("src/join_witness.rs:170-175", "JoinKind::LeftSemi"),
 ];
 
@@ -918,15 +918,21 @@ fn independent_duckdb_source_terminal_and_negative_bags_match_frozen_oracles() {
         let sql = case["original_sql"].as_str().expect("original SQL");
         for dialect in case["cells"].as_array().expect("13 cells") {
             let name = dialect["dialect"].as_str().expect("dialect");
-            let public = analyze_sql(sql, name, dialect_from_name(name).unwrap().as_ref())
-                .unwrap_or_else(|error| panic!("{id}/{name}: public analysis: {error}"));
+            let public = analyze_sql(
+                sql,
+                name,
+                dialect_from_name(name)
+                    .expect("canonical dialect parser")
+                    .as_ref(),
+            )
+            .unwrap_or_else(|error| panic!("{id}/{name}: public analysis: {error}"));
             let wire = read(&to_json(&public));
             let columns = wire["inputs"][0]["statements"][0]["output"]["columns"]
                 .as_array()
                 .expect("explicit output columns");
             assert_eq!(
                 columns.len(),
-                case["arity"].as_u64().unwrap() as usize,
+                case["arity"].as_u64().expect("frozen projection arity") as usize,
                 "{id}/{name}: public projection arity"
             );
             for column in columns {
@@ -1188,4 +1194,208 @@ fn independent_review_ledger_and_signoff_promote_only_the_156_owned_cells() {
     );
     assert_eq!(certification["parent_task88_signed_off"], false);
     assert_eq!(certification["release_approved"], false);
+}
+
+/// A plain projection of a computed local output that inherits several
+/// physical lineage sources is not a coalesced USING/NATURAL key. `NULLIF` can
+/// return SQL NULL, so the wrapped reference must not inherit the union of its
+/// argument domains and exclude NULL.
+#[test]
+fn wrapped_nullif_computed_output_does_not_inherit_coalesced_union_domains() {
+    let sql = "SELECT z FROM (SELECT NULLIF(a, b) AS z FROM t WHERE a > 10 AND b > 10) s";
+    for name in CANONICAL_DIALECTS {
+        let dialect = dialect_from_name(name).expect("canonical dialect parser");
+        let protocol = analyze_sql(sql, name, dialect.as_ref()).expect("NULLIF subquery analysis");
+        let [ProtocolStatement::Query(query)] = protocol.statements() else {
+            panic!("{name}: expected one query statement");
+        };
+        let [column] = query.output().columns() else {
+            panic!("{name}: expected one projected column");
+        };
+        assert_eq!(
+            column.lineage().len(),
+            2,
+            "{name}: the computed output keeps both physical provenances"
+        );
+        assert_ne!(
+            column.domain().admits_null(),
+            Some(false),
+            "{name}: wrapped NULLIF may return SQL NULL and must not exclude it: {:?}",
+            column.domain()
+        );
+    }
+}
+
+/// A real coalesced USING key is the value of both join inputs, so its domain
+/// is their union. Identical input intervals must serialize once, and the key
+/// still excludes NULL under an ordinary inner equality.
+fn coalesced_using_domain(dialect: &str) -> ValueDomain {
+    let sql = "SELECT id FROM orders JOIN customers USING (id) \
+               WHERE orders.id > 10 AND customers.id > 10";
+    let parser = dialect_from_name(dialect).expect("canonical dialect parser");
+    let protocol = analyze_sql(sql, dialect, parser.as_ref()).expect("coalesced USING analysis");
+    let [ProtocolStatement::Query(query)] = protocol.statements() else {
+        panic!("{dialect}: expected one query statement");
+    };
+    let [column] = query.output().columns() else {
+        panic!("{dialect}: expected one projected column");
+    };
+    assert_eq!(
+        column.lineage().len(),
+        2,
+        "{dialect}: USING keeps both input provenances"
+    );
+    column.domain().clone()
+}
+
+#[test]
+fn coalesced_using_key_unions_both_input_domains_once() {
+    for name in CANONICAL_DIALECTS {
+        let domain = coalesced_using_domain(name);
+        assert_eq!(
+            domain.admits_null(),
+            Some(false),
+            "{name}: an inner USING key excludes SQL NULL: {domain:?}"
+        );
+        let ValueDomain::Ranges(ranges) = &domain else {
+            panic!("{name}: coalesced key keeps a range domain: {domain:?}");
+        };
+        assert_eq!(
+            ranges.ranges().len(),
+            1,
+            "{name}: identical union intervals must serialize once: {:?}",
+            ranges.ranges()
+        );
+        let range = &ranges.ranges()[0];
+        let lower = range.lower().expect("bounded lower");
+        assert_eq!(
+            lower.value().value(),
+            &LiteralValue::Number("10".to_owned()),
+            "{name}: the union keeps the shared NOT NULL bound"
+        );
+        assert!(!lower.inclusive(), "{name}: strict lower bound");
+        assert!(range.upper().is_none(), "{name}: unbounded above");
+    }
+}
+
+/// NATURAL resolves its shared keys only from complete typed source schemas.
+/// Once resolved, the coalesced key union applies exactly as for USING.
+#[test]
+fn coalesced_natural_key_unions_both_input_domains_once() {
+    let sql = "SELECT id FROM orders NATURAL JOIN customers \
+               WHERE orders.id > 10 AND customers.id > 10";
+    let catalog = catalog();
+    for name in CANONICAL_DIALECTS {
+        let dialect = dialect_from_name(name).expect("canonical dialect parser");
+        let input = SqlInput::inline(sql);
+        let configured = [ConfiguredSqlInput::new(
+            "task202-natural-union",
+            &input,
+            name,
+            dialect.as_ref(),
+        )];
+        let bundle = analyze_configured_inputs_with_catalog(&configured, &catalog)
+            .unwrap_or_else(|error| panic!("{name}: NATURAL analysis: {error}"));
+        let ComposedSemantics::Resolved(composed) = bundle
+            .layers()
+            .last()
+            .expect("one composed layer")
+            .composed_semantics()
+        else {
+            panic!("{name}: NATURAL join must keep a typed output");
+        };
+        let [column] = composed.output().columns() else {
+            panic!("{name}: expected one projected column");
+        };
+        assert_eq!(
+            column.lineage().len(),
+            2,
+            "{name}: NATURAL key keeps both input provenances"
+        );
+        let domain = column.domain();
+        assert_eq!(
+            domain.admits_null(),
+            Some(false),
+            "{name}: an inner NATURAL key excludes SQL NULL: {domain:?}"
+        );
+        let ValueDomain::Ranges(ranges) = domain else {
+            panic!("{name}: NATURAL key keeps a range domain: {domain:?}");
+        };
+        assert_eq!(
+            ranges.ranges().len(),
+            1,
+            "{name}: identical union intervals must serialize once: {:?}",
+            ranges.ranges()
+        );
+        let lower = ranges.ranges()[0].lower().expect("bounded lower");
+        assert_eq!(
+            lower.value().value(),
+            &LiteralValue::Number("10".to_owned()),
+            "{name}: the union keeps the shared NOT NULL bound"
+        );
+    }
+}
+
+/// The domain pass must resolve a CTE name exactly like the main relation pass.
+/// A CTE that shadows a same-named catalog relation is still a local producer:
+/// its output (`x`) shares no key with `orders`, so the NATURAL join is Cross
+/// and cannot lend an invented `id` equality or NOT NULL domain.
+fn cte_shadow_catalog() -> RelationCatalog {
+    let dialect = dialect_from_name("duckdb").expect("DDL parser");
+    let source = analyze_inputs(
+        &[SqlInput::inline(
+            "CREATE TABLE orders(id INTEGER, amount INTEGER);
+             CREATE TABLE shadow(id INTEGER)",
+        )],
+        "duckdb",
+        dialect.as_ref(),
+    )
+    .expect("typed physical schemas");
+    RelationCatalog::from_schemas(source.source_schemas()).expect("source catalog")
+}
+
+#[test]
+fn cte_shadow_does_not_invent_physical_join_conditions_in_domain_pass() {
+    let sql = "WITH shadow AS (SELECT amount AS x FROM orders) \
+               SELECT o.id FROM orders o NATURAL JOIN shadow";
+    let catalog = cte_shadow_catalog();
+    for name in CANONICAL_DIALECTS {
+        let dialect = dialect_from_name(name).expect("canonical dialect parser");
+        let input = SqlInput::inline(sql);
+        let configured = [ConfiguredSqlInput::new(
+            "task202-cte-shadow",
+            &input,
+            name,
+            dialect.as_ref(),
+        )];
+        let bundle = analyze_configured_inputs_with_catalog(&configured, &catalog)
+            .unwrap_or_else(|error| panic!("{name}: CTE-shadow analysis: {error}"));
+        let ComposedSemantics::Resolved(composed) = bundle
+            .layers()
+            .last()
+            .expect("one composed layer")
+            .composed_semantics()
+        else {
+            panic!("{name}: CTE-shadow query must keep a resolved output");
+        };
+        assert!(
+            composed.join_equalities().is_empty(),
+            "{name}: a shadowing CTE shares no key, so no join equality may be invented"
+        );
+        assert!(
+            !composed
+                .column_domains()
+                .iter()
+                .any(|domain| domain.column().relation() == Some("shadow")),
+            "{name}: the CTE must not be re-resolved as the physical shadow relation"
+        );
+        let [column] = composed.output().columns() else {
+            panic!("{name}: expected one projected column");
+        };
+        assert!(
+            !excludes_null(column.domain()),
+            "{name}: a Cross join cannot prove the projected id NOT NULL: {:?}",
+            column.domain()
+        );
+    }
 }

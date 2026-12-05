@@ -16603,7 +16603,8 @@
     "source_instance_matrix": "docs/task-193-source-instance-matrix-v2.json",
     "acceptance_oracle": "tests/task_202_join_certification.rs",
     "join_nullability_test": "tests/task_193_join_nullability.rs::semi_join_equality_excludes_null_on_the_preserved_key",
-    "adapter_test": "tests/task_193_adapter_parity.rs::task_202_owned_join_cases_compare_direct_dbt_and_odcs",
+    "adapter_test": "tests/task_193_adapter_parity.rs::task_202_owned_join_cases_compare_direct_and_dbt_source_facts",
+    "adapter_odcs_test": "tests/task_193_adapter_parity.rs::task_202_owned_join_cases_keep_typed_odcs_parity",
     "external_vendor_native_execution_attested": false,
     "parent_task88_signed_off": false,
     "release_approved": false
