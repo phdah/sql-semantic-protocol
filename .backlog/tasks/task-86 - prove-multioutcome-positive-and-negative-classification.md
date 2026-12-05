@@ -4,8 +4,9 @@ title: Define exact multi-terminal qualifying and rejected witness contracts
 status: In Progress
 assignee: []
 created_date: '2026-10-09'
-updated_date: '2026-12-05 16:15'
-labels: []
+updated_date: '2026-12-05 17:37'
+labels:
+  - in-review
 milestone: m-3
 dependencies:
   - TASK-67
@@ -186,6 +187,8 @@ No ticket split. This is one bounded parent-closure PR: one freeze, three test t
 
 <!-- SECTION:NOTES:BEGIN -->
 Agent-generated 2026-12-05: planner refined TASK-86 as a parent-closure iteration over merged children TASK-169..172. No description change (already present, kept verbatim). No acceptance criteria added: the nine original ACs and the reviewed 2026-10-16 finite acceptance contract are sufficient; parent-closure obligations live in the frozen parent inventory. Wrote the Implementation Plan section (agent plan 2026-12-05) with the five parent fixtures, child inventory reconciliation (19 cases, 247 parser cells, 57 adapter cells), the AC-to-fixture map, 13 TDD seams, files, manifest entry shape, checks, adopted assumptions and risks. Groma: ticket unmarked, no scan or curation step. Selection: milestone m-3, all dependencies Done, 0 open ralph PRs (max_in_flight_prs 1).
+
+Agent-generated 2026-12-05: published PR https://github.com/phdah/sql-semantic-protocol/pull/214 on branch ralph/task-86-multioutcome-witness-contracts (head c51f496). Three rounds, all tester PASS. Round 1: parent freeze, three parent targets, audit, coverage-manifest entry, code-map and protocol.md updates. Round 2: removed a future-red assertion that pinned AC checkboxes, so the AC guard now reads the nine numbered criterion texts regardless of state. Round 3: resolved the Standards review blocking finding by reusing canonical fixture-input helpers through tests/common/task_86_input.rs, derived the TASK-169 adapter count from per-case verified statuses (57 total preserved), added oracle test-name existence checks, corrected the audit #8 wording, tightened the freeze provenance, and added the explicit dbt_e2e_executable_absent conditional boundary (owner TASK-86, release gate TASK-91). Spec review APPROVED; Standards review CHANGES_REQUESTED was fixed. Final-head evidence: cargo fmt --check exit 0; clippy no-default-features exit 0; cargo test --no-default-features exit 0; cargo doc --no-deps --no-default-features exit 0 (four pre-existing warnings); clippy all-features exit 0; cargo test --all-features exit 0; task_86_parent_acceptance 6, task_86_parent_vectors 4, task_86_parent_composition 4; child and guard regressions pass; git diff origin/main...HEAD -- src schema Cargo.toml Cargo.lock empty; clean tree. make check stops only at its 30 GiB disk guard (27,653,156 KiB free) with the wrapped targets green directly. dbt-core E2E is an explicit conditional boundary with release gate TASK-91; sql-tdg is not claimed. parent_signed_off and release_approved stay false; AC #2..#9 remain unchecked here for independent reviewer signoff and merge.
 <!-- SECTION:NOTES:END -->
 
 ## Reviewed finite acceptance contract (2026-10-16)
