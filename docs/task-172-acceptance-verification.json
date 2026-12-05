@@ -1,0 +1,278 @@
+{
+  "version": 1,
+  "owner": "TASK-172",
+  "parent": "TASK-86",
+  "freeze": "docs/task-172-acceptance-freeze.json",
+  "audit": "docs/task-172-acceptance-audit.md",
+  "declared_case_ids": [
+    "86-C172-P-complementary",
+    "86-C172-P-grouped",
+    "86-C172-P-window",
+    "86-C172-P-set",
+    "86-C172-N"
+  ],
+  "declared_oracle_ids": [
+    "86-C172-P-complementary",
+    "86-C172-P-grouped",
+    "86-C172-P-window",
+    "86-C172-P-set",
+    "86-C172-N-impossible",
+    "86-C172-N-residual"
+  ],
+  "canonical_dialects": [
+    "generic",
+    "mysql",
+    "postgresql",
+    "hive",
+    "sqlite",
+    "snowflake",
+    "redshift",
+    "mssql",
+    "clickhouse",
+    "bigquery",
+    "ansi",
+    "duckdb",
+    "databricks"
+  ],
+  "test_runners": [
+    "tests/task_172_project_snapshots.rs",
+    "tests/task_172_duckdb_snapshots.rs",
+    "tests/task_172_dialect_matrix.rs",
+    "tests/task_172_adapter_parity.rs",
+    "tests/task_172_parent_certification.rs",
+    "tests/task_172_acceptance_inventory.rs"
+  ],
+  "native_engine": "DuckDB",
+  "native_execution_status": "DuckDB independently replays the complete source and terminal bags, duplicate and NULL multiplicities, row-filter truth cells, set tuple counts and window selected/NOT TRUE identities for the four exact cases and the native one-row impossible direction; the opaque residual SQL is not executed.",
+  "protocol_evidence": "public API physical_project_terminal_snapshot_plan + to_physical_project_terminal_snapshots_json; active root schema, PROTOCOL_VERSION, Cargo version and to_bundle_json output unchanged",
+  "sidecar_schema_conformance": "tests/task_172_project_snapshots.rs validates every emitted exact sidecar against schema/project-terminal-snapshots.schema.json with schema/protocol-v0.schema.json as the external value-domain reference",
+  "adapter_test": "tests/task_172_adapter_parity.rs (all five frozen cases and both negative oracles through direct SQL, compiled dbt manifest+catalog and feature-gated ODCS)",
+  "dialect_test": "tests/task_172_dialect_matrix.rs",
+  "total_parser_dialect_cells": 65,
+  "mandatory_parser_dialect_cells": 65,
+  "conditional_parser_dialect_cells": 0,
+  "total_adapter_cells": 15,
+  "mandatory_adapter_cells": 10,
+  "odcs_gated_adapter_cells": 5,
+  "sql_tdg": {
+    "status": "not_claimed",
+    "reason": "TASK-172 owns the project snapshot and typed outcome contract. Production sampling distribution quality, scheduling and rendering remain consumer-owned, and no sql-tdg checkout is present in the lane."
+  },
+  "dbt_e2e": {
+    "status": "skipped_conditional_boundary",
+    "reason": "the dbt executable is absent from the lane image and no runtime install was performed",
+    "freeze_boundary": "docs/task-172-acceptance-freeze.json#conditional_boundaries[dbt_e2e_executable_absent]",
+    "owner": "TASK-172",
+    "release_gate": "TASK-91",
+    "evidence": "compiled dbt manifest+catalog adapter parity is executed by tests/task_172_adapter_parity.rs"
+  },
+  "conditional_boundaries": [
+    {
+      "trigger": "enforced NOT NULL or PRIMARY KEY on a projected column",
+      "reason": "column_does_not_admit_null",
+      "owner": "TASK-172",
+      "release_gate": "TASK-91",
+      "status": "recorded_boundary"
+    },
+    {
+      "trigger": "dbt-enforced constraints",
+      "reason": "dbt_constraint_enforcement_unknown",
+      "owner": "TASK-172",
+      "release_gate": "TASK-91",
+      "status": "recorded_boundary"
+    },
+    {
+      "trigger": "ODCS-enforced constraints",
+      "reason": "odcs_constraint_enforcement_unknown",
+      "owner": "TASK-172",
+      "release_gate": "TASK-91",
+      "status": "recorded_boundary"
+    },
+    {
+      "trigger": "join or CTE terminal",
+      "reason": "project_terminal_join_or_cte_not_supported",
+      "owner": "TASK-172",
+      "release_gate": "TASK-86",
+      "status": "verified_public_boundary"
+    },
+    {
+      "trigger": "opaque predicate or unproved row-shaping law",
+      "reason": "terminal_boolean_witness_not_exact",
+      "owner": "TASK-172",
+      "release_gate": "TASK-86",
+      "status": "verified_public_boundary"
+    },
+    {
+      "trigger": "sql-tdg production sampling or rendering",
+      "reason": "sql_tdg_external_consumer_not_claimed",
+      "owner": "TASK-172",
+      "release_gate": "TASK-91",
+      "status": "recorded_boundary"
+    },
+    {
+      "trigger": "dbt executable end-to-end run",
+      "reason": "dbt_e2e_executable_absent",
+      "owner": "TASK-172",
+      "release_gate": "TASK-91",
+      "status": "skipped_conditional_boundary"
+    }
+  ],
+  "pre_implementation_discrepancies": [
+    {
+      "case": "86-C172-P-window",
+      "field": "terminals[0].sql",
+      "frozen_as": "ORDER BY id",
+      "corrected_to": "ORDER BY id NULLS FIRST",
+      "resolution": "Recorded explicitly in the freeze; the canonical window planner refuses implicit NULL ordering, the fixture id values are never NULL, and selected/rejected identities, bags and domains are unchanged."
+    }
+  ],
+  "verification_commands": [
+    {
+      "command": "cargo fmt --check",
+      "status": "passed"
+    },
+    {
+      "command": "cargo clippy --all-targets --no-default-features -- -D warnings",
+      "status": "passed"
+    },
+    {
+      "command": "cargo test --no-default-features",
+      "status": "failed_pre_existing_unrelated",
+      "note": "all TASK-172 and non-backlog tests pass; tests/backlog_queue_contracts.rs fails because the committed .backlog board marks TASK-171 Done while its acceptance checkboxes are unchecked. This lane is forbidden to edit .backlog and the task state predates TASK-172."
+    },
+    {
+      "command": "cargo doc --no-deps --no-default-features",
+      "status": "passed",
+      "note": "4 pre-existing unresolved-link warnings in src/constructive/types.rs, unrelated to TASK-172"
+    },
+    {
+      "command": "cargo clippy --all-targets --all-features -- -D warnings",
+      "status": "passed"
+    },
+    {
+      "command": "cargo test --all-features",
+      "status": "failed_pre_existing_unrelated",
+      "note": "same pre-existing backlog_queue_contracts failure; the complete suite passes with that one test skipped, including ODCS adapter parity"
+    },
+    {
+      "command": "make check",
+      "status": "failed_pre_existing_unrelated",
+      "note": "fmt and all-features lint passed; the test target stopped on the pre-existing backlog_queue_contracts failure before doc. The direct no-default doc command passed with the four pre-existing warnings."
+    }
+  ],
+  "cases": [
+    {
+      "case_id": "86-C172-P-complementary",
+      "oracles": [
+        "86-C172-P-complementary"
+      ],
+      "expected_verdict": "Exact",
+      "executed_commands": [
+        "cargo test --test task_172_project_snapshots",
+        "cargo test --test task_172_duckdb_snapshots",
+        "cargo test --test task_172_dialect_matrix"
+      ],
+      "native_duckdb_status": "executed_complete_source_bags_truth_cells_terminal_bags_typed_domains",
+      "parser_cells": 13,
+      "mandatory_parser_cells": 13,
+      "adapter_cells": 3,
+      "odcs_gated": true,
+      "status": "verified"
+    },
+    {
+      "case_id": "86-C172-P-grouped",
+      "oracles": [
+        "86-C172-P-grouped"
+      ],
+      "expected_verdict": "Exact",
+      "executed_commands": [
+        "cargo test --test task_172_project_snapshots",
+        "cargo test --test task_172_duckdb_snapshots",
+        "cargo test --test task_172_dialect_matrix"
+      ],
+      "native_duckdb_status": "executed_complete_grouped_bags_group_truth_and_zero_group_absence",
+      "parser_cells": 13,
+      "mandatory_parser_cells": 13,
+      "adapter_cells": 3,
+      "odcs_gated": true,
+      "status": "verified"
+    },
+    {
+      "case_id": "86-C172-P-window",
+      "oracles": [
+        "86-C172-P-window"
+      ],
+      "expected_verdict": "Exact",
+      "executed_commands": [
+        "cargo test --test task_172_project_snapshots",
+        "cargo test --test task_172_duckdb_snapshots",
+        "cargo test --test task_172_dialect_matrix"
+      ],
+      "native_duckdb_status": "executed_complete_selected_and_not_true_window_identities",
+      "parser_cells": 13,
+      "mandatory_parser_cells": 13,
+      "adapter_cells": 3,
+      "odcs_gated": true,
+      "status": "verified"
+    },
+    {
+      "case_id": "86-C172-P-set",
+      "oracles": [
+        "86-C172-P-set"
+      ],
+      "expected_verdict": "Exact",
+      "executed_commands": [
+        "cargo test --test task_172_project_snapshots",
+        "cargo test --test task_172_duckdb_snapshots",
+        "cargo test --test task_172_dialect_matrix"
+      ],
+      "native_duckdb_status": "executed_complete_tuple_and_bag_multiplicity_with_null_and_duplicates",
+      "parser_cells": 13,
+      "mandatory_parser_cells": 13,
+      "adapter_cells": 3,
+      "odcs_gated": true,
+      "status": "verified"
+    },
+    {
+      "case_id": "86-C172-N",
+      "oracles": [
+        "86-C172-N-impossible",
+        "86-C172-N-residual"
+      ],
+      "expected_verdict": "Impossible and Residual",
+      "executed_commands": [
+        "cargo test --test task_172_project_snapshots",
+        "cargo test --test task_172_duckdb_snapshots",
+        "cargo test --test task_172_dialect_matrix"
+      ],
+      "native_duckdb_status": "impossible direction executes the native one-row terminal; opaque residual is not executed",
+      "parser_cells": 13,
+      "mandatory_parser_cells": 13,
+      "adapter_cells": 3,
+      "odcs_gated": true,
+      "status": "verified"
+    }
+  ],
+  "parent_task86_ac_map": {
+    "1": "src/physical_realization/project_snapshots.rs composes project terminals over the supplied complete sources; docs/task-172-acceptance-freeze.json fixes the five cases, six oracles, 65 parser cells and 15 adapter cells.",
+    "2": "Each terminal dispatches to the canonical TASK-169 row-filter, aggregate, window or set planner; no new SQL semantics, no independent witness conjunction and no SQL reparsing.",
+    "3": "tests/task_172_duckdb_snapshots.rs replays complete native source and terminal bags, truth cells, tuple counts and window identities, including NULL and duplicate rows.",
+    "4": "tests/task_172_dialect_matrix.rs covers all 13 canonical dialects (65 cells); tests/task_172_adapter_parity.rs covers direct SQL, compiled dbt manifest+catalog and ODCS (15 cells, five ODCS-gated).",
+    "5": "tests/task_172_project_snapshots.rs asserts complete bags, multiplicities, typed domains, determinism and opt-in root/version invariance; the verification commands record fmt, strict Clippy, tests, docs and the dbt E2E conditional disposition.",
+    "6": "Every exact terminal keeps its strongest typed output domain (finite set values, NULL membership and empty domains) alongside referenced source identities and physical source-row membership.",
+    "7": "Row-filter, grouped, window and set terminals preserve whole-bag multiplicity; grouped HAVING is group-correlated, window rejection is not_true-only and set membership is tuple-level NULL-safe.",
+    "8": "The TASK-35 per-terminal rejected-row decision is cited from docs/coverage-signoff.md section 1; the plan records exact source and terminal snapshots, positive and NOT TRUE directions, and deterministic membership rather than re-deciding the policy.",
+    "9": "TASK-86 and TASK-91 remain open; this child certifies only its frozen matrix and leaves join/CTE composition, vendor/session laws, dbt E2E and sql-tdg generation to their named owners and release gates."
+  },
+  "pre_existing_failures": [
+    {
+      "test": "tests/backlog_queue_contracts.rs::all_planned_parent_queues_have_acyclic_child_dependencies_and_complete_ac_mapping",
+      "reason": "TASK-171 marked Done with incomplete acceptance",
+      "owner": "pre-existing committed .backlog board state",
+      "disposition": "recorded, not fixed: this lane must not edit .backlog and TASK-172 did not change the board"
+    }
+  ],
+  "parent_task86_signoff": false,
+  "task91_release_gate": "open",
+  "status": "task_172_implementation_complete_pending_review_and_merge"
+}

@@ -1,0 +1,1546 @@
+{
+  "version": 1,
+  "owner": "TASK-172",
+  "parent": "TASK-86",
+  "created": "2026-12-05",
+  "frozen_before_semantic_changes": true,
+  "frozen_basis_commit": "1f1cf38",
+  "freeze_transcription": "This bounded matrix was authored from the TASK-172 plan commit 1f1cf38 before any project-snapshot dispatcher, emission, schema or test implementation was written. It transcribes the five frozen cases (four constructive fixture 86-C172-P shapes and one negative fixture 86-C172-N family with the two exact oracles 86-C172-N-impossible and 86-C172-N-residual), the 13 canonical parser dialects, the three adapters and the exact typed outcome oracles. The negative family is one counted case row because the plan fixes five cases and 5 x 13 = 65 parser cells plus 5 x 3 = 15 adapter cells; both named negative oracles are resolved individually from that row. No production semantic change preceded this file.",
+  "dependencies": [
+    "TASK-169",
+    "TASK-170",
+    "TASK-171"
+  ],
+  "fixture_ids": [
+    "86-C172-P",
+    "86-C172-N"
+  ],
+  "case_ids": [
+    "86-C172-P-complementary",
+    "86-C172-P-grouped",
+    "86-C172-P-window",
+    "86-C172-P-set",
+    "86-C172-N"
+  ],
+  "oracle_ids": [
+    "86-C172-P-complementary",
+    "86-C172-P-grouped",
+    "86-C172-P-window",
+    "86-C172-P-set",
+    "86-C172-N-impossible",
+    "86-C172-N-residual"
+  ],
+  "dialects": [
+    "generic",
+    "mysql",
+    "postgresql",
+    "hive",
+    "sqlite",
+    "snowflake",
+    "redshift",
+    "mssql",
+    "clickhouse",
+    "bigquery",
+    "ansi",
+    "duckdb",
+    "databricks"
+  ],
+  "scope": "One project terminal plan over caller-attested complete source snapshots. Every terminal dispatches by query shape (set > window > grouped > single-source row filter) to the existing exact planners, preserving strongest typed output domains, whole terminal bags, multiplicities, NULL membership and stable physical source identities. Joins, CTEs, subqueries and unsupported row-shaping stay fail-closed Residual; no new SQL semantics are added.",
+  "oracle_policy": "Each frozen exact case carries its complete source snapshots, per-terminal output columns, full terminal bags with duplicates, exact typed output domains and per-terminal membership. Row-filter membership records each source row's complete-tree SQL truth (true/false/unknown). Grouped membership records group-correlated HAVING truth, not an independent per-row predicate. Window membership records selected and NOT TRUE source identities. Set membership records tuple-level NULL-safe EXCEPT ALL multiplicity. Impossible is reserved for a complete-source requested-row deficit or an enforced schema contradiction; Residual preserves a stable unproved-law reason. No expected value is recomputed from the implementation.",
+  "dialect_policy": "All 13 canonical parser dialects must analyze the same frozen SQL into byte-identical project-snapshot sidecars. A parser rejection, if any, is recorded as an explicit parser boundary; semantics are never gated on a dialect name.",
+  "adapter_policy": {
+    "sql": "mandatory_direct_public_api",
+    "dbt": "mandatory_compiled_manifest_plus_catalog_for_the_same_source_facts",
+    "odcs": "mandatory_when_the_same_physical_schema_facts_are_representable",
+    "native_vendor": "not_executed_except_duckdb",
+    "sql_tdg": "external_consumer_not_claimed"
+  },
+  "vendor_boundary": "DuckDB is the only executed native engine. No vendor-native execution, session law, sql-tdg generation or consumer rendering claim is made.",
+  "task_35_decision": {
+    "source": "docs/coverage-signoff.md",
+    "section": 1,
+    "title": "Per-terminal rejected rows with randomized failure predicates: approved",
+    "status": "already_approved_not_redecided",
+    "transcription": "Each generated physical source row is classified against every selected terminal outcome; a row can qualify for terminal A and be provably rejected by terminal B. Violations are selected only when the whole output predicate is FALSE or UNKNOWN and no alternative branch admits the row. Grouped/window/set compositions require coordinated source rows rather than a single-column mutation, impossible or residual outcomes name the terminal, and no count is reduced or predicate silently dropped."
+  },
+  "original_parent_ac": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+  ],
+  "original_child_ac_map": {
+    "1": "Immutable versioned freeze of the five counted cases, both fixture ids, six exact oracles, 65 parser cells, 15 adapter cells (five ODCS-gated), complete source snapshots, typed output domains, membership, impossible/residual oracles, the TASK-35 decision citation and conditional boundaries.",
+    "2": "Only the finite listed families over the existing exact planners; strongest sound domains, whole-bag multiplicity, complete downstream terminal bags and deterministic canonical proof. No new SQL semantics, no independent witness conjunction, no silent data discard and no sql-tdg reparsing.",
+    "3": "Executable public-API DuckDB differential cases compare complete physical inputs, emitted typed protocol claims, full terminal bags and multiplicities, including fixed NULL, duplicate and impossible directions.",
+    "4": "All 13 canonical dialect parser/equivalence cells plus direct SQL, compiled dbt and ODCS parity for the available facts; named vendor/session, dbt E2E and external-consumer limitations stay explicit Residual or conditional boundaries with a recorded disposition.",
+    "5": "Final-head fmt, strict Clippy, full Rust tests/docs/no-default-features, active schema/golden disposition and the TASK-172 map to all nine original TASK-86 acceptance criteria. TASK-86 and TASK-91 stay open."
+  },
+  "conditional_boundaries": [
+    {
+      "trigger": "enforced NOT NULL or PRIMARY KEY constraint on a projected column",
+      "classification": "direct SQL/external metadata boundary",
+      "reason": "column_does_not_admit_null",
+      "owner": "TASK-172",
+      "release_gate": "TASK-91",
+      "disposition": "the existing planners preserve the typed boundary; no project snapshot promotes it to a fabricated row"
+    },
+    {
+      "trigger": "dbt-enforced constraints",
+      "classification": "unknown enforcement",
+      "reason": "dbt_constraint_enforcement_unknown",
+      "owner": "TASK-172",
+      "release_gate": "TASK-91",
+      "disposition": "compiled manifest+catalog parity covers nullable schema facts only; enforced constraint semantics are not claimed"
+    },
+    {
+      "trigger": "ODCS-enforced constraints",
+      "classification": "unknown enforcement",
+      "reason": "odcs_constraint_enforcement_unknown",
+      "owner": "TASK-172",
+      "release_gate": "TASK-91",
+      "disposition": "ODCS parity covers representable nullable schema facts only; enforced constraint semantics are not claimed"
+    },
+    {
+      "trigger": "join or CTE terminal",
+      "classification": "residual",
+      "reason": "project_terminal_join_or_cte_not_supported",
+      "owner": "TASK-172",
+      "release_gate": "TASK-86",
+      "disposition": "joins and CTEs are composed by TASK-167/168/85/89 and fail closed here rather than being flattened or approximated"
+    },
+    {
+      "trigger": "opaque predicate or unproved row-shaping law",
+      "classification": "residual",
+      "reason": "terminal_boolean_witness_not_exact",
+      "owner": "TASK-172",
+      "release_gate": "TASK-86",
+      "disposition": "the single-source row-filter planner propagates its stable Residual instead of fabricating a terminal bag"
+    },
+    {
+      "trigger": "sql-tdg production sampling or rendering",
+      "classification": "external consumer",
+      "reason": "sql_tdg_external_consumer_not_claimed",
+      "owner": "TASK-172",
+      "release_gate": "TASK-91",
+      "disposition": "the protocol owns the snapshot and typed outcome contract; generation quality, scheduling and rendering remain consumer-owned; no sql-tdg checkout is present in the lane"
+    },
+    {
+      "trigger": "dbt executable end-to-end run",
+      "classification": "external executable absent",
+      "reason": "dbt_e2e_executable_absent",
+      "owner": "TASK-172",
+      "release_gate": "TASK-91",
+      "disposition": "the dbt executable is absent from the lane image and no runtime install is performed; compiled manifest+catalog parity always runs"
+    }
+  ],
+  "amendments": [],
+  "pre_implementation_discrepancies": [
+    {
+      "case": "86-C172-P-window",
+      "field": "terminals[0].sql",
+      "frozen_as": "ORDER BY id",
+      "corrected_to": "ORDER BY id NULLS FIRST",
+      "reason": "The canonical TASK-126/189 window planner refuses an implicit NULL ordering because it depends on dialect/session law. The fixture id values are never NULL, so the explicit NULLS FIRST spelling is outcome-equivalent, but it is the only construct the existing exact planner can certify. The source snapshot, selected/rejected identities, bags and domains are unchanged.",
+      "resolution": "Recorded explicitly instead of silently editing the SQL; no production semantic change preceded this correction."
+    }
+  ],
+  "total_parser_dialect_cells": 65,
+  "total_adapter_cells": 15,
+  "mandatory_adapter_cells": 10,
+  "odcs_gated_adapter_cells": 5,
+  "native_engine": "DuckDB only",
+  "matrix": [
+    {
+      "id": "86-C172-P-complementary",
+      "fixture": "86-C172-P",
+      "expected_classification": "Exact",
+      "source_schema": [
+        {
+          "relation": "t",
+          "columns": [
+            {
+              "column": "a",
+              "type": "INTEGER",
+              "nullable": true
+            },
+            {
+              "column": "b",
+              "type": "INTEGER",
+              "nullable": true
+            }
+          ]
+        }
+      ],
+      "source_snapshots": {
+        "t": [
+          {
+            "row_id": "t#0",
+            "a": 1,
+            "b": -1
+          },
+          {
+            "row_id": "t#1",
+            "a": -1,
+            "b": 1
+          }
+        ]
+      },
+      "terminals": [
+        {
+          "label": "T_a",
+          "input_id": "task-172-complementary-0",
+          "sql": "SELECT a, b FROM t WHERE a > 0",
+          "shape": "row_filter",
+          "source_relations": [
+            "t"
+          ],
+          "requested_rows": 1,
+          "present_rows": 1,
+          "output_columns": [
+            "a",
+            "b"
+          ],
+          "terminal_bag": [
+            {
+              "a": 1,
+              "b": -1
+            }
+          ],
+          "typed_output_domains": {
+            "a": {
+              "kind": "set",
+              "mode": "include",
+              "values": [
+                1
+              ],
+              "contains_null": false
+            },
+            "b": {
+              "kind": "set",
+              "mode": "include",
+              "values": [
+                -1
+              ],
+              "contains_null": false
+            }
+          },
+          "membership": {
+            "kind": "row_filter",
+            "rows": [
+              {
+                "row_id": "t#0",
+                "truth": "true"
+              },
+              {
+                "row_id": "t#1",
+                "truth": "false"
+              }
+            ]
+          }
+        },
+        {
+          "label": "T_b",
+          "input_id": "task-172-complementary-1",
+          "sql": "SELECT a, b FROM t WHERE b > 0",
+          "shape": "row_filter",
+          "source_relations": [
+            "t"
+          ],
+          "requested_rows": 1,
+          "present_rows": 1,
+          "output_columns": [
+            "a",
+            "b"
+          ],
+          "terminal_bag": [
+            {
+              "a": -1,
+              "b": 1
+            }
+          ],
+          "typed_output_domains": {
+            "a": {
+              "kind": "set",
+              "mode": "include",
+              "values": [
+                -1
+              ],
+              "contains_null": false
+            },
+            "b": {
+              "kind": "set",
+              "mode": "include",
+              "values": [
+                1
+              ],
+              "contains_null": false
+            }
+          },
+          "membership": {
+            "kind": "row_filter",
+            "rows": [
+              {
+                "row_id": "t#0",
+                "truth": "false"
+              },
+              {
+                "row_id": "t#1",
+                "truth": "true"
+              }
+            ]
+          }
+        }
+      ],
+      "dialect_cells": [
+        {
+          "dialect": "generic",
+          "status": "parsed"
+        },
+        {
+          "dialect": "mysql",
+          "status": "parsed"
+        },
+        {
+          "dialect": "postgresql",
+          "status": "parsed"
+        },
+        {
+          "dialect": "hive",
+          "status": "parsed"
+        },
+        {
+          "dialect": "sqlite",
+          "status": "parsed"
+        },
+        {
+          "dialect": "snowflake",
+          "status": "parsed"
+        },
+        {
+          "dialect": "redshift",
+          "status": "parsed"
+        },
+        {
+          "dialect": "mssql",
+          "status": "parsed"
+        },
+        {
+          "dialect": "clickhouse",
+          "status": "parsed"
+        },
+        {
+          "dialect": "bigquery",
+          "status": "parsed"
+        },
+        {
+          "dialect": "ansi",
+          "status": "parsed"
+        },
+        {
+          "dialect": "duckdb",
+          "status": "parsed"
+        },
+        {
+          "dialect": "databricks",
+          "status": "parsed"
+        }
+      ]
+    },
+    {
+      "id": "86-C172-P-grouped",
+      "fixture": "86-C172-P",
+      "expected_classification": "Exact",
+      "source_schema": [
+        {
+          "relation": "g",
+          "columns": [
+            {
+              "column": "k",
+              "type": "INTEGER",
+              "nullable": true
+            },
+            {
+              "column": "v",
+              "type": "INTEGER",
+              "nullable": true
+            }
+          ]
+        }
+      ],
+      "source_snapshots": {
+        "g": [
+          {
+            "row_id": "g#0",
+            "k": 1,
+            "v": 10
+          },
+          {
+            "row_id": "g#1",
+            "k": 1,
+            "v": 20
+          },
+          {
+            "row_id": "g#2",
+            "k": 2,
+            "v": 5
+          },
+          {
+            "row_id": "g#3",
+            "k": 2,
+            "v": null
+          },
+          {
+            "row_id": "g#4",
+            "k": null,
+            "v": 7
+          },
+          {
+            "row_id": "g#5",
+            "k": 1,
+            "v": null
+          },
+          {
+            "row_id": "g#6",
+            "k": 3,
+            "v": null
+          }
+        ]
+      },
+      "terminals": [
+        {
+          "label": "G_pos",
+          "input_id": "task-172-grouped-0",
+          "sql": "SELECT k, SUM(v) AS total FROM g GROUP BY k HAVING SUM(v) > 15",
+          "shape": "grouped",
+          "source_relations": [
+            "g"
+          ],
+          "requested_rows": 1,
+          "present_rows": 1,
+          "output_columns": [
+            "k",
+            "total"
+          ],
+          "terminal_bag": [
+            {
+              "k": 1,
+              "total": 30
+            }
+          ],
+          "typed_output_domains": {
+            "k": {
+              "kind": "set",
+              "mode": "include",
+              "values": [
+                1
+              ],
+              "contains_null": false
+            },
+            "total": {
+              "kind": "set",
+              "mode": "include",
+              "values": [
+                30
+              ],
+              "contains_null": false
+            }
+          },
+          "membership": {
+            "kind": "grouped",
+            "groups": [
+              {
+                "key": null,
+                "source_row_ids": [
+                  "g#4"
+                ],
+                "having_truth": "false",
+                "survives": false
+              },
+              {
+                "key": 1,
+                "source_row_ids": [
+                  "g#0",
+                  "g#1",
+                  "g#5"
+                ],
+                "having_truth": "true",
+                "survives": true
+              },
+              {
+                "key": 2,
+                "source_row_ids": [
+                  "g#2",
+                  "g#3"
+                ],
+                "having_truth": "false",
+                "survives": false
+              },
+              {
+                "key": 3,
+                "source_row_ids": [
+                  "g#6"
+                ],
+                "having_truth": "unknown",
+                "survives": false
+              }
+            ]
+          }
+        },
+        {
+          "label": "G_abs",
+          "input_id": "task-172-grouped-1",
+          "sql": "SELECT k, COUNT(*) AS n FROM g GROUP BY k HAVING COUNT(*) > 100",
+          "shape": "grouped",
+          "source_relations": [
+            "g"
+          ],
+          "requested_rows": 0,
+          "present_rows": 0,
+          "output_columns": [
+            "k",
+            "n"
+          ],
+          "terminal_bag": [],
+          "typed_output_domains": {
+            "k": {
+              "kind": "empty",
+              "values": [],
+              "lower": null,
+              "lower_inclusive": false,
+              "upper": null,
+              "upper_inclusive": false,
+              "contains_null": false
+            },
+            "n": {
+              "kind": "empty",
+              "values": [],
+              "lower": null,
+              "lower_inclusive": false,
+              "upper": null,
+              "upper_inclusive": false,
+              "contains_null": false
+            }
+          },
+          "membership": {
+            "kind": "grouped",
+            "groups": [
+              {
+                "key": null,
+                "source_row_ids": [
+                  "g#4"
+                ],
+                "having_truth": "false",
+                "survives": false
+              },
+              {
+                "key": 1,
+                "source_row_ids": [
+                  "g#0",
+                  "g#1",
+                  "g#5"
+                ],
+                "having_truth": "false",
+                "survives": false
+              },
+              {
+                "key": 2,
+                "source_row_ids": [
+                  "g#2",
+                  "g#3"
+                ],
+                "having_truth": "false",
+                "survives": false
+              },
+              {
+                "key": 3,
+                "source_row_ids": [
+                  "g#6"
+                ],
+                "having_truth": "false",
+                "survives": false
+              }
+            ]
+          }
+        },
+        {
+          "label": "F",
+          "input_id": "task-172-grouped-2",
+          "sql": "SELECT k, v FROM g WHERE v > 5",
+          "shape": "row_filter",
+          "source_relations": [
+            "g"
+          ],
+          "requested_rows": 3,
+          "present_rows": 3,
+          "output_columns": [
+            "k",
+            "v"
+          ],
+          "terminal_bag": [
+            {
+              "k": 1,
+              "v": 10
+            },
+            {
+              "k": 1,
+              "v": 20
+            },
+            {
+              "k": null,
+              "v": 7
+            }
+          ],
+          "typed_output_domains": {
+            "k": {
+              "kind": "set",
+              "mode": "include",
+              "values": [
+                1,
+                null
+              ],
+              "contains_null": true
+            },
+            "v": {
+              "kind": "set",
+              "mode": "include",
+              "values": [
+                7,
+                10,
+                20
+              ],
+              "contains_null": false
+            }
+          },
+          "membership": {
+            "kind": "row_filter",
+            "rows": [
+              {
+                "row_id": "g#0",
+                "truth": "true"
+              },
+              {
+                "row_id": "g#1",
+                "truth": "true"
+              },
+              {
+                "row_id": "g#2",
+                "truth": "false"
+              },
+              {
+                "row_id": "g#3",
+                "truth": "unknown"
+              },
+              {
+                "row_id": "g#4",
+                "truth": "true"
+              },
+              {
+                "row_id": "g#5",
+                "truth": "unknown"
+              },
+              {
+                "row_id": "g#6",
+                "truth": "unknown"
+              }
+            ]
+          }
+        }
+      ],
+      "dialect_cells": [
+        {
+          "dialect": "generic",
+          "status": "parsed"
+        },
+        {
+          "dialect": "mysql",
+          "status": "parsed"
+        },
+        {
+          "dialect": "postgresql",
+          "status": "parsed"
+        },
+        {
+          "dialect": "hive",
+          "status": "parsed"
+        },
+        {
+          "dialect": "sqlite",
+          "status": "parsed"
+        },
+        {
+          "dialect": "snowflake",
+          "status": "parsed"
+        },
+        {
+          "dialect": "redshift",
+          "status": "parsed"
+        },
+        {
+          "dialect": "mssql",
+          "status": "parsed"
+        },
+        {
+          "dialect": "clickhouse",
+          "status": "parsed"
+        },
+        {
+          "dialect": "bigquery",
+          "status": "parsed"
+        },
+        {
+          "dialect": "ansi",
+          "status": "parsed"
+        },
+        {
+          "dialect": "duckdb",
+          "status": "parsed"
+        },
+        {
+          "dialect": "databricks",
+          "status": "parsed"
+        }
+      ]
+    },
+    {
+      "id": "86-C172-P-window",
+      "fixture": "86-C172-P",
+      "expected_classification": "Exact",
+      "source_schema": [
+        {
+          "relation": "w",
+          "columns": [
+            {
+              "column": "id",
+              "type": "INTEGER",
+              "nullable": true
+            },
+            {
+              "column": "k",
+              "type": "INTEGER",
+              "nullable": true
+            },
+            {
+              "column": "v",
+              "type": "INTEGER",
+              "nullable": true
+            }
+          ]
+        }
+      ],
+      "source_snapshots": {
+        "w": [
+          {
+            "row_id": "w#0",
+            "id": 0,
+            "k": 1,
+            "v": 10
+          },
+          {
+            "row_id": "w#1",
+            "id": 1,
+            "k": 1,
+            "v": 20
+          },
+          {
+            "row_id": "w#2",
+            "id": 2,
+            "k": 2,
+            "v": 5
+          },
+          {
+            "row_id": "w#3",
+            "id": 3,
+            "k": 2,
+            "v": null
+          },
+          {
+            "row_id": "w#4",
+            "id": 4,
+            "k": null,
+            "v": 7
+          },
+          {
+            "row_id": "w#5",
+            "id": 5,
+            "k": 1,
+            "v": 30
+          }
+        ]
+      },
+      "terminals": [
+        {
+          "label": "W",
+          "input_id": "task-172-window-0",
+          "sql": "SELECT id, k, v FROM w QUALIFY ROW_NUMBER() OVER (PARTITION BY k ORDER BY id NULLS FIRST) = 1",
+          "shape": "window",
+          "source_relations": [
+            "w"
+          ],
+          "requested_rows": 3,
+          "present_rows": 3,
+          "output_columns": [
+            "id",
+            "k",
+            "v"
+          ],
+          "terminal_bag": [
+            {
+              "id": 0,
+              "k": 1,
+              "v": 10
+            },
+            {
+              "id": 2,
+              "k": 2,
+              "v": 5
+            },
+            {
+              "id": 4,
+              "k": null,
+              "v": 7
+            }
+          ],
+          "typed_output_domains": {
+            "id": {
+              "kind": "set",
+              "mode": "include",
+              "values": [
+                0,
+                2,
+                4
+              ],
+              "contains_null": false
+            },
+            "k": {
+              "kind": "set",
+              "mode": "include",
+              "values": [
+                1,
+                2,
+                null
+              ],
+              "contains_null": true
+            },
+            "v": {
+              "kind": "set",
+              "mode": "include",
+              "values": [
+                5,
+                7,
+                10
+              ],
+              "contains_null": false
+            }
+          },
+          "membership": {
+            "kind": "window",
+            "source_row_ids": [
+              "w#0",
+              "w#1",
+              "w#2",
+              "w#3",
+              "w#4",
+              "w#5"
+            ],
+            "terminal_row_ids": [
+              "w#0",
+              "w#2",
+              "w#4"
+            ],
+            "rejected_row_ids": [
+              "w#1",
+              "w#3",
+              "w#5"
+            ]
+          }
+        },
+        {
+          "label": "F",
+          "input_id": "task-172-window-1",
+          "sql": "SELECT id, k, v FROM w WHERE v > 10",
+          "shape": "row_filter",
+          "source_relations": [
+            "w"
+          ],
+          "requested_rows": 2,
+          "present_rows": 2,
+          "output_columns": [
+            "id",
+            "k",
+            "v"
+          ],
+          "terminal_bag": [
+            {
+              "id": 1,
+              "k": 1,
+              "v": 20
+            },
+            {
+              "id": 5,
+              "k": 1,
+              "v": 30
+            }
+          ],
+          "typed_output_domains": {
+            "id": {
+              "kind": "set",
+              "mode": "include",
+              "values": [
+                1,
+                5
+              ],
+              "contains_null": false
+            },
+            "k": {
+              "kind": "set",
+              "mode": "include",
+              "values": [
+                1
+              ],
+              "contains_null": false
+            },
+            "v": {
+              "kind": "set",
+              "mode": "include",
+              "values": [
+                20,
+                30
+              ],
+              "contains_null": false
+            }
+          },
+          "membership": {
+            "kind": "row_filter",
+            "rows": [
+              {
+                "row_id": "w#0",
+                "truth": "false"
+              },
+              {
+                "row_id": "w#1",
+                "truth": "true"
+              },
+              {
+                "row_id": "w#2",
+                "truth": "false"
+              },
+              {
+                "row_id": "w#3",
+                "truth": "unknown"
+              },
+              {
+                "row_id": "w#4",
+                "truth": "false"
+              },
+              {
+                "row_id": "w#5",
+                "truth": "true"
+              }
+            ]
+          }
+        }
+      ],
+      "dialect_cells": [
+        {
+          "dialect": "generic",
+          "status": "parsed"
+        },
+        {
+          "dialect": "mysql",
+          "status": "parsed"
+        },
+        {
+          "dialect": "postgresql",
+          "status": "parsed"
+        },
+        {
+          "dialect": "hive",
+          "status": "parsed"
+        },
+        {
+          "dialect": "sqlite",
+          "status": "parsed"
+        },
+        {
+          "dialect": "snowflake",
+          "status": "parsed"
+        },
+        {
+          "dialect": "redshift",
+          "status": "parsed"
+        },
+        {
+          "dialect": "mssql",
+          "status": "parsed"
+        },
+        {
+          "dialect": "clickhouse",
+          "status": "parsed"
+        },
+        {
+          "dialect": "bigquery",
+          "status": "parsed"
+        },
+        {
+          "dialect": "ansi",
+          "status": "parsed"
+        },
+        {
+          "dialect": "duckdb",
+          "status": "parsed"
+        },
+        {
+          "dialect": "databricks",
+          "status": "parsed"
+        }
+      ]
+    },
+    {
+      "id": "86-C172-P-set",
+      "fixture": "86-C172-P",
+      "expected_classification": "Exact",
+      "source_schema": [
+        {
+          "relation": "s1",
+          "columns": [
+            {
+              "column": "__physical_row_id",
+              "type": "TEXT",
+              "nullable": false
+            },
+            {
+              "column": "k",
+              "type": "INTEGER",
+              "nullable": true
+            },
+            {
+              "column": "v",
+              "type": "INTEGER",
+              "nullable": true
+            }
+          ]
+        },
+        {
+          "relation": "s2",
+          "columns": [
+            {
+              "column": "__physical_row_id",
+              "type": "TEXT",
+              "nullable": false
+            },
+            {
+              "column": "k",
+              "type": "INTEGER",
+              "nullable": true
+            },
+            {
+              "column": "v",
+              "type": "INTEGER",
+              "nullable": true
+            }
+          ]
+        }
+      ],
+      "source_snapshots": {
+        "s1": [
+          {
+            "row_id": "s1#0",
+            "__physical_row_id": "s1#0",
+            "k": 1,
+            "v": 10
+          },
+          {
+            "row_id": "s1#1",
+            "__physical_row_id": "s1#1",
+            "k": 1,
+            "v": 10
+          },
+          {
+            "row_id": "s1#2",
+            "__physical_row_id": "s1#2",
+            "k": 2,
+            "v": 5
+          },
+          {
+            "row_id": "s1#3",
+            "__physical_row_id": "s1#3",
+            "k": null,
+            "v": 7
+          }
+        ],
+        "s2": [
+          {
+            "row_id": "s2#0",
+            "__physical_row_id": "s2#0",
+            "k": 1,
+            "v": 10
+          },
+          {
+            "row_id": "s2#1",
+            "__physical_row_id": "s2#1",
+            "k": 2,
+            "v": 6
+          },
+          {
+            "row_id": "s2#2",
+            "__physical_row_id": "s2#2",
+            "k": null,
+            "v": 7
+          }
+        ]
+      },
+      "terminals": [
+        {
+          "label": "S",
+          "input_id": "task-172-set-0",
+          "sql": "SELECT k, v FROM s1 EXCEPT ALL SELECT k, v FROM s2",
+          "shape": "set",
+          "source_relations": [
+            "s1",
+            "s2"
+          ],
+          "requested_rows": 2,
+          "present_rows": 2,
+          "output_columns": [
+            "k",
+            "v"
+          ],
+          "terminal_bag": [
+            {
+              "k": 1,
+              "v": 10
+            },
+            {
+              "k": 2,
+              "v": 5
+            }
+          ],
+          "typed_output_domains": {
+            "k": {
+              "kind": "set",
+              "mode": "include",
+              "values": [
+                1,
+                2
+              ],
+              "contains_null": false
+            },
+            "v": {
+              "kind": "set",
+              "mode": "include",
+              "values": [
+                5,
+                10
+              ],
+              "contains_null": false
+            }
+          },
+          "membership": {
+            "kind": "set",
+            "branches": [
+              {
+                "source": "s1",
+                "selected_row_ids": [
+                  "s1#0",
+                  "s1#1",
+                  "s1#2",
+                  "s1#3"
+                ],
+                "false_row_ids": [],
+                "unknown_row_ids": [],
+                "page_rejected_row_ids": []
+              },
+              {
+                "source": "s2",
+                "selected_row_ids": [
+                  "s2#0",
+                  "s2#1",
+                  "s2#2"
+                ],
+                "false_row_ids": [],
+                "unknown_row_ids": [],
+                "page_rejected_row_ids": []
+              }
+            ],
+            "tuples": [
+              {
+                "values": [
+                  null,
+                  7
+                ],
+                "output_count": 0
+              },
+              {
+                "values": [
+                  1,
+                  10
+                ],
+                "output_count": 1
+              },
+              {
+                "values": [
+                  2,
+                  5
+                ],
+                "output_count": 1
+              },
+              {
+                "values": [
+                  2,
+                  6
+                ],
+                "output_count": 0
+              }
+            ]
+          }
+        },
+        {
+          "label": "F",
+          "input_id": "task-172-set-1",
+          "sql": "SELECT k, v FROM s1 WHERE v > 5",
+          "shape": "row_filter",
+          "source_relations": [
+            "s1"
+          ],
+          "requested_rows": 3,
+          "present_rows": 3,
+          "output_columns": [
+            "k",
+            "v"
+          ],
+          "terminal_bag": [
+            {
+              "k": 1,
+              "v": 10
+            },
+            {
+              "k": 1,
+              "v": 10
+            },
+            {
+              "k": null,
+              "v": 7
+            }
+          ],
+          "typed_output_domains": {
+            "k": {
+              "kind": "set",
+              "mode": "include",
+              "values": [
+                1,
+                null
+              ],
+              "contains_null": true
+            },
+            "v": {
+              "kind": "set",
+              "mode": "include",
+              "values": [
+                7,
+                10
+              ],
+              "contains_null": false
+            }
+          },
+          "membership": {
+            "kind": "row_filter",
+            "rows": [
+              {
+                "row_id": "s1#0",
+                "truth": "true"
+              },
+              {
+                "row_id": "s1#1",
+                "truth": "true"
+              },
+              {
+                "row_id": "s1#2",
+                "truth": "false"
+              },
+              {
+                "row_id": "s1#3",
+                "truth": "true"
+              }
+            ]
+          }
+        }
+      ],
+      "dialect_cells": [
+        {
+          "dialect": "generic",
+          "status": "parsed"
+        },
+        {
+          "dialect": "mysql",
+          "status": "parsed"
+        },
+        {
+          "dialect": "postgresql",
+          "status": "parsed"
+        },
+        {
+          "dialect": "hive",
+          "status": "parsed"
+        },
+        {
+          "dialect": "sqlite",
+          "status": "parsed"
+        },
+        {
+          "dialect": "snowflake",
+          "status": "parsed"
+        },
+        {
+          "dialect": "redshift",
+          "status": "parsed"
+        },
+        {
+          "dialect": "mssql",
+          "status": "parsed"
+        },
+        {
+          "dialect": "clickhouse",
+          "status": "parsed"
+        },
+        {
+          "dialect": "bigquery",
+          "status": "parsed"
+        },
+        {
+          "dialect": "ansi",
+          "status": "parsed"
+        },
+        {
+          "dialect": "duckdb",
+          "status": "parsed"
+        },
+        {
+          "dialect": "databricks",
+          "status": "parsed"
+        }
+      ]
+    },
+    {
+      "id": "86-C172-N",
+      "fixture": "86-C172-N",
+      "expected_classification": "Mixed",
+      "oracles": [
+        {
+          "id": "86-C172-N-impossible",
+          "expected_classification": "Impossible",
+          "expected_reason": "requested_rows_unreachable",
+          "source_schema": [
+            {
+              "relation": "t",
+              "columns": [
+                {
+                  "column": "a",
+                  "type": "INTEGER",
+                  "nullable": true
+                },
+                {
+                  "column": "b",
+                  "type": "INTEGER",
+                  "nullable": true
+                }
+              ]
+            }
+          ],
+          "source_snapshots": {
+            "t": [
+              {
+                "row_id": "t#0",
+                "a": 1,
+                "b": -1
+              },
+              {
+                "row_id": "t#1",
+                "a": -1,
+                "b": 1
+              }
+            ]
+          },
+          "terminals": [
+            {
+              "label": "T_a",
+              "input_id": "task-172-impossible-0",
+              "sql": "SELECT a, b FROM t WHERE a > 0",
+              "shape": "row_filter",
+              "source_relations": [
+                "t"
+              ],
+              "requested_rows": 2,
+              "present_rows": 1,
+              "output_columns": [
+                "a",
+                "b"
+              ],
+              "native_terminal_bag": [
+                {
+                  "a": 1,
+                  "b": -1
+                }
+              ],
+              "typed_output_domains": {
+                "a": {
+                  "kind": "set",
+                  "mode": "include",
+                  "values": [
+                    1
+                  ],
+                  "contains_null": false
+                },
+                "b": {
+                  "kind": "set",
+                  "mode": "include",
+                  "values": [
+                    -1
+                  ],
+                  "contains_null": false
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "86-C172-N-residual",
+          "expected_classification": "Residual",
+          "expected_reason": "terminal_boolean_witness_not_exact",
+          "source_schema": [
+            {
+              "relation": "g",
+              "columns": [
+                {
+                  "column": "k",
+                  "type": "INTEGER",
+                  "nullable": true
+                },
+                {
+                  "column": "v",
+                  "type": "INTEGER",
+                  "nullable": true
+                }
+              ]
+            }
+          ],
+          "source_snapshots": {
+            "g": [
+              {
+                "row_id": "g#0",
+                "k": 1,
+                "v": 10
+              },
+              {
+                "row_id": "g#1",
+                "k": 1,
+                "v": 20
+              },
+              {
+                "row_id": "g#2",
+                "k": 2,
+                "v": 5
+              },
+              {
+                "row_id": "g#3",
+                "k": 2,
+                "v": null
+              },
+              {
+                "row_id": "g#4",
+                "k": null,
+                "v": 7
+              },
+              {
+                "row_id": "g#5",
+                "k": 1,
+                "v": null
+              },
+              {
+                "row_id": "g#6",
+                "k": 3,
+                "v": null
+              }
+            ]
+          },
+          "terminals": [
+            {
+              "label": "R",
+              "input_id": "task-172-residual-0",
+              "sql": "SELECT k, v FROM g WHERE opaque(v) = 1",
+              "shape": "row_filter",
+              "source_relations": [
+                "g"
+              ],
+              "requested_rows": 0,
+              "present_rows": 0,
+              "output_columns": [
+                "k",
+                "v"
+              ]
+            }
+          ]
+        }
+      ],
+      "dialect_cells": [
+        {
+          "dialect": "generic",
+          "status": "parsed"
+        },
+        {
+          "dialect": "mysql",
+          "status": "parsed"
+        },
+        {
+          "dialect": "postgresql",
+          "status": "parsed"
+        },
+        {
+          "dialect": "hive",
+          "status": "parsed"
+        },
+        {
+          "dialect": "sqlite",
+          "status": "parsed"
+        },
+        {
+          "dialect": "snowflake",
+          "status": "parsed"
+        },
+        {
+          "dialect": "redshift",
+          "status": "parsed"
+        },
+        {
+          "dialect": "mssql",
+          "status": "parsed"
+        },
+        {
+          "dialect": "clickhouse",
+          "status": "parsed"
+        },
+        {
+          "dialect": "bigquery",
+          "status": "parsed"
+        },
+        {
+          "dialect": "ansi",
+          "status": "parsed"
+        },
+        {
+          "dialect": "duckdb",
+          "status": "parsed"
+        },
+        {
+          "dialect": "databricks",
+          "status": "parsed"
+        }
+      ]
+    }
+  ]
+}

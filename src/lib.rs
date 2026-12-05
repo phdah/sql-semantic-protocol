@@ -40,10 +40,12 @@
 //! - physical_terminal_outcome_vectors_plan emits per-source, per-terminal TRUE/FALSE/UNKNOWN cells evaluated over the complete predicate tree.
 //! - physical_rejection_alternatives_plan enumerates every constructive FALSE/UNKNOWN rejection alternative with a complete joint sample and stable provenance.
 //! - physical_seeded_reachability_plan selects canonical rejection alternatives with a deterministic seed mapping and classifies joint global compatibility.
+//! - physical_project_terminal_snapshot_plan composes set, window, grouped and row-filter terminals over caller-attested complete project sources.
 //! - to_physical_single_tuple_json emits deterministic source-complete tuple witness sidecars without altering the protocol root.
 //! - to_physical_terminal_outcome_vectors_json emits the opt-in per-terminal TRUE/FALSE/UNKNOWN vector sidecar without altering the protocol root.
 //! - to_physical_rejection_alternatives_json emits the opt-in constructive rejection-alternative sidecar without altering the protocol root.
 //! - to_physical_seeded_reachability_json emits the opt-in seeded reachability and global compatibility sidecar without altering the protocol root.
+//! - to_physical_project_terminal_snapshots_json emits the opt-in project-wide terminal snapshot sidecar without altering the protocol root.
 //! - to_physical_joint_terminal_json emits deterministic exact joint witness sidecars.
 //! - physical_joint_source_plan returns one canonical topologically ordered source graph and typed joint goal proof.
 //! - physical_rejected_row_count_plan constructs complete nonempty source sets whose rows all fail a proved filter.
@@ -170,9 +172,9 @@ pub use dbt::{
 };
 pub use emission::{
     to_bundle_json, to_json, to_physical_joint_terminal_json,
-    to_physical_rejection_alternatives_json, to_physical_seeded_reachability_json,
-    to_physical_single_tuple_json, to_physical_terminal_outcome_vectors_json,
-    to_physical_typed_population_json,
+    to_physical_project_terminal_snapshots_json, to_physical_rejection_alternatives_json,
+    to_physical_seeded_reachability_json, to_physical_single_tuple_json,
+    to_physical_terminal_outcome_vectors_json, to_physical_typed_population_json,
 };
 pub use group_witness::{
     GroupAggregate, GroupValueTest, GroupWitness, GroupWitnessCase, GroupWitnessDirection,
@@ -217,14 +219,15 @@ pub use physical_realization::{
     physical_joint_terminal_bag_plan, physical_joint_tuple_histogram_plan,
     physical_ordered_cte_read_plan, physical_ordered_lifecycle_plan,
     physical_ordered_write_state_plan, physical_ordered_write_state_plan_with_identities,
-    physical_rejected_row_count_plan, physical_rejection_alternatives_plan,
-    physical_row_count_plan, physical_seeded_reachability_plan,
-    physical_sequential_state_graph_plan, physical_single_tuple_histogram_plan,
-    physical_source_plan, physical_terminal_outcome_vectors_plan,
-    physical_typed_append_schema_plan, physical_typed_closed_world_schema_plan,
-    physical_typed_ordered_insert_plan, physical_typed_ordered_write_plan,
-    physical_typed_value_plan, physical_unconditional_delete_plan, stable_seed_index,
-    GlobalCompatibility, ImpossibleLeafOutcome, PhysicalAggregateGroup, PhysicalAggregateTruth,
+    physical_project_terminal_snapshot_plan, physical_rejected_row_count_plan,
+    physical_rejection_alternatives_plan, physical_row_count_plan,
+    physical_seeded_reachability_plan, physical_sequential_state_graph_plan,
+    physical_single_tuple_histogram_plan, physical_source_plan,
+    physical_terminal_outcome_vectors_plan, physical_typed_append_schema_plan,
+    physical_typed_closed_world_schema_plan, physical_typed_ordered_insert_plan,
+    physical_typed_ordered_write_plan, physical_typed_value_plan,
+    physical_unconditional_delete_plan, stable_seed_index, GlobalCompatibility,
+    ImpossibleLeafOutcome, PhysicalAggregateGroup, PhysicalAggregateTruth,
     PhysicalColumnAlterProof, PhysicalColumnAlterStep, PhysicalComposedPageExact,
     PhysicalComposedPageProof, PhysicalCteExact, PhysicalCteInput, PhysicalCteNode,
     PhysicalCteProof, PhysicalCteRef, PhysicalExistsColumnDomain, PhysicalFiniteAggregateExact,
@@ -242,7 +245,9 @@ pub use physical_realization::{
     PhysicalLifecycleRead, PhysicalOrderedCteExact, PhysicalOrderedCteProof,
     PhysicalOrderedLifecycleExact, PhysicalOrderedLifecycleProof, PhysicalPageRow,
     PhysicalPlanNode, PhysicalPlanRef, PhysicalProducerDomain, PhysicalProducerExistsExact,
-    PhysicalProducerExistsProof, PhysicalProducerRow, PhysicalProofGap,
+    PhysicalProducerExistsProof, PhysicalProducerRow, PhysicalProjectTerminalMembership,
+    PhysicalProjectTerminalShape, PhysicalProjectTerminalSnapshot,
+    PhysicalProjectTerminalSnapshotProof, PhysicalProjectTerminalSnapshots, PhysicalProofGap,
     PhysicalQuantifiedColumnDomain, PhysicalQuantifiedOperands, PhysicalQuantifiedScalarExact,
     PhysicalQuantifiedScalarProof, PhysicalQuantifiedTruth, PhysicalQuantifier, PhysicalRankRow,
     PhysicalRejectionAlternatives, PhysicalRejectionAlternativesProof, PhysicalRowTarget,
@@ -260,10 +265,11 @@ pub use physical_realization::{
     PhysicalTypedPopulationPlan, PhysicalTypedValue, PhysicalTypedWriteRow,
     PhysicalTypedWriteState, PhysicalViewExact, PhysicalViewProof, PhysicalWriteColumnDomain,
     PhysicalWriteRow, PhysicalWriteState, PhysicalWriteStateGap, PhysicalWriteStatePlan,
-    PhysicalWriteTransition, RejectingAlternative, RejectionGoal, RejectionLeafOutcome,
-    RejectionRequirement, RejectionRequirementCondition, SeedAssignment, SeedSelection,
-    TerminalAbsenceReason, TerminalAvailability, TerminalRejectionAlternatives, TerminalRowTruth,
-    TerminalSeededReachability,
+    PhysicalWriteTransition, ProjectGroupMembership, ProjectRowMembership,
+    ProjectSetBranchMembership, ProjectSetTupleMembership, RejectingAlternative, RejectionGoal,
+    RejectionLeafOutcome, RejectionRequirement, RejectionRequirementCondition, SeedAssignment,
+    SeedSelection, TerminalAbsenceReason, TerminalAvailability, TerminalRejectionAlternatives,
+    TerminalRowTruth, TerminalSeededReachability,
 };
 pub use protocol::{
     AggregateArgument, AggregateFunctionExpression, Aggregation, BetweenPredicate,

@@ -2232,3 +2232,40 @@ The optional `to_physical_seeded_reachability_json(bundle, proof)` emitter retur
 **DuckDB transaction proof (TASK-162):** `physical_duckdb_sql_transaction_plan` and `physical_duckdb_transaction_plan` are opt-in library-side typed physical proof APIs, including closed-world BEGIN, COMMIT and ROLLBACK checkpoints, rather than new fields or statement kinds in the active emitted JSON root. The canonical `schema/protocol.schema.json` and single application/protocol version remain unchanged. Explicit caller-attested enforced constraints may be supplied to the typed `SqlWithEvidence` step; missing enforcement stays Residual. Engine-dependent savepoints and separately propagated ALTER defaults are not certified exact.
 
 **TASK-84 parent closure:** The parent fixtures exercise only these documented additive Rust APIs: `physical_sequential_state_graph_plan` for ordered DDL/DML/MERGE/read scripts, CREATE OR REPLACE and fixed-point idempotence; `physical_duckdb_sql_transaction_plan` for the no-laws failing-script boundary; and `physical_duckdb_sql_transaction_plan_with_laws` for BEGIN/COMMIT/ROLLBACK, DuckDB transactional DDL rollback, savepoints and vendor/session laws. The active emitted root and `schema/protocol.schema.json` are unchanged, and transaction-control SQL is still not a `ProtocolStatement` variant. Savepoints and unproved session laws stay typed Residual; a post-commit read of a relation the same script dropped is Impossible in the canonical DDL/read core and a fail-closed Residual through the transaction wrapper.
+
+### Project-wide terminal snapshot sidecar (TASK-172)
+
+`physical_project_terminal_snapshot_plan(bundle, goals, snapshots)` composes an
+arbitrary bounded project of exact row goals over caller-attested complete source
+snapshots. Every terminal is dispatched by query shape in the fixed order
+`set > window > grouped > row filter` to the canonical TASK-169 row-filter
+vector, TASK-121 aggregate-bag, TASK-126/189 window-bag or TASK-72 set-tree
+planner. Supplied snapshot relations must equal the union of every terminal's
+transitive physical sources; a missing or extra relation is a stable plan-level
+`Residual` and no source is silently ignored. Joins, CTEs, opaque predicates and
+non-exact goal shapes fail closed with a named reason instead of being flattened
+or approximated. No SQL is reparsed and no new operator semantics are added.
+
+The exact result keeps each terminal's complete output bag with duplicate and
+SQL NULL occurrences, its aligned exact typed output domains (finite set values,
+NULL membership and empty domains), its sorted physical source relations and
+shape-specific membership: whole-tree `true`/`false`/`unknown` cells for row
+filters, group-correlated HAVING truth and surviving groups for grouped
+terminals, selected and NOT TRUE identities for windows, and NULL-safe
+positional tuple multiplicities for set trees. Terminals are ordered by canonical
+layer identity and sources by relation name, so the proof is deterministic.
+`Impossible` remains reserved for a complete-source requested-row deficit or an
+enforced schema contradiction; `Residual` preserves a stable unproved-law reason
+and an optional terminal identity.
+
+The optional `to_physical_project_terminal_snapshots_json(bundle, proof)` emitter
+returns an **opt-in evidence sidecar** with `kind:
+"physical_project_terminal_snapshots"`, `status` (`exact`, `impossible` or
+`residual`), `sources`, `terminals`, `reason` and `terminal_id`. Only `exact`
+contains sources and terminals; `impossible` and `residual` emit classification,
+reason and the optional terminal identity without fabricated rows. The sidecar
+schema is `schema/project-terminal-snapshots.schema.json`; the active
+`schema/protocol.schema.json`, `PROTOCOL_VERSION`, Cargo version and root
+`to_bundle_json` output are unchanged. DuckDB is the only executed native engine;
+dbt E2E and sql-tdg generation are not claimed. TASK-86 parent signoff and the
+TASK-91 release gate remain independent.

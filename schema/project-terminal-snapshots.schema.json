@@ -1,0 +1,542 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/phdah/sql-semantic-protocol/blob/main/schema/project-terminal-snapshots.schema.json",
+  "title": "SQL Semantic Protocol project terminal snapshots sidecar",
+  "description": "An opt-in, deterministic project-wide physical evidence sidecar composing set, window, grouped and row-filter terminals over caller-attested complete source snapshots. It does not replace the canonical SQL protocol JSON contract.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "protocol_version",
+    "kind",
+    "status",
+    "sources",
+    "terminals",
+    "reason",
+    "terminal_id"
+  ],
+  "properties": {
+    "protocol_version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "kind": {
+      "const": "physical_project_terminal_snapshots"
+    },
+    "status": {
+      "enum": [
+        "exact",
+        "impossible",
+        "residual"
+      ]
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/source"
+      }
+    },
+    "terminals": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/terminal"
+      }
+    },
+    "reason": {
+      "type": [
+        "null",
+        "string"
+      ]
+    },
+    "terminal_id": {
+      "type": [
+        "null",
+        "string"
+      ]
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "exact"
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "then": {
+        "properties": {
+          "reason": {
+            "type": "null"
+          },
+          "terminal_id": {
+            "type": "null"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "enum": [
+              "impossible",
+              "residual"
+            ]
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "then": {
+        "properties": {
+          "reason": {
+            "type": "string",
+            "minLength": 1
+          },
+          "sources": {
+            "maxItems": 0
+          },
+          "terminals": {
+            "maxItems": 0
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "relation",
+        "rows"
+      ],
+      "properties": {
+        "relation": {
+          "type": "string",
+          "minLength": 1
+        },
+        "rows": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/sourceRow"
+          }
+        }
+      }
+    },
+    "sourceRow": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "row_id",
+        "values"
+      ],
+      "properties": {
+        "row_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "values": {
+          "type": "object",
+          "propertyNames": {
+            "minLength": 1
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/scalar"
+          }
+        }
+      }
+    },
+    "terminal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "terminal_id",
+        "shape",
+        "source_relations",
+        "output_columns",
+        "output_domains",
+        "terminal",
+        "membership"
+      ],
+      "properties": {
+        "terminal_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "shape": {
+          "enum": [
+            "set",
+            "window",
+            "grouped",
+            "row_filter"
+          ]
+        },
+        "source_relations": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "output_columns": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "output_domains": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/columnDomain"
+          }
+        },
+        "terminal": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "propertyNames": {
+              "minLength": 1
+            },
+            "additionalProperties": {
+              "$ref": "#/$defs/scalar"
+            }
+          }
+        },
+        "membership": {
+          "$ref": "#/$defs/membership"
+        }
+      }
+    },
+    "columnDomain": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "column",
+        "domain"
+      ],
+      "properties": {
+        "column": {
+          "$ref": "#/$defs/columnRef"
+        },
+        "domain": {
+          "$ref": "https://raw.githubusercontent.com/phdah/sql-semantic-protocol/main/schema/protocol-v0.schema.json#/$defs/valueDomain"
+        }
+      }
+    },
+    "columnRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name"
+      ],
+      "properties": {
+        "relation": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "membership": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/rowFilterMembership"
+        },
+        {
+          "$ref": "#/$defs/groupedMembership"
+        },
+        {
+          "$ref": "#/$defs/windowMembership"
+        },
+        {
+          "$ref": "#/$defs/setMembership"
+        }
+      ]
+    },
+    "rowFilterMembership": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "rows"
+      ],
+      "properties": {
+        "kind": {
+          "const": "row_filter"
+        },
+        "rows": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/rowTruth"
+          }
+        }
+      }
+    },
+    "rowTruth": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "row_id",
+        "truth"
+      ],
+      "properties": {
+        "row_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "truth": {
+          "enum": [
+            "true",
+            "false",
+            "unknown"
+          ]
+        }
+      }
+    },
+    "groupedMembership": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "groups"
+      ],
+      "properties": {
+        "kind": {
+          "const": "grouped"
+        },
+        "groups": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/groupTruth"
+          }
+        }
+      }
+    },
+    "groupTruth": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "key",
+        "source_row_ids",
+        "having_truth",
+        "survives"
+      ],
+      "properties": {
+        "key": {
+          "type": [
+            "null",
+            "integer"
+          ]
+        },
+        "source_row_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "having_truth": {
+          "type": [
+            "null",
+            "string"
+          ],
+          "enum": [
+            null,
+            "true",
+            "false",
+            "unknown"
+          ]
+        },
+        "survives": {
+          "type": "boolean"
+        }
+      }
+    },
+    "windowMembership": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "source_row_ids",
+        "terminal_row_ids",
+        "rejected_row_ids"
+      ],
+      "properties": {
+        "kind": {
+          "const": "window"
+        },
+        "source_row_ids": {
+          "$ref": "#/$defs/rowIdList"
+        },
+        "terminal_row_ids": {
+          "$ref": "#/$defs/rowIdList"
+        },
+        "rejected_row_ids": {
+          "$ref": "#/$defs/rowIdList"
+        }
+      }
+    },
+    "setMembership": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "branches",
+        "tuples"
+      ],
+      "properties": {
+        "kind": {
+          "const": "set"
+        },
+        "branches": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/setBranch"
+          }
+        },
+        "tuples": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/setTuple"
+          }
+        }
+      }
+    },
+    "setBranch": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source",
+        "selected_row_ids",
+        "false_row_ids",
+        "unknown_row_ids",
+        "page_rejected_row_ids"
+      ],
+      "properties": {
+        "source": {
+          "type": "string",
+          "minLength": 1
+        },
+        "selected_row_ids": {
+          "$ref": "#/$defs/rowIdList"
+        },
+        "false_row_ids": {
+          "$ref": "#/$defs/rowIdList"
+        },
+        "unknown_row_ids": {
+          "$ref": "#/$defs/rowIdList"
+        },
+        "page_rejected_row_ids": {
+          "$ref": "#/$defs/rowIdList"
+        }
+      }
+    },
+    "setTuple": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "values",
+        "output_count"
+      ],
+      "properties": {
+        "values": {
+          "type": "array",
+          "items": {
+            "type": [
+              "null",
+              "integer"
+            ]
+          }
+        },
+        "output_count": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "rowIdList": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "scalar": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind"
+          ],
+          "properties": {
+            "kind": {
+              "const": "null"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "lexical"
+          ],
+          "properties": {
+            "kind": {
+              "const": "number"
+            },
+            "lexical": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "value"
+          ],
+          "properties": {
+            "kind": {
+              "const": "text"
+            },
+            "value": {
+              "type": "string"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "value"
+          ],
+          "properties": {
+            "kind": {
+              "const": "boolean"
+            },
+            "value": {
+              "type": "boolean"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

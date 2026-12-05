@@ -3,10 +3,10 @@
 //! The main SQL protocol root document is unchanged. This optional witness
 //! sidecar is emitted only from an already evaluated canonical physical proof.
 
+use super::evidence_values::set_domain_to_value;
 use super::*;
 use crate::physical_realization::{
-    PhysicalJointOtherExact, PhysicalJointTerminalProof, PhysicalSetColumnDomain,
-    PhysicalWriteState,
+    PhysicalJointOtherExact, PhysicalJointTerminalProof, PhysicalWriteState,
 };
 
 pub(super) fn exact_scalar(value: &LiteralValue) -> Value {
@@ -51,20 +51,6 @@ pub(super) fn domains_to_value(domains: &BTreeMap<String, ValueDomain>) -> Value
         .iter()
         .map(|(name, domain)| (name.clone(), value_domain_to_value(domain)))
         .collect::<BTreeMap<_, _>>())
-}
-
-fn set_domain_to_value(domain: &PhysicalSetColumnDomain) -> Value {
-    let bounds = domain.bounds();
-    json!({
-        "kind": "exact_signed_integer_set",
-        "mode": "include",
-        "values": domain.values.iter().map(ToString::to_string).collect::<Vec<_>>(),
-        "contains_null": domain.contains_null,
-        "lower": bounds.map(|(lower, _)| lower.to_string()),
-        "upper": bounds.map(|(_, upper)| upper.to_string()),
-        "lower_inclusive": bounds.is_some(),
-        "upper_inclusive": bounds.is_some()
-    })
 }
 
 /// Emit a canonical, deterministic physical witness sidecar without reparsing
