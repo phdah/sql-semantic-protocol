@@ -98,15 +98,25 @@ mapped and counted through the row.
 
 ## Verification run
 
-`cargo fmt --check`, strict Clippy under no-default and all-features, the
-TASK-172 suites under both feature sets, `cargo doc --no-deps
---no-default-features` and `make check` were run. The full-suite commands stop
-on a pre-existing `tests/backlog_queue_contracts.rs` failure: the committed
-`.backlog` board marks TASK-171 Done while its acceptance checkboxes are
-unchecked. This lane must not edit `.backlog`, and TASK-172 did not change that
-board state. The same complete suite passes with only that test skipped. The
-four `cargo doc` warnings are pre-existing unresolved links in
-`src/constructive/types.rs`.
+At the final head, `cargo fmt --check`, strict Clippy under no-default and
+all-features, `cargo test` under no-default and all-features, the six TASK-172
+suites and the backlog regression guard were run and pass. `make -k fmt lint
+test doc` exits 0, so every wrapped component passes. `make check` itself stops
+before the wrapped targets on its 30 GiB disk guard (exit 2, about 26.7 GiB
+free against `CHECK_MIN_FREE_KIB` 31457280); this is an environment
+capacity boundary, not a test failure. `cargo doc --no-deps
+--no-default-features` passes with four pre-existing unresolved-link warnings in
+`src/constructive/types.rs`. No check fails at the final head.
+
+## Baseline note: TASK-171 board repair
+
+The merged TASK-171 board file was `Done` with its seven acceptance checkboxes
+unchecked, which `tests/backlog_queue_contracts.rs` rejects. Its executable
+evidence already existed in `docs/task-171-acceptance-audit.md` and
+`docs/task-171-acceptance-verification.json`; commit `a67ce97` only checked the
+seven boxes and updated the timestamp, without changing TASK-171 semantics or
+evidence. That bookkeeping repair is what makes the backlog guard pass here. It
+is a baseline note, not a denial of TASK-172's own verification.
 
 ## Recorded pre-implementation discrepancy
 

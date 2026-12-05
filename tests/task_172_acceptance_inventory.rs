@@ -377,26 +377,90 @@ fn verification_covers_every_declared_case_and_cell() {
     for command in [
         "cargo test --no-default-features",
         "cargo test --all-features",
-        "make check",
     ] {
         let entry = commands
             .iter()
             .find(|entry| entry["command"] == command)
             .unwrap_or_else(|| panic!("missing command {command}"));
-        assert_eq!(entry["status"], "failed_pre_existing_unrelated");
-        assert!(
-            entry["note"]
-                .as_str()
-                .unwrap()
-                .contains("backlog_queue_contracts"),
-            "{command} must name the pre-existing failure"
-        );
+        assert_eq!(entry["status"], "passed", "{command} must pass");
     }
-    let pre_existing = verification["pre_existing_failures"].as_array().unwrap();
-    assert!(pre_existing.iter().any(|failure| failure["test"]
+    let make_check = commands
+        .iter()
+        .find(|entry| entry["command"] == "make check")
+        .expect("missing make check");
+    assert_eq!(make_check["status"], "skipped_disk_guard");
+    let make_note = make_check["note"].as_str().unwrap();
+    assert!(
+        make_note.contains("disk guard") && make_note.contains("31457280"),
+        "make check must record the disk-guard disposition"
+    );
+    assert!(
+        !commands
+            .iter()
+            .any(|entry| entry["status"] == "failed_pre_existing_unrelated"),
+        "the corrected final head has no pre-existing failure disposition"
+    );
+    assert!(
+        verification.get("pre_existing_failures").is_none(),
+        "the stale pre-existing failure inventory must be removed"
+    );
+    let repair = &verification["task_171_board_repair"];
+    assert_eq!(repair["commit"], "a67ce97");
+    assert_eq!(repair["repair_kind"], "bookkeeping_checkboxes_only");
+    assert!(repair["what_was_stale"]
         .as_str()
         .unwrap()
-        .contains("backlog_queue_contracts")));
+        .contains("unchecked"));
+    assert!(repair["existing_evidence"]
+        .as_str()
+        .unwrap()
+        .contains("docs/task-171-acceptance-audit.md"));
+    assert_eq!(
+        repair["resolution"],
+        "resolved; tests/backlog_queue_contracts.rs passes at the final head"
+    );
+    assert!(verification["final_head_status"]
+        .as_str()
+        .unwrap()
+        .contains("no check fails"));
+    let suites = verification["task_172_suites"].as_array().unwrap();
+    for runner in [
+        "task_172_project_snapshots",
+        "task_172_duckdb_snapshots",
+        "task_172_dialect_matrix",
+        "task_172_adapter_parity",
+        "task_172_parent_certification",
+        "task_172_acceptance_inventory",
+    ] {
+        assert!(
+            suites
+                .iter()
+                .any(|suite| suite["command"].as_str().unwrap().ends_with(runner)
+                    && suite["status"] == "passed"),
+            "missing passing TASK-172 suite {runner}"
+        );
+    }
+    let guards = verification["regression_guards"].as_array().unwrap();
+    assert!(guards.iter().any(|guard| guard["test"]
+        .as_str()
+        .unwrap()
+        .contains("backlog_queue_contracts")
+        && guard["status"] == "passed"));
+    let task_171 = include_str!(
+        "../.backlog/tasks/task-171 - specify-seeded-reachability-and-global-compatibility.md"
+    );
+    assert!(task_171.contains("status: Done"));
+    let acceptance = task_171
+        .split("<!-- AC:BEGIN -->")
+        .nth(1)
+        .unwrap()
+        .split("<!-- AC:END -->")
+        .next()
+        .unwrap();
+    assert!(
+        !acceptance.contains("- [ ] #"),
+        "the TASK-171 board must not keep unchecked criteria while Done"
+    );
     assert_eq!(
         verification["dbt_e2e"]["status"],
         "skipped_conditional_boundary"
