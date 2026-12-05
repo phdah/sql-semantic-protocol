@@ -1,10 +1,10 @@
 ---
 id: TASK-203
 title: Certify remaining join and lateral cell batch
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-03'
-updated_date: '2026-12-03'
+updated_date: '2026-12-05 23:40'
 labels: []
 milestone: m-3
 dependencies:
@@ -39,6 +39,68 @@ Independently certify and, where required, implement the outstanding original ma
 - [ ] #4 Reconcile all 13 dialects, authoritative SQL/dbt/ODCS parity where representable and named vendor/session or parser exceptions. Promote only individually verified owned cells into approved_cells[] in docs/task-180-final-signoff-evidence.json; update actual manifest counts. Preserve prior approvals and reject cross-case substitutions.
 - [ ] #5 Obtain independent review and passing exact-head implementation CI (fmt, strict Clippy, Rust default/no-default tests/docs, dbt E2E, relevant schema/golden and pinned consumer checks where applicable). Record per-cell evidence and unresolved mandatory blockers; mark Done only if all owned obligations pass. Leave the historical TASK-180 global release flags false until TASK-199 closes.
 <!-- AC:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+## Agent plan (2026-12-05)
+
+Bounded: 12 cases (S055..S065, S152) x 13 dialects = 156 cells; 10 Exact cases (130 cells) and 2 reviewed conditional residuals (26 cells: S055 native LEFT ANTI spelling boundary, S152 MSSQL AST drift). No split; TASK-202 proved the same bound.
+
+### Artifacts to create
+1. `docs/task-203-acceptance-freeze.json`: schema/task/parent/scope refs, `positive_fixture_id: 88-C203-P`, `negative_fixture_id: 88-C203-N`, 12 cases x 13 cells, per-case join kinds, arity, projected domain kind, condition exactness/residual reason, equality count, witness mode/statuses, expected source/terminal occurrences, native SQL/syntax boundary, adapter classification, per-cell historical class and source review status. Copy native facts from the TASK-193 owner artifacts, re-execute independently.
+2. `docs/task-203-independent-semantic-review.json`: 12 case policies + 156 cell records with resolving `reviewed_implementation_refs`, `evidence_refs`, `public_api_outcome`, `negative_control`, `adapter_classification`, `proof_status`, `reviewed_commit`, `reviewer`, `native_execution_attested: false`.
+3. `tests/task_203_join_lateral_certification.rs`: helpers mirroring TASK-202 plus tests `frozen_156_owned_cells_match_scope_registry_and_task_180_freeze`, `public_api_emits_strongest_sound_join_and_lateral_outcome_for_every_owned_cell`, `independent_duckdb_source_terminal_and_negative_bags_match_frozen_oracles`, `independent_review_ledger_and_signoff_promote_only_the_156_owned_cells`, `exists_not_exists_anti_non_equi_repeated_and_lateral_keep_their_frozen_nullable_bounds`.
+
+### Artifacts to modify
+4. `tests/task_193_adapter_parity.rs`: `task_203_owned_join_cases_compare_direct_and_dbt_source_facts` and feature-gated `task_203_owned_join_cases_keep_typed_odcs_parity`.
+5. `docs/task-180-final-signoff-evidence.json`: append 156 `approved_cells[]` after index 727 in case/dialect order, each with `task_203_evidence_ref`; keep global flags false.
+6. `docs/coverage-manifest.json`: `original_cells_still_awaiting_individual_release_review` 1391 -> 1235; `task_203_certified_cells: 156`; `approved_cells_after_task_203: 884`; add `task_203_join_and_lateral_certification` block (130 exact / 26 residual, 52 set_exclude_null / 104 unbounded, 13 exact condition / 143 residual).
+7. Prior batch tests cumulative assertions: `task_200` approved 728 -> 884; `task_201` 728 -> 884, awaiting 1391 -> 1235 plus task_203 gate counts; `task_202` slice `[572..]` -> `[572..728]`, approved 884, awaiting 1235 plus task_203 gate counts.
+8. Docs: `docs/code-map.md` TASK-203 entry; short `docs/semantics.md`/`docs/protocol.md` note that anti/NOT EXISTS preserve NULL (Unbounded), and non-equi/computed/repeated-source/LATERAL stay explicit residual.
+
+### Frozen matrix
+| Case | feature | joins | projected domain | condition | equality | source/terminal | proof |
+|---|---|---|---|---|---|---|---|
+| S055 | joins.semi_anti | left_anti | unbounded | residual unsupported_join_kind | 1 | 3/3 | conditional residual |
+| S056 | joins.semi_anti | none | unbounded | residual subquery_predicate | 0 | 3/3 | Exact |
+| S057 | joins.semi_anti | none | unbounded | residual subquery_predicate | 0 | 3/3 | Exact |
+| S058 | joins.non_equi | inner | unbounded | residual column_comparison | 0 | 7/7 | Exact |
+| S059 | joins.non_equi | inner | unbounded | residual column_comparison | 0 | 18/18 | Exact |
+| S060 | joins.non_equi | inner | unbounded | residual computed_expression | 0 | 0/0 | Exact |
+| S061 | joins.non_equi | inner | unbounded | residual unsupported_predicate | 0 | 12/12 | Exact |
+| S062 | joins.repeated_source | inner | set_exclude_null | residual repeated_source_instance | 1 | 7/7 | Exact |
+| S063 | joins.repeated_source | inner,inner | set_exclude_null | residual repeated_source_instance | 2 | 11/11 | Exact |
+| S064 | joins.repeated_source | inner,inner | set_exclude_null | exact | 2 | 5/5 | Exact |
+| S065 | joins.repeated_source | inner | set_exclude_null | residual repeated_source_instance | 1 | 7/7 | Exact |
+| S152 | scopes.derived_lateral | inner | unbounded | residual analysis_diagnostic | 0 | 6/6 | conditional residual |
+
+### Implementation anchors (inspect, no fix expected)
+`src/analysis/joins.rs` analyze_join/analyze_join_operator; `src/analysis/domains.rs` derive_inner_join_column_domains/predicate_domains (Inner|LeftSemi, plain column equality only); `src/analysis/exactness.rs` residual mapping; `src/join_witness.rs` JoinWitness::exact; `src/composition.rs` compose_query_join_witnesses (S060 computed, S061 unsupported predicate, S063/S064 composite tree); `src/subquery_witness.rs` EXISTS/NOT EXISTS; `src/domain.rs` Predicate::Exists -> no domain refinement; `src/protocol/relations.rs`/`values.rs`. If a cell fails reproduction, fix the smallest defect and re-freeze; never edit an oracle to match code.
+
+### Promotion and arithmetic
+728 + 156 = 884 approved; 1391 - 156 = 1235 awaiting; 884 + 1235 = 2119. Proof split 130 Exact / 26 reviewed residual. Domain split 52 set_exclude_null (S062..S065) / 104 unbounded. Condition split 13 exact (S064) / 143 residual. S055 and S152 promoted as individually reviewed residuals with named reasons, not release approvals. No global flag flips.
+
+### Questions and adopted answers
+1. Refine S056 EXISTS to exclude NULL? No; owner disposition allows Unbounded.
+2. Hardcode Cartesian pair counts? No; read `pair_count` and rowid projection from the freeze.
+3. S152/mssql? Per-cell witness reason `computed_join_comparison`, class D, condition residual `analysis_diagnostic`.
+4. May prior batch tests change? Yes, cumulative counts/slices/gate assertions only.
+5. `reviewed_commit`? Full 40-char SHA of final semantic commit; pending flag honest.
+6. New nullability assertions live in the new test file; leave `tests/task_193_join_nullability.rs` untouched.
+7. No acceptance criteria added.
+
+Risks: cumulative count edits; S152/mssql distinct; S063/S064 one composite witness; S056/S057 zero join witnesses and one subquery witness; S060 empty bags; truth-probe aliases per case; S055 native ANTI JOIN spelling; ODCS test feature-gated; never set task180/parent88/release91 flags true.
+
+### Checks
+`cargo fmt --check`; `cargo test --test task_203_join_lateral_certification`; `cargo test --test task_193_adapter_parity`; `cargo test --test task_180_remaining_source_reviews`; `cargo test --test task_180_independent_dialect_gate`; `cargo test --test task_200_scalar_certification`; `cargo test --test task_201_environment_structural_certification`; `cargo test --test task_202_join_certification`; `make check`; `cargo clippy --all-targets --no-default-features -- -D warnings`; `cargo test --no-default-features`; `cargo doc --no-deps --no-default-features`. `dbt` absent: inline-manifest adapter parity carries direct/dbt/ODCS evidence; external dbt execution unattested, recorded as a finding.
+<!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Agent-generated 2026-12-05: planner refined TASK-203. No description written (already present) and no acceptance criteria added; the existing five criteria already scope freeze, independent inspection, execution, promotion and CI. Wrote the Implementation Plan section: 12 cases x 13 dialects = 156 owned cells, 130 Exact and 26 reviewed conditional residual (S055 native LEFT ANTI spelling boundary, S152 MSSQL AST drift). Adopted answers: keep S056/S057 projected id Unbounded per owner disposition; read truth-probe pair counts and aliases from the freeze; S152/mssql stays class D with witness reason computed_join_comparison; prior batch tests change only for cumulative counts/slices; reviewed_commit is the final semantic SHA; new nullability assertions in the new test file; no added criteria. Path-rule scan: the plan touches no migrations, auth, secrets, .env files and deletes no file. groma: unmarked, so no Groma scan step.
+<!-- SECTION:NOTES:END -->
 
 ## Handoff
 
