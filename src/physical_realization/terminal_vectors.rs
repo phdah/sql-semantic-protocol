@@ -96,6 +96,7 @@ pub struct PhysicalTerminalSummary {
     referenced_source_columns: Vec<ColumnRef>,
     source_domains: Vec<ColumnDomain>,
     output_columns: Vec<String>,
+    output_source_columns: Vec<ColumnRef>,
     output_domains: Vec<ColumnDomain>,
     condition: BooleanRowConstraint,
 }
@@ -134,6 +135,16 @@ impl PhysicalTerminalSummary {
     /// Output column names in SELECT-list order.
     pub fn output_columns(&self) -> &[String] {
         &self.output_columns
+    }
+
+    /// Qualified source column copied by each output column, in the same order.
+    ///
+    /// Every entry is a plain source copy because the row-filter planner only
+    /// admits transparent projections; the identity is intentionally aligned
+    /// with [`Self::output_columns`] so downstream sidecars can rebuild a
+    /// complete terminal bag without re-deriving the projection.
+    pub fn output_source_columns(&self) -> &[ColumnRef] {
+        &self.output_source_columns
     }
 
     /// Domains derived for the referenced source columns by the analysis layer.
@@ -480,7 +491,7 @@ pub fn physical_terminal_outcome_vectors_plan(
             });
         }
         rows.push(PhysicalSourceRowVector {
-            row_id: format!("{}#{ordinal}", snapshot.relation()),
+            row_id: physical_row_id(snapshot.relation(), ordinal),
             values,
             truths,
         });
@@ -564,6 +575,11 @@ pub fn physical_terminal_outcome_vectors_plan(
                     .output_columns
                     .iter()
                     .map(|column| column.name.clone())
+                    .collect(),
+                output_source_columns: plan
+                    .output_columns
+                    .iter()
+                    .map(|column| column.source.clone())
                     .collect(),
                 output_domains: evaluation.output_domains.clone(),
                 condition: plan.condition.clone(),

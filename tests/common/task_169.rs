@@ -9,6 +9,15 @@ mod layer;
 
 pub use self::layer::layer_id;
 
+/// The frozen OR terminal over the shared `t` fixture.
+pub const T_OR: &str = "SELECT a AS a_out, b AS b_out FROM t WHERE a > 0 OR b > 0";
+/// The frozen AND terminal over the shared `t` fixture.
+pub const T_AND: &str = "SELECT a AS a_out, b AS b_out FROM t WHERE a > 0 AND b > 0";
+/// The frozen `a > 0` terminal over the shared `t` fixture.
+pub const T_A: &str = "SELECT a AS a_out, b AS b_out FROM t WHERE a > 0";
+/// The frozen `b > 0` terminal over the shared `t` fixture.
+pub const T_B: &str = "SELECT a AS a_out, b AS b_out FROM t WHERE b > 0";
+
 /// One complete two-column source occurrence with explicit NULLs.
 pub fn physical_row(a: Option<i64>, b: Option<i64>) -> PhysicalWriteRow {
     PhysicalWriteRow::new(BTreeMap::from([

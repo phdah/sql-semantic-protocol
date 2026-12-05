@@ -47,6 +47,7 @@ mod joint_terminals;
 mod operator_witnesses;
 mod outcomes;
 mod predicates;
+mod project_snapshots;
 mod rejection_alternatives;
 mod relations_domains;
 mod scalars;
@@ -58,6 +59,7 @@ mod typed_physical;
 
 pub use document::{to_bundle_json, to_json};
 pub use joint_terminals::to_physical_joint_terminal_json;
+pub use project_snapshots::to_physical_project_terminal_snapshots_json;
 pub use rejection_alternatives::to_physical_rejection_alternatives_json;
 pub use seeded_reachability::to_physical_seeded_reachability_json;
 pub use terminal_outcomes::to_physical_terminal_outcome_vectors_json;

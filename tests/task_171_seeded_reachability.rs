@@ -5,6 +5,8 @@
 //! alternative order and the reference SplitMix64 seed mapping, never from the
 //! implementation.
 
+#[path = "common/domain_assert.rs"]
+mod domain_assert;
 #[path = "common/schema.rs"]
 mod schema_validator;
 #[path = "common/task_171.rs"]
@@ -14,16 +16,17 @@ mod task_171_input;
 
 use std::collections::BTreeMap;
 
+use domain_assert::assert_domains;
 use schema_validator::SchemaValidator;
 use serde_json::{json, Value};
 use sql_semantic_protocol::{
     physical_seeded_reachability_plan, to_bundle_json, to_physical_seeded_reachability_json,
-    AnalysisBundle, ColumnDomain, ColumnRef, ConstraintEnforcement, ConstraintEvidence,
-    ConstraintProvenance, ConstraintSourceKind, GlobalCompatibility, LiteralValue, OutcomeGoal,
-    PhysicalSeededReachabilityProof, RelationConstraint, RelationConstraintSet, SetMode,
-    TerminalSeededReachability, ValueDomain, PROTOCOL_VERSION,
+    AnalysisBundle, ColumnRef, ConstraintEnforcement, ConstraintEvidence, ConstraintProvenance,
+    ConstraintSourceKind, GlobalCompatibility, LiteralValue, OutcomeGoal,
+    PhysicalSeededReachabilityProof, RelationConstraint, RelationConstraintSet,
+    TerminalSeededReachability, PROTOCOL_VERSION,
 };
-use task_171::freeze_data::frozen_reader::literal;
+use task_171::frozen_reader::literal;
 use task_171::{case, freeze, layer_id, snapshot};
 use task_171_input::{bundle_for, goals};
 
@@ -91,99 +94,8 @@ fn selection_sample_values(
         .collect()
 }
 
-fn frozen_bound(value: &Value, inclusive: &Value) -> Option<(LiteralValue, bool)> {
-    if value.is_null() {
-        None
-    } else {
-        Some((
-            literal(value),
-            inclusive.as_bool().expect("bound inclusivity"),
-        ))
-    }
-}
-
-fn assert_domains(actual: &[ColumnDomain], frozen: &Value, label: &str) {
-    let actual = actual
-        .iter()
-        .map(|domain| (qualified(domain.column()), domain))
-        .collect::<BTreeMap<_, _>>();
-    let frozen = frozen.as_object().expect("frozen domains");
-    assert_eq!(
-        actual.keys().collect::<Vec<_>>(),
-        frozen.keys().collect::<Vec<_>>(),
-        "{label}: domain column set"
-    );
-    for (column, expected) in frozen {
-        let domain = actual
-            .get(column)
-            .unwrap_or_else(|| panic!("{label}: missing domain for {column}"));
-        assert_domain(domain, expected, &format!("{label}/{column}"));
-    }
-}
-
-fn assert_domain(domain: &ColumnDomain, expected: &Value, label: &str) {
-    let kind = expected["kind"].as_str().expect("domain kind");
-    match (domain.domain(), kind) {
-        (ValueDomain::Set(set), "set") => {
-            let mode = match expected["mode"].as_str() {
-                Some("exclude") => SetMode::Exclude,
-                Some("include") | None => SetMode::Include,
-                Some(other) => panic!("{label}: unsupported set mode {other}"),
-            };
-            assert_eq!(set.mode(), mode, "{label}: set mode");
-            let mut actual = set
-                .values()
-                .iter()
-                .map(|literal| literal.value().clone())
-                .collect::<Vec<_>>();
-            actual.sort_by_key(|value| format!("{value:?}"));
-            let mut expected_values = expected["values"]
-                .as_array()
-                .expect("frozen set values")
-                .iter()
-                .map(literal)
-                .collect::<Vec<_>>();
-            expected_values.sort_by_key(|value| format!("{value:?}"));
-            assert_eq!(actual, expected_values, "{label}: set values");
-        }
-        (ValueDomain::Ranges(ranges), "ranges") => {
-            let frozen = expected["ranges"]
-                .as_array()
-                .expect("frozen ranges")
-                .first()
-                .expect("one frozen range");
-            assert_eq!(ranges.ranges().len(), 1, "{label}: one frozen range");
-            let range = &ranges.ranges()[0];
-            assert_eq!(
-                range
-                    .lower()
-                    .map(|bound| (bound.value().value().clone(), bound.inclusive())),
-                frozen_bound(&frozen["lower"], &frozen["lower_inclusive"]),
-                "{label}: lower bound"
-            );
-            assert_eq!(
-                range
-                    .upper()
-                    .map(|bound| (bound.value().value().clone(), bound.inclusive())),
-                frozen_bound(&frozen["upper"], &frozen["upper_inclusive"]),
-                "{label}: upper bound"
-            );
-        }
-        (ValueDomain::Empty, "empty") => {
-            assert_eq!(expected["values"].as_array().expect("values").len(), 0);
-            assert!(expected["lower"].is_null());
-            assert!(expected["upper"].is_null());
-        }
-        (ValueDomain::Unbounded, "unbounded") => {}
-        (other, expected_kind) => {
-            panic!("{label}: domain {other:?} does not match frozen kind {expected_kind}")
-        }
-    }
-    assert_eq!(
-        domain.domain().admits_null(),
-        expected["contains_null"].as_bool(),
-        "{label}: NULL admission"
-    );
+fn domain_column_key(domain: &sql_semantic_protocol::ColumnDomain) -> String {
+    qualified(domain.column())
 }
 
 fn index_for(frozen_seed: &Value, terminal: &str) -> usize {
@@ -230,11 +142,15 @@ fn assert_terminal_reachability(terminal: &TerminalSeededReachability, frozen: &
         terminal.source_domains(),
         &frozen["typed_source_domains"],
         &format!("{label}: source domains"),
+        domain_column_key,
+        literal,
     );
     assert_domains(
         terminal.output_domains(),
         &frozen["typed_output_domains"],
         &format!("{label}: output domains"),
+        domain_column_key,
+        literal,
     );
     let feasible = frozen["alternatives"]
         .as_array()

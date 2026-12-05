@@ -2,6 +2,8 @@
 //! facts for the same source. The opt-in rejection-alternative sidecar must be
 //! byte-identical across adapters for every frozen case.
 
+#[path = "common/frozen_reader.rs"]
+pub mod frozen_reader;
 #[path = "common/layer.rs"]
 mod layer;
 

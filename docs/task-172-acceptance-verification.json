@@ -1,0 +1,360 @@
+{
+  "version": 1,
+  "owner": "TASK-172",
+  "parent": "TASK-86",
+  "freeze": "docs/task-172-acceptance-freeze.json",
+  "audit": "docs/task-172-acceptance-audit.md",
+  "declared_case_ids": [
+    "86-C172-P-complementary",
+    "86-C172-P-grouped",
+    "86-C172-P-window",
+    "86-C172-P-set",
+    "86-C172-N"
+  ],
+  "declared_oracle_ids": [
+    "86-C172-P-complementary",
+    "86-C172-P-grouped",
+    "86-C172-P-window",
+    "86-C172-P-set",
+    "86-C172-N-impossible",
+    "86-C172-N-residual"
+  ],
+  "canonical_dialects": [
+    "generic",
+    "mysql",
+    "postgresql",
+    "hive",
+    "sqlite",
+    "snowflake",
+    "redshift",
+    "mssql",
+    "clickhouse",
+    "bigquery",
+    "ansi",
+    "duckdb",
+    "databricks"
+  ],
+  "test_runners": [
+    "tests/task_172_project_snapshots.rs",
+    "tests/task_172_duckdb_snapshots.rs",
+    "tests/task_172_dialect_matrix.rs",
+    "tests/task_172_adapter_parity.rs",
+    "tests/task_172_parent_certification.rs",
+    "tests/task_172_acceptance_inventory.rs"
+  ],
+  "native_engine": "DuckDB",
+  "native_execution_status": "DuckDB independently replays the complete source and terminal bags, duplicate and NULL multiplicities, row-filter truth cells, set tuple counts and window selected/NOT TRUE identities for the four exact cases and the native one-row impossible direction; the opaque residual SQL is not executed.",
+  "protocol_evidence": "public API physical_project_terminal_snapshot_plan + to_physical_project_terminal_snapshots_json; active root schema, PROTOCOL_VERSION, Cargo version and to_bundle_json output unchanged",
+  "sidecar_schema_conformance": "tests/task_172_project_snapshots.rs validates every emitted exact sidecar against schema/project-terminal-snapshots.schema.json with schema/protocol-v0.schema.json as the external value-domain reference",
+  "sidecar_content_conformance": "tests/task_172_project_snapshots.rs parses the emitted sidecar and asserts document.sources row identities/values and document.terminals bags, shapes, columns and membership against the frozen matrix, including row_id, group source_row_ids, window identities and set branch/tuple membership",
+  "freeze_provenance": "The frozen plan matrix was authored in plan commit 1f1cf38; the freeze file itself was transcribed in implementation commit 2768d39 before any semantic change was reviewed. The file did not exist at 1f1cf38.",
+  "row_target_enforcement": {
+    "status": "enforced",
+    "shapes": ["grouped", "window", "set"],
+    "deficit": "Impossible requested_rows_unreachable",
+    "surplus": "Residual requested_rows_below_present_occurrences",
+    "evidence": "tests/task_172_project_snapshots.rs::grouped_window_and_set_row_targets_enforce_deficit_and_surplus",
+    "include": "the grouped terminal requesting two rows when only one TRUE group exists",
+    "freeze_amendment": "docs/task-172-acceptance-freeze.json#amendments[review_driven_row_target_enforcement]",
+    "frozen_values_or_counts_changed": false
+  },
+  "adapter_test": "tests/task_172_adapter_parity.rs (all five frozen cases and both negative oracles through direct SQL, compiled dbt manifest+catalog and feature-gated ODCS)",
+  "dialect_test": "tests/task_172_dialect_matrix.rs",
+  "total_parser_dialect_cells": 65,
+  "mandatory_parser_dialect_cells": 65,
+  "conditional_parser_dialect_cells": 0,
+  "total_adapter_cells": 15,
+  "mandatory_adapter_cells": 10,
+  "odcs_gated_adapter_cells": 5,
+  "sql_tdg": {
+    "status": "not_claimed",
+    "reason": "TASK-172 owns the project snapshot and typed outcome contract. Production sampling distribution quality, scheduling and rendering remain consumer-owned, and no sql-tdg checkout is present in the lane."
+  },
+  "dbt_e2e": {
+    "status": "skipped_conditional_boundary",
+    "reason": "the dbt executable is absent from the lane image and no runtime install was performed",
+    "freeze_boundary": "docs/task-172-acceptance-freeze.json#conditional_boundaries[dbt_e2e_executable_absent]",
+    "owner": "TASK-172",
+    "release_gate": "TASK-91",
+    "evidence": "compiled dbt manifest+catalog adapter parity is executed by tests/task_172_adapter_parity.rs"
+  },
+  "conditional_boundaries": [
+    {
+      "trigger": "enforced NOT NULL or PRIMARY KEY on a projected column",
+      "reason": "column_does_not_admit_null",
+      "owner": "TASK-172",
+      "release_gate": "TASK-91",
+      "status": "recorded_boundary"
+    },
+    {
+      "trigger": "dbt-enforced constraints",
+      "reason": "dbt_constraint_enforcement_unknown",
+      "owner": "TASK-172",
+      "release_gate": "TASK-91",
+      "status": "recorded_boundary"
+    },
+    {
+      "trigger": "ODCS-enforced constraints",
+      "reason": "odcs_constraint_enforcement_unknown",
+      "owner": "TASK-172",
+      "release_gate": "TASK-91",
+      "status": "recorded_boundary"
+    },
+    {
+      "trigger": "join or CTE terminal",
+      "reason": "project_terminal_join_or_cte_not_supported",
+      "owner": "TASK-172",
+      "release_gate": "TASK-86",
+      "status": "verified_public_boundary"
+    },
+    {
+      "trigger": "opaque predicate or unproved row-shaping law",
+      "reason": "terminal_boolean_witness_not_exact",
+      "owner": "TASK-172",
+      "release_gate": "TASK-86",
+      "status": "verified_public_boundary"
+    },
+    {
+      "trigger": "sql-tdg production sampling or rendering",
+      "reason": "sql_tdg_external_consumer_not_claimed",
+      "owner": "TASK-172",
+      "release_gate": "TASK-91",
+      "status": "recorded_boundary"
+    },
+    {
+      "trigger": "dbt executable end-to-end run",
+      "reason": "dbt_e2e_executable_absent",
+      "owner": "TASK-172",
+      "release_gate": "TASK-91",
+      "status": "skipped_conditional_boundary"
+    }
+  ],
+  "pre_implementation_discrepancies": [
+    {
+      "case": "86-C172-P-window",
+      "field": "terminals[0].sql",
+      "frozen_as": "ORDER BY id",
+      "corrected_to": "ORDER BY id NULLS FIRST",
+      "resolution": "Recorded explicitly in the freeze; the canonical window planner refuses implicit NULL ordering, the fixture id values are never NULL, and selected/rejected identities, bags and domains are unchanged."
+    }
+  ],
+  "verification_commands": [
+    {
+      "command": "cargo fmt --check",
+      "status": "passed"
+    },
+    {
+      "command": "cargo clippy --all-targets --no-default-features -- -D warnings",
+      "status": "passed"
+    },
+    {
+      "command": "cargo test --no-default-features",
+      "status": "passed",
+      "note": "complete suite passes, including tests/backlog_queue_contracts.rs"
+    },
+    {
+      "command": "cargo doc --no-deps --no-default-features",
+      "status": "passed",
+      "note": "4 pre-existing unresolved-link warnings in src/constructive/types.rs, unrelated to TASK-172"
+    },
+    {
+      "command": "cargo clippy --all-targets --all-features -- -D warnings",
+      "status": "passed"
+    },
+    {
+      "command": "cargo test --all-features",
+      "status": "passed",
+      "note": "complete suite passes, including tests/backlog_queue_contracts.rs and ODCS adapter parity"
+    },
+    {
+      "command": "make check",
+      "status": "skipped_disk_guard",
+      "exit_code": 2,
+      "note": "the 30 GiB disk guard (CHECK_MIN_FREE_KIB 31457280) stops before the wrapped targets because only 28033292 KiB was free; `make fmt lint test doc` exits 0, so the wrapped fmt, lint, test and doc components all pass"
+    }
+  ],
+  "task_172_suites": [
+    {
+      "command": "cargo test --no-default-features --test task_172_project_snapshots",
+      "status": "passed",
+      "tests_passed": 17
+    },
+    {
+      "command": "cargo test --no-default-features --test task_172_duckdb_snapshots",
+      "status": "passed",
+      "tests_passed": 3
+    },
+    {
+      "command": "cargo test --no-default-features --test task_172_dialect_matrix",
+      "status": "passed",
+      "tests_passed": 2
+    },
+    {
+      "command": "cargo test --no-default-features --test task_172_parent_certification",
+      "status": "passed",
+      "tests_passed": 5
+    },
+    {
+      "command": "cargo test --no-default-features --test task_172_acceptance_inventory",
+      "status": "passed",
+      "tests_passed": 9
+    },
+    {
+      "command": "cargo test --all-features --test task_172_adapter_parity",
+      "status": "passed",
+      "tests_passed": 1
+    }
+  ],
+  "regression_guards": [
+    {
+      "test": "tests/backlog_queue_contracts.rs::all_planned_parent_queues_have_acyclic_child_dependencies_and_complete_ac_mapping",
+      "command": "cargo test --all-features --test backlog_queue_contracts",
+      "status": "passed",
+      "note": "the TASK-171 bookkeeping repair in a67ce97 checked the seven acceptance boxes, so the guard passes at the final head"
+    }
+  ],
+  "final_head_status": "no check fails at the final head; make check is stopped only by its 30 GiB disk guard after all wrapped components pass",
+  "task_171_board_repair": {
+    "commit": "a67ce97",
+    "repair_kind": "bookkeeping_checkboxes_only",
+    "what_was_stale": "the merged TASK-171 board file was Done with all seven acceptance checkboxes unchecked, which the backlog queue guard rejects",
+    "existing_evidence": "docs/task-171-acceptance-audit.md already mapped all seven criteria to executable evidence, and docs/task-171-acceptance-verification.json already recorded the passing review",
+    "what_the_commit_changed": "it checked the seven TASK-171 acceptance boxes and updated the timestamp; it changed no TASK-171 semantics, evidence or TASK-172 behavior",
+    "previous_claims_replaced": "the earlier failed_pre_existing_unrelated dispositions and the pre_existing_failures entry described a board state that a67ce97 repaired and no longer apply",
+    "resolution": "resolved; tests/backlog_queue_contracts.rs passes at the final head"
+  },
+  "cases": [
+    {
+      "case_id": "86-C172-P-complementary",
+      "oracles": [
+        "86-C172-P-complementary"
+      ],
+      "expected_verdict": "Exact",
+      "executed_commands": [
+        "cargo test --test task_172_project_snapshots",
+        "cargo test --test task_172_duckdb_snapshots",
+        "cargo test --test task_172_dialect_matrix"
+      ],
+      "native_duckdb_status": "executed_complete_source_bags_truth_cells_terminal_bags_typed_domains",
+      "parser_cells": 13,
+      "mandatory_parser_cells": 13,
+      "adapter_cells": 3,
+      "odcs_gated": true,
+      "status": "verified"
+    },
+    {
+      "case_id": "86-C172-P-grouped",
+      "oracles": [
+        "86-C172-P-grouped"
+      ],
+      "expected_verdict": "Exact",
+      "executed_commands": [
+        "cargo test --test task_172_project_snapshots",
+        "cargo test --test task_172_duckdb_snapshots",
+        "cargo test --test task_172_dialect_matrix"
+      ],
+      "native_duckdb_status": "executed_complete_grouped_bags_group_truth_and_zero_group_absence",
+      "parser_cells": 13,
+      "mandatory_parser_cells": 13,
+      "adapter_cells": 3,
+      "odcs_gated": true,
+      "status": "verified"
+    },
+    {
+      "case_id": "86-C172-P-window",
+      "oracles": [
+        "86-C172-P-window"
+      ],
+      "expected_verdict": "Exact",
+      "executed_commands": [
+        "cargo test --test task_172_project_snapshots",
+        "cargo test --test task_172_duckdb_snapshots",
+        "cargo test --test task_172_dialect_matrix"
+      ],
+      "native_duckdb_status": "executed_complete_selected_and_not_true_window_identities",
+      "parser_cells": 13,
+      "mandatory_parser_cells": 13,
+      "adapter_cells": 3,
+      "odcs_gated": true,
+      "status": "verified"
+    },
+    {
+      "case_id": "86-C172-P-set",
+      "oracles": [
+        "86-C172-P-set"
+      ],
+      "expected_verdict": "Exact",
+      "executed_commands": [
+        "cargo test --test task_172_project_snapshots",
+        "cargo test --test task_172_duckdb_snapshots",
+        "cargo test --test task_172_dialect_matrix"
+      ],
+      "native_duckdb_status": "executed_complete_tuple_and_bag_multiplicity_with_null_and_duplicates",
+      "parser_cells": 13,
+      "mandatory_parser_cells": 13,
+      "adapter_cells": 3,
+      "odcs_gated": true,
+      "status": "verified"
+    },
+    {
+      "case_id": "86-C172-N",
+      "oracles": [
+        "86-C172-N-impossible",
+        "86-C172-N-residual"
+      ],
+      "expected_verdict": "Impossible and Residual",
+      "executed_commands": [
+        "cargo test --test task_172_project_snapshots",
+        "cargo test --test task_172_duckdb_snapshots",
+        "cargo test --test task_172_dialect_matrix"
+      ],
+      "native_duckdb_status": "impossible direction executes the native one-row terminal; opaque residual is not executed",
+      "parser_cells": 13,
+      "mandatory_parser_cells": 13,
+      "adapter_cells": 3,
+      "odcs_gated": true,
+      "status": "verified"
+    }
+  ],
+  "parent_task86_ac_map": {
+    "1": {
+      "criterion": "Coordinate with sql-tdg TASK-35: record maintainer-approved meaning of rejected source rows across terminals; do not choose semantics implicitly.",
+      "evidence": "TASK-86 already checks AC #1. TASK-172 cites the maintainer decision from docs/coverage-signoff.md section 1 in docs/task-172-acceptance-freeze.json#task_35_decision and asserts it is cited, not re-decided, in tests/task_172_acceptance_inventory.rs::task_35_decision_is_cited_not_redecided. No TASK-86 change."
+    },
+    "2": {
+      "criterion": "Represent per-source-row membership vector for each terminal outcome with positive, FALSE/UNKNOWN nonmembership, proven absence, shared lineage and counterfactual membership where relevant.",
+      "evidence": "tests/task_172_parent_certification.rs::task_169_terminal_vectors_still_prove_the_shared_source re-executes TASK-169 over the shared source (present rows [4,0,2,2], six row vectors). tests/task_172_project_snapshots.rs asserts row-filter TRUE/FALSE complements, grouped group-correlated HAVING, window selected/NOT TRUE identities, set tuple membership and the proven-absent zero-group and zero-tuple cases, with sidecar membership and row identities checked from the parsed document."
+    },
+    "3": {
+      "criterion": "Prove jointly feasible positive/negative rows for shared and disjoint sources, conflicting terminal filters, grouping and row-shaping, maintaining all enforced constraints.",
+      "evidence": "tests/task_172_parent_certification.rs::task_171_seeded_reachability_still_matches_the_frozen_classifications re-executes TASK-171 over seeds 0..=15 for the shared-source conflicting-filter and incompatible/residual cases. TASK-172 grouped, window and set frozen cases cover grouping, row-shaping and two disjoint set sources (s1, s2); enforced NOT NULL, dbt and ODCS constraint enforcement boundaries are recorded with owner and release gate. TASK-172 adds no new enforced constraints and does not fabricate rows across them."
+    },
+    "4": {
+      "criterion": "Expose per-terminal provenance and stable outcome identities and independently classify impossible vs residual negative directions.",
+      "evidence": "TASK-169/170/171 evidence is re-executed in tests/task_172_parent_certification.rs. TASK-172 exposes stable terminal_id, referenced source relations, source row ids, group source row ids, window selected/rejected identities and set branch/tuple identities; tests/task_172_project_snapshots.rs classifies 86-C172-N-impossible as Impossible { requested_rows_unreachable } and 86-C172-N-residual as Residual { terminal_boolean_witness_not_exact } with the terminal identity, and asserts both from the emitted sidecar."
+    },
+    "5": {
+      "criterion": "Add executable full-db-project fixture tests showing exact presence/absence in every targeted terminal output.",
+      "evidence": "tests/task_172_project_snapshots.rs evaluates every frozen terminal of the five counted cases through the public project plan and asserts exact present rows, complete terminal bags, zero-group absence and zero-count set tuples; tests/task_172_duckdb_snapshots.rs independently replays the complete native source and terminal bags. TASK-169/170/171 fixture evidence is re-executed in the parent-certification suite."
+    },
+    "6": {
+      "criterion": "Add unit, cross-dialect and differential tests proportional to the feature, including feasible/impossible/NULL/duplicate/residual cases, and update API, protocol JSON schema, docs and relevant adapter paths.",
+      "evidence": "TASK-172 adds unit tests in src/physical_realization/project_snapshots.rs, 65 cross-dialect cells in tests/task_172_dialect_matrix.rs, 15 adapter cells in tests/task_172_adapter_parity.rs (direct SQL, compiled dbt manifest+catalog, feature-gated ODCS), DuckDB differential cases in tests/task_172_duckdb_snapshots.rs, the public API plus schema/project-terminal-snapshots.schema.json, docs/protocol.md and docs/code-map.md. The active root schema is unchanged; dbt E2E stays a named conditional boundary. TASK-169/170/171 suites remain re-executed."
+    },
+    "7": {
+      "criterion": "Enumerate all provably constructive per-terminal rejecting alternatives with typed predicate/column identities (including composed Boolean expressions), independent FALSE/UNKNOWN/absence proofs and provenance; the generator may choose among them without SQL reparsing.",
+      "evidence": "tests/task_172_parent_certification.rs::task_170_rejection_alternatives_still_match_the_frozen_classifications re-executes TASK-170 for every frozen case, and TASK-171 re-execution asserts every feasible alternative is reached. TASK-172 preserves per-terminal provenance, column and row identities, and whole-predicate membership without reparsing SQL; alternative enumeration remains owned by TASK-170/TASK-171 and is cited, not duplicated."
+    },
+    "8": {
+      "criterion": "Specify a deterministic seeded-randomized selection contract that can reach every feasible alternative across seeds; demonstrate different rejected columns, preserve shared constraints, and distinguish globally impossible versus residual alternatives.",
+      "evidence": "tests/task_172_parent_certification.rs::task_171_seeded_reachability_still_matches_the_frozen_classifications re-executes TASK-171 over seeds 0..=15; TASK-171 asserts reached ids equal feasible ids, distinct rejected columns, shared constraints and Impossible/Residual provenance. TASK-172 keeps the seeded selection consumer-owned and does not add RNG; it records whole-plan impossible versus residual reasons with terminal identity."
+    },
+    "9": {
+      "criterion": "Counterexamples such as falsifying one arm of A OR B while B passes must not be considered rejected; prove nonmembership of each selected terminal after all alternative branches/lineage paths.",
+      "evidence": "tests/task_172_parent_certification.rs::task_169_terminal_vectors_still_prove_the_shared_source re-executes the OR fixture where t#1 passes through the TRUE right arm. TASK-170 re-execution only classifies a row rejected when the whole predicate is FALSE/UNKNOWN. tests/task_172_project_snapshots.rs asserts the two complementary terminals produce TRUE/FALSE and FALSE/TRUE over the same source rows, and DuckDB replay confirms no single-arm rejection."
+    }
+  },
+  "parent_task86_signoff": false,
+  "task91_release_gate": "open",
+  "status": "task_172_implementation_complete_pending_review_and_merge"
+}

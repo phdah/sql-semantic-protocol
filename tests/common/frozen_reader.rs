@@ -1,7 +1,8 @@
-//! Canonical frozen-matrix readers shared by the TASK-170/TASK-171 suites.
+//! Canonical frozen-matrix readers shared by the TASK-170/TASK-171/TASK-172 suites.
 //!
-//! A frozen case owns a `source_snapshot` array of `{row_id, column: scalar}`
-//! objects and typed scalar objects in its alternatives. These readers are the
+//! A frozen case owns either a `source_snapshot` array of `{row_id, column:
+//! scalar}` objects or a `source_snapshots` map keyed by relation with the same
+//! row shape, and typed scalar objects in its alternatives. These readers are the
 //! single owner of converting that frozen JSON into protocol literals and a
 //! complete physical source state.
 
@@ -21,11 +22,9 @@ pub fn literal(value: &Value) -> LiteralValue {
     }
 }
 
-/// Build the complete frozen source snapshot for `relation`.
-pub fn snapshot(relation: &str, case: &Value) -> PhysicalWriteState {
-    let rows = case["source_snapshot"]
-        .as_array()
-        .expect("frozen source snapshot")
+/// Build one complete frozen source snapshot from a frozen row array.
+pub fn state(relation: &str, rows: &[Value]) -> PhysicalWriteState {
+    let rows = rows
         .iter()
         .map(|row| {
             let values = row
@@ -39,4 +38,12 @@ pub fn snapshot(relation: &str, case: &Value) -> PhysicalWriteState {
         })
         .collect::<Vec<_>>();
     PhysicalWriteState::new(relation, rows).expect("nonempty relation identity")
+}
+
+/// Build the complete frozen source snapshot from a `source_snapshot` array.
+pub fn snapshot(relation: &str, case: &Value) -> PhysicalWriteState {
+    let rows = case["source_snapshot"]
+        .as_array()
+        .expect("frozen source snapshot");
+    state(relation, rows)
 }

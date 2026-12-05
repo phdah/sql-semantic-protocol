@@ -16433,5 +16433,39 @@
     "dbt_odcs_parity_verified": true,
     "native_duckdb_verified": true,
     "mandatory_cells_verified": true
+  },
+  "task_172_project_snapshots": {
+    "owner": "TASK-172",
+    "parent": "TASK-86",
+    "status": "task_172_implementation_complete_pending_review_and_merge",
+    "freeze": "docs/task-172-acceptance-freeze.json",
+    "freeze_version": 1,
+    "verification": "docs/task-172-acceptance-verification.json",
+    "acceptance_audit": "docs/task-172-acceptance-audit.md",
+    "fixture_ids": ["86-C172-P", "86-C172-N"],
+    "original_parent_ac": [1, 2, 3, 4, 5, 6, 7, 8, 9],
+    "original_child_ac_map": {
+      "1": "immutable versioned freeze of five counted cases, six exact oracles, two fixture ids, 65 parser cells and 15 adapter cells",
+      "2": "finite project composition over the existing exact planners with sound typed domains and whole-bag multiplicity",
+      "3": "public-API DuckDB differential complete source and terminal bags, truth cells, tuple counts and window identities",
+      "4": "13 dialect parser/equivalence and SQL/dbt/ODCS adapter parity",
+      "5": "final-head checks and the map to all nine original TASK-86 acceptance criteria"
+    },
+    "canonical_dialects": 13,
+    "parser_cells": 65,
+    "adapter_cells": 15,
+    "native_engine_attested": "DuckDB only",
+    "source_of_truth": "src/physical_realization/project_snapshots.rs",
+    "typed_evidence_emission": "src/emission/project_snapshots.rs::to_physical_project_terminal_snapshots_json",
+    "sidecar_schema": "schema/project-terminal-snapshots.schema.json",
+    "active_root_unchanged": true,
+    "protocol_version_unchanged": true,
+    "root_to_bundle_json_unchanged": true,
+    "row_target_enforcement": "grouped, window and set terminals enforce the requested-row deficit as Impossible requested_rows_unreachable and surplus as Residual requested_rows_below_present_occurrences",
+    "freeze_amendments": 1,
+    "parent_task86_signoff": false,
+    "dbt_odcs_parity_verified": true,
+    "native_duckdb_verified": true,
+    "mandatory_cells_verified": true
   }
 }

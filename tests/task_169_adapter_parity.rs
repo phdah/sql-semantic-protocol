@@ -3,7 +3,7 @@
 //! must be byte-identical across adapters.
 
 #[path = "common/task_169.rs"]
-mod task_169;
+pub mod task_169;
 
 use serde_json::json;
 use sql_semantic_protocol::{

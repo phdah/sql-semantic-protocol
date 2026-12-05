@@ -498,6 +498,7 @@ mod membership;
 mod operators;
 mod page_bags;
 mod page_composition;
+mod project_snapshots;
 mod rank_bags;
 mod ranking;
 mod rejection_alternatives;
@@ -587,6 +588,12 @@ pub use page_composition::{
     physical_finite_composed_page_membership_plan, physical_finite_composed_page_plan,
     PhysicalComposedPageExact, PhysicalComposedPageProof,
 };
+pub use project_snapshots::{
+    physical_project_terminal_snapshot_plan, PhysicalProjectTerminalMembership,
+    PhysicalProjectTerminalShape, PhysicalProjectTerminalSnapshot,
+    PhysicalProjectTerminalSnapshotProof, PhysicalProjectTerminalSnapshots, ProjectGroupMembership,
+    ProjectRowMembership, ProjectSetBranchMembership, ProjectSetTupleMembership,
+};
 pub use rank_bags::{
     physical_finite_rank_bag_plan, PhysicalFiniteRankExact, PhysicalFiniteRankProof,
     PhysicalRankRow,
@@ -642,6 +649,7 @@ pub use view_bags::{physical_finite_view_read_plan, PhysicalViewExact, PhysicalV
 pub use window_bags::{
     physical_finite_window_bag_plan, PhysicalFiniteWindowExact, PhysicalFiniteWindowProof,
 };
+pub(crate) use write_states::physical_row_id;
 pub use write_states::{
     physical_alter_column_snapshot, physical_closed_world_schema_plan,
     physical_ordered_write_state_plan, physical_ordered_write_state_plan_with_identities,

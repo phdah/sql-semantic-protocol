@@ -1,16 +1,14 @@
 //! Shared readers for the frozen TASK-171 acceptance matrix.
 //!
 //! The generic frozen-scalar and frozen-snapshot readers are owned by
-//! `frozen_reader.rs`, which is re-exported here rather than copied; `snapshot`
-//! is re-exported directly and `literal` stays available through
-//! `frozen_reader::literal`.
+//! `frozen_reader.rs`. Callers declare that module in the enclosing test
+//! module and this module re-exports `snapshot` from it, so the file is loaded
+//! only once per test crate; `literal` stays available through the enclosing
+//! module's `frozen_reader`.
 
 use serde_json::Value;
 
-#[path = "frozen_reader.rs"]
-pub mod frozen_reader;
-
-pub use frozen_reader::snapshot;
+pub use super::frozen_reader::snapshot;
 
 /// Parse the immutable TASK-171 acceptance freeze.
 pub fn freeze() -> Value {
