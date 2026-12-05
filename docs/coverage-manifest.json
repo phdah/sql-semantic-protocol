@@ -1,4 +1,58 @@
 {
+  "task_86_parent_multioutcome_acceptance": {
+    "owner": "TASK-86",
+    "status": "parent_evidence_verified_pending_final_ci_and_parent_review",
+    "freeze": "docs/task-86-acceptance-freeze.json",
+    "freeze_version": 1,
+    "fixture_ids": [
+      "86-PARENT-MEMBERSHIP-P",
+      "86-PARENT-COUNTERFACTUAL-N",
+      "86-PARENT-CONFLICT-P",
+      "86-PARENT-PROJECT-P",
+      "86-PARENT-NEGATIVE-N"
+    ],
+    "parent_ac": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "children": [
+      "TASK-169",
+      "TASK-170",
+      "TASK-171",
+      "TASK-172"
+    ],
+    "children_done_and_merged": true,
+    "child_cases_preserved": 19,
+    "parser_cells_preserved": 247,
+    "adapter_cells_preserved": 57,
+    "canonical_dialects": 13,
+    "parent_case_count": 5,
+    "parent_parser_cells": 65,
+    "parent_adapter_cells": 0,
+    "parent_vectors_oracle": "tests/task_86_parent_vectors.rs",
+    "parent_composition_oracle": "tests/task_86_parent_composition.rs",
+    "parent_inventory_oracle": "tests/task_86_parent_acceptance.rs",
+    "acceptance_audit": "docs/task-86-acceptance-audit.md",
+    "child_matrix_reconciliation_verified": true,
+    "child_adapter_dialect_oracles_verified": true,
+    "native_duckdb_verified": true,
+    "conditional_boundaries_accepted": true,
+    "implementation_and_protocol_shape_unchanged": true,
+    "parent_verification_complete": true,
+    "parent_signed_off": false,
+    "release_approved": false,
+    "release_gate": "TASK-91",
+    "remaining_gates": [
+      "Fresh PR-head CI and independent parent review; TASK-91 retains independent release approval"
+    ]
+  },
   "task_87_parent_metadata_parity_acceptance": {
     "owner": "TASK-87",
     "status": "parent_evidence_verified_pending_final_ci_and_parent_review",
