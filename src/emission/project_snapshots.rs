@@ -8,22 +8,23 @@
 use super::joint_terminals::{exact_scalar, row_to_value};
 use super::*;
 use crate::physical_realization::{
-    PhysicalProjectTerminalMembership, PhysicalProjectTerminalSnapshot,
-    PhysicalProjectTerminalSnapshotProof,
+    physical_row_id, PhysicalProjectTerminalMembership, PhysicalProjectTerminalSnapshot,
+    PhysicalProjectTerminalSnapshotProof, PhysicalWriteState, ProjectGroupMembership,
+    ProjectRowMembership, ProjectSetBranchMembership, ProjectSetTupleMembership,
 };
 
 fn number_value(value: i128) -> Value {
     literal_value_to_value(&LiteralValue::Number(value.to_string()))
 }
 
-fn row_membership_to_value(row: &crate::physical_realization::ProjectRowMembership) -> Value {
+fn row_membership_to_value(row: &ProjectRowMembership) -> Value {
     json!({
         "row_id": row.row_id(),
         "truth": row.truth().as_str(),
     })
 }
 
-fn group_membership_to_value(group: &crate::physical_realization::ProjectGroupMembership) -> Value {
+fn group_membership_to_value(group: &ProjectGroupMembership) -> Value {
     json!({
         "key": group.key().map_or(Value::Null, number_value),
         "source_row_ids": group.source_row_ids(),
@@ -32,7 +33,7 @@ fn group_membership_to_value(group: &crate::physical_realization::ProjectGroupMe
     })
 }
 
-fn set_branch_to_value(branch: &crate::physical_realization::ProjectSetBranchMembership) -> Value {
+fn set_branch_to_value(branch: &ProjectSetBranchMembership) -> Value {
     json!({
         "source": branch.source(),
         "selected_row_ids": branch.selected_row_ids(),
@@ -42,7 +43,7 @@ fn set_branch_to_value(branch: &crate::physical_realization::ProjectSetBranchMem
     })
 }
 
-fn set_tuple_to_value(tuple: &crate::physical_realization::ProjectSetTupleMembership) -> Value {
+fn set_tuple_to_value(tuple: &ProjectSetTupleMembership) -> Value {
     json!({
         "values": tuple
             .values()
@@ -101,7 +102,7 @@ fn terminal_to_value(terminal: &PhysicalProjectTerminalSnapshot) -> Value {
     })
 }
 
-fn source_to_value(state: &crate::physical_realization::PhysicalWriteState) -> Value {
+fn source_to_value(state: &PhysicalWriteState) -> Value {
     json!({
         "relation": state.relation(),
         "rows": state
@@ -109,7 +110,7 @@ fn source_to_value(state: &crate::physical_realization::PhysicalWriteState) -> V
             .iter()
             .enumerate()
             .map(|(ordinal, row)| json!({
-                "row_id": format!("{}#{ordinal}", state.relation()),
+                "row_id": physical_row_id(state.relation(), ordinal),
                 "values": row.values()
                     .iter()
                     .map(|(column, value)| (column.clone(), exact_scalar(value)))

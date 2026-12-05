@@ -649,6 +649,7 @@ pub use view_bags::{physical_finite_view_read_plan, PhysicalViewExact, PhysicalV
 pub use window_bags::{
     physical_finite_window_bag_plan, PhysicalFiniteWindowExact, PhysicalFiniteWindowProof,
 };
+pub(crate) use write_states::physical_row_id;
 pub use write_states::{
     physical_alter_column_snapshot, physical_closed_world_schema_plan,
     physical_ordered_write_state_plan, physical_ordered_write_state_plan_with_identities,

@@ -16461,6 +16461,8 @@
     "active_root_unchanged": true,
     "protocol_version_unchanged": true,
     "root_to_bundle_json_unchanged": true,
+    "row_target_enforcement": "grouped, window and set terminals enforce the requested-row deficit as Impossible requested_rows_unreachable and surplus as Residual requested_rows_below_present_occurrences",
+    "freeze_amendments": 1,
     "parent_task86_signoff": false,
     "dbt_odcs_parity_verified": true,
     "native_duckdb_verified": true,

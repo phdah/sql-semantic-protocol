@@ -4,6 +4,8 @@
 //! membership are authored by hand in `docs/task-172-acceptance-freeze.json`,
 //! never reconstructed from the implementation.
 
+#[path = "common/domain_assert.rs"]
+pub mod domain_assert;
 #[path = "common/layer.rs"]
 pub mod layer;
 #[path = "common/schema.rs"]
@@ -14,11 +16,10 @@ pub mod task_172;
 pub mod task_172_freeze;
 #[path = "common/task_172_input.rs"]
 pub mod task_172_input;
-#[path = "common/task_172_literal.rs"]
-pub mod task_172_literal;
 
 use std::collections::BTreeMap;
 
+use domain_assert::assert_domains;
 use schema_validator::SchemaValidator;
 use serde_json::{json, Value};
 use sql_semantic_protocol::{
@@ -26,108 +27,12 @@ use sql_semantic_protocol::{
     to_physical_project_terminal_snapshots_json, ColumnDomain, LiteralValue, OutcomeGoal,
     PhysicalProjectTerminalMembership, PhysicalProjectTerminalSnapshot,
     PhysicalProjectTerminalSnapshotProof, PhysicalProjectTerminalSnapshots, PhysicalWriteRow,
-    PhysicalWriteState, SetMode, SqlTruth, ValueDomain, PROTOCOL_VERSION,
+    PhysicalWriteState, SqlTruth, PROTOCOL_VERSION,
 };
-use task_172_freeze::{case, freeze, oracle, snapshots, terminals};
-use task_172_literal::literal;
+use task_172_freeze::{case, freeze, literal, oracle, snapshots, terminals};
 
-fn frozen_bound(value: &Value, inclusive: &Value) -> Option<(LiteralValue, bool)> {
-    if value.is_null() {
-        None
-    } else {
-        Some((
-            literal(value),
-            inclusive.as_bool().expect("bound inclusivity"),
-        ))
-    }
-}
-
-fn assert_domain(domain: &ColumnDomain, expected: &Value, label: &str) {
-    let kind = expected["kind"].as_str().expect("domain kind");
-    match (domain.domain(), kind) {
-        (ValueDomain::Set(set), "set") => {
-            let mode = match expected["mode"].as_str() {
-                Some("exclude") => SetMode::Exclude,
-                Some("include") | None => SetMode::Include,
-                Some(other) => panic!("{label}: unsupported set mode {other}"),
-            };
-            assert_eq!(set.mode(), mode, "{label}: set mode");
-            let mut actual = set
-                .values()
-                .iter()
-                .map(|literal| literal.value().clone())
-                .filter(|value| !matches!(value, LiteralValue::Null))
-                .collect::<Vec<_>>();
-            actual.sort_by_key(|value| format!("{value:?}"));
-            let mut expected_values = expected["values"]
-                .as_array()
-                .expect("frozen set values")
-                .iter()
-                .map(literal)
-                .filter(|value| !matches!(value, LiteralValue::Null))
-                .collect::<Vec<_>>();
-            expected_values.sort_by_key(|value| format!("{value:?}"));
-            assert_eq!(actual, expected_values, "{label}: set values");
-        }
-        (ValueDomain::Ranges(ranges), "ranges") => {
-            let frozen = expected["ranges"]
-                .as_array()
-                .expect("frozen ranges")
-                .first()
-                .expect("one frozen range");
-            assert_eq!(ranges.ranges().len(), 1, "{label}: one frozen range");
-            let range = &ranges.ranges()[0];
-            assert_eq!(
-                range
-                    .lower()
-                    .map(|bound| (bound.value().value().clone(), bound.inclusive())),
-                frozen_bound(&frozen["lower"], &frozen["lower_inclusive"]),
-                "{label}: lower bound"
-            );
-            assert_eq!(
-                range
-                    .upper()
-                    .map(|bound| (bound.value().value().clone(), bound.inclusive())),
-                frozen_bound(&frozen["upper"], &frozen["upper_inclusive"]),
-                "{label}: upper bound"
-            );
-        }
-        (ValueDomain::Empty, "empty") => {
-            assert_eq!(
-                expected["values"].as_array().expect("values").len(),
-                0,
-                "{label}: empty values"
-            );
-        }
-        (ValueDomain::Unbounded, "unbounded") => {}
-        (other, expected_kind) => {
-            panic!("{label}: domain {other:?} does not match frozen kind {expected_kind}")
-        }
-    }
-    assert_eq!(
-        domain.domain().admits_null(),
-        Some(expected["contains_null"].as_bool().expect("contains_null")),
-        "{label}: NULL admission"
-    );
-}
-
-fn assert_domains(actual: &[ColumnDomain], frozen: &Value, label: &str) {
-    let actual = actual
-        .iter()
-        .map(|domain| (domain.column().name().to_string(), domain))
-        .collect::<BTreeMap<_, _>>();
-    let frozen = frozen.as_object().expect("frozen domains");
-    assert_eq!(
-        actual.keys().collect::<Vec<_>>(),
-        frozen.keys().collect::<Vec<_>>(),
-        "{label}: domain column set"
-    );
-    for (column, expected) in frozen {
-        let domain = actual
-            .get(column)
-            .unwrap_or_else(|| panic!("{label}: missing domain for {column}"));
-        assert_domain(domain, expected, &format!("{label}/{column}"));
-    }
+fn output_column_key(domain: &ColumnDomain) -> String {
+    domain.column().name().to_string()
 }
 
 fn row_key(row: &BTreeMap<String, LiteralValue>) -> Vec<(String, String)> {
@@ -155,6 +60,191 @@ fn frozen_bag(terminal: &Value) -> Vec<BTreeMap<String, LiteralValue>> {
                 .collect()
         })
         .collect()
+}
+
+fn exact_scalar_json(value: &Value) -> Value {
+    match value {
+        Value::Null => json!({"kind": "null"}),
+        Value::Number(number) => json!({"kind": "number", "lexical": number.to_string()}),
+        Value::String(text) => json!({"kind": "text", "value": text}),
+        Value::Bool(flag) => json!({"kind": "boolean", "value": flag}),
+        other => panic!("unsupported frozen scalar {other}"),
+    }
+}
+
+fn frozen_values(value: &Value) -> Value {
+    Value::Object(
+        value
+            .as_object()
+            .expect("frozen row")
+            .iter()
+            .filter(|(column, _)| column.as_str() != "row_id")
+            .map(|(column, value)| (column.clone(), exact_scalar_json(value)))
+            .collect(),
+    )
+}
+
+fn assert_sidecar_sources(document: &Value, node: &Value, label: &str) {
+    let relations = task_172_freeze::source_relations(node);
+    let sources = document["sources"].as_array().expect("sidecar sources");
+    assert_eq!(
+        sources.len(),
+        relations.len(),
+        "{label}: sidecar source set"
+    );
+    for (source, relation) in sources.iter().zip(&relations) {
+        assert_eq!(source["relation"], *relation, "{label}: sidecar relation");
+        let frozen_rows = node["source_snapshots"][relation]
+            .as_array()
+            .expect("frozen source rows");
+        let rows = source["rows"].as_array().expect("sidecar source rows");
+        assert_eq!(rows.len(), frozen_rows.len(), "{label}/{relation}: rows");
+        for (row, frozen) in rows.iter().zip(frozen_rows) {
+            assert_eq!(
+                row["row_id"], frozen["row_id"],
+                "{label}/{relation}: source row identity"
+            );
+            assert_eq!(
+                row["values"],
+                frozen_values(frozen),
+                "{label}/{relation}: source row values"
+            );
+        }
+    }
+}
+
+fn assert_sidecar_membership(actual: &Value, frozen: &Value, label: &str) {
+    assert_eq!(
+        actual["kind"], frozen["kind"],
+        "{label}: sidecar membership kind"
+    );
+    match frozen["kind"].as_str().expect("membership kind") {
+        "row_filter" => {
+            let actual = actual["rows"].as_array().expect("sidecar truth rows");
+            let frozen = frozen["rows"].as_array().expect("frozen truth rows");
+            assert_eq!(actual.len(), frozen.len(), "{label}: sidecar truth rows");
+            for (row, frozen) in actual.iter().zip(frozen) {
+                assert_eq!(row["row_id"], frozen["row_id"], "{label}: row id");
+                assert_eq!(row["truth"], frozen["truth"], "{label}: truth");
+            }
+        }
+        "grouped" => {
+            let actual = actual["groups"].as_array().expect("sidecar groups");
+            let frozen = frozen["groups"].as_array().expect("frozen groups");
+            assert_eq!(actual.len(), frozen.len(), "{label}: sidecar groups");
+            for (group, frozen) in actual.iter().zip(frozen) {
+                assert_eq!(group["key"], frozen["key"], "{label}: group key");
+                assert_eq!(
+                    group["source_row_ids"], frozen["source_row_ids"],
+                    "{label}: group source rows"
+                );
+                assert_eq!(
+                    group["having_truth"], frozen["having_truth"],
+                    "{label}: having truth"
+                );
+                assert_eq!(group["survives"], frozen["survives"], "{label}: survives");
+            }
+        }
+        "window" => {
+            for key in ["source_row_ids", "terminal_row_ids", "rejected_row_ids"] {
+                assert_eq!(actual[key], frozen[key], "{label}: {key}");
+            }
+        }
+        "set" => {
+            let actual_branches = actual["branches"].as_array().expect("sidecar branches");
+            let frozen_branches = frozen["branches"].as_array().expect("frozen branches");
+            assert_eq!(
+                actual_branches.len(),
+                frozen_branches.len(),
+                "{label}: sidecar branches"
+            );
+            for (branch, frozen) in actual_branches.iter().zip(frozen_branches) {
+                assert_eq!(branch["source"], frozen["source"], "{label}: branch");
+                for key in [
+                    "selected_row_ids",
+                    "false_row_ids",
+                    "unknown_row_ids",
+                    "page_rejected_row_ids",
+                ] {
+                    assert_eq!(branch[key], frozen[key], "{label}: branch {key}");
+                }
+            }
+            let actual_tuples = actual["tuples"].as_array().expect("sidecar tuples");
+            let frozen_tuples = frozen["tuples"].as_array().expect("frozen tuples");
+            assert_eq!(
+                actual_tuples.len(),
+                frozen_tuples.len(),
+                "{label}: sidecar tuples"
+            );
+            for (tuple, frozen) in actual_tuples.iter().zip(frozen_tuples) {
+                assert_eq!(tuple["values"], frozen["values"], "{label}: tuple values");
+                assert_eq!(
+                    tuple["output_count"], frozen["output_count"],
+                    "{label}: tuple count"
+                );
+            }
+        }
+        other => panic!("{label}: unsupported sidecar membership {other}"),
+    }
+}
+
+fn assert_sidecar_terminals(
+    document: &Value,
+    bundle: &sql_semantic_protocol::AnalysisBundle,
+    node: &Value,
+    label: &str,
+) {
+    let sidecar_terminals = document["terminals"].as_array().expect("sidecar terminals");
+    let frozen_terminals = terminals(node);
+    assert_eq!(
+        sidecar_terminals.len(),
+        frozen_terminals.len(),
+        "{label}: sidecar terminal count"
+    );
+    let by_id = sidecar_terminals
+        .iter()
+        .map(|terminal| {
+            (
+                terminal["terminal_id"]
+                    .as_str()
+                    .expect("sidecar terminal id")
+                    .to_string(),
+                terminal,
+            )
+        })
+        .collect::<BTreeMap<_, _>>();
+    for frozen in frozen_terminals {
+        let input_id = frozen["input_id"].as_str().expect("input id");
+        let expected_id = layer::layer_id(bundle, input_id);
+        let terminal = by_id
+            .get(&expected_id)
+            .unwrap_or_else(|| panic!("{label}: missing sidecar terminal {input_id}"));
+        assert_eq!(terminal["shape"], frozen["shape"], "{label}: shape");
+        assert_eq!(
+            terminal["source_relations"], frozen["source_relations"],
+            "{label}: source relations"
+        );
+        assert_eq!(
+            terminal["output_columns"], frozen["output_columns"],
+            "{label}: output columns"
+        );
+        let expected_bag = frozen["terminal_bag"]
+            .as_array()
+            .expect("frozen terminal bag")
+            .iter()
+            .map(frozen_values)
+            .collect::<Vec<_>>();
+        assert_eq!(
+            terminal["terminal"],
+            Value::Array(expected_bag),
+            "{label}: complete terminal bag"
+        );
+        assert_sidecar_membership(
+            &terminal["membership"],
+            &frozen["membership"],
+            &format!("{label}/{input_id}"),
+        );
+    }
 }
 
 fn assert_source_snapshots(exact: &PhysicalProjectTerminalSnapshots, node: &Value, label: &str) {
@@ -220,6 +310,8 @@ fn assert_terminal(actual: &PhysicalProjectTerminalSnapshot, frozen: &Value, lab
         actual.output_domains(),
         &frozen["typed_output_domains"],
         &format!("{label}: output domains"),
+        output_column_key,
+        literal,
     );
     assert_eq!(
         sorted_bag(actual.terminal()),
@@ -398,8 +490,10 @@ fn assert_exact_node(node: &Value, prefix: &str, label: &str) {
     assert_eq!(document["protocol_version"], env!("CARGO_PKG_VERSION"));
     assert!(document["reason"].is_null());
     assert!(document["terminal_id"].is_null());
+    assert_sidecar_sources(&document, node, label);
     let exact = task_172_input::exact(proof);
     assert_source_snapshots(&exact, node, label);
+    assert_sidecar_terminals(&document, &bundle, node, label);
     let frozen_terminals = terminals(node);
     assert_eq!(exact.terminals().len(), frozen_terminals.len(), "{label}");
     for frozen_terminal in frozen_terminals {
@@ -423,7 +517,7 @@ fn assert_exact_node(node: &Value, prefix: &str, label: &str) {
 }
 
 #[test]
-fn frozen_positive_cases_reproduce_every_source_bag_terminal_bag_and_domain() {
+fn frozen_positive_cases_reproduce_sources_terminals_domains_and_sidecar() {
     let freeze = freeze();
     for (id, prefix) in [
         ("86-C172-P-complementary", "task-172-complementary"),
@@ -662,6 +756,138 @@ fn joins_and_ctes_fail_closed_without_inventing_a_terminal() {
         PhysicalProjectTerminalSnapshotProof::Residual { ref reason, .. }
             if reason == "project_terminal_join_or_cte_not_supported"
     ));
+}
+
+fn assert_residual(
+    proof: PhysicalProjectTerminalSnapshotProof,
+    expected_reason: &str,
+    expected_terminal: Option<&str>,
+) {
+    match proof {
+        PhysicalProjectTerminalSnapshotProof::Residual {
+            reason,
+            terminal_id,
+        } => {
+            assert_eq!(reason, expected_reason);
+            assert_eq!(terminal_id.as_deref(), expected_terminal);
+        }
+        other => panic!("expected residual {expected_reason}, got {other:?}"),
+    }
+}
+
+#[test]
+fn empty_terminal_goals_fail_closed_with_a_stable_reason() {
+    let freeze = freeze();
+    let node = case(&freeze, "86-C172-P-complementary");
+    let bundle = task_172_input::bundle_for(node, "postgresql", "task-172-complementary");
+    assert_residual(
+        physical_project_terminal_snapshot_plan(&bundle, &[], &snapshots(node)),
+        "project_requires_at_least_one_terminal",
+        None,
+    );
+}
+
+#[test]
+fn empty_source_snapshots_fail_closed_with_a_stable_reason() {
+    let freeze = freeze();
+    let node = case(&freeze, "86-C172-P-complementary");
+    let bundle = task_172_input::bundle_for(node, "postgresql", "task-172-complementary");
+    assert_residual(
+        physical_project_terminal_snapshot_plan(
+            &bundle,
+            &task_172_input::goals(node, &bundle),
+            &[],
+        ),
+        "project_requires_at_least_one_snapshot",
+        None,
+    );
+}
+
+#[test]
+fn duplicate_snapshot_relations_fail_closed_with_a_stable_reason() {
+    let freeze = freeze();
+    let node = case(&freeze, "86-C172-P-complementary");
+    let bundle = task_172_input::bundle_for(node, "postgresql", "task-172-complementary");
+    let mut duplicated = snapshots(node);
+    duplicated.push(duplicated[0].clone());
+    assert_residual(
+        physical_project_terminal_snapshot_plan(
+            &bundle,
+            &task_172_input::goals(node, &bundle),
+            &duplicated,
+        ),
+        "project_snapshot_duplicate_relation",
+        None,
+    );
+}
+
+#[test]
+fn duplicate_terminal_goal_identities_fail_closed_with_a_stable_reason() {
+    let freeze = freeze();
+    let node = case(&freeze, "86-C172-P-complementary");
+    let bundle = task_172_input::bundle_for(node, "postgresql", "task-172-complementary");
+    let mut goals = task_172_input::goals(node, &bundle);
+    let duplicate_id = goals[0].layer_id().to_string();
+    let duplicate = goals[0].clone();
+    goals.push(duplicate);
+    assert_residual(
+        physical_project_terminal_snapshot_plan(&bundle, &goals, &snapshots(node)),
+        "project_terminal_goal_layer_ids_not_distinct",
+        Some(duplicate_id.as_str()),
+    );
+}
+
+#[test]
+fn terminal_layer_absent_from_the_bundle_fails_closed_with_a_stable_reason() {
+    let freeze = freeze();
+    let node = case(&freeze, "86-C172-P-complementary");
+    let bundle = task_172_input::bundle_for(node, "postgresql", "task-172-complementary");
+    let goal = [OutcomeGoal::new("missing-terminal-layer", Some(1), None, Vec::new()).unwrap()];
+    assert_residual(
+        physical_project_terminal_snapshot_plan(&bundle, &goal, &snapshots(node)),
+        "terminal_layer_not_in_bundle",
+        Some("missing-terminal-layer"),
+    );
+}
+
+#[test]
+fn grouped_window_and_set_row_targets_enforce_deficit_and_surplus() {
+    let freeze = freeze();
+    for (id, prefix) in [
+        ("86-C172-P-grouped", "task-172-grouped"),
+        ("86-C172-P-window", "task-172-window"),
+        ("86-C172-P-set", "task-172-set"),
+    ] {
+        let node = case(&freeze, id);
+        let bundle = task_172_input::bundle_for(node, "postgresql", prefix);
+        let frozen = terminals(node).first().expect("frozen terminal");
+        let input_id = frozen["input_id"].as_str().expect("input id");
+        let terminal_id = layer::layer_id(&bundle, input_id);
+        let present = frozen["requested_rows"].as_u64().expect("requested rows");
+        let supplied = snapshots(node);
+        let goal = |rows: u64| {
+            [OutcomeGoal::new(terminal_id.clone(), Some(rows), None, Vec::new()).unwrap()]
+        };
+        match physical_project_terminal_snapshot_plan(&bundle, &goal(present + 1), &supplied) {
+            PhysicalProjectTerminalSnapshotProof::Impossible {
+                reason,
+                terminal_id: reported,
+            } => {
+                assert_eq!(reason, "requested_rows_unreachable", "{id}");
+                assert_eq!(reported.as_deref(), Some(terminal_id.as_str()), "{id}");
+            }
+            other => panic!("{id}: expected impossible row deficit, got {other:?}"),
+        }
+        assert_residual(
+            physical_project_terminal_snapshot_plan(
+                &bundle,
+                &goal(present.saturating_sub(1)),
+                &supplied,
+            ),
+            "requested_rows_below_present_occurrences",
+            Some(terminal_id.as_str()),
+        );
+    }
 }
 
 #[test]

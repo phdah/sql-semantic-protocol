@@ -8,8 +8,6 @@ pub mod layer;
 pub mod task_170_freeze;
 #[path = "common/task_172.rs"]
 pub mod task_172;
-#[path = "common/task_172_literal.rs"]
-pub mod task_172_literal;
 
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -21,7 +19,7 @@ use sql_semantic_protocol::{
     PhysicalRejectionAlternativesProof, PhysicalSeededReachabilityProof,
     PhysicalTerminalOutcomeVectorProof, PhysicalWriteRow, PhysicalWriteState,
 };
-use task_172_literal::literal;
+use task_170_freeze::snapshot as frozen_snapshot;
 
 const TASK_169_SQL: [&str; 4] = [
     "SELECT a AS a_out, b AS b_out FROM t WHERE a > 0 OR b > 0",
@@ -54,25 +52,6 @@ fn task_169_snapshot() -> PhysicalWriteState {
     })
     .collect::<Vec<_>>();
     PhysicalWriteState::new("t", rows).expect("TASK-169 source")
-}
-
-fn freeze_snapshot(relation: &str, node: &Value) -> PhysicalWriteState {
-    let rows = node["source_snapshot"]
-        .as_array()
-        .expect("frozen source snapshot")
-        .iter()
-        .map(|row| {
-            let values = row
-                .as_object()
-                .expect("frozen row")
-                .iter()
-                .filter(|(column, _)| column.as_str() != "row_id")
-                .map(|(column, value)| (column.clone(), literal(value)))
-                .collect::<BTreeMap<_, _>>();
-            PhysicalWriteRow::new(values).expect("nonempty row")
-        })
-        .collect::<Vec<_>>();
-    PhysicalWriteState::new(relation, rows).expect("frozen source state")
 }
 
 #[test]
@@ -227,7 +206,7 @@ fn task_171_seeded_reachability_still_matches_the_frozen_classifications() {
                 .unwrap()
             })
             .collect::<Vec<_>>();
-        let snapshot = freeze_snapshot("t", case);
+        let snapshot = frozen_snapshot("t", case);
         let proof = physical_seeded_reachability_plan(&bundle, &goals, &[snapshot], &seeds);
         let actual = match proof {
             PhysicalSeededReachabilityProof::Exact(_) => "Exact",
@@ -258,8 +237,25 @@ fn verification_maps_all_nine_original_parent_acceptance_criteria() {
             .into_iter()
             .collect::<BTreeSet<_>>()
     );
-    for (ac, evidence) in map {
-        let evidence = evidence.as_str().expect("AC evidence");
+    let parent = include_str!(
+        "../.backlog/tasks/task-86 - prove-multioutcome-positive-and-negative-classification.md"
+    );
+    let acceptance = parent
+        .split("<!-- AC:BEGIN -->")
+        .nth(1)
+        .expect("TASK-86 acceptance section")
+        .split("<!-- AC:END -->")
+        .next()
+        .expect("TASK-86 acceptance section end");
+    let plain = acceptance.replace(['*', '_'], "");
+    for (ac, entry) in map {
+        let criterion = entry["criterion"].as_str().expect("AC criterion identity");
+        let criterion = criterion.replace(['*', '_'], "");
+        assert!(
+            plain.contains(&criterion),
+            "AC {ac} must name the real TASK-86 criterion: {criterion}"
+        );
+        let evidence = entry["evidence"].as_str().expect("AC evidence");
         assert!(!evidence.trim().is_empty(), "AC {ac} needs evidence");
     }
     assert_eq!(verification["parent_task86_signoff"], false);

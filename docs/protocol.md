@@ -2252,7 +2252,11 @@ NULL membership and empty domains), its sorted physical source relations and
 shape-specific membership: whole-tree `true`/`false`/`unknown` cells for row
 filters, group-correlated HAVING truth and surviving groups for grouped
 terminals, selected and NOT TRUE identities for windows, and NULL-safe
-positional tuple multiplicities for set trees. Terminals are ordered by canonical
+positional tuple multiplicities for set trees. Every terminal's caller row target
+is enforced against its exact terminal bag for all four shapes, matching the
+row-filter planner: a requested-row deficit is `Impossible` with reason
+`requested_rows_unreachable`, and a surplus is `Residual` with reason
+`requested_rows_below_present_occurrences`. Terminals are ordered by canonical
 layer identity and sources by relation name, so the proof is deterministic.
 `Impossible` remains reserved for a complete-source requested-row deficit or an
 enforced schema contradiction; `Residual` preserves a stable unproved-law reason

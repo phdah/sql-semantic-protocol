@@ -53,12 +53,18 @@ fn freeze_is_immutable_versioned_and_bounded() {
         !basis.is_empty() && basis.chars().all(|character| character.is_ascii_hexdigit()),
         "frozen basis commit must be a non-empty hex hash: {basis}"
     );
-    assert_eq!(basis, "1f1cf38");
     let transcription = freeze["freeze_transcription"]
         .as_str()
         .expect("freeze transcription");
     assert!(transcription.contains(basis));
-    assert_eq!(freeze["amendments"], serde_json::json!([]));
+    let amendments = freeze["amendments"].as_array().expect("amendments");
+    assert_eq!(amendments.len(), 1);
+    assert_eq!(
+        amendments[0]["kind"],
+        "review_driven_row_target_enforcement"
+    );
+    assert_eq!(amendments[0]["frozen_values_changed"], false);
+    assert_eq!(amendments[0]["counts_changed"], false);
     let discrepancies = freeze["pre_implementation_discrepancies"]
         .as_array()
         .expect("pre-implementation discrepancies");

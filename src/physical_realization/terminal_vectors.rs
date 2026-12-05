@@ -491,7 +491,7 @@ pub fn physical_terminal_outcome_vectors_plan(
             });
         }
         rows.push(PhysicalSourceRowVector {
-            row_id: format!("{}#{ordinal}", snapshot.relation()),
+            row_id: physical_row_id(snapshot.relation(), ordinal),
             values,
             truths,
         });

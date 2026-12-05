@@ -29,6 +29,11 @@ mod reason {
     pub(super) const JOIN_OR_CTE: &str = "project_terminal_join_or_cte_not_supported";
     pub(super) const DOMAIN_MISSING: &str = "project_terminal_output_domain_missing";
     pub(super) const OUTPUT_VALUE_MISSING: &str = "project_terminal_output_value_missing";
+    pub(super) const LAYER_QUERY_UNSUPPORTED: &str = "terminal_layer_has_no_supported_query";
+    pub(super) const PLAN_NO_SUMMARY: &str = "terminal_plan_returned_no_summary";
+    pub(super) const ROW_CELL_MISSING: &str = "terminal_row_cell_missing";
+    pub(super) const REQUESTED_ROWS_UNREACHABLE: &str = "requested_rows_unreachable";
+    pub(super) const REQUESTED_ROWS_SURPLUS: &str = "requested_rows_below_present_occurrences";
 }
 
 /// The physical shape that owns one terminal's complete evaluation.
@@ -387,7 +392,7 @@ fn query_for_terminal<'a>(
     };
     query_for(bundle, layer).ok_or_else(|| {
         residual(
-            "terminal_layer_has_no_supported_query",
+            reason::LAYER_QUERY_UNSUPPORTED,
             Some(terminal_id.to_string()),
         )
     })
@@ -416,6 +421,46 @@ fn snapshot_subset(
         .collect()
 }
 
+fn project_output_row(
+    output_columns: &[String],
+    output_sources: &[ColumnRef],
+    values: &BTreeMap<ColumnRef, LiteralValue>,
+    terminal_id: &str,
+) -> Result<BTreeMap<String, LiteralValue>, PhysicalProjectTerminalSnapshotProof> {
+    let mut projected = BTreeMap::new();
+    for (name, source) in output_columns.iter().zip(output_sources) {
+        let Some(value) = values.get(source) else {
+            return Err(residual(
+                format!("{}:{name}", reason::OUTPUT_VALUE_MISSING),
+                Some(terminal_id.to_string()),
+            ));
+        };
+        projected.insert(name.clone(), value.clone());
+    }
+    Ok(projected)
+}
+
+fn enforce_requested_rows(
+    terminal_id: &str,
+    requested: u64,
+    present: usize,
+) -> Result<(), PhysicalProjectTerminalSnapshotProof> {
+    let present = u64::try_from(present).unwrap_or(u64::MAX);
+    if present < requested {
+        Err(impossible(
+            reason::REQUESTED_ROWS_UNREACHABLE,
+            Some(terminal_id.to_string()),
+        ))
+    } else if present > requested {
+        Err(residual(
+            reason::REQUESTED_ROWS_SURPLUS,
+            Some(terminal_id.to_string()),
+        ))
+    } else {
+        Ok(())
+    }
+}
+
 fn row_filter_snapshot(
     bundle: &AnalysisBundle,
     goal: &OutcomeGoal,
@@ -435,10 +480,7 @@ fn row_filter_snapshot(
         }
     };
     let Some(summary) = vectors.terminals().first() else {
-        return Err(residual(
-            "terminal_plan_returned_no_summary",
-            Some(terminal_id),
-        ));
+        return Err(residual(reason::PLAN_NO_SUMMARY, Some(terminal_id)));
     };
     let output_columns = summary.output_columns().to_vec();
     let output_sources = summary.output_source_columns();
@@ -450,7 +492,7 @@ fn row_filter_snapshot(
             .iter()
             .find(|truth| truth.terminal_id() == terminal_id)
         else {
-            return Err(residual("terminal_row_cell_missing", Some(terminal_id)));
+            return Err(residual(reason::ROW_CELL_MISSING, Some(terminal_id)));
         };
         rows.push(ProjectRowMembership {
             row_id: row.row_id().to_string(),
@@ -459,16 +501,8 @@ fn row_filter_snapshot(
         if cell.truth() != SqlTruth::True {
             continue;
         }
-        let mut projected = BTreeMap::new();
-        for (name, source) in output_columns.iter().zip(output_sources) {
-            let Some(value) = row.values().get(source) else {
-                return Err(residual(
-                    format!("{}:{name}", reason::OUTPUT_VALUE_MISSING),
-                    Some(terminal_id),
-                ));
-            };
-            projected.insert(name.clone(), value.clone());
-        }
+        let projected =
+            project_output_row(&output_columns, output_sources, row.values(), &terminal_id)?;
         terminal.push(projected);
     }
     Ok(PhysicalProjectTerminalSnapshot {
@@ -519,6 +553,12 @@ fn grouped_snapshot(
             }
         })
         .collect();
+    enforce_requested_rows(
+        &terminal_id,
+        goal.rows()
+            .expect("project plan rejects goals without exact rows before dispatch"),
+        exact.terminal.len(),
+    )?;
     Ok(PhysicalProjectTerminalSnapshot {
         terminal_id,
         source_relations: vec![exact.source.clone()],
@@ -554,6 +594,12 @@ fn window_snapshot(
         .collect::<Vec<_>>();
     let output_domains = ordered_domains(&output_columns, &exact.terminal_domains)
         .map_err(|reason| residual(reason, Some(terminal_id.clone())))?;
+    enforce_requested_rows(
+        &terminal_id,
+        goal.rows()
+            .expect("project plan rejects goals without exact rows before dispatch"),
+        exact.terminal.len(),
+    )?;
     Ok(PhysicalProjectTerminalSnapshot {
         terminal_id,
         source_relations: vec![exact.source.clone()],
@@ -624,6 +670,12 @@ fn set_snapshot(
             output_count: tuple.output_count,
         })
         .collect();
+    enforce_requested_rows(
+        &terminal_id,
+        goal.rows()
+            .expect("project plan rejects goals without exact rows before dispatch"),
+        exact.terminal.len(),
+    )?;
     Ok(PhysicalProjectTerminalSnapshot {
         terminal_id,
         source_relations: exact.sources.clone(),
@@ -686,12 +738,12 @@ pub fn physical_project_terminal_snapshot_plan(
         if goal.rows().is_none() || goal.groups().is_some() || !goal.distributions().is_empty() {
             return residual(reason::GOAL_NOT_EXACT, Some(terminal_id.to_string()));
         }
-        let sources = match terminal_sources(bundle, terminal_id) {
-            Ok(sources) => sources,
-            Err(proof) => return proof,
-        };
         let query = match query_for_terminal(bundle, terminal_id) {
             Ok(query) => query,
+            Err(proof) => return proof,
+        };
+        let sources = match terminal_sources(bundle, terminal_id) {
+            Ok(sources) => sources,
             Err(proof) => return proof,
         };
         if query.cte_program().is_some() || !query.joins().is_empty() {
@@ -795,6 +847,24 @@ mod tests {
             ValueDomain::set(SetMode::Include, Vec::new()),
         )]);
         let error = ordered_domains(&columns, &domains).expect_err("missing b");
-        assert!(error.ends_with(":b"));
+        assert_eq!(error, format!("{}:b", reason::DOMAIN_MISSING));
+    }
+
+    #[test]
+    fn project_output_row_reports_a_missing_source_value() {
+        let columns = vec!["a".to_string()];
+        let sources = vec![ColumnRef::new(Some("t".to_string()), "a".to_string())];
+        let values = BTreeMap::new();
+        let proof = project_output_row(&columns, &sources, &values, "terminal")
+            .expect_err("missing source value");
+        assert!(matches!(
+            proof,
+            PhysicalProjectTerminalSnapshotProof::Residual {
+                reason: ref emitted_reason,
+                ref terminal_id,
+            } if emitted_reason
+                == &format!("{}:a", reason::OUTPUT_VALUE_MISSING)
+                && terminal_id.as_deref() == Some("terminal")
+        ));
     }
 }

@@ -8,8 +8,6 @@ pub mod layer;
 pub mod task_172_adapter;
 #[path = "common/task_172_freeze.rs"]
 pub mod task_172_freeze;
-#[path = "common/task_172_literal.rs"]
-pub mod task_172_literal;
 
 use serde_json::Value;
 use task_172_adapter::{dbt, direct, signature};

@@ -17,6 +17,11 @@ use crate::protocol::{
 };
 use crate::relation::RelationSchema;
 
+/// Stable physical source-row identity `"{relation}#{ordinal}"`.
+pub(crate) fn physical_row_id(relation: &str, ordinal: usize) -> String {
+    format!("{relation}#{ordinal}")
+}
+
 /// All columns of one concrete physical row, including explicit SQL NULLs.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct PhysicalWriteRow {

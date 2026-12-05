@@ -14,8 +14,6 @@ pub mod task_172;
 pub mod task_172_freeze;
 #[path = "common/task_172_input.rs"]
 pub mod task_172_input;
-#[path = "common/task_172_literal.rs"]
-pub mod task_172_literal;
 
 use serde_json::Value;
 use sql_semantic_protocol::{

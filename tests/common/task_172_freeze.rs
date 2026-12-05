@@ -1,15 +1,25 @@
 //! Shared readers for the frozen TASK-172 project-snapshot matrix.
 //!
 //! Each case/oracle owns `source_schema` relation columns, `source_snapshots`
-//! keyed by relation, and terminal definitions. The scalar reader is shared with
-//! the expected-value fixtures through `task_172_literal.rs`.
-
-use std::collections::BTreeMap;
+//! keyed by relation, and terminal definitions. The scalar and snapshot readers
+//! are owned by `frozen_reader.rs` and re-exported here rather than copied.
 
 use serde_json::Value;
-use sql_semantic_protocol::{PhysicalWriteRow, PhysicalWriteState};
+use sql_semantic_protocol::PhysicalWriteState;
 
-use crate::task_172_literal::literal;
+#[path = "frozen_reader.rs"]
+pub mod frozen_reader;
+
+pub use frozen_reader::literal;
+
+/// Build the complete frozen source snapshot for `relation` from a
+/// `source_snapshots` map.
+pub fn snapshot(relation: &str, node: &Value) -> PhysicalWriteState {
+    let rows = node["source_snapshots"][relation]
+        .as_array()
+        .unwrap_or_else(|| panic!("missing frozen snapshot for {relation}"));
+    frozen_reader::state(relation, rows)
+}
 
 /// Parse the immutable TASK-172 acceptance freeze.
 pub fn freeze() -> Value {
@@ -125,26 +135,6 @@ pub fn relation_columns(node: &Value) -> Vec<(String, Vec<(String, String)>)> {
             (name, columns)
         })
         .collect()
-}
-
-/// Build one complete frozen source snapshot.
-pub fn snapshot(relation: &str, node: &Value) -> PhysicalWriteState {
-    let rows = node["source_snapshots"][relation]
-        .as_array()
-        .unwrap_or_else(|| panic!("missing frozen snapshot for {relation}"))
-        .iter()
-        .map(|row| {
-            let values = row
-                .as_object()
-                .expect("frozen source row")
-                .iter()
-                .filter(|(column, _)| column.as_str() != "row_id")
-                .map(|(column, value)| (column.clone(), literal(value)))
-                .collect::<BTreeMap<_, _>>();
-            PhysicalWriteRow::new(values).expect("nonempty physical row")
-        })
-        .collect::<Vec<_>>();
-    PhysicalWriteState::new(relation, rows).expect("nonempty relation identity")
 }
 
 /// All complete frozen source snapshots, sorted by relation name.
