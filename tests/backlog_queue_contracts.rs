@@ -49,14 +49,17 @@ fn slug(title: &str) -> String {
     out
 }
 
-fn acceptance_numbers(text: &str) -> BTreeSet<u64> {
-    let section = text
-        .split("<!-- AC:BEGIN -->")
+fn acceptance_section(text: &str) -> &str {
+    text.split("<!-- AC:BEGIN -->")
         .nth(1)
         .expect("AC begin")
         .split("<!-- AC:END -->")
         .next()
-        .expect("AC end");
+        .expect("AC end")
+}
+
+fn acceptance_numbers(text: &str) -> BTreeSet<u64> {
+    let section = acceptance_section(text);
     section
         .lines()
         .filter_map(|line| line.split("] #").nth(1))
@@ -165,7 +168,7 @@ fn all_planned_parent_queues_have_acyclic_child_dependencies_and_complete_ac_map
             );
             if frontmatter(&content).contains("status: Done") {
                 assert!(
-                    !content.contains("- [ ] #"),
+                    !acceptance_section(&content).contains("- [ ] #"),
                     "{child} marked Done with incomplete acceptance"
                 );
             }

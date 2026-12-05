@@ -1,0 +1,1553 @@
+{
+  "version": 1,
+  "owner": "TASK-86",
+  "kind": "parent-independent-closure-verification",
+  "created": "2026-12-05",
+  "frozen_basis_commit": "561fc5e",
+  "freeze_transcription": "This parent inventory was authored in the TASK-86 parent-closure working tree on top of branch head 561fc5e before the parent test targets were written. It aggregates the immutable child freezes TASK-169..172 without rewriting them: no child case, parser cell, adapter cell or classification is redefined here. The parent fixtures re-execute the child public APIs, so every expected value below is derived from the frozen child matrices and SQL three-valued logic, never from the implementation. The plan-named enforced NOT NULL on t.a and the blanket OR counterfactual-absence claim were corrected in this same v1 inventory after the parent test exposed them: the enforced NOT NULL is on t.b so T1 still rejects both t.a and t.b, and the frozen OR source includes (NULL,0) as an existing whole-tree UNKNOWN rejection while the other three OR samples remain counterfactual. No child value, classification or cell changed.",
+  "scope": "Independently reconcile the nine original TASK-86 acceptance criteria over the merged TASK-169..172 per-terminal vector, constructive rejection, seeded reachability and project-snapshot work. Parent fixtures exercise only public API evidence over the frozen child fixtures; the child freezes remain authoritative for 19 child cases, 247 parser cells and 57 adapter cells and are never reclassified.",
+  "fixture_ids": [
+    "86-PARENT-MEMBERSHIP-P",
+    "86-PARENT-COUNTERFACTUAL-N",
+    "86-PARENT-CONFLICT-P",
+    "86-PARENT-PROJECT-P",
+    "86-PARENT-NEGATIVE-N"
+  ],
+  "canonical_dialects": [
+    "generic",
+    "mysql",
+    "postgresql",
+    "hive",
+    "sqlite",
+    "snowflake",
+    "redshift",
+    "mssql",
+    "clickhouse",
+    "bigquery",
+    "ansi",
+    "duckdb",
+    "databricks"
+  ],
+  "parent_case_count": 5,
+  "parent_parser_cells": 65,
+  "parent_adapter_cells": 0,
+  "child_cases_preserved": 19,
+  "child_parser_cells_preserved": 247,
+  "child_adapter_cells_preserved": 57,
+  "child_inventory": {
+    "TASK-169": {
+      "freeze": "docs/task-169-acceptance-freeze.json",
+      "version": 1,
+      "case_field": "matrix",
+      "parser_cell_field": "dialect_cells",
+      "adapter_cell_count_field": null,
+      "case_ids": [
+        "86-C169-P-vectors",
+        "86-C169-P-columns",
+        "86-C169-N-impossible",
+        "86-C169-N-absence",
+        "86-C169-N-residual"
+      ],
+      "case_count": 5,
+      "parser_cell_count": 65,
+      "adapter_cell_count": 15,
+      "adapter_cell_count_derivation": "5 cases x 3 adapters (sql/dbt/odcs); the freeze has no total_adapter_cells field",
+      "fixture_ids": [
+        "86-C169-P",
+        "86-C169-N"
+      ],
+      "original_parent_ac": [
+        2,
+        4,
+        9,
+        5,
+        6
+      ],
+      "freeze_fnv1a64": "da01a208d7f9383d",
+      "dialects": [
+        "generic",
+        "mysql",
+        "postgresql",
+        "hive",
+        "sqlite",
+        "snowflake",
+        "redshift",
+        "mssql",
+        "clickhouse",
+        "bigquery",
+        "ansi",
+        "duckdb",
+        "databricks"
+      ]
+    },
+    "TASK-170": {
+      "freeze": "docs/task-170-acceptance-freeze.json",
+      "version": 1,
+      "case_field": "matrix",
+      "parser_cell_field": "dialect_cells",
+      "adapter_cell_count_field": "total_adapter_cells",
+      "case_ids": [
+        "86-C170-P-and",
+        "86-C170-P-or",
+        "86-C170-P-nested",
+        "86-C170-P-twovalued",
+        "86-C170-N-absence",
+        "86-C170-N-residual"
+      ],
+      "case_count": 6,
+      "parser_cell_count": 78,
+      "adapter_cell_count": 18,
+      "adapter_cell_count_derivation": "freeze total_adapter_cells = 6 cases x 3 adapters",
+      "fixture_ids": [
+        "86-C170-P",
+        "86-C170-N"
+      ],
+      "original_parent_ac": [
+        2,
+        4,
+        7,
+        9,
+        5,
+        6
+      ],
+      "freeze_fnv1a64": "b292c5b5d05a2085",
+      "dialects": [
+        "generic",
+        "mysql",
+        "postgresql",
+        "hive",
+        "sqlite",
+        "snowflake",
+        "redshift",
+        "mssql",
+        "clickhouse",
+        "bigquery",
+        "ansi",
+        "duckdb",
+        "databricks"
+      ]
+    },
+    "TASK-171": {
+      "freeze": "docs/task-171-acceptance-freeze.json",
+      "version": 1,
+      "case_field": "matrix",
+      "parser_cell_field": "dialect_cells",
+      "adapter_cell_count_field": "total_adapter_cells",
+      "case_ids": [
+        "86-C171-P-seeded",
+        "86-C171-N-incompatible",
+        "86-C171-N-residual"
+      ],
+      "case_count": 3,
+      "parser_cell_count": 39,
+      "adapter_cell_count": 9,
+      "adapter_cell_count_derivation": "freeze total_adapter_cells = 3 cases x 3 adapters",
+      "fixture_ids": [
+        "86-C171-P",
+        "86-C171-N"
+      ],
+      "original_parent_ac": [
+        3,
+        7,
+        8,
+        9,
+        5,
+        6
+      ],
+      "freeze_fnv1a64": "b98980f2bcc0165e",
+      "dialects": [
+        "generic",
+        "mysql",
+        "postgresql",
+        "hive",
+        "sqlite",
+        "snowflake",
+        "redshift",
+        "mssql",
+        "clickhouse",
+        "bigquery",
+        "ansi",
+        "duckdb",
+        "databricks"
+      ]
+    },
+    "TASK-172": {
+      "freeze": "docs/task-172-acceptance-freeze.json",
+      "version": 1,
+      "case_field": "matrix",
+      "parser_cell_field": "dialect_cells",
+      "adapter_cell_count_field": "total_adapter_cells",
+      "case_ids": [
+        "86-C172-P-complementary",
+        "86-C172-P-grouped",
+        "86-C172-P-window",
+        "86-C172-P-set",
+        "86-C172-N"
+      ],
+      "case_count": 5,
+      "parser_cell_count": 65,
+      "adapter_cell_count": 15,
+      "adapter_cell_count_derivation": "freeze total_adapter_cells = 5 counted cases x 3 adapters",
+      "fixture_ids": [
+        "86-C172-P",
+        "86-C172-N"
+      ],
+      "original_parent_ac": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "freeze_fnv1a64": "2f168fd34c2af885",
+      "dialects": [
+        "generic",
+        "mysql",
+        "postgresql",
+        "hive",
+        "sqlite",
+        "snowflake",
+        "redshift",
+        "mssql",
+        "clickhouse",
+        "bigquery",
+        "ansi",
+        "duckdb",
+        "databricks"
+      ]
+    }
+  },
+  "ac_to_child": {
+    "1": [
+      "TASK-172"
+    ],
+    "2": [
+      "TASK-169",
+      "TASK-170",
+      "TASK-172"
+    ],
+    "3": [
+      "TASK-171",
+      "TASK-172"
+    ],
+    "4": [
+      "TASK-169",
+      "TASK-170",
+      "TASK-172"
+    ],
+    "5": [
+      "TASK-169",
+      "TASK-170",
+      "TASK-171",
+      "TASK-172"
+    ],
+    "6": [
+      "TASK-169",
+      "TASK-170",
+      "TASK-171",
+      "TASK-172"
+    ],
+    "7": [
+      "TASK-170",
+      "TASK-171",
+      "TASK-172"
+    ],
+    "8": [
+      "TASK-171",
+      "TASK-172"
+    ],
+    "9": [
+      "TASK-169",
+      "TASK-170",
+      "TASK-171",
+      "TASK-172"
+    ]
+  },
+  "ac_to_fixture": {
+    "1": [
+      "86-C172-T35-DECISION"
+    ],
+    "2": [
+      "86-PARENT-MEMBERSHIP-P",
+      "86-PARENT-COUNTERFACTUAL-N",
+      "86-PARENT-PROJECT-P"
+    ],
+    "3": [
+      "86-PARENT-CONFLICT-P",
+      "86-PARENT-PROJECT-P"
+    ],
+    "4": [
+      "86-PARENT-MEMBERSHIP-P",
+      "86-PARENT-CONFLICT-P",
+      "86-PARENT-PROJECT-P",
+      "86-PARENT-NEGATIVE-N"
+    ],
+    "5": [
+      "86-PARENT-PROJECT-P"
+    ],
+    "6": [
+      "86-PARENT-MEMBERSHIP-P",
+      "86-PARENT-COUNTERFACTUAL-N",
+      "86-PARENT-CONFLICT-P",
+      "86-PARENT-PROJECT-P",
+      "86-PARENT-NEGATIVE-N"
+    ],
+    "7": [
+      "86-PARENT-COUNTERFACTUAL-N",
+      "86-PARENT-CONFLICT-P"
+    ],
+    "8": [
+      "86-PARENT-CONFLICT-P"
+    ],
+    "9": [
+      "86-PARENT-MEMBERSHIP-P",
+      "86-PARENT-COUNTERFACTUAL-N",
+      "86-PARENT-PROJECT-P"
+    ]
+  },
+  "child_owned_ac_variants": [
+    {
+      "id": "86-C172-T35-DECISION",
+      "owner": "TASK-172",
+      "parent_ac": [
+        1
+      ],
+      "parent_reowned": false,
+      "source": "docs/task-172-acceptance-freeze.json",
+      "test": "tests/task_172_acceptance_inventory.rs::task_35_decision_is_cited_not_redecided",
+      "statement": "Child-owned executable evidence for the AC #1 sql-tdg TASK-35 decision; the parent closure cites the recorded decision and does not re-decide it."
+    }
+  ],
+  "original_acceptance_criteria": [
+    {
+      "number": 1,
+      "text": "Coordinate with sql-tdg TASK-35: record maintainer-approved meaning of rejected source rows across terminals; do not choose semantics implicitly."
+    },
+    {
+      "number": 2,
+      "text": "Represent per-source-row membership vector for each terminal outcome with positive, FALSE/UNKNOWN nonmembership, proven absence, shared lineage and counterfactual membership where relevant."
+    },
+    {
+      "number": 3,
+      "text": "Prove jointly feasible positive/negative rows for shared and disjoint sources, conflicting terminal filters, grouping and row-shaping, maintaining all enforced constraints."
+    },
+    {
+      "number": 4,
+      "text": "Expose per-terminal provenance and stable outcome identities and independently classify impossible vs residual negative directions."
+    },
+    {
+      "number": 5,
+      "text": "Add executable full-db-project fixture tests showing exact presence/absence in every targeted terminal output."
+    },
+    {
+      "number": 6,
+      "text": "Add unit, cross-dialect and differential tests proportional to the feature, including feasible/impossible/NULL/duplicate/residual cases, and update API, protocol JSON schema, docs and relevant adapter paths."
+    },
+    {
+      "number": 7,
+      "text": "Enumerate all provably constructive per-terminal rejecting alternatives with typed predicate/column identities (including composed Boolean expressions), independent FALSE/UNKNOWN/absence proofs and provenance; the generator may choose among them without SQL reparsing."
+    },
+    {
+      "number": 8,
+      "text": "Specify a deterministic seeded-randomized selection contract that can reach every feasible alternative across seeds; demonstrate different rejected columns, preserve shared constraints, and distinguish globally impossible versus residual alternatives."
+    },
+    {
+      "number": 9,
+      "text": "Counterexamples such as falsifying one arm of A OR B while B passes must **not** be considered rejected; prove nonmembership of each selected terminal after all alternative branches/lineage paths."
+    }
+  ],
+  "cases": [
+    {
+      "id": "86-PARENT-MEMBERSHIP-P",
+      "requirement": "mandatory",
+      "classification": "Exact",
+      "parent_ac": [
+        2,
+        4,
+        6,
+        9
+      ],
+      "child_sources": [
+        "86-C169-P-vectors",
+        "86-C169-P-columns"
+      ],
+      "child_task": "TASK-169",
+      "expected": "OR keeps four TRUE occurrences including the A=FALSE,B=TRUE right arm; AND is proven absent with no TRUE occurrence; a NULL operand is UNKNOWN, distinct from FALSE; T_A and T_B attribute their own referenced source column over the same complete t source; duplicate occurrences t#1 and t#5 keep separate identities.",
+      "source_relations": [
+        "t"
+      ],
+      "source_rows": 6,
+      "source_schema": [
+        {
+          "relation": "t",
+          "columns": [
+            [
+              "a",
+              "INTEGER"
+            ],
+            [
+              "b",
+              "INTEGER"
+            ]
+          ]
+        }
+      ],
+      "parser_sql": [
+        "SELECT a AS a_out, b AS b_out FROM t WHERE a > 0 OR b > 0",
+        "SELECT a AS a_out, b AS b_out FROM t WHERE a > 0 AND b > 0",
+        "SELECT a AS a_out, b AS b_out FROM t WHERE a > 0",
+        "SELECT a AS a_out, b AS b_out FROM t WHERE b > 0"
+      ],
+      "expected_terminals": [
+        {
+          "label": "or",
+          "requested_rows": 4,
+          "present_rows": 4,
+          "availability": "present",
+          "truths": [
+            "true",
+            "true",
+            "false",
+            "unknown",
+            "true",
+            "true"
+          ],
+          "referenced_source_columns": [
+            "t.a",
+            "t.b"
+          ],
+          "output_columns": [
+            "a_out",
+            "b_out"
+          ]
+        },
+        {
+          "label": "and",
+          "requested_rows": 0,
+          "present_rows": 0,
+          "availability": "proven_absent",
+          "absence_reason": "no_source_row_satisfies_predicate",
+          "truths": [
+            "false",
+            "false",
+            "false",
+            "false",
+            "unknown",
+            "false"
+          ],
+          "referenced_source_columns": [
+            "t.a",
+            "t.b"
+          ],
+          "output_columns": [
+            "a_out",
+            "b_out"
+          ]
+        },
+        {
+          "label": "a",
+          "requested_rows": 2,
+          "present_rows": 2,
+          "availability": "present",
+          "truths": [
+            "true",
+            "false",
+            "false",
+            "unknown",
+            "true",
+            "false"
+          ],
+          "referenced_source_columns": [
+            "t.a"
+          ],
+          "output_columns": [
+            "a_out",
+            "b_out"
+          ]
+        },
+        {
+          "label": "b",
+          "requested_rows": 2,
+          "present_rows": 2,
+          "availability": "present",
+          "truths": [
+            "false",
+            "true",
+            "false",
+            "false",
+            "unknown",
+            "true"
+          ],
+          "referenced_source_columns": [
+            "t.b"
+          ],
+          "output_columns": [
+            "a_out",
+            "b_out"
+          ]
+        }
+      ],
+      "or_right_arm_present_row": "t#1",
+      "or_unknown_row": "t#3",
+      "duplicate_occurrences": [
+        "t#1",
+        "t#5"
+      ]
+    },
+    {
+      "id": "86-PARENT-COUNTERFACTUAL-N",
+      "requirement": "mandatory",
+      "classification": "Exact",
+      "parent_ac": [
+        2,
+        6,
+        7,
+        9
+      ],
+      "child_sources": [
+        "86-C170-P-and",
+        "86-C170-P-or",
+        "86-C170-P-nested",
+        "86-C170-P-twovalued",
+        "86-C170-N-absence",
+        "86-C172-P-set"
+      ],
+      "child_task": "TASK-170 and TASK-172",
+      "expected": "Every feasible alternative is emitted once with typed leaf conditions, column identities, complete joint samples and a whole-predicate FALSE or UNKNOWN truth. The OR fixture never emits false/t.a=false;t.b=true because the right arm passes. The two-valued fixture records the typed impossible leaf two_valued_predicate_has_no_unknown. OR counterfactual samples are absent from the physical source. The TASK-172 set zero-count tuples (NULL,7) and (2,6) stay absent from the terminal bag.",
+      "source_relations": [
+        "t",
+        "s1",
+        "s2"
+      ],
+      "source_schema": [
+        {
+          "relation": "t",
+          "columns": [
+            [
+              "a",
+              "INTEGER"
+            ],
+            [
+              "b",
+              "INTEGER"
+            ],
+            [
+              "c",
+              "INTEGER"
+            ]
+          ]
+        },
+        {
+          "relation": "s1",
+          "columns": [
+            [
+              "__physical_row_id",
+              "TEXT"
+            ],
+            [
+              "k",
+              "INTEGER"
+            ],
+            [
+              "v",
+              "INTEGER"
+            ]
+          ]
+        },
+        {
+          "relation": "s2",
+          "columns": [
+            [
+              "__physical_row_id",
+              "TEXT"
+            ],
+            [
+              "k",
+              "INTEGER"
+            ],
+            [
+              "v",
+              "INTEGER"
+            ]
+          ]
+        }
+      ],
+      "parser_sql": [
+        "SELECT a AS a_out, b AS b_out FROM t WHERE a > 0 AND b > 0",
+        "SELECT a AS a_out, b AS b_out FROM t WHERE a > 0 OR b > 0",
+        "SELECT a AS a_out, b AS b_out, c AS c_out FROM t WHERE (a > 0 AND b > 0) OR c > 0",
+        "SELECT a AS a_out, b AS b_out FROM t WHERE a IS NOT NULL AND b > 0",
+        "SELECT a AS a_out, b AS b_out FROM t WHERE a > 5 AND b > 5",
+        "SELECT k, v FROM s1 EXCEPT ALL SELECT k, v FROM s2"
+      ],
+      "exact_child_cases": [
+        "86-C170-P-and",
+        "86-C170-P-or",
+        "86-C170-P-nested",
+        "86-C170-P-twovalued",
+        "86-C170-N-absence"
+      ],
+      "or_forbidden_alternative": "false/t.a=false;t.b=true",
+      "or_alternative_ids": [
+        "false/t.a=false;t.b=false",
+        "unknown/t.a=false;t.b=unknown",
+        "unknown/t.a=unknown;t.b=false",
+        "unknown/t.a=unknown;t.b=unknown"
+      ],
+      "or_counterfactual_samples": [
+        {
+          "t.a": 0,
+          "t.b": 0
+        },
+        {
+          "t.a": 0,
+          "t.b": null
+        },
+        {
+          "t.a": null,
+          "t.b": null
+        }
+      ],
+      "twovalued_impossible": {
+        "column": "t.a",
+        "outcome": "unknown",
+        "reason": "two_valued_predicate_has_no_unknown"
+      },
+      "set_zero_count_tuples": [
+        [
+          null,
+          7
+        ],
+        [
+          2,
+          6
+        ]
+      ],
+      "set_terminal_bag": [
+        [
+          1,
+          10
+        ],
+        [
+          2,
+          5
+        ]
+      ],
+      "or_present_rejection_sample": {
+        "t.a": null,
+        "t.b": 0
+      }
+    },
+    {
+      "id": "86-PARENT-CONFLICT-P",
+      "requirement": "mandatory",
+      "classification": "Exact",
+      "parent_ac": [
+        3,
+        4,
+        6,
+        7,
+        8
+      ],
+      "child_sources": [
+        "86-C171-P-seeded",
+        "86-C171-N-incompatible"
+      ],
+      "child_task": "TASK-171",
+      "expected": "Seeds 0..=15 are deterministic and sorted. Reached alternative ids equal the feasible ids for both terminals. T1 selections reject both t.a and t.b. An enforced NOT NULL on t.b removes NULL samples and keeps the plan deterministic. The incompatible fixture is compatible exactly on seeds {0,7,12,13}, conflicts on t.a otherwise, and never fabricates a combined row for an incompatible seed.",
+      "source_relations": [
+        "t"
+      ],
+      "source_schema": [
+        {
+          "relation": "t",
+          "columns": [
+            [
+              "a",
+              "INTEGER"
+            ],
+            [
+              "b",
+              "INTEGER"
+            ],
+            [
+              "c",
+              "INTEGER"
+            ]
+          ]
+        }
+      ],
+      "parser_sql": [
+        "SELECT a AS a_out, b AS b_out FROM t WHERE a IS NOT NULL AND b > 0",
+        "SELECT c AS c_out FROM t WHERE c > 0",
+        "SELECT a AS a_out, b AS b_out FROM t WHERE a > 0 AND b > 0",
+        "SELECT a AS a2_out, b AS b2_out FROM t WHERE a > 5 AND b > 0"
+      ],
+      "seeds": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ],
+      "p_rejected_columns": [
+        "t.a",
+        "t.b"
+      ],
+      "p_two_valued_impossible_reason": "two_valued_predicate_has_no_unknown",
+      "enforced_not_null_column": "t.b",
+      "enforced_not_null_impossible_reason": "column_does_not_admit_null",
+      "n_compatible_seeds": [
+        0,
+        7,
+        12,
+        13
+      ],
+      "n_conflict_column": "t.a"
+    },
+    {
+      "id": "86-PARENT-PROJECT-P",
+      "requirement": "mandatory",
+      "classification": "Exact",
+      "parent_ac": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        9
+      ],
+      "child_sources": [
+        "86-C172-P-complementary",
+        "86-C172-P-grouped",
+        "86-C172-P-window",
+        "86-C172-P-set"
+      ],
+      "child_task": "TASK-172",
+      "expected": "Four positive project cases reproduce nine exact terminals over the frozen complete sources: complementary TRUE/FALSE survivors, a grouped key-1 survivor plus zero-group absence, window selected row ids w#0,w#2,w#4 and NOT TRUE ids w#1,w#3,w#5, and NULL-safe EXCEPT ALL duplicate multiplicity with absent zero-count tuples.",
+      "source_relations": [
+        "t",
+        "g",
+        "w",
+        "s1",
+        "s2"
+      ],
+      "source_schema": [
+        {
+          "relation": "t",
+          "columns": [
+            [
+              "a",
+              "INTEGER"
+            ],
+            [
+              "b",
+              "INTEGER"
+            ]
+          ]
+        },
+        {
+          "relation": "g",
+          "columns": [
+            [
+              "k",
+              "INTEGER"
+            ],
+            [
+              "v",
+              "INTEGER"
+            ]
+          ]
+        },
+        {
+          "relation": "w",
+          "columns": [
+            [
+              "id",
+              "INTEGER"
+            ],
+            [
+              "k",
+              "INTEGER"
+            ],
+            [
+              "v",
+              "INTEGER"
+            ]
+          ]
+        },
+        {
+          "relation": "s1",
+          "columns": [
+            [
+              "__physical_row_id",
+              "TEXT"
+            ],
+            [
+              "k",
+              "INTEGER"
+            ],
+            [
+              "v",
+              "INTEGER"
+            ]
+          ]
+        },
+        {
+          "relation": "s2",
+          "columns": [
+            [
+              "__physical_row_id",
+              "TEXT"
+            ],
+            [
+              "k",
+              "INTEGER"
+            ],
+            [
+              "v",
+              "INTEGER"
+            ]
+          ]
+        }
+      ],
+      "parser_sql": [
+        "SELECT a, b FROM t WHERE a > 0",
+        "SELECT a, b FROM t WHERE b > 0",
+        "SELECT k, SUM(v) AS total FROM g GROUP BY k HAVING SUM(v) > 15",
+        "SELECT k, COUNT(*) AS n FROM g GROUP BY k HAVING COUNT(*) > 100",
+        "SELECT k, v FROM g WHERE v > 5",
+        "SELECT id, k, v FROM w QUALIFY ROW_NUMBER() OVER (PARTITION BY k ORDER BY id NULLS FIRST) = 1",
+        "SELECT id, k, v FROM w WHERE v > 10",
+        "SELECT k, v FROM s1 EXCEPT ALL SELECT k, v FROM s2",
+        "SELECT k, v FROM s1 WHERE v > 5"
+      ],
+      "project_case_ids": [
+        "86-C172-P-complementary",
+        "86-C172-P-grouped",
+        "86-C172-P-window",
+        "86-C172-P-set"
+      ],
+      "expected_terminals": [
+        {
+          "case": "86-C172-P-complementary",
+          "label": "T_a",
+          "input_id": "task-172-complementary-0",
+          "shape": "row_filter",
+          "present_rows": 1,
+          "bag": [
+            [
+              1,
+              -1
+            ]
+          ]
+        },
+        {
+          "case": "86-C172-P-complementary",
+          "label": "T_b",
+          "input_id": "task-172-complementary-1",
+          "shape": "row_filter",
+          "present_rows": 1,
+          "bag": [
+            [
+              -1,
+              1
+            ]
+          ]
+        },
+        {
+          "case": "86-C172-P-grouped",
+          "label": "G_pos",
+          "input_id": "task-172-grouped-0",
+          "shape": "grouped",
+          "present_rows": 1,
+          "bag": [
+            [
+              1,
+              30
+            ]
+          ],
+          "surviving_key": 1
+        },
+        {
+          "case": "86-C172-P-grouped",
+          "label": "G_abs",
+          "input_id": "task-172-grouped-1",
+          "shape": "grouped",
+          "present_rows": 0,
+          "bag": [],
+          "surviving_groups": 0
+        },
+        {
+          "case": "86-C172-P-grouped",
+          "label": "F",
+          "input_id": "task-172-grouped-2",
+          "shape": "row_filter",
+          "present_rows": 3,
+          "bag": [
+            [
+              1,
+              10
+            ],
+            [
+              1,
+              20
+            ],
+            [
+              null,
+              7
+            ]
+          ]
+        },
+        {
+          "case": "86-C172-P-window",
+          "label": "W",
+          "input_id": "task-172-window-0",
+          "shape": "window",
+          "present_rows": 3,
+          "bag": [
+            [
+              0,
+              1,
+              10
+            ],
+            [
+              2,
+              2,
+              5
+            ],
+            [
+              4,
+              null,
+              7
+            ]
+          ],
+          "terminal_row_ids": [
+            "w#0",
+            "w#2",
+            "w#4"
+          ],
+          "rejected_row_ids": [
+            "w#1",
+            "w#3",
+            "w#5"
+          ]
+        },
+        {
+          "case": "86-C172-P-window",
+          "label": "F",
+          "input_id": "task-172-window-1",
+          "shape": "row_filter",
+          "present_rows": 2,
+          "bag": [
+            [
+              1,
+              1,
+              20
+            ],
+            [
+              5,
+              1,
+              30
+            ]
+          ]
+        },
+        {
+          "case": "86-C172-P-set",
+          "label": "S",
+          "input_id": "task-172-set-0",
+          "shape": "set",
+          "present_rows": 2,
+          "bag": [
+            [
+              1,
+              10
+            ],
+            [
+              2,
+              5
+            ]
+          ]
+        },
+        {
+          "case": "86-C172-P-set",
+          "label": "F",
+          "input_id": "task-172-set-1",
+          "shape": "row_filter",
+          "present_rows": 3,
+          "bag": [
+            [
+              1,
+              10
+            ],
+            [
+              1,
+              10
+            ],
+            [
+              null,
+              7
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "86-PARENT-NEGATIVE-N",
+      "requirement": "mandatory",
+      "classification": "Mixed",
+      "classifications": [
+        "Impossible",
+        "Residual"
+      ],
+      "parent_ac": [
+        4,
+        6
+      ],
+      "child_sources": [
+        "86-C170-N-residual",
+        "86-C171-N-residual",
+        "86-C172-N-impossible",
+        "86-C172-N-residual"
+      ],
+      "child_task": "TASK-170, TASK-171 and TASK-172",
+      "expected": "Plan-level Impossible is separately classified from Residual. TASK-172 86-C172-N-impossible is Impossible {requested_rows_unreachable} with no fabricated sources or terminals. TASK-172 86-C172-N-residual and the TASK-170/TASK-171 residual oracles keep terminal_boolean_witness_not_exact with their terminal identity and no rows. No negative direction is promoted to an exact terminal.",
+      "source_relations": [
+        "t",
+        "g"
+      ],
+      "source_schema": [
+        {
+          "relation": "t",
+          "columns": [
+            [
+              "a",
+              "INTEGER"
+            ],
+            [
+              "b",
+              "INTEGER"
+            ]
+          ]
+        },
+        {
+          "relation": "g",
+          "columns": [
+            [
+              "k",
+              "INTEGER"
+            ],
+            [
+              "v",
+              "INTEGER"
+            ]
+          ]
+        }
+      ],
+      "parser_sql": [
+        "SELECT a AS a_out, b AS b_out FROM t WHERE a > 0 AND opaque(b) = 1",
+        "SELECT k, v FROM g WHERE opaque(v) = 1"
+      ],
+      "impossible": {
+        "case": "86-C172-N-impossible",
+        "reason": "requested_rows_unreachable",
+        "terminal_input_id": "task-172-impossible-0"
+      },
+      "residual_project": {
+        "case": "86-C172-N-residual",
+        "reason": "terminal_boolean_witness_not_exact",
+        "terminal_input_id": "task-172-residual-0"
+      },
+      "residual_task_170": {
+        "case": "86-C170-N-residual",
+        "reason": "terminal_boolean_witness_not_exact",
+        "terminal_id": null
+      },
+      "residual_task_171": {
+        "case": "86-C171-N-residual",
+        "reason": "terminal_boolean_witness_not_exact",
+        "terminal_id": null
+      }
+    }
+  ],
+  "parser_cells": [
+    {
+      "id": "86-PARENT-MEMBERSHIP-P::generic",
+      "fixture": "86-PARENT-MEMBERSHIP-P",
+      "dialect": "generic",
+      "expected": "accepted_and_analyzed"
+    },
+    {
+      "id": "86-PARENT-MEMBERSHIP-P::mysql",
+      "fixture": "86-PARENT-MEMBERSHIP-P",
+      "dialect": "mysql",
+      "expected": "accepted_and_analyzed"
+    },
+    {
+      "id": "86-PARENT-MEMBERSHIP-P::postgresql",
+      "fixture": "86-PARENT-MEMBERSHIP-P",
+      "dialect": "postgresql",
+      "expected": "accepted_and_analyzed"
+    },
+    {
+      "id": "86-PARENT-MEMBERSHIP-P::hive",
+      "fixture": "86-PARENT-MEMBERSHIP-P",
+      "dialect": "hive",
+      "expected": "accepted_and_analyzed"
+    },
+    {
+      "id": "86-PARENT-MEMBERSHIP-P::sqlite",
+      "fixture": "86-PARENT-MEMBERSHIP-P",
+      "dialect": "sqlite",
+      "expected": "accepted_and_analyzed"
+    },
+    {
+      "id": "86-PARENT-MEMBERSHIP-P::snowflake",
+      "fixture": "86-PARENT-MEMBERSHIP-P",
+      "dialect": "snowflake",
+      "expected": "accepted_and_analyzed"
+    },
+    {
+      "id": "86-PARENT-MEMBERSHIP-P::redshift",
+      "fixture": "86-PARENT-MEMBERSHIP-P",
+      "dialect": "redshift",
+      "expected": "accepted_and_analyzed"
+    },
+    {
+      "id": "86-PARENT-MEMBERSHIP-P::mssql",
+      "fixture": "86-PARENT-MEMBERSHIP-P",
+      "dialect": "mssql",
+      "expected": "accepted_and_analyzed"
+    },
+    {
+      "id": "86-PARENT-MEMBERSHIP-P::clickhouse",
+      "fixture": "86-PARENT-MEMBERSHIP-P",
+      "dialect": "clickhouse",
+      "expected": "accepted_and_analyzed"
+    },
+    {
+      "id": "86-PARENT-MEMBERSHIP-P::bigquery",
+      "fixture": "86-PARENT-MEMBERSHIP-P",
+      "dialect": "bigquery",
+      "expected": "accepted_and_analyzed"
+    },
+    {
+      "id": "86-PARENT-MEMBERSHIP-P::ansi",
+      "fixture": "86-PARENT-MEMBERSHIP-P",
+      "dialect": "ansi",
+      "expected": "accepted_and_analyzed"
+    },
+    {
+      "id": "86-PARENT-MEMBERSHIP-P::duckdb",
+      "fixture": "86-PARENT-MEMBERSHIP-P",
+      "dialect": "duckdb",
+      "expected": "accepted_and_analyzed"
+    },
+    {
+      "id": "86-PARENT-MEMBERSHIP-P::databricks",
+      "fixture": "86-PARENT-MEMBERSHIP-P",
+      "dialect": "databricks",
+      "expected": "accepted_and_analyzed"
+    },
+    {
+      "id": "86-PARENT-COUNTERFACTUAL-N::generic",
+      "fixture": "86-PARENT-COUNTERFACTUAL-N",
+      "dialect": "generic",
+      "expected": "accepted_and_analyzed"
+    },
+    {
+      "id": "86-PARENT-COUNTERFACTUAL-N::mysql",
+      "fixture": "86-PARENT-COUNTERFACTUAL-N",
+      "dialect": "mysql",
+      "expected": "accepted_and_analyzed"
+    },
+    {
+      "id": "86-PARENT-COUNTERFACTUAL-N::postgresql",
+      "fixture": "86-PARENT-COUNTERFACTUAL-N",
+      "dialect": "postgresql",
+      "expected": "accepted_and_analyzed"
+    },
+    {
+      "id": "86-PARENT-COUNTERFACTUAL-N::hive",
+      "fixture": "86-PARENT-COUNTERFACTUAL-N",
+      "dialect": "hive",
+      "expected": "accepted_and_analyzed"
+    },
+    {
+      "id": "86-PARENT-COUNTERFACTUAL-N::sqlite",
+      "fixture": "86-PARENT-COUNTERFACTUAL-N",
+      "dialect": "sqlite",
+      "expected": "accepted_and_analyzed"
+    },
+    {
+      "id": "86-PARENT-COUNTERFACTUAL-N::snowflake",
+      "fixture": "86-PARENT-COUNTERFACTUAL-N",
+      "dialect": "snowflake",
+      "expected": "accepted_and_analyzed"
+    },
+    {
+      "id": "86-PARENT-COUNTERFACTUAL-N::redshift",
+      "fixture": "86-PARENT-COUNTERFACTUAL-N",
+      "dialect": "redshift",
+      "expected": "accepted_and_analyzed"
+    },
+    {
+      "id": "86-PARENT-COUNTERFACTUAL-N::mssql",
+      "fixture": "86-PARENT-COUNTERFACTUAL-N",
+      "dialect": "mssql",
+      "expected": "accepted_and_analyzed"
+    },
+    {
+      "id": "86-PARENT-COUNTERFACTUAL-N::clickhouse",
+      "fixture": "86-PARENT-COUNTERFACTUAL-N",
+      "dialect": "clickhouse",
+      "expected": "accepted_and_analyzed"
+    },
+    {
+      "id": "86-PARENT-COUNTERFACTUAL-N::bigquery",
+      "fixture": "86-PARENT-COUNTERFACTUAL-N",
+      "dialect": "bigquery",
+      "expected": "accepted_and_analyzed"
+    },
+    {
+      "id": "86-PARENT-COUNTERFACTUAL-N::ansi",
+      "fixture": "86-PARENT-COUNTERFACTUAL-N",
+      "dialect": "ansi",
+      "expected": "accepted_and_analyzed"
+    },
+    {
+      "id": "86-PARENT-COUNTERFACTUAL-N::duckdb",
+      "fixture": "86-PARENT-COUNTERFACTUAL-N",
+      "dialect": "duckdb",
+      "expected": "accepted_and_analyzed"
+    },
+    {
+      "id": "86-PARENT-COUNTERFACTUAL-N::databricks",
+      "fixture": "86-PARENT-COUNTERFACTUAL-N",
+      "dialect": "databricks",
+      "expected": "accepted_and_analyzed"
+    },
+    {
+      "id": "86-PARENT-CONFLICT-P::generic",
+      "fixture": "86-PARENT-CONFLICT-P",
+      "dialect": "generic",
+      "expected": "accepted_and_analyzed"
+    },
+    {
+      "id": "86-PARENT-CONFLICT-P::mysql",
+      "fixture": "86-PARENT-CONFLICT-P",
+      "dialect": "mysql",
+      "expected": "accepted_and_analyzed"
+    },
+    {
+      "id": "86-PARENT-CONFLICT-P::postgresql",
+      "fixture": "86-PARENT-CONFLICT-P",
+      "dialect": "postgresql",
+      "expected": "accepted_and_analyzed"
+    },
+    {
+      "id": "86-PARENT-CONFLICT-P::hive",
+      "fixture": "86-PARENT-CONFLICT-P",
+      "dialect": "hive",
+      "expected": "accepted_and_analyzed"
+    },
+    {
+      "id": "86-PARENT-CONFLICT-P::sqlite",
+      "fixture": "86-PARENT-CONFLICT-P",
+      "dialect": "sqlite",
+      "expected": "accepted_and_analyzed"
+    },
+    {
+      "id": "86-PARENT-CONFLICT-P::snowflake",
+      "fixture": "86-PARENT-CONFLICT-P",
+      "dialect": "snowflake",
+      "expected": "accepted_and_analyzed"
+    },
+    {
+      "id": "86-PARENT-CONFLICT-P::redshift",
+      "fixture": "86-PARENT-CONFLICT-P",
+      "dialect": "redshift",
+      "expected": "accepted_and_analyzed"
+    },
+    {
+      "id": "86-PARENT-CONFLICT-P::mssql",
+      "fixture": "86-PARENT-CONFLICT-P",
+      "dialect": "mssql",
+      "expected": "accepted_and_analyzed"
+    },
+    {
+      "id": "86-PARENT-CONFLICT-P::clickhouse",
+      "fixture": "86-PARENT-CONFLICT-P",
+      "dialect": "clickhouse",
+      "expected": "accepted_and_analyzed"
+    },
+    {
+      "id": "86-PARENT-CONFLICT-P::bigquery",
+      "fixture": "86-PARENT-CONFLICT-P",
+      "dialect": "bigquery",
+      "expected": "accepted_and_analyzed"
+    },
+    {
+      "id": "86-PARENT-CONFLICT-P::ansi",
+      "fixture": "86-PARENT-CONFLICT-P",
+      "dialect": "ansi",
+      "expected": "accepted_and_analyzed"
+    },
+    {
+      "id": "86-PARENT-CONFLICT-P::duckdb",
+      "fixture": "86-PARENT-CONFLICT-P",
+      "dialect": "duckdb",
+      "expected": "accepted_and_analyzed"
+    },
+    {
+      "id": "86-PARENT-CONFLICT-P::databricks",
+      "fixture": "86-PARENT-CONFLICT-P",
+      "dialect": "databricks",
+      "expected": "accepted_and_analyzed"
+    },
+    {
+      "id": "86-PARENT-PROJECT-P::generic",
+      "fixture": "86-PARENT-PROJECT-P",
+      "dialect": "generic",
+      "expected": "accepted_and_analyzed"
+    },
+    {
+      "id": "86-PARENT-PROJECT-P::mysql",
+      "fixture": "86-PARENT-PROJECT-P",
+      "dialect": "mysql",
+      "expected": "accepted_and_analyzed"
+    },
+    {
+      "id": "86-PARENT-PROJECT-P::postgresql",
+      "fixture": "86-PARENT-PROJECT-P",
+      "dialect": "postgresql",
+      "expected": "accepted_and_analyzed"
+    },
+    {
+      "id": "86-PARENT-PROJECT-P::hive",
+      "fixture": "86-PARENT-PROJECT-P",
+      "dialect": "hive",
+      "expected": "accepted_and_analyzed"
+    },
+    {
+      "id": "86-PARENT-PROJECT-P::sqlite",
+      "fixture": "86-PARENT-PROJECT-P",
+      "dialect": "sqlite",
+      "expected": "accepted_and_analyzed"
+    },
+    {
+      "id": "86-PARENT-PROJECT-P::snowflake",
+      "fixture": "86-PARENT-PROJECT-P",
+      "dialect": "snowflake",
+      "expected": "accepted_and_analyzed"
+    },
+    {
+      "id": "86-PARENT-PROJECT-P::redshift",
+      "fixture": "86-PARENT-PROJECT-P",
+      "dialect": "redshift",
+      "expected": "accepted_and_analyzed"
+    },
+    {
+      "id": "86-PARENT-PROJECT-P::mssql",
+      "fixture": "86-PARENT-PROJECT-P",
+      "dialect": "mssql",
+      "expected": "accepted_and_analyzed"
+    },
+    {
+      "id": "86-PARENT-PROJECT-P::clickhouse",
+      "fixture": "86-PARENT-PROJECT-P",
+      "dialect": "clickhouse",
+      "expected": "accepted_and_analyzed"
+    },
+    {
+      "id": "86-PARENT-PROJECT-P::bigquery",
+      "fixture": "86-PARENT-PROJECT-P",
+      "dialect": "bigquery",
+      "expected": "accepted_and_analyzed"
+    },
+    {
+      "id": "86-PARENT-PROJECT-P::ansi",
+      "fixture": "86-PARENT-PROJECT-P",
+      "dialect": "ansi",
+      "expected": "accepted_and_analyzed"
+    },
+    {
+      "id": "86-PARENT-PROJECT-P::duckdb",
+      "fixture": "86-PARENT-PROJECT-P",
+      "dialect": "duckdb",
+      "expected": "accepted_and_analyzed"
+    },
+    {
+      "id": "86-PARENT-PROJECT-P::databricks",
+      "fixture": "86-PARENT-PROJECT-P",
+      "dialect": "databricks",
+      "expected": "accepted_and_analyzed"
+    },
+    {
+      "id": "86-PARENT-NEGATIVE-N::generic",
+      "fixture": "86-PARENT-NEGATIVE-N",
+      "dialect": "generic",
+      "expected": "accepted_and_analyzed"
+    },
+    {
+      "id": "86-PARENT-NEGATIVE-N::mysql",
+      "fixture": "86-PARENT-NEGATIVE-N",
+      "dialect": "mysql",
+      "expected": "accepted_and_analyzed"
+    },
+    {
+      "id": "86-PARENT-NEGATIVE-N::postgresql",
+      "fixture": "86-PARENT-NEGATIVE-N",
+      "dialect": "postgresql",
+      "expected": "accepted_and_analyzed"
+    },
+    {
+      "id": "86-PARENT-NEGATIVE-N::hive",
+      "fixture": "86-PARENT-NEGATIVE-N",
+      "dialect": "hive",
+      "expected": "accepted_and_analyzed"
+    },
+    {
+      "id": "86-PARENT-NEGATIVE-N::sqlite",
+      "fixture": "86-PARENT-NEGATIVE-N",
+      "dialect": "sqlite",
+      "expected": "accepted_and_analyzed"
+    },
+    {
+      "id": "86-PARENT-NEGATIVE-N::snowflake",
+      "fixture": "86-PARENT-NEGATIVE-N",
+      "dialect": "snowflake",
+      "expected": "accepted_and_analyzed"
+    },
+    {
+      "id": "86-PARENT-NEGATIVE-N::redshift",
+      "fixture": "86-PARENT-NEGATIVE-N",
+      "dialect": "redshift",
+      "expected": "accepted_and_analyzed"
+    },
+    {
+      "id": "86-PARENT-NEGATIVE-N::mssql",
+      "fixture": "86-PARENT-NEGATIVE-N",
+      "dialect": "mssql",
+      "expected": "accepted_and_analyzed"
+    },
+    {
+      "id": "86-PARENT-NEGATIVE-N::clickhouse",
+      "fixture": "86-PARENT-NEGATIVE-N",
+      "dialect": "clickhouse",
+      "expected": "accepted_and_analyzed"
+    },
+    {
+      "id": "86-PARENT-NEGATIVE-N::bigquery",
+      "fixture": "86-PARENT-NEGATIVE-N",
+      "dialect": "bigquery",
+      "expected": "accepted_and_analyzed"
+    },
+    {
+      "id": "86-PARENT-NEGATIVE-N::ansi",
+      "fixture": "86-PARENT-NEGATIVE-N",
+      "dialect": "ansi",
+      "expected": "accepted_and_analyzed"
+    },
+    {
+      "id": "86-PARENT-NEGATIVE-N::duckdb",
+      "fixture": "86-PARENT-NEGATIVE-N",
+      "dialect": "duckdb",
+      "expected": "accepted_and_analyzed"
+    },
+    {
+      "id": "86-PARENT-NEGATIVE-N::databricks",
+      "fixture": "86-PARENT-NEGATIVE-N",
+      "dialect": "databricks",
+      "expected": "accepted_and_analyzed"
+    }
+  ],
+  "parent_oracles": [
+    {
+      "id": "86-PARENT-MEMBERSHIP-P::vectors",
+      "fixture": "86-PARENT-MEMBERSHIP-P",
+      "child_case": "86-C169-P-vectors",
+      "classification": "Exact",
+      "verification": "tests/task_86_parent_vectors.rs",
+      "test": "task_169_operand_vectors_keep_positive_false_unknown_and_proven_absence"
+    },
+    {
+      "id": "86-PARENT-MEMBERSHIP-P::columns",
+      "fixture": "86-PARENT-MEMBERSHIP-P",
+      "child_case": "86-C169-P-columns",
+      "classification": "Exact",
+      "verification": "tests/task_86_parent_vectors.rs",
+      "test": "task_169_operand_vectors_keep_positive_false_unknown_and_proven_absence"
+    },
+    {
+      "id": "86-PARENT-COUNTERFACTUAL-N::alternatives",
+      "fixture": "86-PARENT-COUNTERFACTUAL-N",
+      "child_case": "86-C170-P-and",
+      "classification": "Exact",
+      "verification": "tests/task_86_parent_vectors.rs",
+      "test": "task_170_counterfactual_samples_are_whole_tree_rejections_and_never_single_arm"
+    },
+    {
+      "id": "86-PARENT-CONFLICT-P::seeded",
+      "fixture": "86-PARENT-CONFLICT-P",
+      "child_case": "86-C171-P-seeded",
+      "classification": "Exact",
+      "verification": "tests/task_86_parent_composition.rs",
+      "test": "task_171_seeded_selection_reaches_every_feasible_alternative_with_distinct_columns"
+    },
+    {
+      "id": "86-PARENT-CONFLICT-P::incompatible",
+      "fixture": "86-PARENT-CONFLICT-P",
+      "child_case": "86-C171-N-incompatible",
+      "classification": "Exact",
+      "verification": "tests/task_86_parent_composition.rs",
+      "test": "task_171_conflicting_terminal_filters_preserve_shared_constraints"
+    },
+    {
+      "id": "86-PARENT-PROJECT-P::project",
+      "fixture": "86-PARENT-PROJECT-P",
+      "child_case": "86-C172-P-complementary",
+      "classification": "Exact",
+      "verification": "tests/task_86_parent_composition.rs",
+      "test": "task_172_project_snapshots_show_exact_presence_and_absence_in_every_terminal"
+    },
+    {
+      "id": "86-PARENT-NEGATIVE-N::negative",
+      "fixture": "86-PARENT-NEGATIVE-N",
+      "child_case": "86-C172-N-impossible",
+      "classification": "Mixed",
+      "verification": "tests/task_86_parent_composition.rs",
+      "test": "task_172_negative_oracles_distinguish_impossible_from_residual"
+    }
+  ],
+  "protocol_schema_golden": {
+    "path": "schema/protocol.schema.json",
+    "fnv1a64": "c8e2cec50ba37cea",
+    "protocol_version": "2.0.3"
+  },
+  "protocol_shape": "unchanged_active_root_and_schema",
+  "emitted_protocol_shape_unchanged": true,
+  "independent_parent_signoff": false,
+  "parent_signed_off": false,
+  "release_approved": false,
+  "release_gate": "TASK-91",
+  "remaining_gates": [
+    "Fresh PR-head CI and independent parent review; TASK-91 retains independent release approval"
+  ],
+  "verification_state": "pending_pr_head_ci_and_parent_review"
+}
