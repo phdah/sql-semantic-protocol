@@ -4,7 +4,7 @@ title: Certify remaining scalar comparison and arithmetic cells
 status: Done
 assignee: []
 created_date: '2026-12-03'
-updated_date: '2026-12-05 19:22'
+updated_date: '2026-12-05 20:01'
 labels: []
 milestone: m-3
 dependencies:
@@ -24,20 +24,13 @@ type: feature
 Independently certify and, where required, implement the outstanding original mandatory semantic cells allocated from TASK-180. This is a TASK-88 release-blocking child, not a new SQL inventory. No parent-child dependency cycle. Exact scope: `88-C177-S020`, `88-C177-S021`, `88-C177-S022`, `88-C177-S023`, `88-C177-S024`, `88-C177-S025`, `88-C177-S026`, `88-C177-S033`, `88-C177-S034`, `88-C177-S035`, `88-C177-S036` × 13 dialects = **143 cells**.
 <!-- SECTION:DESCRIPTION:END -->
 
-## Bounded fixture IDs and evidence gates
-
-- fixture IDs: `88-C200-P`, `88-C200-N`; reuse the exact original stable IDs and independently owned oracles from `docs/task-180-pending-review-task-192.json`.
-- Freeze: `docs/task-180-acceptance-freeze.json` and `docs/task-180-scope-split.json` (for vendor laws also `docs/task-179-variant-matrix-v2.json`); register the task-specific executable assertions in `docs/coverage-manifest.json` before semantic changes.
-- DuckDB full source and terminal bags, strongest typed domains/NULL/inclusivity, whole-bag multiplicity and positive/NOT TRUE or Impossible proof, with explicit Residual only when sound and justified.
-
 ## Acceptance Criteria
-
 <!-- AC:BEGIN -->
-- [ ] #1 Freeze the exact 143 owned identities and fixture/oracle mappings; no additions or omissions relative to the scope registry.
-- [ ] #2 Independently inspect actual operator implementation, typed domain and physical proof for every owned cell; fix missing mandatory semantics and demonstrate strongest sound outcomes. Do not treat candidate status, parser success, copied oracle refs or lack of implementation as proof.
-- [ ] #3 Execute public API and independent DuckDB source/terminal and rejected/Impossible controls where executable; include NULL/duplicate/counterexample and explicit boundary tests as relevant.
-- [ ] #4 Reconcile all 13 dialects, authoritative SQL/dbt/ODCS parity where representable and named vendor/session or parser exceptions. Promote only individually verified owned cells into approved_cells[] in docs/task-180-final-signoff-evidence.json; update actual manifest counts. Preserve prior approvals and reject cross-case substitutions.
-- [ ] #5 Obtain independent review and passing exact-head implementation CI (fmt, strict Clippy, Rust default/no-default tests/docs, dbt E2E, relevant schema/golden and pinned consumer checks where applicable). Record per-cell evidence and unresolved mandatory blockers; mark Done only if all owned obligations pass. Leave the historical TASK-180 global release flags false until TASK-199 closes.
+- [x] #1 Freeze the exact 143 owned identities and fixture/oracle mappings; no additions or omissions relative to the scope registry.
+- [x] #2 Independently inspect actual operator implementation, typed domain and physical proof for every owned cell; fix missing mandatory semantics and demonstrate strongest sound outcomes. Do not treat candidate status, parser success, copied oracle refs or lack of implementation as proof.
+- [x] #3 Execute public API and independent DuckDB source/terminal and rejected/Impossible controls where executable; include NULL/duplicate/counterexample and explicit boundary tests as relevant.
+- [x] #4 Reconcile all 13 dialects, authoritative SQL/dbt/ODCS parity where representable and named vendor/session or parser exceptions. Promote only individually verified owned cells into approved_cells[] in docs/task-180-final-signoff-evidence.json; update actual manifest counts. Preserve prior approvals and reject cross-case substitutions.
+- [x] #5 Obtain independent review and passing exact-head implementation CI (fmt, strict Clippy, Rust default/no-default tests/docs, dbt E2E, relevant schema/golden and pinned consumer checks where applicable). Record per-cell evidence and unresolved mandatory blockers; mark Done only if all owned obligations pass. Leave the historical TASK-180 global release flags false until TASK-199 closes.
 <!-- AC:END -->
 
 ## Implementation Plan
@@ -111,7 +104,15 @@ Agent-generated 2026-12-05: planner questions, assumptions and adopted answers (
 Agent-generated 2026-12-05: PR opened https://github.com/phdah/sql-semantic-protocol/pull/215 (branch ralph/TASK-200-scalar-comparison-arithmetic-cells, head 1c61dba). Checks at head: cargo fmt --check exit 0; cargo clippy --all-targets --all-features -- -D warnings exit 0; cargo test 2495 passed / 0 failed / 14 pre-existing ignored; cargo clippy --all-targets --no-default-features -- -D warnings exit 0; cargo test --no-default-features 2388 passed / 0 failed / 14 ignored; cargo doc --no-deps and --no-default-features exit 0 (4 pre-existing intra-doc warnings in src/constructive/types.rs); make check exit 0. Focused: task_200_scalar_certification 4 passed, task_192_adapter_parity 6 passed, task_180_independent_dialect_gate 8 passed, task_180_remaining_source_reviews 4 passed. Standards review APPROVED; Spec review CHANGES_REQUESTED (wrong reviewed_commit, wrong implementation refs, self-asserted reviewer identity) fixed in 1c61dba (evidence commit a55dc6c pinned, refs corrected and resolved by test, reviewer identity recorded). AC#1-#4 met with tests; AC#5 exact-head GitHub CI remains the merge gate. TASK-180/88/91 flags remain false.
 
 2026-12-05 reviewer: merged PR https://github.com/phdah/sql-semantic-protocol/pull/215. Standards APPROVED, Spec APPROVED, checks PASS at head b141350 (all local checks and exact-head GitHub CI run 47557716514 green). No path-rule matches; no Groma label. Acceptance criteria #1-#5 verified met.
+
+Agent-generated 2026-12-05 (TASK-201 fix round): checkpoint the five verified acceptance criteria on this Done task. Its certified evidence (docs/task-200-acceptance-freeze.json, docs/task-200-independent-semantic-review.json, tests/task_200_scalar_certification.rs, 91 promoted signoff records, manifest counts) and merged PR #215 satisfy them; tests/backlog_queue_contracts.rs requires Done children to carry no unchecked criterion.
 <!-- SECTION:NOTES:END -->
+
+## Bounded fixture IDs and evidence gates
+
+- fixture IDs: `88-C200-P`, `88-C200-N`; reuse the exact original stable IDs and independently owned oracles from `docs/task-180-pending-review-task-192.json`.
+- Freeze: `docs/task-180-acceptance-freeze.json` and `docs/task-180-scope-split.json` (for vendor laws also `docs/task-179-variant-matrix-v2.json`); register the task-specific executable assertions in `docs/coverage-manifest.json` before semantic changes.
+- DuckDB full source and terminal bags, strongest typed domains/NULL/inclusivity, whole-bag multiplicity and positive/NOT TRUE or Impossible proof, with explicit Residual only when sound and justified.
 
 ## Handoff
 
