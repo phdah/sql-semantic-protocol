@@ -867,7 +867,9 @@ fn independent_review_ledger_and_signoff_promote_only_the_143_owned_cells() {
             + gate["original_cells_still_awaiting_individual_release_review"]
                 .as_u64()
                 .expect("awaiting count") as usize,
-        2119,
+        signoff["required_dialect_cells"]
+            .as_u64()
+            .expect("required dialect cells") as usize,
         "approved plus awaiting must reconcile the complete original matrix"
     );
     assert_eq!(gate["task_200_certified_cells"], 143);

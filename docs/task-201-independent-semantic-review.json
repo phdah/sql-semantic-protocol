@@ -4,7 +4,7 @@
   "parent": "TASK-88",
   "review_date": "2026-12-05",
   "reviewed_commit": "6ef6f503b80911a20b568e7570b785052516f2a7",
-  "reviewed_commit_role": "semantic_implementation_commit",
+  "reviewed_commit_role": "reviewed_tree_commit",
   "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
   "case_count": 7,
   "cell_count": 91,

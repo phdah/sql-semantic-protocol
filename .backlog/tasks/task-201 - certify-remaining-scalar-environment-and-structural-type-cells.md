@@ -4,7 +4,7 @@ title: Certify remaining scalar environment and structural type cells
 status: In Progress
 assignee: []
 created_date: '2026-12-03'
-updated_date: '2026-12-05 19:40'
+updated_date: '2026-12-05 20:24'
 labels: []
 milestone: m-3
 dependencies:
@@ -98,6 +98,13 @@ Create freeze+ledger (include_str! inputs), then test 1 -> green; test 2 -> gree
 
 <!-- SECTION:NOTES:BEGIN -->
 Agent-generated 2026-12-05: planner refined the ticket. No acceptance criteria were added (existing #1-#5 kept verbatim); the Description was not rewritten. Added the `## Agent plan (2026-12-05)` Implementation Plan section with the 7-case expected outcomes, freeze/ledger/test/signoff/manifest file list, adopted answers to every open question, and the TDD order and check commands.
+
+Agent-generated 2026-12-05 (fix round after review):
+- Fixed: the TASK-200 fix-round note wrongly said 91 promoted records; the TASK-200 file was restored from origin/main and only the five verified criteria were re-checked with the backlog CLI, so no wrong count remains.
+- Fixed: `reviewed_commit_role` is now `reviewed_tree_commit`; 6ef6f50 is the reviewed `main` tree, not a src-changing implementation commit.
+- Fixed: tests/task_200_scalar_certification.rs now reconciles approved + awaiting against the canonical `signoff.required_dialect_cells` instead of the hardcoded 2119.
+- Fixed: every cited implementation span now must contain a registered semantic anchor token, so the refs prove the claimed law rather than only in-bounds line numbers.
+- Rejected with evidence: the TASK-200 section-order change is unavoidable because board edits must use the backlog tools, and the tools relocate the AC block ahead of custom sections. Content is preserved; only the AC location and checkbox state differ from origin/main, and the Done-child guard passes.
 <!-- SECTION:NOTES:END -->
 
 ## Handoff

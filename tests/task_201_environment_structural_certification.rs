@@ -26,8 +26,9 @@ const NAN_SOURCE: &str = include_str!("../docs/task-177-final-native-determinist
 const ORDERING_SOURCE: &str = include_str!("../docs/task-177-native-expansion.json");
 const SIGNOFF: &str = include_str!("../docs/task-180-final-signoff-evidence.json");
 const MANIFEST: &str = include_str!("../docs/coverage-manifest.json");
-/// The semantic implementation commit reviewed by this task. A plan-commit
-/// reference must never return here.
+/// The reviewed tree commit (the TASK-200 merge on `main`). TASK-201 adds no
+/// `src/` change, so this tree is the semantic implementation under review. A
+/// plan-commit reference must never return here.
 const REVIEWED_COMMIT: &str = "6ef6f503b80911a20b568e7570b785052516f2a7";
 
 const OWNED_CASES: [&str; 7] = [
@@ -60,8 +61,61 @@ fn read(raw: &str) -> Value {
     serde_json::from_str(raw).expect("versioned TASK-201 evidence")
 }
 
+/// Expected semantic token inside each cited implementation span. The span
+/// bounds alone do not prove that the cited lines carry the claimed law, and
+/// the working tree is the reviewed tree because TASK-201 changes no `src/`
+/// file after the pinned commit.
+const IMPLEMENTATION_ANCHORS: &[(&str, &str)] = &[
+    (
+        "src/analysis/exactness.rs:6-66",
+        "ComparisonAssumption::BinaryCollation",
+    ),
+    ("src/analysis/exactness.rs:156-167", "predicate_exactness"),
+    (
+        "src/analysis/exactness.rs:291-315",
+        "requires_unproved_nan_text_coercion",
+    ),
+    (
+        "src/analysis/exactness.rs:355-368",
+        "where:nan_implicit_cast",
+    ),
+    ("src/analysis/exactness.rs:469-490", "AnalysisDiagnostic"),
+    ("src/analysis/exactness.rs:498-512", "unsupported_order_by"),
+    ("src/analysis/exactness.rs:709-733", "ComputedExpression"),
+    ("src/analysis/exactness.rs:806-817", "Predicate::Between"),
+    ("src/analysis/exactness.rs:826-831", "BooleanExpression"),
+    ("src/analysis/expressions.rs:365-399", "cast to STRUCT"),
+    (
+        "src/analysis/expressions.rs:422-428",
+        "unsupported_expression",
+    ),
+    ("src/analysis/features.rs:99-110", "unsupported_order_by"),
+    (
+        "src/analysis/functions.rs:429-455",
+        "analyze_unary_expression",
+    ),
+    (
+        "src/analysis/functions.rs:495-508",
+        "unsupported_expression",
+    ),
+    (
+        "src/analysis/functions.rs:524-535",
+        "unsupported_expression_with_canonical_reason",
+    ),
+    ("src/analysis/predicates.rs:390-399", "Expr::Between"),
+    ("src/analysis/predicates.rs:442-455", "BooleanExpression"),
+    (
+        "src/analysis/queries.rs:371-382",
+        "comparison_domain_exactness",
+    ),
+    ("src/analysis/queries.rs:448-458", "StringEvidence"),
+    ("src/boolean_witness.rs:825-855", "recheck_truth_directions"),
+    ("src/boolean_witness.rs:1430-1470", "Predicate::Between"),
+];
+
 /// Resolve a `path:start` or `path:start-end` implementation reference against
-/// the file at `CARGO_MANIFEST_DIR`, asserting a non-empty in-bounds span.
+/// the file at `CARGO_MANIFEST_DIR`, asserting a non-empty in-bounds span that
+/// contains the registered semantic anchor.
 fn assert_implementation_ref_resolves(reference: &str) {
     let (path, span) = reference
         .rsplit_once(':')
@@ -83,6 +137,21 @@ fn assert_implementation_ref_resolves(reference: &str) {
     assert!(
         start >= 1 && start <= end && end <= line_count,
         "{reference}: span {start}..={end} outside 1..={line_count}"
+    );
+    let anchor = IMPLEMENTATION_ANCHORS
+        .iter()
+        .find(|(registered, _)| *registered == reference)
+        .unwrap_or_else(|| panic!("{reference}: no semantic anchor registered"))
+        .1;
+    let span = contents
+        .lines()
+        .skip(start - 1)
+        .take(end - start + 1)
+        .collect::<Vec<_>>()
+        .join("\n");
+    assert!(
+        span.contains(anchor),
+        "{reference}: span does not contain the {anchor:?} semantic anchor"
     );
 }
 
@@ -966,10 +1035,7 @@ fn independent_review_ledger_and_signoff_promote_only_the_91_owned_cells() {
     assert_eq!(ledger["case_count"], 7);
     assert_eq!(ledger["cell_count"], 91);
     assert_eq!(ledger["reviewed_commit"], REVIEWED_COMMIT);
-    assert_eq!(
-        ledger["reviewed_commit_role"],
-        "semantic_implementation_commit"
-    );
+    assert_eq!(ledger["reviewed_commit_role"], "reviewed_tree_commit");
 
     let frozen: BTreeSet<String> = freeze["cases"]
         .as_array()
