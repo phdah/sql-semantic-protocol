@@ -7,6 +7,9 @@
 
 mod common;
 
+#[path = "common/dialects.rs"]
+mod dialects;
+
 use std::collections::BTreeSet;
 
 use duckdb::Connection;
@@ -42,17 +45,6 @@ const OWNED_CASES: [&str; 7] = [
     "88-C177-S042",
     "88-C177-S179",
 ];
-
-/// The 13 canonical certificate dialects, derived from the shared adapter
-/// matrix by dropping the non-canonical `postgres` alias. The freeze stores
-/// them in a different order, so callers compare them as sets.
-fn canonical_dialects() -> BTreeSet<&'static str> {
-    common::DIALECTS
-        .iter()
-        .copied()
-        .filter(|dialect| *dialect != "postgres")
-        .collect()
-}
 
 fn read(raw: &str) -> Value {
     serde_json::from_str(raw).expect("versioned TASK-201 evidence")
@@ -365,7 +357,7 @@ fn frozen_91_owned_cells_match_scope_registry_and_task_180_freeze() {
         .collect();
     assert_eq!(dialects.len(), 13);
     let freeze_dialects: BTreeSet<&str> = dialects.iter().copied().collect();
-    assert_eq!(freeze_dialects, canonical_dialects());
+    assert_eq!(freeze_dialects, dialects::canonical_dialects().collect());
 
     let scope = read(SCOPE);
     let batch = scope["batches"]
@@ -452,7 +444,7 @@ fn frozen_91_owned_cells_match_scope_registry_and_task_180_freeze() {
             .collect();
         assert_eq!(cell_dialects.len(), 13);
         let cell_dialect_set: BTreeSet<&str> = cell_dialects.iter().copied().collect();
-        assert_eq!(cell_dialect_set, canonical_dialects());
+        assert_eq!(cell_dialect_set, dialects::canonical_dialects().collect());
         for cell in cells {
             let cell_id = cell["id"].as_str().expect("cell identity");
             let dialect = cell["dialect"].as_str().expect("cell dialect");
