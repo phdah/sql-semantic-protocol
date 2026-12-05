@@ -1,0 +1,843 @@
+{
+  "schema_version": 1,
+  "task_id": "TASK-200",
+  "parent": "TASK-88",
+  "scope_source": "docs/task-180-scope-split.json",
+  "task_180_freeze": "docs/task-180-acceptance-freeze.json",
+  "positive_fixture_id": "88-C200-P",
+  "negative_fixture_id": "88-C200-N",
+  "dialect_count": 13,
+  "dialects": [
+    "ansi",
+    "bigquery",
+    "clickhouse",
+    "databricks",
+    "duckdb",
+    "generic",
+    "hive",
+    "mssql",
+    "mysql",
+    "postgresql",
+    "redshift",
+    "snowflake",
+    "sqlite"
+  ],
+  "case_count": 11,
+  "cell_count": 143,
+  "cases": [
+    {
+      "id": "88-C177-S020",
+      "original_sql": "SELECT id FROM customers WHERE name LIKE 'A%'",
+      "feature_id": "predicates.string_pattern",
+      "owner": "TASK-192",
+      "owner_review_ref": "docs/task-192-independent-semantic-review.json#88-C177-S020",
+      "adapter_review_ref": "docs/task-197-acceptance-ledger-v2.json#88-C177-S020",
+      "original_canonical_class": "C",
+      "typed_outcome_policy": {
+        "projected_domain_kind": "unbounded",
+        "condition_exactness": "residual",
+        "residual_reason": "computed_expression",
+        "strongest_sound_typed_witness": "safe_like_prefix_TRUE_NOT_TRUE_only_with_BinaryCollation_and_NoCharPadding",
+        "forbidden_claim": "no_finite_projected_id_or_implicit_warehouse_string_law"
+      },
+      "condition_exactness": "residual",
+      "residual_reason": "computed_expression",
+      "native_oracle": "docs/task-192-acceptance-freeze.json",
+      "adapter_classification": "direct_dbt_odcs_representable",
+      "cells": [
+        {
+          "id": "88-C177-S020/ansi",
+          "dialect": "ansi"
+        },
+        {
+          "id": "88-C177-S020/bigquery",
+          "dialect": "bigquery"
+        },
+        {
+          "id": "88-C177-S020/clickhouse",
+          "dialect": "clickhouse"
+        },
+        {
+          "id": "88-C177-S020/databricks",
+          "dialect": "databricks"
+        },
+        {
+          "id": "88-C177-S020/duckdb",
+          "dialect": "duckdb"
+        },
+        {
+          "id": "88-C177-S020/generic",
+          "dialect": "generic"
+        },
+        {
+          "id": "88-C177-S020/hive",
+          "dialect": "hive"
+        },
+        {
+          "id": "88-C177-S020/mssql",
+          "dialect": "mssql"
+        },
+        {
+          "id": "88-C177-S020/mysql",
+          "dialect": "mysql"
+        },
+        {
+          "id": "88-C177-S020/postgresql",
+          "dialect": "postgresql"
+        },
+        {
+          "id": "88-C177-S020/redshift",
+          "dialect": "redshift"
+        },
+        {
+          "id": "88-C177-S020/snowflake",
+          "dialect": "snowflake"
+        },
+        {
+          "id": "88-C177-S020/sqlite",
+          "dialect": "sqlite"
+        }
+      ]
+    },
+    {
+      "id": "88-C177-S021",
+      "original_sql": "SELECT id FROM customers WHERE name ILIKE 'a%'",
+      "feature_id": "predicates.string_pattern",
+      "owner": "TASK-192",
+      "owner_review_ref": "docs/task-192-independent-semantic-review.json#88-C177-S021",
+      "adapter_review_ref": "docs/task-197-acceptance-ledger-v2.json#88-C177-S021",
+      "original_canonical_class": "C",
+      "typed_outcome_policy": {
+        "projected_domain_kind": "unbounded",
+        "condition_exactness": "residual",
+        "residual_reason": "computed_expression",
+        "strongest_sound_typed_witness": "explicit_unsupported_or_boolean_expression_residual",
+        "forbidden_claim": "no_exact_TRUE_NOT_TRUE_without_named_vendor_session_law"
+      },
+      "condition_exactness": "residual",
+      "residual_reason": "computed_expression",
+      "native_oracle": "docs/task-192-acceptance-freeze.json",
+      "adapter_classification": "direct_dbt_odcs_representable",
+      "cells": [
+        {
+          "id": "88-C177-S021/ansi",
+          "dialect": "ansi"
+        },
+        {
+          "id": "88-C177-S021/bigquery",
+          "dialect": "bigquery"
+        },
+        {
+          "id": "88-C177-S021/clickhouse",
+          "dialect": "clickhouse"
+        },
+        {
+          "id": "88-C177-S021/databricks",
+          "dialect": "databricks"
+        },
+        {
+          "id": "88-C177-S021/duckdb",
+          "dialect": "duckdb"
+        },
+        {
+          "id": "88-C177-S021/generic",
+          "dialect": "generic"
+        },
+        {
+          "id": "88-C177-S021/hive",
+          "dialect": "hive"
+        },
+        {
+          "id": "88-C177-S021/mssql",
+          "dialect": "mssql"
+        },
+        {
+          "id": "88-C177-S021/mysql",
+          "dialect": "mysql"
+        },
+        {
+          "id": "88-C177-S021/postgresql",
+          "dialect": "postgresql"
+        },
+        {
+          "id": "88-C177-S021/redshift",
+          "dialect": "redshift"
+        },
+        {
+          "id": "88-C177-S021/snowflake",
+          "dialect": "snowflake"
+        },
+        {
+          "id": "88-C177-S021/sqlite",
+          "dialect": "sqlite"
+        }
+      ]
+    },
+    {
+      "id": "88-C177-S022",
+      "original_sql": "SELECT id FROM customers WHERE name LIKE 'A!_%' ESCAPE '!'",
+      "feature_id": "predicates.string_pattern",
+      "owner": "TASK-192",
+      "owner_review_ref": "docs/task-192-independent-semantic-review.json#88-C177-S022",
+      "adapter_review_ref": "docs/task-197-acceptance-ledger-v2.json#88-C177-S022",
+      "original_canonical_class": "C",
+      "typed_outcome_policy": {
+        "projected_domain_kind": "unbounded",
+        "condition_exactness": "residual",
+        "residual_reason": "computed_expression",
+        "strongest_sound_typed_witness": "safe_like_prefix_TRUE_NOT_TRUE_only_with_BinaryCollation_and_NoCharPadding",
+        "forbidden_claim": "no_finite_projected_id_or_implicit_warehouse_string_law"
+      },
+      "condition_exactness": "residual",
+      "residual_reason": "computed_expression",
+      "native_oracle": "docs/task-192-acceptance-freeze.json",
+      "adapter_classification": "direct_dbt_odcs_representable",
+      "cells": [
+        {
+          "id": "88-C177-S022/ansi",
+          "dialect": "ansi"
+        },
+        {
+          "id": "88-C177-S022/bigquery",
+          "dialect": "bigquery"
+        },
+        {
+          "id": "88-C177-S022/clickhouse",
+          "dialect": "clickhouse"
+        },
+        {
+          "id": "88-C177-S022/databricks",
+          "dialect": "databricks"
+        },
+        {
+          "id": "88-C177-S022/duckdb",
+          "dialect": "duckdb"
+        },
+        {
+          "id": "88-C177-S022/generic",
+          "dialect": "generic"
+        },
+        {
+          "id": "88-C177-S022/hive",
+          "dialect": "hive"
+        },
+        {
+          "id": "88-C177-S022/mssql",
+          "dialect": "mssql"
+        },
+        {
+          "id": "88-C177-S022/mysql",
+          "dialect": "mysql"
+        },
+        {
+          "id": "88-C177-S022/postgresql",
+          "dialect": "postgresql"
+        },
+        {
+          "id": "88-C177-S022/redshift",
+          "dialect": "redshift"
+        },
+        {
+          "id": "88-C177-S022/snowflake",
+          "dialect": "snowflake"
+        },
+        {
+          "id": "88-C177-S022/sqlite",
+          "dialect": "sqlite"
+        }
+      ]
+    },
+    {
+      "id": "88-C177-S023",
+      "original_sql": "SELECT id FROM customers WHERE name SIMILAR TO '(A|B)%'",
+      "feature_id": "predicates.string_pattern",
+      "owner": "TASK-192",
+      "owner_review_ref": "docs/task-192-independent-semantic-review.json#88-C177-S023",
+      "adapter_review_ref": "docs/task-197-acceptance-ledger-v2.json#88-C177-S023",
+      "original_canonical_class": "C",
+      "typed_outcome_policy": {
+        "projected_domain_kind": "unbounded",
+        "condition_exactness": "residual",
+        "residual_reason": "computed_expression",
+        "strongest_sound_typed_witness": "explicit_unsupported_or_boolean_expression_residual",
+        "forbidden_claim": "no_exact_TRUE_NOT_TRUE_without_named_vendor_session_law"
+      },
+      "condition_exactness": "residual",
+      "residual_reason": "computed_expression",
+      "native_oracle": "docs/task-192-native-partitions.json",
+      "adapter_classification": "direct_dbt_odcs_representable",
+      "cells": [
+        {
+          "id": "88-C177-S023/ansi",
+          "dialect": "ansi"
+        },
+        {
+          "id": "88-C177-S023/bigquery",
+          "dialect": "bigquery"
+        },
+        {
+          "id": "88-C177-S023/clickhouse",
+          "dialect": "clickhouse"
+        },
+        {
+          "id": "88-C177-S023/databricks",
+          "dialect": "databricks"
+        },
+        {
+          "id": "88-C177-S023/duckdb",
+          "dialect": "duckdb"
+        },
+        {
+          "id": "88-C177-S023/generic",
+          "dialect": "generic"
+        },
+        {
+          "id": "88-C177-S023/hive",
+          "dialect": "hive"
+        },
+        {
+          "id": "88-C177-S023/mssql",
+          "dialect": "mssql"
+        },
+        {
+          "id": "88-C177-S023/mysql",
+          "dialect": "mysql"
+        },
+        {
+          "id": "88-C177-S023/postgresql",
+          "dialect": "postgresql"
+        },
+        {
+          "id": "88-C177-S023/redshift",
+          "dialect": "redshift"
+        },
+        {
+          "id": "88-C177-S023/snowflake",
+          "dialect": "snowflake"
+        },
+        {
+          "id": "88-C177-S023/sqlite",
+          "dialect": "sqlite"
+        }
+      ]
+    },
+    {
+      "id": "88-C177-S024",
+      "original_sql": "SELECT id FROM customers WHERE name ~ '^A'",
+      "feature_id": "predicates.string_pattern",
+      "owner": "TASK-192",
+      "owner_review_ref": "docs/task-192-independent-semantic-review.json#88-C177-S024",
+      "adapter_review_ref": "docs/task-197-acceptance-ledger-v2.json#88-C177-S024",
+      "original_canonical_class": "C",
+      "typed_outcome_policy": {
+        "projected_domain_kind": "unbounded",
+        "condition_exactness": "residual",
+        "residual_reason": "computed_expression",
+        "strongest_sound_typed_witness": "explicit_unsupported_or_boolean_expression_residual",
+        "forbidden_claim": "no_exact_TRUE_NOT_TRUE_without_named_vendor_session_law"
+      },
+      "condition_exactness": "residual",
+      "residual_reason": "computed_expression",
+      "native_oracle": "docs/task-192-native-partitions.json",
+      "adapter_classification": "direct_dbt_odcs_representable",
+      "cells": [
+        {
+          "id": "88-C177-S024/ansi",
+          "dialect": "ansi"
+        },
+        {
+          "id": "88-C177-S024/bigquery",
+          "dialect": "bigquery"
+        },
+        {
+          "id": "88-C177-S024/clickhouse",
+          "dialect": "clickhouse"
+        },
+        {
+          "id": "88-C177-S024/databricks",
+          "dialect": "databricks"
+        },
+        {
+          "id": "88-C177-S024/duckdb",
+          "dialect": "duckdb"
+        },
+        {
+          "id": "88-C177-S024/generic",
+          "dialect": "generic"
+        },
+        {
+          "id": "88-C177-S024/hive",
+          "dialect": "hive"
+        },
+        {
+          "id": "88-C177-S024/mssql",
+          "dialect": "mssql"
+        },
+        {
+          "id": "88-C177-S024/mysql",
+          "dialect": "mysql"
+        },
+        {
+          "id": "88-C177-S024/postgresql",
+          "dialect": "postgresql"
+        },
+        {
+          "id": "88-C177-S024/redshift",
+          "dialect": "redshift"
+        },
+        {
+          "id": "88-C177-S024/snowflake",
+          "dialect": "snowflake"
+        },
+        {
+          "id": "88-C177-S024/sqlite",
+          "dialect": "sqlite"
+        }
+      ]
+    },
+    {
+      "id": "88-C177-S025",
+      "original_sql": "SELECT id FROM customers WHERE name LIKE 'ABC%'",
+      "feature_id": "predicates.string_pattern",
+      "owner": "TASK-192",
+      "owner_review_ref": "docs/task-192-independent-semantic-review.json#88-C177-S025",
+      "adapter_review_ref": "docs/task-197-acceptance-ledger-v2.json#88-C177-S025",
+      "original_canonical_class": "C",
+      "typed_outcome_policy": {
+        "projected_domain_kind": "unbounded",
+        "condition_exactness": "residual",
+        "residual_reason": "computed_expression",
+        "strongest_sound_typed_witness": "safe_like_prefix_TRUE_NOT_TRUE_only_with_BinaryCollation_and_NoCharPadding",
+        "forbidden_claim": "no_finite_projected_id_or_implicit_warehouse_string_law"
+      },
+      "condition_exactness": "residual",
+      "residual_reason": "computed_expression",
+      "native_oracle": "docs/task-192-acceptance-freeze.json",
+      "adapter_classification": "direct_dbt_odcs_representable",
+      "cells": [
+        {
+          "id": "88-C177-S025/ansi",
+          "dialect": "ansi"
+        },
+        {
+          "id": "88-C177-S025/bigquery",
+          "dialect": "bigquery"
+        },
+        {
+          "id": "88-C177-S025/clickhouse",
+          "dialect": "clickhouse"
+        },
+        {
+          "id": "88-C177-S025/databricks",
+          "dialect": "databricks"
+        },
+        {
+          "id": "88-C177-S025/duckdb",
+          "dialect": "duckdb"
+        },
+        {
+          "id": "88-C177-S025/generic",
+          "dialect": "generic"
+        },
+        {
+          "id": "88-C177-S025/hive",
+          "dialect": "hive"
+        },
+        {
+          "id": "88-C177-S025/mssql",
+          "dialect": "mssql"
+        },
+        {
+          "id": "88-C177-S025/mysql",
+          "dialect": "mysql"
+        },
+        {
+          "id": "88-C177-S025/postgresql",
+          "dialect": "postgresql"
+        },
+        {
+          "id": "88-C177-S025/redshift",
+          "dialect": "redshift"
+        },
+        {
+          "id": "88-C177-S025/snowflake",
+          "dialect": "snowflake"
+        },
+        {
+          "id": "88-C177-S025/sqlite",
+          "dialect": "sqlite"
+        }
+      ]
+    },
+    {
+      "id": "88-C177-S026",
+      "original_sql": "SELECT id FROM customers WHERE name COLLATE en_US = 'a'",
+      "feature_id": "predicates.string_pattern",
+      "owner": "TASK-192",
+      "owner_review_ref": "docs/task-192-independent-semantic-review.json#88-C177-S026",
+      "adapter_review_ref": "docs/task-197-acceptance-ledger-v2.json#88-C177-S026",
+      "original_canonical_class": "C",
+      "typed_outcome_policy": {
+        "projected_domain_kind": "unbounded",
+        "condition_exactness": "residual",
+        "residual_reason": "computed_expression",
+        "strongest_sound_typed_witness": "explicit_unsupported_or_boolean_expression_residual",
+        "forbidden_claim": "no_exact_TRUE_NOT_TRUE_without_named_vendor_session_law"
+      },
+      "condition_exactness": "residual",
+      "residual_reason": "computed_expression",
+      "native_oracle": "docs/task-192-native-partitions.json",
+      "adapter_classification": "direct_dbt_odcs_representable",
+      "cells": [
+        {
+          "id": "88-C177-S026/ansi",
+          "dialect": "ansi"
+        },
+        {
+          "id": "88-C177-S026/bigquery",
+          "dialect": "bigquery"
+        },
+        {
+          "id": "88-C177-S026/clickhouse",
+          "dialect": "clickhouse"
+        },
+        {
+          "id": "88-C177-S026/databricks",
+          "dialect": "databricks"
+        },
+        {
+          "id": "88-C177-S026/duckdb",
+          "dialect": "duckdb"
+        },
+        {
+          "id": "88-C177-S026/generic",
+          "dialect": "generic"
+        },
+        {
+          "id": "88-C177-S026/hive",
+          "dialect": "hive"
+        },
+        {
+          "id": "88-C177-S026/mssql",
+          "dialect": "mssql"
+        },
+        {
+          "id": "88-C177-S026/mysql",
+          "dialect": "mysql"
+        },
+        {
+          "id": "88-C177-S026/postgresql",
+          "dialect": "postgresql"
+        },
+        {
+          "id": "88-C177-S026/redshift",
+          "dialect": "redshift"
+        },
+        {
+          "id": "88-C177-S026/snowflake",
+          "dialect": "snowflake"
+        },
+        {
+          "id": "88-C177-S026/sqlite",
+          "dialect": "sqlite"
+        }
+      ]
+    },
+    {
+      "id": "88-C177-S033",
+      "original_sql": "SELECT 9223372036854775807 + 1 AS overflow_case",
+      "feature_id": "predicates.computed",
+      "owner": "TASK-192",
+      "owner_review_ref": "docs/task-192-independent-semantic-review.json#88-C177-S033",
+      "adapter_review_ref": "docs/task-197-acceptance-ledger-v2.json#88-C177-S033",
+      "original_canonical_class": "C",
+      "typed_outcome_policy": {
+        "projected_domain_kind": "unknown",
+        "condition_exactness": "exact",
+        "residual_reason": null,
+        "strongest_sound_typed_witness": "explicit_unknown_over_signed_fixed_width_overflow",
+        "forbidden_claim": "no_successful_finite_or_wrapped_integer_value"
+      },
+      "condition_exactness": "exact",
+      "residual_reason": null,
+      "native_oracle": "docs/task-192-native-partitions.json",
+      "adapter_classification": "unrepresentable_source_free_scalar",
+      "cells": [
+        {
+          "id": "88-C177-S033/ansi",
+          "dialect": "ansi"
+        },
+        {
+          "id": "88-C177-S033/bigquery",
+          "dialect": "bigquery"
+        },
+        {
+          "id": "88-C177-S033/clickhouse",
+          "dialect": "clickhouse"
+        },
+        {
+          "id": "88-C177-S033/databricks",
+          "dialect": "databricks"
+        },
+        {
+          "id": "88-C177-S033/duckdb",
+          "dialect": "duckdb"
+        },
+        {
+          "id": "88-C177-S033/generic",
+          "dialect": "generic"
+        },
+        {
+          "id": "88-C177-S033/hive",
+          "dialect": "hive"
+        },
+        {
+          "id": "88-C177-S033/mssql",
+          "dialect": "mssql"
+        },
+        {
+          "id": "88-C177-S033/mysql",
+          "dialect": "mysql"
+        },
+        {
+          "id": "88-C177-S033/postgresql",
+          "dialect": "postgresql"
+        },
+        {
+          "id": "88-C177-S033/redshift",
+          "dialect": "redshift"
+        },
+        {
+          "id": "88-C177-S033/snowflake",
+          "dialect": "snowflake"
+        },
+        {
+          "id": "88-C177-S033/sqlite",
+          "dialect": "sqlite"
+        }
+      ]
+    },
+    {
+      "id": "88-C177-S034",
+      "original_sql": "SELECT id FROM orders WHERE created_at >= TIMESTAMP '2020-01-01 00:00:00' + INTERVAL '1' DAY",
+      "feature_id": "predicates.temporal",
+      "owner": "TASK-192",
+      "owner_review_ref": "docs/task-192-independent-semantic-review.json#88-C177-S034",
+      "adapter_review_ref": "docs/task-197-acceptance-ledger-v2.json#88-C177-S034",
+      "original_canonical_class": "C",
+      "typed_outcome_policy": {
+        "projected_domain_kind": "unbounded",
+        "condition_exactness": "residual",
+        "residual_reason": "computed_expression",
+        "strongest_sound_typed_witness": "explicit_unsupported_or_boolean_expression_residual",
+        "forbidden_claim": "no_exact_TRUE_NOT_TRUE_without_named_vendor_session_law"
+      },
+      "condition_exactness": "residual",
+      "residual_reason": "computed_expression",
+      "native_oracle": "docs/task-192-native-partitions.json",
+      "adapter_classification": "direct_dbt_odcs_representable",
+      "cells": [
+        {
+          "id": "88-C177-S034/ansi",
+          "dialect": "ansi"
+        },
+        {
+          "id": "88-C177-S034/bigquery",
+          "dialect": "bigquery"
+        },
+        {
+          "id": "88-C177-S034/clickhouse",
+          "dialect": "clickhouse"
+        },
+        {
+          "id": "88-C177-S034/databricks",
+          "dialect": "databricks"
+        },
+        {
+          "id": "88-C177-S034/duckdb",
+          "dialect": "duckdb"
+        },
+        {
+          "id": "88-C177-S034/generic",
+          "dialect": "generic"
+        },
+        {
+          "id": "88-C177-S034/hive",
+          "dialect": "hive"
+        },
+        {
+          "id": "88-C177-S034/mssql",
+          "dialect": "mssql"
+        },
+        {
+          "id": "88-C177-S034/mysql",
+          "dialect": "mysql"
+        },
+        {
+          "id": "88-C177-S034/postgresql",
+          "dialect": "postgresql"
+        },
+        {
+          "id": "88-C177-S034/redshift",
+          "dialect": "redshift"
+        },
+        {
+          "id": "88-C177-S034/snowflake",
+          "dialect": "snowflake"
+        },
+        {
+          "id": "88-C177-S034/sqlite",
+          "dialect": "sqlite"
+        }
+      ]
+    },
+    {
+      "id": "88-C177-S035",
+      "original_sql": "SELECT id FROM orders WHERE created_at AT TIME ZONE 'UTC' > TIMESTAMP '2020-01-01 00:00:00'",
+      "feature_id": "predicates.temporal",
+      "owner": "TASK-192",
+      "owner_review_ref": "docs/task-192-independent-semantic-review.json#88-C177-S035",
+      "adapter_review_ref": "docs/task-197-acceptance-ledger-v2.json#88-C177-S035",
+      "original_canonical_class": "C",
+      "typed_outcome_policy": {
+        "projected_domain_kind": "unbounded",
+        "condition_exactness": "residual",
+        "residual_reason": "computed_expression",
+        "strongest_sound_typed_witness": "explicit_unsupported_or_boolean_expression_residual",
+        "forbidden_claim": "no_exact_TRUE_NOT_TRUE_without_named_vendor_session_law"
+      },
+      "condition_exactness": "residual",
+      "residual_reason": "computed_expression",
+      "native_oracle": "docs/task-192-native-partitions.json",
+      "adapter_classification": "direct_dbt_odcs_representable",
+      "cells": [
+        {
+          "id": "88-C177-S035/ansi",
+          "dialect": "ansi"
+        },
+        {
+          "id": "88-C177-S035/bigquery",
+          "dialect": "bigquery"
+        },
+        {
+          "id": "88-C177-S035/clickhouse",
+          "dialect": "clickhouse"
+        },
+        {
+          "id": "88-C177-S035/databricks",
+          "dialect": "databricks"
+        },
+        {
+          "id": "88-C177-S035/duckdb",
+          "dialect": "duckdb"
+        },
+        {
+          "id": "88-C177-S035/generic",
+          "dialect": "generic"
+        },
+        {
+          "id": "88-C177-S035/hive",
+          "dialect": "hive"
+        },
+        {
+          "id": "88-C177-S035/mssql",
+          "dialect": "mssql"
+        },
+        {
+          "id": "88-C177-S035/mysql",
+          "dialect": "mysql"
+        },
+        {
+          "id": "88-C177-S035/postgresql",
+          "dialect": "postgresql"
+        },
+        {
+          "id": "88-C177-S035/redshift",
+          "dialect": "redshift"
+        },
+        {
+          "id": "88-C177-S035/snowflake",
+          "dialect": "snowflake"
+        },
+        {
+          "id": "88-C177-S035/sqlite",
+          "dialect": "sqlite"
+        }
+      ]
+    },
+    {
+      "id": "88-C177-S036",
+      "original_sql": "SELECT id FROM orders WHERE CAST(created_at AS DATE) = DATE '2020-01-01'",
+      "feature_id": "predicates.temporal",
+      "owner": "TASK-192",
+      "owner_review_ref": "docs/task-192-independent-semantic-review.json#88-C177-S036",
+      "adapter_review_ref": "docs/task-197-acceptance-ledger-v2.json#88-C177-S036",
+      "original_canonical_class": "C",
+      "typed_outcome_policy": {
+        "projected_domain_kind": "unbounded",
+        "condition_exactness": "residual",
+        "residual_reason": "computed_expression",
+        "strongest_sound_typed_witness": "explicit_unsupported_or_boolean_expression_residual",
+        "forbidden_claim": "no_exact_TRUE_NOT_TRUE_without_named_vendor_session_law"
+      },
+      "condition_exactness": "residual",
+      "residual_reason": "computed_expression",
+      "native_oracle": "docs/task-192-native-partitions.json",
+      "adapter_classification": "direct_dbt_odcs_representable",
+      "cells": [
+        {
+          "id": "88-C177-S036/ansi",
+          "dialect": "ansi"
+        },
+        {
+          "id": "88-C177-S036/bigquery",
+          "dialect": "bigquery"
+        },
+        {
+          "id": "88-C177-S036/clickhouse",
+          "dialect": "clickhouse"
+        },
+        {
+          "id": "88-C177-S036/databricks",
+          "dialect": "databricks"
+        },
+        {
+          "id": "88-C177-S036/duckdb",
+          "dialect": "duckdb"
+        },
+        {
+          "id": "88-C177-S036/generic",
+          "dialect": "generic"
+        },
+        {
+          "id": "88-C177-S036/hive",
+          "dialect": "hive"
+        },
+        {
+          "id": "88-C177-S036/mssql",
+          "dialect": "mssql"
+        },
+        {
+          "id": "88-C177-S036/mysql",
+          "dialect": "mysql"
+        },
+        {
+          "id": "88-C177-S036/postgresql",
+          "dialect": "postgresql"
+        },
+        {
+          "id": "88-C177-S036/redshift",
+          "dialect": "redshift"
+        },
+        {
+          "id": "88-C177-S036/snowflake",
+          "dialect": "snowflake"
+        },
+        {
+          "id": "88-C177-S036/sqlite",
+          "dialect": "sqlite"
+        }
+      ]
+    }
+  ]
+}

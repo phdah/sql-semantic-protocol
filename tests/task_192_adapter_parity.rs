@@ -14,6 +14,7 @@ use sql_semantic_protocol::{
 };
 
 const MATRIX: &str = include_str!("../docs/task-192-acceptance-freeze.json");
+const TASK_200_FREEZE: &str = include_str!("../docs/task-200-acceptance-freeze.json");
 
 fn direct_catalog(amount_type: &str) -> RelationCatalog {
     let dialect = dialect_from_name("duckdb").expect("public dialect");
@@ -310,6 +311,74 @@ fn every_representable_original_predicate_keeps_odcs_and_direct_typed_domains() 
         }
     }
     assert_eq!(verified, 41 * 13);
+}
+
+#[test]
+fn task_200_owned_scalar_cases_compare_direct_dbt_and_odcs() {
+    let freeze: Value = serde_json::from_str(TASK_200_FREEZE).expect("TASK-200 freeze");
+    let direct = direct_catalog("INTEGER");
+    #[cfg(feature = "odcs")]
+    let odcs = odcs_catalog("INTEGER");
+    let mut verified = 0;
+    for case in freeze["cases"].as_array().expect("11 owned cases") {
+        let id = case["id"].as_str().expect("owned case");
+        let sql = case["original_sql"].as_str().expect("original SQL");
+        if id == "88-C177-S033" {
+            assert_eq!(
+                case["adapter_classification"], "unrepresentable_source_free_scalar",
+                "source-free overflow has no physical adapter fact to attest"
+            );
+            continue;
+        }
+        for dialect in freeze["dialects"].as_array().expect("13 parsers") {
+            let name = dialect.as_str().expect("dialect");
+            let expected = domains(&direct, name, sql);
+            assert!(
+                expected.as_ref().is_some_and(|columns| !columns.is_empty()),
+                "{id}/{name}: missing direct typed output"
+            );
+            let expected_truth = composed_truth_signature(&configured_bundle(&direct, name, sql));
+            let dbt = dbt_source_bundle("INTEGER", sql, name);
+            assert_eq!(
+                compiled_dbt_domains(&dbt),
+                expected,
+                "{id}/{name}: compiled dbt changed the canonical output domain"
+            );
+            assert_eq!(
+                composed_truth_signature(&dbt),
+                expected_truth,
+                "{id}/{name}: compiled dbt changed condition exactness or witnesses"
+            );
+            let sourced =
+                RelationCatalog::from_schemas(dbt.source_schemas()).expect("dbt source facts");
+            assert_eq!(
+                domains(&sourced, name, sql),
+                expected,
+                "{id}/{name}: exported dbt source facts changed the domain"
+            );
+            assert!(
+                dbt.producer_evidence()
+                    .iter()
+                    .all(|producer| producer.execution() == ProducerExecution::Unattested),
+                "{id}/{name}: compiled dbt metadata is not native execution"
+            );
+            #[cfg(feature = "odcs")]
+            {
+                assert_eq!(
+                    domains(&odcs, name, sql),
+                    expected,
+                    "{id}/{name}: ODCS source facts changed the domain"
+                );
+                assert_eq!(
+                    composed_truth_signature(&configured_bundle(&odcs, name, sql)),
+                    expected_truth,
+                    "{id}/{name}: ODCS source facts changed condition exactness"
+                );
+            }
+            verified += 1;
+        }
+    }
+    assert_eq!(verified, 10 * 13);
 }
 
 #[test]
