@@ -25,6 +25,7 @@ const LEDGER: &str = include_str!("../docs/task-201-independent-semantic-review.
 const SCOPE: &str = include_str!("../docs/task-180-scope-split.json");
 const TASK_180_FREEZE: &str = include_str!("../docs/task-180-acceptance-freeze.json");
 const TASK_200_FREEZE: &str = include_str!("../docs/task-200-acceptance-freeze.json");
+const TASK_202_FREEZE: &str = include_str!("../docs/task-202-acceptance-freeze.json");
 const NATIVE: &str = include_str!("../docs/task-192-native-partitions.json");
 const ENV: &str = include_str!("../docs/task-177-predicate-environment-oracles.json");
 const NAN_SOURCE: &str = include_str!("../docs/task-177-final-native-deterministic.json");
@@ -1139,7 +1140,7 @@ fn independent_review_ledger_and_signoff_promote_only_the_91_owned_cells() {
     let approved = signoff["approved_cells"]
         .as_array()
         .expect("independent reviewed cells");
-    assert_eq!(approved.len(), 572);
+    assert_eq!(approved.len(), 728);
     let promoted: Vec<_> = approved
         .iter()
         .filter(|record| record["id"].as_str().is_some_and(|id| frozen.contains(id)))
@@ -1220,14 +1221,28 @@ fn independent_review_ledger_and_signoff_promote_only_the_91_owned_cells() {
         "TASK-200 approvals must remain in the signoff evidence"
     );
 
-    // The remaining 338 historical approvals belong to neither certification
-    // target and must be preserved untouched.
+    let task_202_cells: BTreeSet<String> = read(TASK_202_FREEZE)["cases"]
+        .as_array()
+        .expect("TASK-202 cases")
+        .iter()
+        .flat_map(|case| {
+            case["cells"]
+                .as_array()
+                .expect("13 cells")
+                .iter()
+                .map(|cell| cell["id"].as_str().expect("cell id").to_owned())
+        })
+        .collect();
+    assert_eq!(task_202_cells.len(), 156);
+
+    // The remaining 338 historical approvals belong to no certification target
+    // and must be preserved untouched.
     let prior_approved: Vec<_> = approved
         .iter()
         .filter(|record| {
-            record["id"]
-                .as_str()
-                .is_some_and(|id| !prior_cells.contains(id) && !frozen.contains(id))
+            record["id"].as_str().is_some_and(|id| {
+                !prior_cells.contains(id) && !frozen.contains(id) && !task_202_cells.contains(id)
+            })
         })
         .collect();
     assert_eq!(prior_approved.len(), 338);
@@ -1247,8 +1262,16 @@ fn independent_review_ledger_and_signoff_promote_only_the_91_owned_cells() {
             "{id}: prior approval overlaps TASK-201"
         );
         assert!(
+            !task_202_cells.contains(id),
+            "{id}: prior approval overlaps TASK-202"
+        );
+        assert!(
             record["task_201_evidence_ref"].is_null(),
             "{id}: prior approval must not carry a TASK-201 promotion field"
+        );
+        assert!(
+            record["task_202_evidence_ref"].is_null(),
+            "{id}: prior approval must not carry a TASK-202 promotion field"
         );
     }
     assert_eq!(prior_approved_ids.len(), 338);
@@ -1261,12 +1284,14 @@ fn independent_review_ledger_and_signoff_promote_only_the_91_owned_cells() {
     let gate = &manifest["task_180_complete_dialect_gate"];
     assert_eq!(
         gate["original_cells_still_awaiting_individual_release_review"],
-        1547
+        1391
     );
     assert_eq!(gate["task_200_certified_cells"], 143);
     assert_eq!(gate["approved_cells_after_task_200"], 481);
     assert_eq!(gate["task_201_certified_cells"], 91);
     assert_eq!(gate["approved_cells_after_task_201"], 572);
+    assert_eq!(gate["task_202_certified_cells"], 156);
+    assert_eq!(gate["approved_cells_after_task_202"], 728);
     let certification = &manifest["task_201_environment_and_structural_certification"];
     assert_eq!(certification["owner"], "TASK-201");
     assert_eq!(certification["parent"], "TASK-88");
