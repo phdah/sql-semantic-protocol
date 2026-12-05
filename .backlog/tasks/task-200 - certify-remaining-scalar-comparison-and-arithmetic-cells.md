@@ -4,8 +4,9 @@ title: Certify remaining scalar comparison and arithmetic cells
 status: In Progress
 assignee: []
 created_date: '2026-12-03'
-updated_date: '2026-12-05 18:01'
-labels: []
+updated_date: '2026-12-05 19:07'
+labels:
+  - in-review
 milestone: m-3
 dependencies:
   - TASK-180
@@ -107,6 +108,8 @@ Count drift (1781 -> 1638); provenance substitution; candidate-ledger churn; S03
 Agent-generated 2026-12-05: planner refined the plan. No acceptance criteria were added; the existing five criteria are unchanged and no description was written (already present). Implementation Plan appended under '## Agent plan (2026-12-05)' with the 143-cell freeze, per-cell evidence format, promotion fields, manifest counts and check list. Questions, assumptions and adopted answers recorded below.
 
 Agent-generated 2026-12-05: planner questions, assumptions and adopted answers (autonomous mode; every recommendation adopted). Q1 S034/S035 exactness: retain explicit Residual with named calendar/DST/session laws, do not implement a portable interval/timezone model (no over-claim). Q2 S033 ledger status: promote as reviewed_conditional_residual, while the task-owned review records the exact condition plus ValueDomain::Unknown. Q3 pending-review dispositions docs/task-180-pending-review-task-192.json: keep them as candidate records; put independent inspection in the new TASK-200 ledger, edit only if executable evidence contradicts a candidate. Q4 adapter test location: extend tests/task_192_adapter_parity.rs and reuse its direct/dbt/ODCS helpers (DRY). Q5 ticket split: no split, one bounded PR, because all 11 cases share the freeze, oracle sources, promotion ledger and adapter test. Q6 fixtures 88-C200-P/88-C200-N: batch-level identities mapping to the 10 successful-terminal cases and the 1 native evaluation-error control, never new SQL variants. Cross-cutting assumptions: contractible-only fixes stay inside the existing canonical owners; no public protocol shape change; all 143 cells remain source-bounded reviewed_conditional_residual with native_execution_attested false; task180_signed_off, parent88_signed_off and release91_approved stay false for TASK-199.
+
+Agent-generated 2026-12-05: PR opened https://github.com/phdah/sql-semantic-protocol/pull/215 (branch ralph/TASK-200-scalar-comparison-arithmetic-cells, head 1c61dba). Checks at head: cargo fmt --check exit 0; cargo clippy --all-targets --all-features -- -D warnings exit 0; cargo test 2495 passed / 0 failed / 14 pre-existing ignored; cargo clippy --all-targets --no-default-features -- -D warnings exit 0; cargo test --no-default-features 2388 passed / 0 failed / 14 ignored; cargo doc --no-deps and --no-default-features exit 0 (4 pre-existing intra-doc warnings in src/constructive/types.rs); make check exit 0. Focused: task_200_scalar_certification 4 passed, task_192_adapter_parity 6 passed, task_180_independent_dialect_gate 8 passed, task_180_remaining_source_reviews 4 passed. Standards review APPROVED; Spec review CHANGES_REQUESTED (wrong reviewed_commit, wrong implementation refs, self-asserted reviewer identity) fixed in 1c61dba (evidence commit a55dc6c pinned, refs corrected and resolved by test, reviewer identity recorded). AC#1-#4 met with tests; AC#5 exact-head GitHub CI remains the merge gate. TASK-180/88/91 flags remain false.
 <!-- SECTION:NOTES:END -->
 
 ## Handoff
