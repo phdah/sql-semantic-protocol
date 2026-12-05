@@ -85,11 +85,24 @@ pub(super) fn analyze_set_expr_column_domains(
             let domain_predicates = remap_predicates_for_domain_derivation(&predicates, &scope);
             let mut relation_diagnostics = Vec::new();
             let mut derived_index = 0;
-            let relations = analyze_select_relations(
+            // Domain derivation must see the same source metadata and local
+            // producer scope as the main relation pass. Passing `local_outputs`
+            // keeps a CTE that shadows a catalog relation local instead of
+            // re-resolving it as a physical table and inventing join keys.
+            // NATURAL joins resolve their implicit equalities only from
+            // complete, unambiguous source columns; without metadata the join
+            // condition is unavailable and its NOT NULL law is lost. The local
+            // analyses map is not threaded here: this pass consumes only
+            // `sources` and `joins`, and CTE-internal joins arrive through
+            // `local_domains` via `collect_select_local_domains`.
+            let relations = analyze_select_relations_with_locals(
                 select,
                 local_relations,
+                local_outputs,
+                &BTreeMap::new(),
                 &mut relation_diagnostics,
                 &mut derived_index,
+                metadata,
             );
             let predicate_domains = match (
                 metadata,
@@ -161,10 +174,17 @@ pub(super) fn derive_inner_join_column_domains(
     joins: &[ProtocolJoin],
     sources: &[SourceRelation],
 ) -> Vec<ColumnDomain> {
+    // An ordinary equality predicate can be TRUE only for matched non-NULL key
+    // pairs. INNER and LEFT SEMI preserve that TRUE-match law on the surviving
+    // rows, so both refine participating key columns to exclude NULL. RIGHT
+    // SEMI and anti joins select rows by the absence of a match and outer joins
+    // may null-extend a side, so they must not borrow this law. Null-safe
+    // equality is a distinct operator and never reaches the ordinary `Eq`
+    // branch.
     intersect_column_domain_sets(
         joins
             .iter()
-            .filter(|join| join.kind() == JoinKind::Inner)
+            .filter(|join| matches!(join.kind(), JoinKind::Inner | JoinKind::LeftSemi))
             .filter_map(ProtocolJoin::condition)
             .map(|predicate| derive_inner_join_predicate_domains(predicate, sources)),
     )

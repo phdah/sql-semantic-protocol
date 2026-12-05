@@ -810,7 +810,7 @@ fn independent_review_ledger_and_signoff_promote_only_the_143_owned_cells() {
     let approved = signoff["approved_cells"]
         .as_array()
         .expect("independent reviewed cells");
-    assert_eq!(approved.len(), 572);
+    assert_eq!(approved.len(), 728);
     let promoted: Vec<_> = approved
         .iter()
         .filter(|record| record["id"].as_str().is_some_and(|id| frozen.contains(id)))

@@ -257,7 +257,8 @@ pub(super) fn analyze_query(
         .with_row_shaping(row_shaping)
     });
     let aggregation = analyze_query_aggregation(query, &mut diagnostics);
-    let output = analyze_query_output(query, &BTreeMap::new(), &mut diagnostics, Some(metadata));
+    let (output, coalesced_output_columns) =
+        analyze_query_output_collecting(query, &BTreeMap::new(), &mut diagnostics, Some(metadata));
 
     let predicates = match query.body.as_ref() {
         SetExpr::Select(select) => analyze_select(select, &mut diagnostics),
@@ -293,6 +294,7 @@ pub(super) fn analyze_query(
                 output,
                 &column_domains,
                 &relation_analysis.sources,
+                &coalesced_output_columns,
             ),
             &column_domains,
             &relation_analysis.sources,

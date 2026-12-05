@@ -1116,8 +1116,13 @@ distinct `relation_instance` identifiers. The canonical `comparison` is one of
 reverses the comparison so the endpoints always follow JOIN left/right orientation.
 `unknown_comparison_is_match: false` means a SQL `ON` comparison must evaluate
 to TRUE, never NULL/UNKNOWN, for rows to match. In particular, an ordinary matched
-comparison requires non-NULL keys. With fixed source values, SQL's comparison
-settings still apply; this is not proof that a specific pair of values matches.
+comparison requires non-NULL keys. `column_domains` apply that TRUE-match law to
+ordinary equality keys of INNER and LEFT SEMI joins, so the participating keys
+exclude SQL NULL. RIGHT SEMI, ANTI, outer and null-safe forms stay unrefined. A
+coalesced `USING`/`NATURAL` output key takes the union of its provenance column
+domains and therefore still excludes NULL when both inner-equality inputs do.
+With fixed source values, SQL's comparison settings still apply; this is not
+proof that a specific pair of values matches.
 
 Directions are `exact` (enumerated `cases`), `impossible`, or `residual`
 (with a stable `reason`). A case `matched` requires at least one matching partner

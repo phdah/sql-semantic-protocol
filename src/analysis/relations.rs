@@ -547,23 +547,6 @@ pub(super) fn analyze_set_expr_relations_with_locals(
     }
 }
 
-pub(super) fn analyze_select_relations(
-    select: &Select,
-    local_relations: &BTreeSet<String>,
-    diagnostics: &mut Vec<Diagnostic>,
-    derived_index: &mut usize,
-) -> RelationAnalysis {
-    analyze_select_relations_with_locals(
-        select,
-        local_relations,
-        &BTreeMap::new(),
-        &BTreeMap::new(),
-        diagnostics,
-        derived_index,
-        None,
-    )
-}
-
 pub(super) fn analyze_select_relations_with_locals(
     select: &Select,
     local_relations: &BTreeSet<String>,

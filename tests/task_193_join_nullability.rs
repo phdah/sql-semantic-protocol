@@ -71,6 +71,40 @@ fn ordinary_inner_join_equality_excludes_null_on_the_projected_column() {
 }
 
 #[test]
+fn semi_join_equality_excludes_null_on_the_preserved_key() {
+    // LEFT SEMI preserves only rows with an ordinary TRUE equality match, so
+    // the surviving left key itself cannot be SQL NULL.
+    let positive = "SELECT l.id FROM orders l LEFT SEMI JOIN customers r ON l.id = r.id";
+    for dialect in DIALECTS {
+        let domain = projected_id_domain(positive, dialect);
+        assert!(
+            excludes_null(&domain),
+            "{dialect}: a TRUE left-semi match requires a non-NULL preserved key: {domain:?}"
+        );
+    }
+
+    // Only ordinary equality on the preserved side may borrow the law. Right
+    // semi, anti joins, outer joins and null-safe equality must stay nullable.
+    let negative = [
+        "SELECT l.id FROM orders l INNER JOIN customers r ON l.amount IS NOT DISTINCT FROM r.amount",
+        "SELECT l.id FROM orders l LEFT JOIN customers r ON l.id = r.id",
+        "SELECT l.id FROM orders l RIGHT JOIN customers r ON l.id = r.id",
+        "SELECT l.id FROM orders l FULL OUTER JOIN customers r ON l.id = r.id",
+        "SELECT l.id FROM orders l LEFT ANTI JOIN customers r ON l.id = r.id",
+        "SELECT l.id FROM orders l RIGHT SEMI JOIN customers r ON l.id = r.id",
+    ];
+    for dialect in DIALECTS {
+        for sql in negative {
+            let domain = projected_id_domain(sql, dialect);
+            assert!(
+                !excludes_null(&domain),
+                "{dialect}: non-ordinary or non-preserved join must not exclude SQL NULL: {sql}: {domain:?}"
+            );
+        }
+    }
+}
+
+#[test]
 fn null_safe_equality_and_outer_join_do_not_falsely_exclude_sql_null() {
     let negative = [
         // NULL amount can match a different row with NULL amount, and l.id
