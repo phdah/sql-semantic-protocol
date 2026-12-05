@@ -502,6 +502,7 @@ mod rank_bags;
 mod ranking;
 mod rejection_alternatives;
 mod scalar_quantified;
+mod seeded_reachability;
 mod sequential_graph;
 mod set_bags;
 mod set_trees;
@@ -602,6 +603,11 @@ pub use scalar_quantified::{
     PhysicalQuantifiedOperands, PhysicalQuantifiedScalarExact, PhysicalQuantifiedScalarProof,
     PhysicalQuantifiedTruth, PhysicalQuantifier, PhysicalScalarSubqueryExact,
     PhysicalScalarSubqueryProof,
+};
+pub use seeded_reachability::{
+    physical_seeded_reachability_plan, stable_seed_index, GlobalCompatibility,
+    PhysicalSeededReachability, PhysicalSeededReachabilityProof, SeedAssignment, SeedSelection,
+    TerminalSeededReachability,
 };
 pub use sequential_graph::{
     physical_sequential_state_graph_plan, PhysicalScriptCatalog, PhysicalScriptProducer,

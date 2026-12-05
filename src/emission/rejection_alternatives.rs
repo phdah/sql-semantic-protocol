@@ -4,19 +4,12 @@
 //! document and the active `protocol.schema.json` contract are unchanged; this
 //! is an opt-in evidence sidecar with `kind: "physical_rejection_alternatives"`.
 
-use super::joint_terminals::exact_scalar;
+use super::evidence_values::{impossible_outcome_to_value, sample_values_to_value};
 use super::*;
 use crate::physical_realization::{
-    ImpossibleLeafOutcome, PhysicalRejectionAlternativesProof, RejectingAlternative,
-    RejectionRequirement, RejectionRequirementCondition, TerminalRejectionAlternatives,
+    PhysicalRejectionAlternativesProof, RejectingAlternative, RejectionRequirement,
+    RejectionRequirementCondition, TerminalRejectionAlternatives,
 };
-
-fn sample_values_to_value(values: &BTreeMap<ColumnRef, LiteralValue>) -> Value {
-    json!(values
-        .iter()
-        .map(|(column, value)| (column.qualified_name(), exact_scalar(value)))
-        .collect::<BTreeMap<_, _>>())
-}
 
 fn condition_to_value(condition: &RejectionRequirementCondition) -> Value {
     match condition {
@@ -52,15 +45,6 @@ fn alternative_to_value(alternative: &RejectingAlternative) -> Value {
             .collect::<Vec<_>>(),
         "sample_values": sample_values_to_value(alternative.sample_values()),
         "sample_truth": alternative.sample_truth().as_str(),
-    })
-}
-
-fn impossible_outcome_to_value(outcome: &ImpossibleLeafOutcome) -> Value {
-    json!({
-        "leaf_path": outcome.leaf_path(),
-        "column": column_ref_to_value(outcome.column()),
-        "outcome": outcome.outcome().as_str(),
-        "reason": outcome.reason(),
     })
 }
 

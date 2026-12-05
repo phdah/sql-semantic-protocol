@@ -1,0 +1,230 @@
+{
+  "version": 1,
+  "owner": "TASK-171",
+  "parent": "TASK-86",
+  "freeze": "docs/task-171-acceptance-freeze.json",
+  "audit": "docs/task-171-acceptance-audit.md",
+  "declared_case_ids": [
+    "86-C171-P-seeded",
+    "86-C171-N-incompatible",
+    "86-C171-N-residual"
+  ],
+  "canonical_dialects": [
+    "generic",
+    "mysql",
+    "postgresql",
+    "hive",
+    "sqlite",
+    "snowflake",
+    "redshift",
+    "mssql",
+    "clickhouse",
+    "bigquery",
+    "ansi",
+    "duckdb",
+    "databricks"
+  ],
+  "test_runners": [
+    "tests/task_171_seeded_reachability.rs",
+    "tests/task_171_duckdb_seeded.rs",
+    "tests/task_171_dialect_matrix.rs",
+    "tests/task_171_adapter_parity.rs",
+    "tests/task_171_acceptance_inventory.rs"
+  ],
+  "native_engine": "DuckDB",
+  "native_execution_status": "DuckDB independently replays the complete source and terminal bags, the frozen truth cells and every selected alternative sample for the two exact cases, and replays the merged union row for every compatible seed; the opaque residual SQL is not executed.",
+  "protocol_evidence": "public API physical_seeded_reachability_plan + to_physical_seeded_reachability_json; active root schema, PROTOCOL_VERSION, Cargo version and to_bundle_json output unchanged",
+  "sidecar_schema_conformance": "tests/task_171_seeded_reachability.rs validates every emitted exact sidecar against schema/seeded-reachability.schema.json with schema/protocol-v0.schema.json as the external value-domain reference",
+  "adapter_test": "tests/task_171_adapter_parity.rs (all three frozen cases through direct SQL, compiled dbt manifest+catalog and feature-gated ODCS)",
+  "dialect_test": "tests/task_171_dialect_matrix.rs",
+  "total_parser_dialect_cells": 39,
+  "mandatory_parser_dialect_cells": 39,
+  "conditional_parser_dialect_cells": 0,
+  "total_adapter_cells": 9,
+  "mandatory_adapter_cells": 6,
+  "odcs_gated_adapter_cells": 3,
+  "sql_tdg": {
+    "status": "not_claimed",
+    "reason": "TASK-171 owns the deterministic reference mapping and the seeded sidecar contract. Production sampling distribution quality, scheduling and rendering remain consumer-owned."
+  },
+  "pre_implementation_discrepancies": [
+    {
+      "case": "86-C171-N-incompatible",
+      "field": "terminals[1].expected_truths[4]",
+      "frozen_as": "false",
+      "corrected_to": "unknown",
+      "resolution": "Recorded explicitly in the freeze; present_rows, alternatives, seed indices, compatibility and typed domains are unchanged."
+    }
+  ],
+  "verification_commands": [
+    {
+      "command": "cargo fmt --check",
+      "status": "passed"
+    },
+    {
+      "command": "cargo clippy --all-targets --no-default-features -- -D warnings",
+      "status": "passed"
+    },
+    {
+      "command": "cargo test --no-default-features",
+      "status": "passed"
+    },
+    {
+      "command": "cargo doc --no-deps --no-default-features",
+      "status": "passed",
+      "note": "4 pre-existing unresolved-link warnings in src/constructive/types.rs, unrelated to TASK-171"
+    },
+    {
+      "command": "cargo clippy --all-targets --all-features -- -D warnings",
+      "status": "passed"
+    },
+    {
+      "command": "cargo test --no-default-features --test task_171_seeded_reachability --test task_171_duckdb_seeded --test task_171_dialect_matrix --test task_171_adapter_parity",
+      "status": "passed"
+    },
+    {
+      "command": "cargo test --all-features --test task_171_seeded_reachability --test task_171_duckdb_seeded --test task_171_dialect_matrix --test task_171_adapter_parity --test task_171_acceptance_inventory",
+      "status": "passed",
+      "note": "includes the three ODCS-gated adapter cells and the frozen-artifact inventory guards"
+    },
+    {
+      "command": "make check",
+      "status": "passed_then_guard_tripped",
+      "note": "the first run passed fmt, lint, full test and doc with 38611448 KiB free; a later rerun refused because only 28318232 KiB was available against the 31457280 KiB guard, so the direct fmt/clippy/test/doc commands were rerun and passed",
+      "free_space_guard_kib": 31457280,
+      "available_kib_on_guard_trip": 28318232
+    }
+  ],
+  "cases": [
+    {
+      "case_id": "86-C171-P-seeded",
+      "fixture": "86-C171-P",
+      "expected_verdict": "Exact",
+      "executed_commands": [
+        "cargo test --test task_171_seeded_reachability",
+        "cargo test --test task_171_duckdb_seeded",
+        "cargo test --test task_171_dialect_matrix",
+        "cargo test --test task_171_adapter_parity"
+      ],
+      "native_duckdb_status": "executed_complete_source_bag_truth_cells_terminal_bags_typed_domains_and_seeded_samples",
+      "parser_cells": 13,
+      "mandatory_parser_cells": 13,
+      "adapter_cells": 3,
+      "odcs_gated": true,
+      "feasible_alternatives": {
+        "T1": 3,
+        "T2": 2
+      },
+      "compatible_seeds": 16,
+      "incompatible_seeds": 0,
+      "status": "verified"
+    },
+    {
+      "case_id": "86-C171-N-incompatible",
+      "fixture": "86-C171-N",
+      "expected_verdict": "Exact",
+      "executed_commands": [
+        "cargo test --test task_171_seeded_reachability",
+        "cargo test --test task_171_duckdb_seeded",
+        "cargo test --test task_171_dialect_matrix",
+        "cargo test --test task_171_adapter_parity"
+      ],
+      "native_duckdb_status": "executed_complete_source_bag_truth_cells_terminal_bags_typed_domains_and_seeded_samples",
+      "parser_cells": 13,
+      "mandatory_parser_cells": 13,
+      "adapter_cells": 3,
+      "odcs_gated": true,
+      "feasible_alternatives": {
+        "T1": 4,
+        "T2": 4
+      },
+      "compatible_seeds": 4,
+      "incompatible_seeds": 12,
+      "compatible_seed_values": [0, 7, 12, 13],
+      "conflict_column": "t.a",
+      "status": "verified"
+    },
+    {
+      "case_id": "86-C171-N-residual",
+      "fixture": "86-C171-N",
+      "expected_verdict": "Residual",
+      "expected_reason": "terminal_boolean_witness_not_exact",
+      "expected_terminal_id": null,
+      "executed_commands": [
+        "cargo test --test task_171_seeded_reachability",
+        "cargo test --test task_171_dialect_matrix",
+        "cargo test --test task_171_adapter_parity"
+      ],
+      "native_duckdb_status": "not_executed_opaque_function",
+      "parser_cells": 13,
+      "mandatory_parser_cells": 13,
+      "adapter_cells": 3,
+      "odcs_gated": true,
+      "feasible_alternatives": 0,
+      "compatible_seeds": 0,
+      "incompatible_seeds": 0,
+      "status": "verified"
+    }
+  ],
+  "conditional_boundaries": [
+    {
+      "trigger": "enforced NOT NULL or PRIMARY KEY on an assigned column",
+      "reason": "column_does_not_admit_null",
+      "owner": "TASK-171",
+      "release_gate": "TASK-91",
+      "status": "verified_public_boundary"
+    },
+    {
+      "trigger": "dbt-enforced constraints",
+      "reason": "dbt_constraint_enforcement_unknown",
+      "owner": "TASK-171",
+      "release_gate": "TASK-91",
+      "status": "recorded_boundary"
+    },
+    {
+      "trigger": "ODCS-enforced constraints",
+      "reason": "odcs_constraint_enforcement_unknown",
+      "owner": "TASK-171",
+      "release_gate": "TASK-91",
+      "status": "recorded_boundary"
+    },
+    {
+      "trigger": "multi-source, grouped, windowed, set or CTE terminal",
+      "reason": "terminal_query_not_single_source_row_filter",
+      "owner": "TASK-172",
+      "release_gate": "TASK-86",
+      "status": "deferred_owner"
+    },
+    {
+      "trigger": "sql-tdg production sampling or rendering",
+      "reason": "sql_tdg_external_consumer_not_claimed",
+      "owner": "TASK-171",
+      "release_gate": "TASK-91",
+      "status": "recorded_boundary"
+    },
+    {
+      "trigger": "dbt executable end-to-end run",
+      "reason": "dbt_e2e_executable_absent",
+      "owner": "TASK-171",
+      "release_gate": "TASK-91",
+      "status": "skipped_conditional_boundary"
+    }
+  ],
+  "parent_task86_signoff": false,
+  "task91_release_gate": "open",
+  "status": "task_171_implementation_complete_pending_review_and_merge",
+  "runtime_environment": {
+    "prebuilt_duckdb": "/run/sandbox/source/target/duckdb-download/x86_64-unknown-linux-gnu/1.5.6",
+    "selection": "DUCKDB_LIB_DIR at build time and LD_LIBRARY_PATH at test runtime",
+    "runtime_downloads": false,
+    "pre_existing_doc_warnings": "4 unresolved-link warnings in src/constructive/types.rs, unrelated to TASK-171"
+  },
+  "dbt_e2e": {
+    "status": "skipped_conditional_boundary",
+    "reason": "the dbt executable is absent from the lane image and no runtime install was performed",
+    "freeze_boundary": "docs/task-171-acceptance-freeze.json#conditional_boundaries[dbt_e2e_executable_absent]",
+    "owner": "TASK-171",
+    "release_gate": "TASK-91",
+    "evidence": "compiled dbt manifest+catalog adapter parity is executed by tests/task_171_adapter_parity.rs"
+  }
+}

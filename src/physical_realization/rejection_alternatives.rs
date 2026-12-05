@@ -743,33 +743,34 @@ fn push_null_test_outcome(
     Ok(())
 }
 
-// SQL columns admit NULL unless an enforced non-null constraint forbids it;
-// an explicit datatype alone is not a nullability claim.
-fn column_admits_null(bundle: &AnalysisBundle, relation: &str, column: &ColumnRef) -> bool {
-    let forced_not_null = bundle
+/// Enforced NOT NULL/PRIMARY KEY columns of one relation.
+///
+/// SQL columns admit NULL unless an enforced non-null constraint forbids it;
+/// an explicit datatype alone is not a nullability claim. Every physical plan
+/// shares this one interpretation of enforced non-nullness.
+pub(super) fn enforced_not_null_columns(
+    bundle: &AnalysisBundle,
+    relation: &str,
+) -> BTreeSet<ColumnRef> {
+    bundle
         .relation_constraints()
         .iter()
         .filter(|set| set.relation() == relation)
         .flat_map(|set| set.constraints())
-        .filter(|constraint| {
-            matches!(
-                constraint,
-                RelationConstraint::PrimaryKey(_) | RelationConstraint::NotNull(_)
-            )
-        })
+        .filter(|constraint| !constraint.admits_null())
         .filter(|constraint| {
             constraint
                 .evidence()
                 .iter()
                 .any(|evidence| evidence.enforcement() == ConstraintEnforcement::Enforced)
         })
-        .any(|constraint| {
+        .flat_map(|constraint| {
             constraint
                 .columns()
                 .iter()
-                .any(|name| name == column.name())
-        });
-    !forced_not_null
+                .map(|name| ColumnRef::new(Some(relation.to_string()), name.clone()))
+        })
+        .collect()
 }
 
 fn has_unproven_column_constraint(
@@ -856,10 +857,13 @@ fn terminal_leaf_outcomes(
     else {
         return Err(reason::SCHEMA_MISSING);
     };
+    let enforced_not_null = enforced_not_null_columns(bundle, summary.source_relation());
     let mut impossible_outcomes = Vec::new();
     let mut outcomes = Vec::with_capacity(leaves.len());
     for leaf in leaves {
-        let admits_null = column_admits_null(bundle, summary.source_relation(), &leaf.column);
+        let admits_null = !enforced_not_null
+            .iter()
+            .any(|forced| forced.name() == leaf.column.name());
         let bounds = physical_integer_evidence(schema, &leaf.column);
         outcomes.push(leaf_outcomes(
             leaf,

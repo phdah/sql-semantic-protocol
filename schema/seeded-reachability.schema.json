@@ -1,0 +1,481 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/phdah/sql-semantic-protocol/blob/main/schema/seeded-reachability.schema.json",
+  "title": "SQL Semantic Protocol seeded reachability sidecar",
+  "description": "An opt-in, deterministic physical evidence sidecar selecting the frozen TASK-170 rejection alternatives with a stable seed mapping and classifying their joint global compatibility. It does not replace the canonical SQL protocol JSON contract.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "protocol_version",
+    "kind",
+    "status",
+    "seeds",
+    "terminals",
+    "seed_assignments",
+    "reason",
+    "terminal_id"
+  ],
+  "properties": {
+    "protocol_version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "kind": {
+      "const": "physical_seeded_reachability"
+    },
+    "status": {
+      "enum": [
+        "exact",
+        "impossible",
+        "residual"
+      ]
+    },
+    "seeds": {
+      "type": "array",
+      "items": {
+        "type": "integer",
+        "minimum": 0
+      }
+    },
+    "terminals": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/terminal"
+      }
+    },
+    "seed_assignments": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/seedAssignment"
+      }
+    },
+    "reason": {
+      "type": [
+        "null",
+        "string"
+      ]
+    },
+    "terminal_id": {
+      "type": [
+        "null",
+        "string"
+      ]
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "exact"
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "then": {
+        "properties": {
+          "reason": {
+            "type": "null"
+          },
+          "terminal_id": {
+            "type": "null"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "enum": [
+              "impossible",
+              "residual"
+            ]
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "then": {
+        "properties": {
+          "reason": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "columnRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name"
+      ],
+      "properties": {
+        "relation": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "columnDomain": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "column",
+        "domain"
+      ],
+      "properties": {
+        "column": {
+          "$ref": "#/$defs/columnRef"
+        },
+        "domain": {
+          "$ref": "https://raw.githubusercontent.com/phdah/sql-semantic-protocol/main/schema/protocol-v0.schema.json#/$defs/valueDomain"
+        }
+      }
+    },
+    "impossibleOutcome": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "leaf_path",
+        "column",
+        "outcome",
+        "reason"
+      ],
+      "properties": {
+        "leaf_path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "column": {
+          "$ref": "#/$defs/columnRef"
+        },
+        "outcome": {
+          "enum": [
+            "true",
+            "false",
+            "unknown"
+          ]
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "terminal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "terminal_id",
+        "predicate_id",
+        "source_relation",
+        "requested_rows",
+        "present_rows",
+        "availability",
+        "referenced_source_columns",
+        "source_domains",
+        "output_columns",
+        "output_domains",
+        "feasible_alternative_ids",
+        "reached_alternative_ids",
+        "unreached_alternative_ids",
+        "impossible_outcomes",
+        "boundary"
+      ],
+      "properties": {
+        "terminal_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "predicate_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_relation": {
+          "type": "string",
+          "minLength": 1
+        },
+        "requested_rows": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "present_rows": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "availability": {
+          "enum": [
+            "present",
+            "proven_absent"
+          ]
+        },
+        "referenced_source_columns": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/columnRef"
+          }
+        },
+        "source_domains": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/columnDomain"
+          }
+        },
+        "output_columns": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "output_domains": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/columnDomain"
+          }
+        },
+        "feasible_alternative_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "reached_alternative_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "unreached_alternative_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "impossible_outcomes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/impossibleOutcome"
+          }
+        },
+        "boundary": {
+          "type": [
+            "null",
+            "string"
+          ],
+          "minLength": 1
+        }
+      }
+    },
+    "selection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "terminal_id",
+        "alternative_id",
+        "goal",
+        "rejected_columns",
+        "sample_values"
+      ],
+      "properties": {
+        "terminal_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "alternative_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "goal": {
+          "enum": [
+            "false",
+            "unknown"
+          ]
+        },
+        "rejected_columns": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/columnRef"
+          }
+        },
+        "sample_values": {
+          "type": "object",
+          "propertyNames": {
+            "minLength": 1
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/scalar"
+          }
+        }
+      }
+    },
+    "compatibility": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "status",
+            "combined_sample_values"
+          ],
+          "properties": {
+            "status": {
+              "const": "compatible"
+            },
+            "combined_sample_values": {
+              "type": "object",
+              "propertyNames": {
+                "minLength": 1
+              },
+              "additionalProperties": {
+                "$ref": "#/$defs/scalar"
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "status",
+            "reason",
+            "column",
+            "terminal_ids",
+            "values"
+          ],
+          "properties": {
+            "status": {
+              "const": "incompatible"
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1
+            },
+            "column": {
+              "$ref": "#/$defs/columnRef"
+            },
+            "terminal_ids": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "values": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/scalar"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "seedAssignment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "seed",
+        "selections",
+        "compatibility"
+      ],
+      "properties": {
+        "seed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "selections": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/selection"
+          }
+        },
+        "compatibility": {
+          "$ref": "#/$defs/compatibility"
+        }
+      }
+    },
+    "scalar": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind"
+          ],
+          "properties": {
+            "kind": {
+              "const": "null"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "lexical"
+          ],
+          "properties": {
+            "kind": {
+              "const": "number"
+            },
+            "lexical": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "value"
+          ],
+          "properties": {
+            "kind": {
+              "const": "text"
+            },
+            "value": {
+              "type": "string"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "value"
+          ],
+          "properties": {
+            "kind": {
+              "const": "boolean"
+            },
+            "value": {
+              "type": "boolean"
+            }
+          }
+        }
+      ]
+    }
+  }
+}
