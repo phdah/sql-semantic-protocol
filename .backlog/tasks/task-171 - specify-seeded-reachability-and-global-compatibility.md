@@ -1,12 +1,11 @@
 ---
 id: TASK-171
 title: Specify seeded reachability and global compatibility
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-17'
-updated_date: '2026-12-05 12:12'
-labels:
-  - in-review
+updated_date: '2026-12-05 12:24'
+labels: []
 milestone: m-3
 dependencies:
   - TASK-170
@@ -214,6 +213,8 @@ Agent-generated 2026-12-05: rework fix round on PR #212 (branch `ralph/task-171-
 Agent-generated 2026-12-05: re-attempting TASK-171 (host recovery record: changes-requested). The fix round was already committed on PR #212 at bcb16b8 and the ticket was set in-review at 14add7b; this builder run re-verified the current head 14add7b with no source change. Tester STATUS: PASS. cargo fmt --check; cargo clippy --all-targets --no-default-features -- -D warnings; cargo test --no-default-features (2328 passed, 0 failed, 14 dbt-E2E ignored); cargo doc --no-deps --no-default-features (exit 0, 4 pre-existing warnings in src/constructive/types.rs); make check (fmt/lint/test/doc, 2435 passed, 0 failed, 14 ignored, no disk guard); cargo clippy --all-targets --all-features -- -D warnings; cargo test --all-features (2435 passed, 0 failed, 14 ignored); TASK-171 targets 19 passed; TASK-170 and manifest/emission/version/queue regressions 42 passed. make dbt-e2e SKIP: dbt executable absent, recorded conditional boundary under release gate TASK-91. No test skipped or weakened. The changes-requested label is already cleared; PR #212 stays open with ralph and the ticket stays in-review. TASK-86 and TASK-91 remain open.
 
 Agent-generated 2026-12-05: rework fix round 2 on PR #212 (branch `ralph/task-171-seeded-reachability`, head 38e1503), answering the latest review (Spec APPROVED, Standards CHANGES_REQUESTED). Fixed both remaining Standards findings with no behavior, protocol, schema or frozen-matrix change: (1) `tests/task_171_seeded_reachability.rs` now imports the shared canonical `task_171::freeze_data::frozen_reader::literal` (same reader TASK-170 uses) and the duplicated local `frozen_plain_literal` was deleted; the distinct typed-scalar `frozen_scalar` and `frozen_bound` remain. (2) `tests/task_171_duckdb_seeded.rs` now consumes the shared frozen-case input builders `tests/common/task_171_input.rs` (`bundle_for`, `goals`, `statements`, `columns`); the local `planned` re-implementation, `terminal_sqls` and local `columns` were deleted and `create_table`/`insert_row` take `&[&str]`. No finding rejected. Final-head evidence (38e1503): `cargo fmt --check` exit 0; `cargo clippy --all-targets --no-default-features -- -D warnings` exit 0; `cargo test --no-default-features` 2328 passed, 0 failed, 14 pre-existing dbt E2E ignored; `cargo doc --no-deps --no-default-features` exit 0 with 4 pre-existing warnings in `src/constructive/types.rs`; `cargo clippy --all-targets --all-features -- -D warnings` exit 0; `cargo test --all-features` 2435 passed, 0 failed, 14 ignored; focused TASK-171 targets 19 passed (8+2+1+1+7); TASK-170 rejection alternatives 13 passed and TASK-170 rest plus manifest/emission/version/queue contract regressions 29 passed. `make check` tripped its 30 GiB disk guard (28,091,660 KiB free) and every wrapped fmt/lint/test/doc component passed when run directly. `make dbt-e2e` SKIP: dbt executable absent, recorded conditional boundary under release gate TASK-91. No test skipped or weakened. TASK-86 and TASK-91 remain open; PR #212 stays open and the ticket stays in-review.
+
+Merged via PR #212 (head f4d930e). Reviewer decision merged: Standards APPROVED, Spec APPROVED, tester PASS on head f4d930e. TASK-86 and TASK-91 remain open.
 <!-- SECTION:NOTES:END -->
 
 ## Bounded planning scope
