@@ -7,6 +7,8 @@
 
 use sql_semantic_protocol::AnalysisBundle;
 
+#[path = "frozen_reader.rs"]
+pub mod frozen_reader;
 #[path = "layer.rs"]
 mod layer;
 

@@ -11,7 +11,7 @@ pub mod task_172_freeze;
 
 use serde_json::Value;
 use task_172_adapter::{dbt, direct, signature};
-use task_172_freeze::{case, freeze, oracle};
+use task_172_freeze::{case, freeze, oracles};
 
 const CASE_IDS: [&str; 5] = [
     "86-C172-P-complementary",
@@ -21,19 +21,9 @@ const CASE_IDS: [&str; 5] = [
     "86-C172-N",
 ];
 
-fn oracles_of<'a>(freeze: &'a Value, node: &'a Value) -> Vec<&'a Value> {
-    match node["oracles"].as_array() {
-        Some(oracles) if !oracles.is_empty() => oracles
-            .iter()
-            .map(|nested| oracle(freeze, nested["id"].as_str().expect("nested oracle id")))
-            .collect(),
-        _ => vec![node],
-    }
-}
-
 fn compare_case(freeze: &Value, node: &Value) -> usize {
     let label = node["id"].as_str().expect("case id");
-    for oracle in oracles_of(freeze, node) {
+    for oracle in oracles(freeze, node) {
         let oracle_label = oracle["id"].as_str().expect("oracle id");
         let expected = signature(oracle, &direct(oracle));
         assert_eq!(

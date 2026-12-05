@@ -61,6 +61,20 @@ pub fn oracle<'a>(freeze: &'a Value, id: &str) -> &'a Value {
         .unwrap_or_else(|| panic!("missing frozen oracle {id}"))
 }
 
+/// The full case or nested oracle definitions for a case.
+///
+/// A case without nested oracles is its own oracle; nested references resolve
+/// to their full definitions through [`oracle`].
+pub fn oracles<'a>(freeze: &'a Value, node: &'a Value) -> Vec<&'a Value> {
+    match node["oracles"].as_array() {
+        Some(nested) if !nested.is_empty() => nested
+            .iter()
+            .map(|nested| oracle(freeze, nested["id"].as_str().expect("nested oracle id")))
+            .collect(),
+        _ => vec![node],
+    }
+}
+
 /// Terminals of a case or oracle.
 pub fn terminals(node: &Value) -> &[Value] {
     node["terminals"].as_array().expect("frozen terminals")

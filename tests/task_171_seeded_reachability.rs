@@ -26,7 +26,7 @@ use sql_semantic_protocol::{
     PhysicalSeededReachabilityProof, RelationConstraint, RelationConstraintSet,
     TerminalSeededReachability, PROTOCOL_VERSION,
 };
-use task_171::freeze_data::frozen_reader::literal;
+use task_171::frozen_reader::literal;
 use task_171::{case, freeze, layer_id, snapshot};
 use task_171_input::{bundle_for, goals};
 

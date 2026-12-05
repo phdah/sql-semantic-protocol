@@ -2,62 +2,37 @@
 //! original TASK-86 acceptance criteria. This certifies child evidence only;
 //! TASK-86 and TASK-91 stay open.
 
-#[path = "common/layer.rs"]
-pub mod layer;
+#[path = "common/frozen_reader.rs"]
+pub mod frozen_reader;
+#[path = "common/task_169.rs"]
+pub mod task_169;
 #[path = "common/task_170_freeze.rs"]
 pub mod task_170_freeze;
+#[path = "common/task_171_freeze.rs"]
+pub mod task_171_freeze;
 #[path = "common/task_172.rs"]
 pub mod task_172;
 
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::BTreeSet;
 
-use layer::layer_id;
 use serde_json::Value;
 use sql_semantic_protocol::{
     physical_rejection_alternatives_plan, physical_seeded_reachability_plan,
-    physical_terminal_outcome_vectors_plan, LiteralValue, OutcomeGoal,
-    PhysicalRejectionAlternativesProof, PhysicalSeededReachabilityProof,
-    PhysicalTerminalOutcomeVectorProof, PhysicalWriteRow, PhysicalWriteState,
+    physical_terminal_outcome_vectors_plan, OutcomeGoal, PhysicalRejectionAlternativesProof,
+    PhysicalSeededReachabilityProof, PhysicalTerminalOutcomeVectorProof,
 };
-use task_170_freeze::snapshot as frozen_snapshot;
-
-const TASK_169_SQL: [&str; 4] = [
-    "SELECT a AS a_out, b AS b_out FROM t WHERE a > 0 OR b > 0",
-    "SELECT a AS a_out, b AS b_out FROM t WHERE a > 0 AND b > 0",
-    "SELECT a AS a_out, b AS b_out FROM t WHERE a > 0",
-    "SELECT a AS a_out, b AS b_out FROM t WHERE b > 0",
-];
-
-fn task_169_snapshot() -> PhysicalWriteState {
-    let rows = [
-        (Some(1), Some(0)),
-        (Some(-1), Some(1)),
-        (Some(-1), Some(0)),
-        (None, Some(0)),
-        (Some(1), None),
-        (Some(-1), Some(1)),
-    ]
-    .into_iter()
-    .map(|(left, right)| {
-        let value = |value: Option<i64>| {
-            value.map_or(LiteralValue::Null, |value| {
-                LiteralValue::Number(value.to_string())
-            })
-        };
-        let values = BTreeMap::from([
-            ("a".to_string(), value(left)),
-            ("b".to_string(), value(right)),
-        ]);
-        PhysicalWriteRow::new(values).expect("nonempty row")
-    })
-    .collect::<Vec<_>>();
-    PhysicalWriteState::new("t", rows).expect("TASK-169 source")
-}
+use task_169::layer_id;
 
 #[test]
 fn task_169_terminal_vectors_still_prove_the_shared_source() {
+    let statements = [
+        task_169::T_OR,
+        task_169::T_AND,
+        task_169::T_A,
+        task_169::T_B,
+    ];
     let bundle = task_172::analyze_with_prefix(
-        &TASK_169_SQL,
+        &statements,
         "postgresql",
         &[("t", &[("a", "INTEGER"), ("b", "INTEGER")][..])],
         "task-169",
@@ -76,7 +51,7 @@ fn task_169_terminal_vectors_still_prove_the_shared_source() {
             .unwrap()
         })
         .collect::<Vec<_>>();
-    let proof = physical_terminal_outcome_vectors_plan(&bundle, &goals, &[task_169_snapshot()]);
+    let proof = physical_terminal_outcome_vectors_plan(&bundle, &goals, &[task_169::snapshot("t")]);
     let PhysicalTerminalOutcomeVectorProof::Exact(vectors) = proof else {
         panic!("TASK-169 re-execution must stay exact: {proof:?}");
     };
@@ -153,21 +128,14 @@ fn task_170_rejection_alternatives_still_match_the_frozen_classifications() {
 
 #[test]
 fn task_171_seeded_reachability_still_matches_the_frozen_classifications() {
-    let freeze: Value =
-        serde_json::from_str(include_str!("../docs/task-171-acceptance-freeze.json"))
-            .expect("valid TASK-171 freeze");
+    let freeze = task_171_freeze::freeze();
     let seeds = (0..=15).collect::<Vec<_>>();
     for id in [
         "86-C171-P-seeded",
         "86-C171-N-incompatible",
         "86-C171-N-residual",
     ] {
-        let case = freeze["matrix"]
-            .as_array()
-            .expect("matrix")
-            .iter()
-            .find(|case| case["id"] == id)
-            .unwrap_or_else(|| panic!("missing TASK-171 case {id}"));
+        let case = task_171_freeze::case(&freeze, id);
         let statements = case["terminals"]
             .as_array()
             .expect("terminals")
@@ -206,7 +174,7 @@ fn task_171_seeded_reachability_still_matches_the_frozen_classifications() {
                 .unwrap()
             })
             .collect::<Vec<_>>();
-        let snapshot = frozen_snapshot("t", case);
+        let snapshot = task_171_freeze::snapshot("t", case);
         let proof = physical_seeded_reachability_plan(&bundle, &goals, &[snapshot], &seeds);
         let actual = match proof {
             PhysicalSeededReachabilityProof::Exact(_) => "Exact",

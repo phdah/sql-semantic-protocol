@@ -2,6 +2,8 @@
 //! facts for the same source. The opt-in seeded-reachability sidecar must be
 //! byte-identical across adapters for every frozen case.
 
+#[path = "common/frozen_reader.rs"]
+pub mod frozen_reader;
 #[path = "common/layer.rs"]
 mod layer;
 #[path = "common/task_171_freeze.rs"]

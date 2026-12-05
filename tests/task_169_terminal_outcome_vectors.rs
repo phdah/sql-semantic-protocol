@@ -19,12 +19,8 @@ use sql_semantic_protocol::{
     SchemaColumn, SetMode, SqlInput, SqlTruth, TerminalAbsenceReason, TerminalAvailability,
     TerminalRowTruth, ValueDomain,
 };
-use task_169::{layer_id, physical_row};
+use task_169::{layer_id, physical_row, T_A, T_AND, T_B, T_OR};
 
-const T_OR: &str = "SELECT a AS a_out, b AS b_out FROM t WHERE a > 0 OR b > 0";
-const T_AND: &str = "SELECT a AS a_out, b AS b_out FROM t WHERE a > 0 AND b > 0";
-const T_A: &str = "SELECT a AS a_out, b AS b_out FROM t WHERE a > 0";
-const T_B: &str = "SELECT a AS a_out, b AS b_out FROM t WHERE b > 0";
 const T_OPAQUE: &str = "SELECT a AS a_out, b AS b_out FROM t WHERE a > 0 OR opaque(b) = 1";
 
 fn schema() -> RelationSchema {

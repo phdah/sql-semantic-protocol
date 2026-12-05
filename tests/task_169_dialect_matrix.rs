@@ -16,12 +16,7 @@ use sql_semantic_protocol::{
     AnalysisBundle, ConfiguredSqlInput, OutcomeGoal, RelationCatalog, RelationSchema, SchemaColumn,
     SqlInput,
 };
-use task_169::{layer_id, snapshot};
-
-const T_OR: &str = "SELECT a AS a_out, b AS b_out FROM t WHERE a > 0 OR b > 0";
-const T_AND: &str = "SELECT a AS a_out, b AS b_out FROM t WHERE a > 0 AND b > 0";
-const T_A: &str = "SELECT a AS a_out, b AS b_out FROM t WHERE a > 0";
-const T_B: &str = "SELECT a AS a_out, b AS b_out FROM t WHERE b > 0";
+use task_169::{layer_id, snapshot, T_A, T_AND, T_B, T_OR};
 
 fn analyze(statements: &[&str], dialect: &str) -> AnalysisBundle {
     let parser = dialect_from_name(dialect).expect("canonical dialect");

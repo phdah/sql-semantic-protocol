@@ -19,7 +19,7 @@ use serde_json::Value;
 use sql_semantic_protocol::{
     physical_project_terminal_snapshot_plan, to_physical_project_terminal_snapshots_json,
 };
-use task_172_freeze::{case, freeze, oracle};
+use task_172_freeze::{case, freeze, oracle, oracles};
 
 const CASE_PREFIXES: [(&str, &str); 5] = [
     ("86-C172-P-complementary", "task-172-complementary"),
@@ -55,14 +55,6 @@ fn sidecar(
         &task_172_freeze::snapshots(node),
     );
     Ok(to_physical_project_terminal_snapshots_json(&bundle, &proof))
-}
-
-fn oracles_of<'a>(freeze: &'a Value, id: &str) -> Vec<&'a Value> {
-    let node = case(freeze, id);
-    match node["oracles"].as_array() {
-        Some(oracles) if !oracles.is_empty() => oracles.iter().collect(),
-        _ => vec![node],
-    }
 }
 
 #[test]
@@ -142,7 +134,7 @@ fn both_negative_oracles_are_frozen_and_reachable() {
         );
     }
     assert_eq!(
-        oracles_of(&freeze, "86-C172-N")
+        oracles(&freeze, case(&freeze, "86-C172-N"))
             .iter()
             .map(|oracle| oracle["id"].as_str().unwrap())
             .collect::<Vec<_>>(),

@@ -21,7 +21,7 @@ use sql_semantic_protocol::{
     PhysicalWriteState, RelationConstraint, RelationConstraintSet, SetMode,
     TerminalRejectionAlternatives, ValueDomain, PROTOCOL_VERSION,
 };
-use task_170::freeze_data::frozen_reader::literal;
+use task_170::frozen_reader::literal;
 use task_170::{case, freeze, layer_id, snapshot};
 
 fn row2(a: Option<i64>, b: Option<i64>) -> PhysicalWriteRow {
