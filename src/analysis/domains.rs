@@ -85,14 +85,20 @@ pub(super) fn analyze_set_expr_column_domains(
             let domain_predicates = remap_predicates_for_domain_derivation(&predicates, &scope);
             let mut relation_diagnostics = Vec::new();
             let mut derived_index = 0;
-            // Domain derivation must see the same source metadata as the main
-            // relation pass. NATURAL joins resolve their implicit equalities
-            // only from complete, unambiguous source columns; without metadata
-            // the join condition is unavailable and its NOT NULL law is lost.
+            // Domain derivation must see the same source metadata and local
+            // producer scope as the main relation pass. Passing `local_outputs`
+            // keeps a CTE that shadows a catalog relation local instead of
+            // re-resolving it as a physical table and inventing join keys.
+            // NATURAL joins resolve their implicit equalities only from
+            // complete, unambiguous source columns; without metadata the join
+            // condition is unavailable and its NOT NULL law is lost. The local
+            // analyses map is not threaded here: this pass consumes only
+            // `sources` and `joins`, and CTE-internal joins arrive through
+            // `local_domains` via `collect_select_local_domains`.
             let relations = analyze_select_relations_with_locals(
                 select,
                 local_relations,
-                &BTreeMap::new(),
+                local_outputs,
                 &BTreeMap::new(),
                 &mut relation_diagnostics,
                 &mut derived_index,

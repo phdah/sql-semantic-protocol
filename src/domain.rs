@@ -1170,7 +1170,14 @@ pub(crate) fn union_domains(left: &ValueDomain, right: &ValueDomain) -> ValueDom
         (_, ValueDomain::Unknown(_)) => right.clone(),
         (ValueDomain::Ranges(left), ValueDomain::Ranges(right)) => {
             let mut ranges = left.ranges().to_vec();
-            ranges.extend_from_slice(right.ranges());
+            // Appending keeps the union sound, but an identical interval from
+            // both operands must not be serialized twice. Preserve the first
+            // occurrence and drop only exact duplicates.
+            for range in right.ranges() {
+                if !ranges.contains(range) {
+                    ranges.push(range.clone());
+                }
+            }
             ValueDomain::ranges(ranges)
         }
         (ValueDomain::Set(left), ValueDomain::Set(right)) => {

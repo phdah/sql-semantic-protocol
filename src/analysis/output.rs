@@ -61,7 +61,20 @@ pub(super) fn analyze_query_output(
     diagnostics: &mut Vec<Diagnostic>,
     metadata: Option<&AnalysisMetadata<'_>>,
 ) -> Output {
-    analyze_query_output_with_outer_scope(
+    analyze_query_output_collecting(query, inherited_local_outputs, diagnostics, metadata).0
+}
+
+/// Analyze a query's output while reporting which final projection positions
+/// were produced by a coalesced `USING`/`NATURAL` key. Only those positions may
+/// union multiple physical provenance domains; every other plain copy keeps the
+/// single-source rule.
+pub(super) fn analyze_query_output_collecting(
+    query: &SqlQuery,
+    inherited_local_outputs: &LocalOutputMap,
+    diagnostics: &mut Vec<Diagnostic>,
+    metadata: Option<&AnalysisMetadata<'_>>,
+) -> (Output, BTreeSet<usize>) {
+    analyze_query_output_with_outer_scope_collecting(
         query,
         inherited_local_outputs,
         &[],
@@ -77,6 +90,23 @@ pub(super) fn analyze_query_output_with_outer_scope(
     diagnostics: &mut Vec<Diagnostic>,
     metadata: Option<&AnalysisMetadata<'_>>,
 ) -> Output {
+    analyze_query_output_with_outer_scope_collecting(
+        query,
+        inherited_local_outputs,
+        outer_scope,
+        diagnostics,
+        metadata,
+    )
+    .0
+}
+
+fn analyze_query_output_with_outer_scope_collecting(
+    query: &SqlQuery,
+    inherited_local_outputs: &LocalOutputMap,
+    outer_scope: &[OutputRelation],
+    diagnostics: &mut Vec<Diagnostic>,
+    metadata: Option<&AnalysisMetadata<'_>>,
+) -> (Output, BTreeSet<usize>) {
     let mut local_outputs = inherited_local_outputs.clone();
 
     if let Some(with) = &query.with {
@@ -104,7 +134,7 @@ pub(super) fn analyze_query_output_with_outer_scope(
         }
     }
 
-    analyze_set_expr_output_with_outer_scope(
+    analyze_set_expr_output_with_outer_scope_collecting(
         query.body.as_ref(),
         &local_outputs,
         outer_scope,
@@ -145,13 +175,13 @@ fn name_aligned_set_columns(
         .collect()
 }
 
-pub(super) fn analyze_set_expr_output_with_outer_scope(
+fn analyze_set_expr_output_with_outer_scope_collecting(
     expression: &SetExpr,
     local_outputs: &LocalOutputMap,
     outer_scope: &[OutputRelation],
     diagnostics: &mut Vec<Diagnostic>,
     metadata: Option<&AnalysisMetadata<'_>>,
-) -> Output {
+) -> (Output, BTreeSet<usize>) {
     match expression {
         SetExpr::Select(select) => analyze_select_output_with_outer_scope(
             select,
@@ -160,7 +190,7 @@ pub(super) fn analyze_set_expr_output_with_outer_scope(
             diagnostics,
             metadata,
         ),
-        SetExpr::Query(query) => analyze_query_output_with_outer_scope(
+        SetExpr::Query(query) => analyze_query_output_with_outer_scope_collecting(
             query,
             local_outputs,
             outer_scope,
@@ -174,20 +204,22 @@ pub(super) fn analyze_set_expr_output_with_outer_scope(
             right,
         } => {
             let quantifier = analyze_set_quantifier(*set_quantifier);
-            let left_output = analyze_set_expr_output_with_outer_scope(
+            let left_output = analyze_set_expr_output_with_outer_scope_collecting(
                 left,
                 local_outputs,
                 outer_scope,
                 diagnostics,
                 metadata,
-            );
-            let right_output = analyze_set_expr_output_with_outer_scope(
+            )
+            .0;
+            let right_output = analyze_set_expr_output_with_outer_scope_collecting(
                 right,
                 local_outputs,
                 outer_scope,
                 diagnostics,
                 metadata,
-            );
+            )
+            .0;
             if quantifier.uses_name_alignment() {
                 let Some(reordered) =
                     name_aligned_set_columns(left_output.columns(), right_output.columns())
@@ -197,27 +229,33 @@ pub(super) fn analyze_set_expr_output_with_outer_scope(
                         DiagnosticArea::Output,
                         "BY NAME output requires one-to-one, unique, exactly matching column names; unmatched, repeated or dialect-folded names remain unsupported",
                     ));
-                    return Output::new(Vec::new());
+                    return (Output::new(Vec::new()), BTreeSet::new());
                 };
-                return merge_set_operation_output(
-                    left_output,
-                    Output::new(reordered),
-                    analyze_set_operator(*op),
-                    diagnostics,
+                return (
+                    merge_set_operation_output(
+                        left_output,
+                        Output::new(reordered),
+                        analyze_set_operator(*op),
+                        diagnostics,
+                    ),
+                    BTreeSet::new(),
                 );
             }
-            merge_set_operation_output(
-                left_output,
-                right_output,
-                analyze_set_operator(*op),
-                diagnostics,
+            (
+                merge_set_operation_output(
+                    left_output,
+                    right_output,
+                    analyze_set_operator(*op),
+                    diagnostics,
+                ),
+                BTreeSet::new(),
             )
         }
         SetExpr::Values(_)
         | SetExpr::Insert(_)
         | SetExpr::Update(_)
         | SetExpr::Delete(_)
-        | SetExpr::Table(_) => Output::new(Vec::new()),
+        | SetExpr::Table(_) => (Output::new(Vec::new()), BTreeSet::new()),
     }
 }
 
@@ -348,15 +386,16 @@ pub(super) fn merge_set_operation_output(
     Output::new(columns)
 }
 
-pub(super) fn analyze_select_output_with_outer_scope(
+fn analyze_select_output_with_outer_scope(
     select: &Select,
     local_outputs: &LocalOutputMap,
     outer_scope: &[OutputRelation],
     diagnostics: &mut Vec<Diagnostic>,
     metadata: Option<&AnalysisMetadata<'_>>,
-) -> Output {
+) -> (Output, BTreeSet<usize>) {
     let scope = build_output_scope(select, local_outputs, outer_scope, diagnostics, metadata);
     let mut columns = Vec::new();
+    let mut coalesced_columns = BTreeSet::new();
     for item in &select.projection {
         let coalesced_lineage = match item {
             SelectItem::UnnamedExpr(Expr::Identifier(name))
@@ -370,6 +409,7 @@ pub(super) fn analyze_select_output_with_outer_scope(
         if let (Some(lineage), [column]) = (coalesced_lineage, projected.as_mut_slice()) {
             // USING/NATURAL exposes one coalesced column, even though each input
             // independently owns the name. Retain both physical provenances.
+            coalesced_columns.insert(columns.len());
             *column = OutputColumn::new(
                 column.name().to_string(),
                 column.expression().clone(),
@@ -390,7 +430,7 @@ pub(super) fn analyze_select_output_with_outer_scope(
         refine_output_domains_from_predicate(&mut columns, qualify);
     }
 
-    Output::new(columns)
+    (Output::new(columns), coalesced_columns)
 }
 
 /// Recover the two physical inputs of a single coalesced USING/NATURAL
@@ -823,19 +863,22 @@ pub(super) fn refine_output_domains_from_column_domains(
     output: Output,
     column_domains: &[ColumnDomain],
     sources: &[SourceRelation],
+    coalesced_columns: &BTreeSet<usize>,
 ) -> Output {
     Output::new(
         output
             .columns()
             .iter()
             .cloned()
-            .map(|column| {
+            .enumerate()
+            .map(|(index, column)| {
                 let derived = derive_expression_domain_with_column_domains(
                     column.expression(),
                     column_domains,
                     sources,
                 );
-                let lineage_domain = coalesced_output_domain(&column, column_domains);
+                let lineage_domain =
+                    coalesced_output_domain(index, &column, column_domains, coalesced_columns);
                 let domain = intersect_domains(column.domain(), &derived);
                 let domain = intersect_domains(&domain, &lineage_domain);
                 column.with_domain(domain)
@@ -845,19 +888,21 @@ pub(super) fn refine_output_domains_from_column_domains(
 }
 
 /// Least upper bound of every physical provenance domain for a plain output
-/// column. A single lineage source keeps the ordinary exact lookup. A
-/// coalesced `USING`/`NATURAL` column has one lineage entry per input and its
-/// value is the coalesce of those inputs, so the union of their domains is the
-/// strongest universally sound scalar domain. Under an ordinary inner equality
-/// both inputs share a NOT NULL law, so their union still excludes NULL; an
-/// outer null extension widens the union instead of over-claiming.
-fn coalesced_output_domain(column: &OutputColumn, column_domains: &[ColumnDomain]) -> ValueDomain {
-    // Only a plain projected column can inherit a source-column domain here.
-    // Computed expressions may reference source columns in their lineage, but
-    // their own output value is not that source value.
-    if !matches!(column.expression(), Expression::Column(_)) || column.lineage().is_empty() {
-        return ValueDomain::Unbounded;
-    }
+/// column. An ordinary plain copy keeps the exact single-source lookup. Only a
+/// projection identified as a coalesced `USING`/`NATURAL` key has one lineage
+/// entry per input, and its value is the coalesce of those inputs, so the union
+/// of their domains is the strongest universally sound scalar domain. Under an
+/// ordinary inner equality both inputs share a NOT NULL law, so their union
+/// still excludes NULL; an outer null extension widens the union instead of
+/// over-claiming. Computed expressions that merely inherit multiple lineage
+/// sources, such as a wrapped `NULLIF`, are not coalesced keys and stay
+/// Unbounded: their own value is not the union of those sources.
+fn coalesced_output_domain(
+    index: usize,
+    column: &OutputColumn,
+    column_domains: &[ColumnDomain],
+    coalesced_columns: &BTreeSet<usize>,
+) -> ValueDomain {
     let lookup = |source: &LineageSource| {
         column_domains
             .iter()
@@ -869,6 +914,14 @@ fn coalesced_output_domain(column: &OutputColumn, column_domains: &[ColumnDomain
                 candidate.domain().clone()
             })
     };
+    if !coalesced_columns.contains(&index) {
+        return column
+            .plain_copy_source()
+            .map_or(ValueDomain::Unbounded, lookup);
+    }
+    if !matches!(column.expression(), Expression::Column(_)) || column.lineage().is_empty() {
+        return ValueDomain::Unbounded;
+    }
     column
         .lineage()
         .iter()
