@@ -9,6 +9,8 @@ human_in_the_loop: false
 models:          # optional; else RALPH_MODEL_LARGE / RALPH_MODEL_SMALL from the Ralph env file
   large: openai/gpt-6-luna
   small: openai/gpt-6-luna
+  # large: opencode-go/deepseek-v4.1-flash
+  # small: opencode-go/deepseek-v4.1-flash
 
 # Per-repository credentials. Select an env file (absolute or ~/$HOME/...) or a
 # named profile under $XDG_CONFIG_HOME/ralph/profiles/<name>.env. Never put a
