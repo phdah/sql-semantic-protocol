@@ -4,7 +4,7 @@ title: Freeze TASK-204 set-multiset acceptance cells
 status: In Progress
 assignee: []
 created_date: '2026-12-06T20:57:00Z'
-updated_date: '2026-12-06T20:59:00Z'
+updated_date: '2026-12-06T21:09:00Z'
 labels: []
 milestone: m-3
 dependencies: []
@@ -19,10 +19,17 @@ references:
   - docs/task-197-acceptance-ledger-v2.json
   - docs/task-204-acceptance-freeze.json
   - tests/task_204_acceptance_freeze.rs
+  - TASK-204.2
+  - TASK-204.3
+  - TASK-204.4
+  - TASK-204.5
 documentation:
   - docs/backlog-acceptance-contracts.md
 modified_files:
   - docs/task-204-acceptance-freeze.json
+  - docs/task-204-union-all-acceptance-freeze.json
+  - docs/task-204-union-distinct-acceptance-freeze.json
+  - docs/task-204-intersect-acceptance-freeze.json
   - tests/task_204_acceptance_freeze.rs
 parent_task_id: TASK-204
 priority: high
@@ -41,7 +48,7 @@ TASK-204 spans a 143-cell certification batch, but the Ralph loop requires a bou
 - [ ] #2 Record each case's original SQL, output columns/types/nullability and strongest safely proven typed domains; distinguish open-world domains from closed-world execution bags.
 - [ ] #3 Record exact source-arm and terminal multisets, non-emitted candidate bags, Impossible controls and oracle references, while marking prior candidate/review evidence as not TASK-204 certification and external vendor-native execution unattested.
 - [ ] #4 Record every dialect's original parser/canonical classification and SQL/dbt/ODCS evidence applicability or explicit boundary without asserting unverified adapter parity.
-- [ ] #5 Map the five original TASK-204 acceptance criteria to bounded owners; freeze only the acceptance inventory and contract test, leaving implementation, oracle execution, adapter promotion, independent review and CI to their explicitly named certification children.
+- [ ] #5 Map all five original TASK-204 criteria to the named children TASK-204.1 through TASK-204.5, with exact family/cell ownership and dependencies; provide a finite per-child case/dialect freeze for TASK-204.2, TASK-204.3, and TASK-204.4. This task freezes scope only and does not claim certification; implementation, oracles, adapter promotion, independent review and CI remain owed by the named children.
 <!-- AC:END -->
 
 ## Implementation Plan
@@ -57,4 +64,6 @@ TASK-204 spans a 143-cell certification batch, but the Ralph loop requires a bou
 
 <!-- SECTION:NOTES:BEGIN -->
 This child was created to give the already-prepared freeze-only change an accurate bounded task scope after the reviewer correctly blocked submitting it as completion of TASK-204. The freeze is a preimplementation inventory, not semantic certification.
+
+Named certification ownership is now frozen to TASK-204.2 (UNION ALL S066-S069, 52 cells), TASK-204.3 (UNION DISTINCT S070-S073, 52 cells), TASK-204.4 (INTERSECT S074-S076, 39 cells), and TASK-204.5 (aggregate closure). Each certification child has its own finite 13-dialect slice artifact; execution is serial through dependencies beginning at TASK-204.1.
 <!-- SECTION:NOTES:END -->

@@ -117,77 +117,107 @@
   },
   "acceptance_mapping": {
     "1": {
-      "owner": "freeze_and_contract_test",
-      "required": "Exact 11 immutable case identities and all 13 dialect cells; compare directly to TASK-180 scope split and freeze; preserve original SQL and evidence mappings."
+      "owner": "TASK-204.1",
+      "required": "Freeze all 11 original cases × 13 named dialects as exactly 143 unique cells; preserve source/oracle mappings and verify against TASK-180 registry."
     },
     "2": {
-      "owner": "each_operator_family_child",
-      "required": "Inspect actual parser/operator, emitted typed domain, composition and physical proof for every owned cell; prior candidate/review status is context only and never task certification."
+      "owner": "TASK-204.2 (S066-S069); TASK-204.3 (S070-S073); TASK-204.4 (S074-S076)",
+      "required": "Each named operator-family child inspects actual implementation, outcome domain and proof for every owned cell; prior candidate/review status is not certification."
     },
     "3": {
-      "owner": "each_operator_family_child",
-      "required": "Execute public API and independent DuckDB source and terminal bags, plus the frozen Impossible count control; retain NULL, duplicate, counterexample and dialect boundary assertions for each case."
+      "owner": "TASK-204.2 (S066-S069); TASK-204.3 (S070-S073); TASK-204.4 (S074-S076)",
+      "required": "Each named child executes public API, independent DuckDB source/terminal bag oracles and Impossible controls for its exact cases; retain NULL, duplicate, counterexample and dialect-boundary assertions."
     },
     "4": {
-      "owner": "each_operator_family_child",
-      "required": "Reconcile all 13 dialect classifications and SQL/dbt/ODCS source-fact parity where representable; name parser/session boundaries; promote only individually verified owned cell IDs and update counts without changing prior approvals."
+      "owner": "TASK-204.2 (S066-S069); TASK-204.3 (S070-S073); TASK-204.4 (S074-S076)",
+      "required": "Each named child reconciles all 13 dialects and representable SQL/dbt/ODCS facts, records boundaries, and promotes only individually verified owned cell IDs."
     },
     "5": {
-      "owner": "each_operator_family_child_and_parent_closure",
-      "required": "Independent review and exact-head CI per child; record each cell; unresolved mandatory cells block Done. Keep TASK-180 global release flags false until TASK-199 closes."
+      "owner": "TASK-204.2, TASK-204.3, TASK-204.4 (independent review and exact-head CI per child); TASK-204.5 (aggregate closure)",
+      "required": "Each certification child records independent review and exact-head CI; TASK-204.5 verifies complete evidence and blockers. Keep TASK-180 global release flags false until TASK-199 closes."
     }
   },
   "split_partition": [
     {
-      "operator_family": "UNION ALL",
+      "task_id": "TASK-204.2",
+      "family": "UNION ALL",
       "case_ids": [
         "88-C177-S066",
         "88-C177-S067",
         "88-C177-S068",
         "88-C177-S069"
       ],
-      "cell_count": 52
+      "cell_count": 52,
+      "freeze": "docs/task-204-union-all-acceptance-freeze.json"
     },
     {
-      "operator_family": "UNION DISTINCT",
+      "task_id": "TASK-204.3",
+      "family": "UNION DISTINCT",
       "case_ids": [
         "88-C177-S070",
         "88-C177-S071",
         "88-C177-S072",
         "88-C177-S073"
       ],
-      "cell_count": 52
+      "cell_count": 52,
+      "freeze": "docs/task-204-union-distinct-acceptance-freeze.json"
     },
     {
-      "operator_family": "INTERSECT",
+      "task_id": "TASK-204.4",
+      "family": "INTERSECT",
       "case_ids": [
         "88-C177-S074",
         "88-C177-S075",
         "88-C177-S076"
       ],
-      "cell_count": 39
+      "cell_count": 39,
+      "freeze": "docs/task-204-intersect-acceptance-freeze.json"
     }
   ],
   "child_acceptance_criteria": [
     {
       "parent_criterion": 1,
+      "owner_task_ids": [
+        "TASK-204.1"
+      ],
       "requirement": "For this child’s exact case IDs, freeze every owned case across all 13 named dialects; verify the child slice against this TASK-204 freeze and the TASK-180 scope registry with no additions or omissions."
     },
     {
       "parent_criterion": 2,
-      "requirement": "For every owned cell, inspect the actual operator implementation and public typed outcome; independently assess the strongest sound domain and physical proof. Existing Exact candidate labels and review references are not certification."
+      "owner_task_ids": [
+        "TASK-204.2",
+        "TASK-204.3",
+        "TASK-204.4"
+      ],
+      "requirement": "Each named operator-family child owns its exact frozen case/dialect slice under its task-specific acceptance freeze; independently inspect implementation and typed outcomes for every owned cell."
     },
     {
       "parent_criterion": 3,
-      "requirement": "For every owned case, assert the public API output domain and exact terminal multiset, execute the independent DuckDB source and terminal oracle and the frozen Impossible count control, and cover the case’s NULL, duplicate, non-emitted candidate, and boundary facts."
+      "owner_task_ids": [
+        "TASK-204.2",
+        "TASK-204.3",
+        "TASK-204.4"
+      ],
+      "requirement": "Each named operator-family child asserts public API outcome domains and executes its independent DuckDB source/terminal and Impossible oracles for the exact cases it owns."
     },
     {
       "parent_criterion": 4,
-      "requirement": "For every owned dialect cell, reconcile parser/canonical classification and representable SQL, dbt, and ODCS source-fact parity; name any parser/session boundary. Promote only that verified cell identity in the TASK-180 evidence ledger, update counts, preserve prior approvals, and claim no external vendor execution without an oracle."
+      "owner_task_ids": [
+        "TASK-204.2",
+        "TASK-204.3",
+        "TASK-204.4"
+      ],
+      "requirement": "Each named operator-family child reconciles all 13 dialects and representable source adapters for its exact case slice, and promotes only individually verified owned cell IDs."
     },
     {
       "parent_criterion": 5,
-      "requirement": "Obtain an independent review and passing exact-head implementation CI: fmt, strict Clippy, default/no-default Rust tests and docs, dbt E2E, relevant schema/golden checks, and pinned consumer checks where applicable. Record per-cell evidence; any unresolved mandatory cell blocks Done. Keep TASK-180 global release flags false until TASK-199 closes."
+      "owner_task_ids": [
+        "TASK-204.2",
+        "TASK-204.3",
+        "TASK-204.4",
+        "TASK-204.5"
+      ],
+      "requirement": "Each certification child records independent review and exact-head CI for its slice; TASK-204.5 verifies the three children cover all 143 cells exactly once and that all reviews and CI passed before aggregate closure. TASK-204.5 does not replace child obligations or TASK-199."
     }
   ],
   "domain_and_proof_policy": {

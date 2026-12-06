@@ -1,0 +1,2123 @@
+{
+  "schema_version": 1,
+  "task_id": "TASK-204.2",
+  "parent_task": "TASK-204",
+  "version": "task-204-2-acceptance-freeze-v1",
+  "status": "preimplementation_task_owned_v1_freeze",
+  "master_freeze": "docs/task-204-acceptance-freeze.json",
+  "family": "UNION ALL",
+  "scope": {
+    "case_ids": [
+      "88-C177-S066",
+      "88-C177-S067",
+      "88-C177-S068",
+      "88-C177-S069"
+    ],
+    "case_count": 4,
+    "dialects": [
+      "ansi",
+      "bigquery",
+      "clickhouse",
+      "databricks",
+      "duckdb",
+      "generic",
+      "hive",
+      "mssql",
+      "mysql",
+      "postgresql",
+      "redshift",
+      "snowflake",
+      "sqlite"
+    ],
+    "dialect_count": 13,
+    "cell_count": 52
+  },
+  "domain_and_proof_policy": {
+    "typed_domain": "Every projected output column is nullable INTEGER with an unbounded interval. The finite terminal bag is a separately frozen closed-world physical oracle, not the general SQL value domain.",
+    "positive": "Exact/Feasible only for the frozen typed source assignment and expected terminal multiset after implementation verification.",
+    "not_true_and_rejection": "Use the case-specific impossible_count_control and non-emitted candidate bag; do not infer rejection from marginal domains.",
+    "native_boundary": "DuckDB is the executable independent engine oracle. No external vendor-native execution is claimed by this freeze.",
+    "adapters": "SQL/dbt/ODCS parity concerns representable source type and constraint facts only; these adapters do not attest a physical row bag or external vendor execution.",
+    "randomness": "No random seed. The source setup and complete source bags are fixed exactly as recorded."
+  },
+  "ci_signoff": {
+    "task_implementation_ci": "Rust fmt; strict Clippy; default and no-default Rust tests/docs; dbt E2E; relevant schema/golden checks; pinned consumer checks where applicable.",
+    "status": "required_before_child_done",
+    "historical_task_180_global_release_flags": "must_remain_false_until_TASK-199"
+  },
+  "cases": [
+    {
+      "id": "88-C177-S066",
+      "feature_id": "sets.union_all",
+      "variant": "UNION ALL",
+      "sql": "SELECT id FROM orders UNION ALL SELECT id FROM customers",
+      "semantic_law": "union_all",
+      "source_relations": [
+        "orders",
+        "customers"
+      ],
+      "expected_output_columns": [
+        {
+          "name": "id",
+          "sql_type": "INTEGER",
+          "nullable": true,
+          "interval": {
+            "lower": null,
+            "upper": null,
+            "lower_inclusive": null,
+            "upper_inclusive": null
+          },
+          "domain_kind": "unbounded_typed_domain"
+        }
+      ],
+      "expected_terminal_bag": [
+        [
+          1
+        ],
+        [
+          1
+        ],
+        [
+          1
+        ],
+        [
+          1
+        ],
+        [
+          2
+        ],
+        [
+          2
+        ],
+        [
+          3
+        ],
+        [
+          4
+        ],
+        [
+          5
+        ],
+        [
+          null
+        ],
+        [
+          null
+        ]
+      ],
+      "expected_terminal_occurrences": 11,
+      "expected_non_emitted_candidate_bag": [],
+      "expected_source_candidate_bag": [
+        [
+          1
+        ],
+        [
+          1
+        ],
+        [
+          1
+        ],
+        [
+          1
+        ],
+        [
+          2
+        ],
+        [
+          2
+        ],
+        [
+          3
+        ],
+        [
+          4
+        ],
+        [
+          5
+        ],
+        [
+          null
+        ],
+        [
+          null
+        ]
+      ],
+      "source_arm_instances": [
+        {
+          "identity": "orders:arm1",
+          "relation": "orders",
+          "column_order": [
+            "id"
+          ],
+          "source_row_ids": [
+            "orders#0",
+            "orders#1",
+            "orders#2",
+            "orders#3",
+            "orders#4",
+            "orders#5"
+          ],
+          "projected_bag": [
+            [
+              null
+            ],
+            [
+              1
+            ],
+            [
+              1
+            ],
+            [
+              2
+            ],
+            [
+              3
+            ],
+            [
+              4
+            ]
+          ]
+        },
+        {
+          "identity": "customers:arm2",
+          "relation": "customers",
+          "column_order": [
+            "id"
+          ],
+          "source_row_ids": [
+            "customers#0",
+            "customers#1",
+            "customers#2",
+            "customers#3",
+            "customers#4"
+          ],
+          "projected_bag": [
+            [
+              null
+            ],
+            [
+              1
+            ],
+            [
+              1
+            ],
+            [
+              2
+            ],
+            [
+              5
+            ]
+          ]
+        }
+      ],
+      "impossible_count_control": {
+        "tuple": [
+          1
+        ],
+        "count": 5
+      },
+      "expected_failure": null,
+      "oracle_refs": {
+        "source_setup": "docs/task-194-acceptance-freeze.json#source_setup",
+        "complete_source_bags": "docs/task-194-acceptance-freeze.json#complete_source_bags",
+        "independent_semantic_review": "docs/task-194-independent-semantic-review.json#88-C177-S066",
+        "independent_native_bags": "docs/task-194-independent-bag-review.json#88-C177-S066",
+        "dialect_matrix": "docs/task-180-acceptance-freeze.json",
+        "cross_adapter_evidence": "docs/task-197-acceptance-ledger-v2.json#88-C177-S066",
+        "focused_tests": [
+          "tests/task_194_independent_bags.rs",
+          "tests/task_194_native_set_bags.rs",
+          "tests/task_194_dialect_semantics.rs",
+          "tests/task_194_adapter_parity.rs",
+          "tests/task_180_independent_dialect_gate.rs"
+        ]
+      },
+      "oracle_status": "frozen_expected_outcomes_not_TASK_204_certification",
+      "external_vendor_native_execution_attested": false,
+      "dialect_cells": [
+        {
+          "id": "88-C177-S066/ansi",
+          "dialect": "ansi",
+          "original_parser_class": "C",
+          "expected_semantic_class": "Exact",
+          "expected_typed_domain": [
+            {
+              "name": "id",
+              "sql_type": "INTEGER",
+              "nullable": true,
+              "interval": {
+                "lower": null,
+                "upper": null,
+                "lower_inclusive": null,
+                "upper_inclusive": null
+              },
+              "domain_kind": "unbounded_typed_domain"
+            }
+          ],
+          "candidate_status_is_not_certification": "pending_independent_implementation_review",
+          "native_vendor_execution": "unattested",
+          "portable_adapter_review_status": "certified",
+          "parser_or_session_boundary": null,
+          "implementation_signoff_required": true
+        },
+        {
+          "id": "88-C177-S066/bigquery",
+          "dialect": "bigquery",
+          "original_parser_class": "C",
+          "expected_semantic_class": "Exact",
+          "expected_typed_domain": [
+            {
+              "name": "id",
+              "sql_type": "INTEGER",
+              "nullable": true,
+              "interval": {
+                "lower": null,
+                "upper": null,
+                "lower_inclusive": null,
+                "upper_inclusive": null
+              },
+              "domain_kind": "unbounded_typed_domain"
+            }
+          ],
+          "candidate_status_is_not_certification": "pending_independent_implementation_review",
+          "native_vendor_execution": "unattested",
+          "portable_adapter_review_status": "certified",
+          "parser_or_session_boundary": null,
+          "implementation_signoff_required": true
+        },
+        {
+          "id": "88-C177-S066/clickhouse",
+          "dialect": "clickhouse",
+          "original_parser_class": "C",
+          "expected_semantic_class": "Exact",
+          "expected_typed_domain": [
+            {
+              "name": "id",
+              "sql_type": "INTEGER",
+              "nullable": true,
+              "interval": {
+                "lower": null,
+                "upper": null,
+                "lower_inclusive": null,
+                "upper_inclusive": null
+              },
+              "domain_kind": "unbounded_typed_domain"
+            }
+          ],
+          "candidate_status_is_not_certification": "pending_independent_implementation_review",
+          "native_vendor_execution": "unattested",
+          "portable_adapter_review_status": "certified",
+          "parser_or_session_boundary": null,
+          "implementation_signoff_required": true
+        },
+        {
+          "id": "88-C177-S066/databricks",
+          "dialect": "databricks",
+          "original_parser_class": "C",
+          "expected_semantic_class": "Exact",
+          "expected_typed_domain": [
+            {
+              "name": "id",
+              "sql_type": "INTEGER",
+              "nullable": true,
+              "interval": {
+                "lower": null,
+                "upper": null,
+                "lower_inclusive": null,
+                "upper_inclusive": null
+              },
+              "domain_kind": "unbounded_typed_domain"
+            }
+          ],
+          "candidate_status_is_not_certification": "pending_independent_implementation_review",
+          "native_vendor_execution": "unattested",
+          "portable_adapter_review_status": "certified",
+          "parser_or_session_boundary": null,
+          "implementation_signoff_required": true
+        },
+        {
+          "id": "88-C177-S066/duckdb",
+          "dialect": "duckdb",
+          "original_parser_class": "C",
+          "expected_semantic_class": "Exact",
+          "expected_typed_domain": [
+            {
+              "name": "id",
+              "sql_type": "INTEGER",
+              "nullable": true,
+              "interval": {
+                "lower": null,
+                "upper": null,
+                "lower_inclusive": null,
+                "upper_inclusive": null
+              },
+              "domain_kind": "unbounded_typed_domain"
+            }
+          ],
+          "candidate_status_is_not_certification": "pending_independent_implementation_review",
+          "native_vendor_execution": "unattested",
+          "portable_adapter_review_status": "certified",
+          "parser_or_session_boundary": null,
+          "implementation_signoff_required": true
+        },
+        {
+          "id": "88-C177-S066/generic",
+          "dialect": "generic",
+          "original_parser_class": "C",
+          "expected_semantic_class": "Exact",
+          "expected_typed_domain": [
+            {
+              "name": "id",
+              "sql_type": "INTEGER",
+              "nullable": true,
+              "interval": {
+                "lower": null,
+                "upper": null,
+                "lower_inclusive": null,
+                "upper_inclusive": null
+              },
+              "domain_kind": "unbounded_typed_domain"
+            }
+          ],
+          "candidate_status_is_not_certification": "pending_independent_implementation_review",
+          "native_vendor_execution": "unattested",
+          "portable_adapter_review_status": "certified",
+          "parser_or_session_boundary": null,
+          "implementation_signoff_required": true
+        },
+        {
+          "id": "88-C177-S066/hive",
+          "dialect": "hive",
+          "original_parser_class": "C",
+          "expected_semantic_class": "Exact",
+          "expected_typed_domain": [
+            {
+              "name": "id",
+              "sql_type": "INTEGER",
+              "nullable": true,
+              "interval": {
+                "lower": null,
+                "upper": null,
+                "lower_inclusive": null,
+                "upper_inclusive": null
+              },
+              "domain_kind": "unbounded_typed_domain"
+            }
+          ],
+          "candidate_status_is_not_certification": "pending_independent_implementation_review",
+          "native_vendor_execution": "unattested",
+          "portable_adapter_review_status": "certified",
+          "parser_or_session_boundary": null,
+          "implementation_signoff_required": true
+        },
+        {
+          "id": "88-C177-S066/mssql",
+          "dialect": "mssql",
+          "original_parser_class": "C",
+          "expected_semantic_class": "Exact",
+          "expected_typed_domain": [
+            {
+              "name": "id",
+              "sql_type": "INTEGER",
+              "nullable": true,
+              "interval": {
+                "lower": null,
+                "upper": null,
+                "lower_inclusive": null,
+                "upper_inclusive": null
+              },
+              "domain_kind": "unbounded_typed_domain"
+            }
+          ],
+          "candidate_status_is_not_certification": "pending_independent_implementation_review",
+          "native_vendor_execution": "unattested",
+          "portable_adapter_review_status": "certified",
+          "parser_or_session_boundary": null,
+          "implementation_signoff_required": true
+        },
+        {
+          "id": "88-C177-S066/mysql",
+          "dialect": "mysql",
+          "original_parser_class": "C",
+          "expected_semantic_class": "Exact",
+          "expected_typed_domain": [
+            {
+              "name": "id",
+              "sql_type": "INTEGER",
+              "nullable": true,
+              "interval": {
+                "lower": null,
+                "upper": null,
+                "lower_inclusive": null,
+                "upper_inclusive": null
+              },
+              "domain_kind": "unbounded_typed_domain"
+            }
+          ],
+          "candidate_status_is_not_certification": "pending_independent_implementation_review",
+          "native_vendor_execution": "unattested",
+          "portable_adapter_review_status": "certified",
+          "parser_or_session_boundary": null,
+          "implementation_signoff_required": true
+        },
+        {
+          "id": "88-C177-S066/postgresql",
+          "dialect": "postgresql",
+          "original_parser_class": "C",
+          "expected_semantic_class": "Exact",
+          "expected_typed_domain": [
+            {
+              "name": "id",
+              "sql_type": "INTEGER",
+              "nullable": true,
+              "interval": {
+                "lower": null,
+                "upper": null,
+                "lower_inclusive": null,
+                "upper_inclusive": null
+              },
+              "domain_kind": "unbounded_typed_domain"
+            }
+          ],
+          "candidate_status_is_not_certification": "pending_independent_implementation_review",
+          "native_vendor_execution": "unattested",
+          "portable_adapter_review_status": "certified",
+          "parser_or_session_boundary": null,
+          "implementation_signoff_required": true
+        },
+        {
+          "id": "88-C177-S066/redshift",
+          "dialect": "redshift",
+          "original_parser_class": "C",
+          "expected_semantic_class": "Exact",
+          "expected_typed_domain": [
+            {
+              "name": "id",
+              "sql_type": "INTEGER",
+              "nullable": true,
+              "interval": {
+                "lower": null,
+                "upper": null,
+                "lower_inclusive": null,
+                "upper_inclusive": null
+              },
+              "domain_kind": "unbounded_typed_domain"
+            }
+          ],
+          "candidate_status_is_not_certification": "pending_independent_implementation_review",
+          "native_vendor_execution": "unattested",
+          "portable_adapter_review_status": "certified",
+          "parser_or_session_boundary": null,
+          "implementation_signoff_required": true
+        },
+        {
+          "id": "88-C177-S066/snowflake",
+          "dialect": "snowflake",
+          "original_parser_class": "C",
+          "expected_semantic_class": "Exact",
+          "expected_typed_domain": [
+            {
+              "name": "id",
+              "sql_type": "INTEGER",
+              "nullable": true,
+              "interval": {
+                "lower": null,
+                "upper": null,
+                "lower_inclusive": null,
+                "upper_inclusive": null
+              },
+              "domain_kind": "unbounded_typed_domain"
+            }
+          ],
+          "candidate_status_is_not_certification": "pending_independent_implementation_review",
+          "native_vendor_execution": "unattested",
+          "portable_adapter_review_status": "certified",
+          "parser_or_session_boundary": null,
+          "implementation_signoff_required": true
+        },
+        {
+          "id": "88-C177-S066/sqlite",
+          "dialect": "sqlite",
+          "original_parser_class": "C",
+          "expected_semantic_class": "Exact",
+          "expected_typed_domain": [
+            {
+              "name": "id",
+              "sql_type": "INTEGER",
+              "nullable": true,
+              "interval": {
+                "lower": null,
+                "upper": null,
+                "lower_inclusive": null,
+                "upper_inclusive": null
+              },
+              "domain_kind": "unbounded_typed_domain"
+            }
+          ],
+          "candidate_status_is_not_certification": "pending_independent_implementation_review",
+          "native_vendor_execution": "unattested",
+          "portable_adapter_review_status": "certified",
+          "parser_or_session_boundary": null,
+          "implementation_signoff_required": true
+        }
+      ]
+    },
+    {
+      "id": "88-C177-S067",
+      "feature_id": "sets.union_all",
+      "variant": "positional alignment",
+      "sql": "SELECT id AS k FROM orders UNION ALL SELECT id AS other FROM customers",
+      "semantic_law": "union_all",
+      "source_relations": [
+        "orders",
+        "customers"
+      ],
+      "expected_output_columns": [
+        {
+          "name": "k",
+          "sql_type": "INTEGER",
+          "nullable": true,
+          "interval": {
+            "lower": null,
+            "upper": null,
+            "lower_inclusive": null,
+            "upper_inclusive": null
+          },
+          "domain_kind": "unbounded_typed_domain"
+        }
+      ],
+      "expected_terminal_bag": [
+        [
+          1
+        ],
+        [
+          1
+        ],
+        [
+          1
+        ],
+        [
+          1
+        ],
+        [
+          2
+        ],
+        [
+          2
+        ],
+        [
+          3
+        ],
+        [
+          4
+        ],
+        [
+          5
+        ],
+        [
+          null
+        ],
+        [
+          null
+        ]
+      ],
+      "expected_terminal_occurrences": 11,
+      "expected_non_emitted_candidate_bag": [],
+      "expected_source_candidate_bag": [
+        [
+          1
+        ],
+        [
+          1
+        ],
+        [
+          1
+        ],
+        [
+          1
+        ],
+        [
+          2
+        ],
+        [
+          2
+        ],
+        [
+          3
+        ],
+        [
+          4
+        ],
+        [
+          5
+        ],
+        [
+          null
+        ],
+        [
+          null
+        ]
+      ],
+      "source_arm_instances": [
+        {
+          "identity": "orders:arm1",
+          "relation": "orders",
+          "column_order": [
+            "id"
+          ],
+          "source_row_ids": [
+            "orders#0",
+            "orders#1",
+            "orders#2",
+            "orders#3",
+            "orders#4",
+            "orders#5"
+          ],
+          "projected_bag": [
+            [
+              null
+            ],
+            [
+              1
+            ],
+            [
+              1
+            ],
+            [
+              2
+            ],
+            [
+              3
+            ],
+            [
+              4
+            ]
+          ]
+        },
+        {
+          "identity": "customers:arm2",
+          "relation": "customers",
+          "column_order": [
+            "id"
+          ],
+          "source_row_ids": [
+            "customers#0",
+            "customers#1",
+            "customers#2",
+            "customers#3",
+            "customers#4"
+          ],
+          "projected_bag": [
+            [
+              null
+            ],
+            [
+              1
+            ],
+            [
+              1
+            ],
+            [
+              2
+            ],
+            [
+              5
+            ]
+          ]
+        }
+      ],
+      "impossible_count_control": {
+        "tuple": [
+          1
+        ],
+        "count": 5
+      },
+      "expected_failure": null,
+      "oracle_refs": {
+        "source_setup": "docs/task-194-acceptance-freeze.json#source_setup",
+        "complete_source_bags": "docs/task-194-acceptance-freeze.json#complete_source_bags",
+        "independent_semantic_review": "docs/task-194-independent-semantic-review.json#88-C177-S067",
+        "independent_native_bags": "docs/task-194-independent-bag-review.json#88-C177-S067",
+        "dialect_matrix": "docs/task-180-acceptance-freeze.json",
+        "cross_adapter_evidence": "docs/task-197-acceptance-ledger-v2.json#88-C177-S067",
+        "focused_tests": [
+          "tests/task_194_independent_bags.rs",
+          "tests/task_194_native_set_bags.rs",
+          "tests/task_194_dialect_semantics.rs",
+          "tests/task_194_adapter_parity.rs",
+          "tests/task_180_independent_dialect_gate.rs"
+        ]
+      },
+      "oracle_status": "frozen_expected_outcomes_not_TASK_204_certification",
+      "external_vendor_native_execution_attested": false,
+      "dialect_cells": [
+        {
+          "id": "88-C177-S067/ansi",
+          "dialect": "ansi",
+          "original_parser_class": "C",
+          "expected_semantic_class": "Exact",
+          "expected_typed_domain": [
+            {
+              "name": "k",
+              "sql_type": "INTEGER",
+              "nullable": true,
+              "interval": {
+                "lower": null,
+                "upper": null,
+                "lower_inclusive": null,
+                "upper_inclusive": null
+              },
+              "domain_kind": "unbounded_typed_domain"
+            }
+          ],
+          "candidate_status_is_not_certification": "pending_independent_implementation_review",
+          "native_vendor_execution": "unattested",
+          "portable_adapter_review_status": "certified",
+          "parser_or_session_boundary": null,
+          "implementation_signoff_required": true
+        },
+        {
+          "id": "88-C177-S067/bigquery",
+          "dialect": "bigquery",
+          "original_parser_class": "C",
+          "expected_semantic_class": "Exact",
+          "expected_typed_domain": [
+            {
+              "name": "k",
+              "sql_type": "INTEGER",
+              "nullable": true,
+              "interval": {
+                "lower": null,
+                "upper": null,
+                "lower_inclusive": null,
+                "upper_inclusive": null
+              },
+              "domain_kind": "unbounded_typed_domain"
+            }
+          ],
+          "candidate_status_is_not_certification": "pending_independent_implementation_review",
+          "native_vendor_execution": "unattested",
+          "portable_adapter_review_status": "certified",
+          "parser_or_session_boundary": null,
+          "implementation_signoff_required": true
+        },
+        {
+          "id": "88-C177-S067/clickhouse",
+          "dialect": "clickhouse",
+          "original_parser_class": "C",
+          "expected_semantic_class": "Exact",
+          "expected_typed_domain": [
+            {
+              "name": "k",
+              "sql_type": "INTEGER",
+              "nullable": true,
+              "interval": {
+                "lower": null,
+                "upper": null,
+                "lower_inclusive": null,
+                "upper_inclusive": null
+              },
+              "domain_kind": "unbounded_typed_domain"
+            }
+          ],
+          "candidate_status_is_not_certification": "pending_independent_implementation_review",
+          "native_vendor_execution": "unattested",
+          "portable_adapter_review_status": "certified",
+          "parser_or_session_boundary": null,
+          "implementation_signoff_required": true
+        },
+        {
+          "id": "88-C177-S067/databricks",
+          "dialect": "databricks",
+          "original_parser_class": "C",
+          "expected_semantic_class": "Exact",
+          "expected_typed_domain": [
+            {
+              "name": "k",
+              "sql_type": "INTEGER",
+              "nullable": true,
+              "interval": {
+                "lower": null,
+                "upper": null,
+                "lower_inclusive": null,
+                "upper_inclusive": null
+              },
+              "domain_kind": "unbounded_typed_domain"
+            }
+          ],
+          "candidate_status_is_not_certification": "pending_independent_implementation_review",
+          "native_vendor_execution": "unattested",
+          "portable_adapter_review_status": "certified",
+          "parser_or_session_boundary": null,
+          "implementation_signoff_required": true
+        },
+        {
+          "id": "88-C177-S067/duckdb",
+          "dialect": "duckdb",
+          "original_parser_class": "C",
+          "expected_semantic_class": "Exact",
+          "expected_typed_domain": [
+            {
+              "name": "k",
+              "sql_type": "INTEGER",
+              "nullable": true,
+              "interval": {
+                "lower": null,
+                "upper": null,
+                "lower_inclusive": null,
+                "upper_inclusive": null
+              },
+              "domain_kind": "unbounded_typed_domain"
+            }
+          ],
+          "candidate_status_is_not_certification": "pending_independent_implementation_review",
+          "native_vendor_execution": "unattested",
+          "portable_adapter_review_status": "certified",
+          "parser_or_session_boundary": null,
+          "implementation_signoff_required": true
+        },
+        {
+          "id": "88-C177-S067/generic",
+          "dialect": "generic",
+          "original_parser_class": "C",
+          "expected_semantic_class": "Exact",
+          "expected_typed_domain": [
+            {
+              "name": "k",
+              "sql_type": "INTEGER",
+              "nullable": true,
+              "interval": {
+                "lower": null,
+                "upper": null,
+                "lower_inclusive": null,
+                "upper_inclusive": null
+              },
+              "domain_kind": "unbounded_typed_domain"
+            }
+          ],
+          "candidate_status_is_not_certification": "pending_independent_implementation_review",
+          "native_vendor_execution": "unattested",
+          "portable_adapter_review_status": "certified",
+          "parser_or_session_boundary": null,
+          "implementation_signoff_required": true
+        },
+        {
+          "id": "88-C177-S067/hive",
+          "dialect": "hive",
+          "original_parser_class": "C",
+          "expected_semantic_class": "Exact",
+          "expected_typed_domain": [
+            {
+              "name": "k",
+              "sql_type": "INTEGER",
+              "nullable": true,
+              "interval": {
+                "lower": null,
+                "upper": null,
+                "lower_inclusive": null,
+                "upper_inclusive": null
+              },
+              "domain_kind": "unbounded_typed_domain"
+            }
+          ],
+          "candidate_status_is_not_certification": "pending_independent_implementation_review",
+          "native_vendor_execution": "unattested",
+          "portable_adapter_review_status": "certified",
+          "parser_or_session_boundary": null,
+          "implementation_signoff_required": true
+        },
+        {
+          "id": "88-C177-S067/mssql",
+          "dialect": "mssql",
+          "original_parser_class": "C",
+          "expected_semantic_class": "Exact",
+          "expected_typed_domain": [
+            {
+              "name": "k",
+              "sql_type": "INTEGER",
+              "nullable": true,
+              "interval": {
+                "lower": null,
+                "upper": null,
+                "lower_inclusive": null,
+                "upper_inclusive": null
+              },
+              "domain_kind": "unbounded_typed_domain"
+            }
+          ],
+          "candidate_status_is_not_certification": "pending_independent_implementation_review",
+          "native_vendor_execution": "unattested",
+          "portable_adapter_review_status": "certified",
+          "parser_or_session_boundary": null,
+          "implementation_signoff_required": true
+        },
+        {
+          "id": "88-C177-S067/mysql",
+          "dialect": "mysql",
+          "original_parser_class": "C",
+          "expected_semantic_class": "Exact",
+          "expected_typed_domain": [
+            {
+              "name": "k",
+              "sql_type": "INTEGER",
+              "nullable": true,
+              "interval": {
+                "lower": null,
+                "upper": null,
+                "lower_inclusive": null,
+                "upper_inclusive": null
+              },
+              "domain_kind": "unbounded_typed_domain"
+            }
+          ],
+          "candidate_status_is_not_certification": "pending_independent_implementation_review",
+          "native_vendor_execution": "unattested",
+          "portable_adapter_review_status": "certified",
+          "parser_or_session_boundary": null,
+          "implementation_signoff_required": true
+        },
+        {
+          "id": "88-C177-S067/postgresql",
+          "dialect": "postgresql",
+          "original_parser_class": "C",
+          "expected_semantic_class": "Exact",
+          "expected_typed_domain": [
+            {
+              "name": "k",
+              "sql_type": "INTEGER",
+              "nullable": true,
+              "interval": {
+                "lower": null,
+                "upper": null,
+                "lower_inclusive": null,
+                "upper_inclusive": null
+              },
+              "domain_kind": "unbounded_typed_domain"
+            }
+          ],
+          "candidate_status_is_not_certification": "pending_independent_implementation_review",
+          "native_vendor_execution": "unattested",
+          "portable_adapter_review_status": "certified",
+          "parser_or_session_boundary": null,
+          "implementation_signoff_required": true
+        },
+        {
+          "id": "88-C177-S067/redshift",
+          "dialect": "redshift",
+          "original_parser_class": "C",
+          "expected_semantic_class": "Exact",
+          "expected_typed_domain": [
+            {
+              "name": "k",
+              "sql_type": "INTEGER",
+              "nullable": true,
+              "interval": {
+                "lower": null,
+                "upper": null,
+                "lower_inclusive": null,
+                "upper_inclusive": null
+              },
+              "domain_kind": "unbounded_typed_domain"
+            }
+          ],
+          "candidate_status_is_not_certification": "pending_independent_implementation_review",
+          "native_vendor_execution": "unattested",
+          "portable_adapter_review_status": "certified",
+          "parser_or_session_boundary": null,
+          "implementation_signoff_required": true
+        },
+        {
+          "id": "88-C177-S067/snowflake",
+          "dialect": "snowflake",
+          "original_parser_class": "C",
+          "expected_semantic_class": "Exact",
+          "expected_typed_domain": [
+            {
+              "name": "k",
+              "sql_type": "INTEGER",
+              "nullable": true,
+              "interval": {
+                "lower": null,
+                "upper": null,
+                "lower_inclusive": null,
+                "upper_inclusive": null
+              },
+              "domain_kind": "unbounded_typed_domain"
+            }
+          ],
+          "candidate_status_is_not_certification": "pending_independent_implementation_review",
+          "native_vendor_execution": "unattested",
+          "portable_adapter_review_status": "certified",
+          "parser_or_session_boundary": null,
+          "implementation_signoff_required": true
+        },
+        {
+          "id": "88-C177-S067/sqlite",
+          "dialect": "sqlite",
+          "original_parser_class": "C",
+          "expected_semantic_class": "Exact",
+          "expected_typed_domain": [
+            {
+              "name": "k",
+              "sql_type": "INTEGER",
+              "nullable": true,
+              "interval": {
+                "lower": null,
+                "upper": null,
+                "lower_inclusive": null,
+                "upper_inclusive": null
+              },
+              "domain_kind": "unbounded_typed_domain"
+            }
+          ],
+          "candidate_status_is_not_certification": "pending_independent_implementation_review",
+          "native_vendor_execution": "unattested",
+          "portable_adapter_review_status": "certified",
+          "parser_or_session_boundary": null,
+          "implementation_signoff_required": true
+        }
+      ]
+    },
+    {
+      "id": "88-C177-S068",
+      "feature_id": "sets.union_all",
+      "variant": "duplicate bag counts",
+      "sql": "SELECT id FROM orders UNION ALL SELECT id FROM orders",
+      "semantic_law": "union_all",
+      "source_relations": [
+        "orders"
+      ],
+      "expected_output_columns": [
+        {
+          "name": "id",
+          "sql_type": "INTEGER",
+          "nullable": true,
+          "interval": {
+            "lower": null,
+            "upper": null,
+            "lower_inclusive": null,
+            "upper_inclusive": null
+          },
+          "domain_kind": "unbounded_typed_domain"
+        }
+      ],
+      "expected_terminal_bag": [
+        [
+          1
+        ],
+        [
+          1
+        ],
+        [
+          1
+        ],
+        [
+          1
+        ],
+        [
+          2
+        ],
+        [
+          2
+        ],
+        [
+          3
+        ],
+        [
+          3
+        ],
+        [
+          4
+        ],
+        [
+          4
+        ],
+        [
+          null
+        ],
+        [
+          null
+        ]
+      ],
+      "expected_terminal_occurrences": 12,
+      "expected_non_emitted_candidate_bag": [],
+      "expected_source_candidate_bag": [
+        [
+          1
+        ],
+        [
+          1
+        ],
+        [
+          1
+        ],
+        [
+          1
+        ],
+        [
+          2
+        ],
+        [
+          2
+        ],
+        [
+          3
+        ],
+        [
+          3
+        ],
+        [
+          4
+        ],
+        [
+          4
+        ],
+        [
+          null
+        ],
+        [
+          null
+        ]
+      ],
+      "source_arm_instances": [
+        {
+          "identity": "orders:arm1",
+          "relation": "orders",
+          "column_order": [
+            "id"
+          ],
+          "source_row_ids": [
+            "orders#0",
+            "orders#1",
+            "orders#2",
+            "orders#3",
+            "orders#4",
+            "orders#5"
+          ],
+          "projected_bag": [
+            [
+              null
+            ],
+            [
+              1
+            ],
+            [
+              1
+            ],
+            [
+              2
+            ],
+            [
+              3
+            ],
+            [
+              4
+            ]
+          ]
+        },
+        {
+          "identity": "orders:arm2",
+          "relation": "orders",
+          "column_order": [
+            "id"
+          ],
+          "source_row_ids": [
+            "orders#0",
+            "orders#1",
+            "orders#2",
+            "orders#3",
+            "orders#4",
+            "orders#5"
+          ],
+          "projected_bag": [
+            [
+              null
+            ],
+            [
+              1
+            ],
+            [
+              1
+            ],
+            [
+              2
+            ],
+            [
+              3
+            ],
+            [
+              4
+            ]
+          ]
+        }
+      ],
+      "impossible_count_control": {
+        "tuple": [
+          1
+        ],
+        "count": 5
+      },
+      "expected_failure": null,
+      "oracle_refs": {
+        "source_setup": "docs/task-194-acceptance-freeze.json#source_setup",
+        "complete_source_bags": "docs/task-194-acceptance-freeze.json#complete_source_bags",
+        "independent_semantic_review": "docs/task-194-independent-semantic-review.json#88-C177-S068",
+        "independent_native_bags": "docs/task-194-independent-bag-review.json#88-C177-S068",
+        "dialect_matrix": "docs/task-180-acceptance-freeze.json",
+        "cross_adapter_evidence": "docs/task-197-acceptance-ledger-v2.json#88-C177-S068",
+        "focused_tests": [
+          "tests/task_194_independent_bags.rs",
+          "tests/task_194_native_set_bags.rs",
+          "tests/task_194_dialect_semantics.rs",
+          "tests/task_194_adapter_parity.rs",
+          "tests/task_180_independent_dialect_gate.rs"
+        ]
+      },
+      "oracle_status": "frozen_expected_outcomes_not_TASK_204_certification",
+      "external_vendor_native_execution_attested": false,
+      "dialect_cells": [
+        {
+          "id": "88-C177-S068/ansi",
+          "dialect": "ansi",
+          "original_parser_class": "C",
+          "expected_semantic_class": "Exact",
+          "expected_typed_domain": [
+            {
+              "name": "id",
+              "sql_type": "INTEGER",
+              "nullable": true,
+              "interval": {
+                "lower": null,
+                "upper": null,
+                "lower_inclusive": null,
+                "upper_inclusive": null
+              },
+              "domain_kind": "unbounded_typed_domain"
+            }
+          ],
+          "candidate_status_is_not_certification": "pending_independent_implementation_review",
+          "native_vendor_execution": "unattested",
+          "portable_adapter_review_status": "certified",
+          "parser_or_session_boundary": null,
+          "implementation_signoff_required": true
+        },
+        {
+          "id": "88-C177-S068/bigquery",
+          "dialect": "bigquery",
+          "original_parser_class": "C",
+          "expected_semantic_class": "Exact",
+          "expected_typed_domain": [
+            {
+              "name": "id",
+              "sql_type": "INTEGER",
+              "nullable": true,
+              "interval": {
+                "lower": null,
+                "upper": null,
+                "lower_inclusive": null,
+                "upper_inclusive": null
+              },
+              "domain_kind": "unbounded_typed_domain"
+            }
+          ],
+          "candidate_status_is_not_certification": "pending_independent_implementation_review",
+          "native_vendor_execution": "unattested",
+          "portable_adapter_review_status": "certified",
+          "parser_or_session_boundary": null,
+          "implementation_signoff_required": true
+        },
+        {
+          "id": "88-C177-S068/clickhouse",
+          "dialect": "clickhouse",
+          "original_parser_class": "C",
+          "expected_semantic_class": "Exact",
+          "expected_typed_domain": [
+            {
+              "name": "id",
+              "sql_type": "INTEGER",
+              "nullable": true,
+              "interval": {
+                "lower": null,
+                "upper": null,
+                "lower_inclusive": null,
+                "upper_inclusive": null
+              },
+              "domain_kind": "unbounded_typed_domain"
+            }
+          ],
+          "candidate_status_is_not_certification": "pending_independent_implementation_review",
+          "native_vendor_execution": "unattested",
+          "portable_adapter_review_status": "certified",
+          "parser_or_session_boundary": null,
+          "implementation_signoff_required": true
+        },
+        {
+          "id": "88-C177-S068/databricks",
+          "dialect": "databricks",
+          "original_parser_class": "C",
+          "expected_semantic_class": "Exact",
+          "expected_typed_domain": [
+            {
+              "name": "id",
+              "sql_type": "INTEGER",
+              "nullable": true,
+              "interval": {
+                "lower": null,
+                "upper": null,
+                "lower_inclusive": null,
+                "upper_inclusive": null
+              },
+              "domain_kind": "unbounded_typed_domain"
+            }
+          ],
+          "candidate_status_is_not_certification": "pending_independent_implementation_review",
+          "native_vendor_execution": "unattested",
+          "portable_adapter_review_status": "certified",
+          "parser_or_session_boundary": null,
+          "implementation_signoff_required": true
+        },
+        {
+          "id": "88-C177-S068/duckdb",
+          "dialect": "duckdb",
+          "original_parser_class": "C",
+          "expected_semantic_class": "Exact",
+          "expected_typed_domain": [
+            {
+              "name": "id",
+              "sql_type": "INTEGER",
+              "nullable": true,
+              "interval": {
+                "lower": null,
+                "upper": null,
+                "lower_inclusive": null,
+                "upper_inclusive": null
+              },
+              "domain_kind": "unbounded_typed_domain"
+            }
+          ],
+          "candidate_status_is_not_certification": "pending_independent_implementation_review",
+          "native_vendor_execution": "unattested",
+          "portable_adapter_review_status": "certified",
+          "parser_or_session_boundary": null,
+          "implementation_signoff_required": true
+        },
+        {
+          "id": "88-C177-S068/generic",
+          "dialect": "generic",
+          "original_parser_class": "C",
+          "expected_semantic_class": "Exact",
+          "expected_typed_domain": [
+            {
+              "name": "id",
+              "sql_type": "INTEGER",
+              "nullable": true,
+              "interval": {
+                "lower": null,
+                "upper": null,
+                "lower_inclusive": null,
+                "upper_inclusive": null
+              },
+              "domain_kind": "unbounded_typed_domain"
+            }
+          ],
+          "candidate_status_is_not_certification": "pending_independent_implementation_review",
+          "native_vendor_execution": "unattested",
+          "portable_adapter_review_status": "certified",
+          "parser_or_session_boundary": null,
+          "implementation_signoff_required": true
+        },
+        {
+          "id": "88-C177-S068/hive",
+          "dialect": "hive",
+          "original_parser_class": "C",
+          "expected_semantic_class": "Exact",
+          "expected_typed_domain": [
+            {
+              "name": "id",
+              "sql_type": "INTEGER",
+              "nullable": true,
+              "interval": {
+                "lower": null,
+                "upper": null,
+                "lower_inclusive": null,
+                "upper_inclusive": null
+              },
+              "domain_kind": "unbounded_typed_domain"
+            }
+          ],
+          "candidate_status_is_not_certification": "pending_independent_implementation_review",
+          "native_vendor_execution": "unattested",
+          "portable_adapter_review_status": "certified",
+          "parser_or_session_boundary": null,
+          "implementation_signoff_required": true
+        },
+        {
+          "id": "88-C177-S068/mssql",
+          "dialect": "mssql",
+          "original_parser_class": "C",
+          "expected_semantic_class": "Exact",
+          "expected_typed_domain": [
+            {
+              "name": "id",
+              "sql_type": "INTEGER",
+              "nullable": true,
+              "interval": {
+                "lower": null,
+                "upper": null,
+                "lower_inclusive": null,
+                "upper_inclusive": null
+              },
+              "domain_kind": "unbounded_typed_domain"
+            }
+          ],
+          "candidate_status_is_not_certification": "pending_independent_implementation_review",
+          "native_vendor_execution": "unattested",
+          "portable_adapter_review_status": "certified",
+          "parser_or_session_boundary": null,
+          "implementation_signoff_required": true
+        },
+        {
+          "id": "88-C177-S068/mysql",
+          "dialect": "mysql",
+          "original_parser_class": "C",
+          "expected_semantic_class": "Exact",
+          "expected_typed_domain": [
+            {
+              "name": "id",
+              "sql_type": "INTEGER",
+              "nullable": true,
+              "interval": {
+                "lower": null,
+                "upper": null,
+                "lower_inclusive": null,
+                "upper_inclusive": null
+              },
+              "domain_kind": "unbounded_typed_domain"
+            }
+          ],
+          "candidate_status_is_not_certification": "pending_independent_implementation_review",
+          "native_vendor_execution": "unattested",
+          "portable_adapter_review_status": "certified",
+          "parser_or_session_boundary": null,
+          "implementation_signoff_required": true
+        },
+        {
+          "id": "88-C177-S068/postgresql",
+          "dialect": "postgresql",
+          "original_parser_class": "C",
+          "expected_semantic_class": "Exact",
+          "expected_typed_domain": [
+            {
+              "name": "id",
+              "sql_type": "INTEGER",
+              "nullable": true,
+              "interval": {
+                "lower": null,
+                "upper": null,
+                "lower_inclusive": null,
+                "upper_inclusive": null
+              },
+              "domain_kind": "unbounded_typed_domain"
+            }
+          ],
+          "candidate_status_is_not_certification": "pending_independent_implementation_review",
+          "native_vendor_execution": "unattested",
+          "portable_adapter_review_status": "certified",
+          "parser_or_session_boundary": null,
+          "implementation_signoff_required": true
+        },
+        {
+          "id": "88-C177-S068/redshift",
+          "dialect": "redshift",
+          "original_parser_class": "C",
+          "expected_semantic_class": "Exact",
+          "expected_typed_domain": [
+            {
+              "name": "id",
+              "sql_type": "INTEGER",
+              "nullable": true,
+              "interval": {
+                "lower": null,
+                "upper": null,
+                "lower_inclusive": null,
+                "upper_inclusive": null
+              },
+              "domain_kind": "unbounded_typed_domain"
+            }
+          ],
+          "candidate_status_is_not_certification": "pending_independent_implementation_review",
+          "native_vendor_execution": "unattested",
+          "portable_adapter_review_status": "certified",
+          "parser_or_session_boundary": null,
+          "implementation_signoff_required": true
+        },
+        {
+          "id": "88-C177-S068/snowflake",
+          "dialect": "snowflake",
+          "original_parser_class": "C",
+          "expected_semantic_class": "Exact",
+          "expected_typed_domain": [
+            {
+              "name": "id",
+              "sql_type": "INTEGER",
+              "nullable": true,
+              "interval": {
+                "lower": null,
+                "upper": null,
+                "lower_inclusive": null,
+                "upper_inclusive": null
+              },
+              "domain_kind": "unbounded_typed_domain"
+            }
+          ],
+          "candidate_status_is_not_certification": "pending_independent_implementation_review",
+          "native_vendor_execution": "unattested",
+          "portable_adapter_review_status": "certified",
+          "parser_or_session_boundary": null,
+          "implementation_signoff_required": true
+        },
+        {
+          "id": "88-C177-S068/sqlite",
+          "dialect": "sqlite",
+          "original_parser_class": "C",
+          "expected_semantic_class": "Exact",
+          "expected_typed_domain": [
+            {
+              "name": "id",
+              "sql_type": "INTEGER",
+              "nullable": true,
+              "interval": {
+                "lower": null,
+                "upper": null,
+                "lower_inclusive": null,
+                "upper_inclusive": null
+              },
+              "domain_kind": "unbounded_typed_domain"
+            }
+          ],
+          "candidate_status_is_not_certification": "pending_independent_implementation_review",
+          "native_vendor_execution": "unattested",
+          "portable_adapter_review_status": "certified",
+          "parser_or_session_boundary": null,
+          "implementation_signoff_required": true
+        }
+      ]
+    },
+    {
+      "id": "88-C177-S069",
+      "feature_id": "sets.union_all",
+      "variant": "NULL tuple identity",
+      "sql": "SELECT amount FROM orders UNION ALL SELECT amount FROM customers",
+      "semantic_law": "union_all",
+      "source_relations": [
+        "orders",
+        "customers"
+      ],
+      "expected_output_columns": [
+        {
+          "name": "amount",
+          "sql_type": "INTEGER",
+          "nullable": true,
+          "interval": {
+            "lower": null,
+            "upper": null,
+            "lower_inclusive": null,
+            "upper_inclusive": null
+          },
+          "domain_kind": "unbounded_typed_domain"
+        }
+      ],
+      "expected_terminal_bag": [
+        [
+          -5
+        ],
+        [
+          -5
+        ],
+        [
+          10
+        ],
+        [
+          10
+        ],
+        [
+          10
+        ],
+        [
+          10
+        ],
+        [
+          10
+        ],
+        [
+          10
+        ],
+        [
+          100
+        ],
+        [
+          20
+        ],
+        [
+          null
+        ]
+      ],
+      "expected_terminal_occurrences": 11,
+      "expected_non_emitted_candidate_bag": [],
+      "expected_source_candidate_bag": [
+        [
+          -5
+        ],
+        [
+          -5
+        ],
+        [
+          10
+        ],
+        [
+          10
+        ],
+        [
+          10
+        ],
+        [
+          10
+        ],
+        [
+          10
+        ],
+        [
+          10
+        ],
+        [
+          100
+        ],
+        [
+          20
+        ],
+        [
+          null
+        ]
+      ],
+      "source_arm_instances": [
+        {
+          "identity": "orders:arm1",
+          "relation": "orders",
+          "column_order": [
+            "amount"
+          ],
+          "source_row_ids": [
+            "orders#0",
+            "orders#1",
+            "orders#2",
+            "orders#3",
+            "orders#4",
+            "orders#5"
+          ],
+          "projected_bag": [
+            [
+              10
+            ],
+            [
+              10
+            ],
+            [
+              10
+            ],
+            [
+              20
+            ],
+            [
+              null
+            ],
+            [
+              -5
+            ]
+          ]
+        },
+        {
+          "identity": "customers:arm2",
+          "relation": "customers",
+          "column_order": [
+            "amount"
+          ],
+          "source_row_ids": [
+            "customers#0",
+            "customers#1",
+            "customers#2",
+            "customers#3",
+            "customers#4"
+          ],
+          "projected_bag": [
+            [
+              10
+            ],
+            [
+              10
+            ],
+            [
+              10
+            ],
+            [
+              100
+            ],
+            [
+              -5
+            ]
+          ]
+        }
+      ],
+      "impossible_count_control": {
+        "tuple": [
+          -5
+        ],
+        "count": 3
+      },
+      "expected_failure": null,
+      "oracle_refs": {
+        "source_setup": "docs/task-194-acceptance-freeze.json#source_setup",
+        "complete_source_bags": "docs/task-194-acceptance-freeze.json#complete_source_bags",
+        "independent_semantic_review": "docs/task-194-independent-semantic-review.json#88-C177-S069",
+        "independent_native_bags": "docs/task-194-independent-bag-review.json#88-C177-S069",
+        "dialect_matrix": "docs/task-180-acceptance-freeze.json",
+        "cross_adapter_evidence": "docs/task-197-acceptance-ledger-v2.json#88-C177-S069",
+        "focused_tests": [
+          "tests/task_194_independent_bags.rs",
+          "tests/task_194_native_set_bags.rs",
+          "tests/task_194_dialect_semantics.rs",
+          "tests/task_194_adapter_parity.rs",
+          "tests/task_180_independent_dialect_gate.rs"
+        ]
+      },
+      "oracle_status": "frozen_expected_outcomes_not_TASK_204_certification",
+      "external_vendor_native_execution_attested": false,
+      "dialect_cells": [
+        {
+          "id": "88-C177-S069/ansi",
+          "dialect": "ansi",
+          "original_parser_class": "C",
+          "expected_semantic_class": "Exact",
+          "expected_typed_domain": [
+            {
+              "name": "amount",
+              "sql_type": "INTEGER",
+              "nullable": true,
+              "interval": {
+                "lower": null,
+                "upper": null,
+                "lower_inclusive": null,
+                "upper_inclusive": null
+              },
+              "domain_kind": "unbounded_typed_domain"
+            }
+          ],
+          "candidate_status_is_not_certification": "pending_independent_implementation_review",
+          "native_vendor_execution": "unattested",
+          "portable_adapter_review_status": "certified",
+          "parser_or_session_boundary": null,
+          "implementation_signoff_required": true
+        },
+        {
+          "id": "88-C177-S069/bigquery",
+          "dialect": "bigquery",
+          "original_parser_class": "C",
+          "expected_semantic_class": "Exact",
+          "expected_typed_domain": [
+            {
+              "name": "amount",
+              "sql_type": "INTEGER",
+              "nullable": true,
+              "interval": {
+                "lower": null,
+                "upper": null,
+                "lower_inclusive": null,
+                "upper_inclusive": null
+              },
+              "domain_kind": "unbounded_typed_domain"
+            }
+          ],
+          "candidate_status_is_not_certification": "pending_independent_implementation_review",
+          "native_vendor_execution": "unattested",
+          "portable_adapter_review_status": "certified",
+          "parser_or_session_boundary": null,
+          "implementation_signoff_required": true
+        },
+        {
+          "id": "88-C177-S069/clickhouse",
+          "dialect": "clickhouse",
+          "original_parser_class": "C",
+          "expected_semantic_class": "Exact",
+          "expected_typed_domain": [
+            {
+              "name": "amount",
+              "sql_type": "INTEGER",
+              "nullable": true,
+              "interval": {
+                "lower": null,
+                "upper": null,
+                "lower_inclusive": null,
+                "upper_inclusive": null
+              },
+              "domain_kind": "unbounded_typed_domain"
+            }
+          ],
+          "candidate_status_is_not_certification": "pending_independent_implementation_review",
+          "native_vendor_execution": "unattested",
+          "portable_adapter_review_status": "certified",
+          "parser_or_session_boundary": null,
+          "implementation_signoff_required": true
+        },
+        {
+          "id": "88-C177-S069/databricks",
+          "dialect": "databricks",
+          "original_parser_class": "C",
+          "expected_semantic_class": "Exact",
+          "expected_typed_domain": [
+            {
+              "name": "amount",
+              "sql_type": "INTEGER",
+              "nullable": true,
+              "interval": {
+                "lower": null,
+                "upper": null,
+                "lower_inclusive": null,
+                "upper_inclusive": null
+              },
+              "domain_kind": "unbounded_typed_domain"
+            }
+          ],
+          "candidate_status_is_not_certification": "pending_independent_implementation_review",
+          "native_vendor_execution": "unattested",
+          "portable_adapter_review_status": "certified",
+          "parser_or_session_boundary": null,
+          "implementation_signoff_required": true
+        },
+        {
+          "id": "88-C177-S069/duckdb",
+          "dialect": "duckdb",
+          "original_parser_class": "C",
+          "expected_semantic_class": "Exact",
+          "expected_typed_domain": [
+            {
+              "name": "amount",
+              "sql_type": "INTEGER",
+              "nullable": true,
+              "interval": {
+                "lower": null,
+                "upper": null,
+                "lower_inclusive": null,
+                "upper_inclusive": null
+              },
+              "domain_kind": "unbounded_typed_domain"
+            }
+          ],
+          "candidate_status_is_not_certification": "pending_independent_implementation_review",
+          "native_vendor_execution": "unattested",
+          "portable_adapter_review_status": "certified",
+          "parser_or_session_boundary": null,
+          "implementation_signoff_required": true
+        },
+        {
+          "id": "88-C177-S069/generic",
+          "dialect": "generic",
+          "original_parser_class": "C",
+          "expected_semantic_class": "Exact",
+          "expected_typed_domain": [
+            {
+              "name": "amount",
+              "sql_type": "INTEGER",
+              "nullable": true,
+              "interval": {
+                "lower": null,
+                "upper": null,
+                "lower_inclusive": null,
+                "upper_inclusive": null
+              },
+              "domain_kind": "unbounded_typed_domain"
+            }
+          ],
+          "candidate_status_is_not_certification": "pending_independent_implementation_review",
+          "native_vendor_execution": "unattested",
+          "portable_adapter_review_status": "certified",
+          "parser_or_session_boundary": null,
+          "implementation_signoff_required": true
+        },
+        {
+          "id": "88-C177-S069/hive",
+          "dialect": "hive",
+          "original_parser_class": "C",
+          "expected_semantic_class": "Exact",
+          "expected_typed_domain": [
+            {
+              "name": "amount",
+              "sql_type": "INTEGER",
+              "nullable": true,
+              "interval": {
+                "lower": null,
+                "upper": null,
+                "lower_inclusive": null,
+                "upper_inclusive": null
+              },
+              "domain_kind": "unbounded_typed_domain"
+            }
+          ],
+          "candidate_status_is_not_certification": "pending_independent_implementation_review",
+          "native_vendor_execution": "unattested",
+          "portable_adapter_review_status": "certified",
+          "parser_or_session_boundary": null,
+          "implementation_signoff_required": true
+        },
+        {
+          "id": "88-C177-S069/mssql",
+          "dialect": "mssql",
+          "original_parser_class": "C",
+          "expected_semantic_class": "Exact",
+          "expected_typed_domain": [
+            {
+              "name": "amount",
+              "sql_type": "INTEGER",
+              "nullable": true,
+              "interval": {
+                "lower": null,
+                "upper": null,
+                "lower_inclusive": null,
+                "upper_inclusive": null
+              },
+              "domain_kind": "unbounded_typed_domain"
+            }
+          ],
+          "candidate_status_is_not_certification": "pending_independent_implementation_review",
+          "native_vendor_execution": "unattested",
+          "portable_adapter_review_status": "certified",
+          "parser_or_session_boundary": null,
+          "implementation_signoff_required": true
+        },
+        {
+          "id": "88-C177-S069/mysql",
+          "dialect": "mysql",
+          "original_parser_class": "C",
+          "expected_semantic_class": "Exact",
+          "expected_typed_domain": [
+            {
+              "name": "amount",
+              "sql_type": "INTEGER",
+              "nullable": true,
+              "interval": {
+                "lower": null,
+                "upper": null,
+                "lower_inclusive": null,
+                "upper_inclusive": null
+              },
+              "domain_kind": "unbounded_typed_domain"
+            }
+          ],
+          "candidate_status_is_not_certification": "pending_independent_implementation_review",
+          "native_vendor_execution": "unattested",
+          "portable_adapter_review_status": "certified",
+          "parser_or_session_boundary": null,
+          "implementation_signoff_required": true
+        },
+        {
+          "id": "88-C177-S069/postgresql",
+          "dialect": "postgresql",
+          "original_parser_class": "C",
+          "expected_semantic_class": "Exact",
+          "expected_typed_domain": [
+            {
+              "name": "amount",
+              "sql_type": "INTEGER",
+              "nullable": true,
+              "interval": {
+                "lower": null,
+                "upper": null,
+                "lower_inclusive": null,
+                "upper_inclusive": null
+              },
+              "domain_kind": "unbounded_typed_domain"
+            }
+          ],
+          "candidate_status_is_not_certification": "pending_independent_implementation_review",
+          "native_vendor_execution": "unattested",
+          "portable_adapter_review_status": "certified",
+          "parser_or_session_boundary": null,
+          "implementation_signoff_required": true
+        },
+        {
+          "id": "88-C177-S069/redshift",
+          "dialect": "redshift",
+          "original_parser_class": "C",
+          "expected_semantic_class": "Exact",
+          "expected_typed_domain": [
+            {
+              "name": "amount",
+              "sql_type": "INTEGER",
+              "nullable": true,
+              "interval": {
+                "lower": null,
+                "upper": null,
+                "lower_inclusive": null,
+                "upper_inclusive": null
+              },
+              "domain_kind": "unbounded_typed_domain"
+            }
+          ],
+          "candidate_status_is_not_certification": "pending_independent_implementation_review",
+          "native_vendor_execution": "unattested",
+          "portable_adapter_review_status": "certified",
+          "parser_or_session_boundary": null,
+          "implementation_signoff_required": true
+        },
+        {
+          "id": "88-C177-S069/snowflake",
+          "dialect": "snowflake",
+          "original_parser_class": "C",
+          "expected_semantic_class": "Exact",
+          "expected_typed_domain": [
+            {
+              "name": "amount",
+              "sql_type": "INTEGER",
+              "nullable": true,
+              "interval": {
+                "lower": null,
+                "upper": null,
+                "lower_inclusive": null,
+                "upper_inclusive": null
+              },
+              "domain_kind": "unbounded_typed_domain"
+            }
+          ],
+          "candidate_status_is_not_certification": "pending_independent_implementation_review",
+          "native_vendor_execution": "unattested",
+          "portable_adapter_review_status": "certified",
+          "parser_or_session_boundary": null,
+          "implementation_signoff_required": true
+        },
+        {
+          "id": "88-C177-S069/sqlite",
+          "dialect": "sqlite",
+          "original_parser_class": "C",
+          "expected_semantic_class": "Exact",
+          "expected_typed_domain": [
+            {
+              "name": "amount",
+              "sql_type": "INTEGER",
+              "nullable": true,
+              "interval": {
+                "lower": null,
+                "upper": null,
+                "lower_inclusive": null,
+                "upper_inclusive": null
+              },
+              "domain_kind": "unbounded_typed_domain"
+            }
+          ],
+          "candidate_status_is_not_certification": "pending_independent_implementation_review",
+          "native_vendor_execution": "unattested",
+          "portable_adapter_review_status": "certified",
+          "parser_or_session_boundary": null,
+          "implementation_signoff_required": true
+        }
+      ]
+    }
+  ]
+}

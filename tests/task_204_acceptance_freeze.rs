@@ -8,6 +8,10 @@ const TASK_180_FREEZE: &str = include_str!("../docs/task-180-acceptance-freeze.j
 const TASK_194_FREEZE: &str = include_str!("../docs/task-194-acceptance-freeze.json");
 const TASK_194_BAGS: &str = include_str!("../docs/task-194-independent-bag-review.json");
 const TASK_197_ADAPTERS: &str = include_str!("../docs/task-197-acceptance-ledger-v2.json");
+const UNION_ALL_FREEZE: &str = include_str!("../docs/task-204-union-all-acceptance-freeze.json");
+const UNION_DISTINCT_FREEZE: &str =
+    include_str!("../docs/task-204-union-distinct-acceptance-freeze.json");
+const INTERSECT_FREEZE: &str = include_str!("../docs/task-204-intersect-acceptance-freeze.json");
 
 fn json(source: &str) -> Value {
     serde_json::from_str(source).expect("fixture JSON is valid")
@@ -39,6 +43,9 @@ fn task_204_freeze_owns_exactly_143_original_cells() {
     let task_180 = json(TASK_180_FREEZE);
     let task_194 = json(TASK_194_FREEZE);
     let task_194_bags = json(TASK_194_BAGS);
+    assert_eq!(freeze["schema_version"], 1);
+    assert_eq!(freeze["task_id"], "TASK-204");
+    assert_eq!(freeze["version"], "task-204-acceptance-freeze-v1");
     let scope_batch = split["batches"]
         .as_array()
         .expect("scope batches are an array")
@@ -174,6 +181,40 @@ fn task_204_freeze_owns_exactly_143_original_cells() {
         })
         .collect();
     assert_eq!(partitioned_ids, expected_ids.to_vec());
+
+    for (task_id, freeze_source) in [
+        ("TASK-204.2", UNION_ALL_FREEZE),
+        ("TASK-204.3", UNION_DISTINCT_FREEZE),
+        ("TASK-204.4", INTERSECT_FREEZE),
+    ] {
+        let child_freeze = json(freeze_source);
+        let partition = freeze["split_partition"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|batch| batch["task_id"] == task_id)
+            .expect("certification task has a bounded partition");
+        assert_eq!(child_freeze["task_id"], task_id);
+        assert_eq!(
+            child_freeze["scope"]["dialects"],
+            freeze["scope"]["dialects"]
+        );
+        assert_eq!(child_freeze["scope"]["case_ids"], partition["case_ids"]);
+        assert_eq!(child_freeze["scope"]["dialect_count"], 13);
+        assert_eq!(child_freeze["scope"]["cell_count"], partition["cell_count"]);
+        let expected_cases: Vec<Value> = cases
+            .iter()
+            .filter(|case| {
+                partition["case_ids"]
+                    .as_array()
+                    .unwrap()
+                    .contains(&case["id"])
+            })
+            .cloned()
+            .collect();
+        assert_eq!(child_freeze["cases"].as_array().unwrap(), &expected_cases);
+    }
+
     assert_eq!(
         freeze["acceptance_mapping"]
             .as_object()
@@ -182,10 +223,10 @@ fn task_204_freeze_owns_exactly_143_original_cells() {
         5
     );
     for criterion in ["1", "2", "3", "4", "5"] {
-        assert!(!freeze["acceptance_mapping"][criterion]["owner"]
+        assert!(freeze["acceptance_mapping"][criterion]["owner"]
             .as_str()
             .unwrap()
-            .is_empty());
+            .contains("TASK-204"));
         assert!(!freeze["acceptance_mapping"][criterion]["required"]
             .as_str()
             .unwrap()
@@ -205,7 +246,15 @@ fn task_204_freeze_owns_exactly_143_original_cells() {
         .enumerate()
     {
         assert_eq!(criterion["parent_criterion"], index + 1);
+        assert!(!criterion["owner_task_ids"].as_array().unwrap().is_empty());
         assert!(!criterion["requirement"].as_str().unwrap().is_empty());
+        let expected_owners = match index {
+            0 => serde_json::json!(["TASK-204.1"]),
+            1..=3 => serde_json::json!(["TASK-204.2", "TASK-204.3", "TASK-204.4"]),
+            4 => serde_json::json!(["TASK-204.2", "TASK-204.3", "TASK-204.4", "TASK-204.5"]),
+            _ => unreachable!("only five parent acceptance criteria are frozen"),
+        };
+        assert_eq!(criterion["owner_task_ids"], expected_owners);
     }
 
     let adapters = json(TASK_197_ADAPTERS);
