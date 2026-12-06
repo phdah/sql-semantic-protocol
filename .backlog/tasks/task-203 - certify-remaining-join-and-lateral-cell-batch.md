@@ -4,8 +4,9 @@ title: Certify remaining join and lateral cell batch
 status: In Progress
 assignee: []
 created_date: '2026-12-03'
-updated_date: '2026-12-05 23:40'
-labels: []
+updated_date: '2026-12-06 00:27'
+labels:
+  - in-review
 milestone: m-3
 dependencies:
   - TASK-202
@@ -100,6 +101,8 @@ Risks: cumulative count edits; S152/mssql distinct; S063/S064 one composite witn
 
 <!-- SECTION:NOTES:BEGIN -->
 Agent-generated 2026-12-05: planner refined TASK-203. No description written (already present) and no acceptance criteria added; the existing five criteria already scope freeze, independent inspection, execution, promotion and CI. Wrote the Implementation Plan section: 12 cases x 13 dialects = 156 owned cells, 130 Exact and 26 reviewed conditional residual (S055 native LEFT ANTI spelling boundary, S152 MSSQL AST drift). Adopted answers: keep S056/S057 projected id Unbounded per owner disposition; read truth-probe pair counts and aliases from the freeze; S152/mssql stays class D with witness reason computed_join_comparison; prior batch tests change only for cumulative counts/slices; reviewed_commit is the final semantic SHA; new nullability assertions in the new test file; no added criteria. Path-rule scan: the plan touches no migrations, auth, secrets, .env files and deletes no file. groma: unmarked, so no Groma scan step.
+
+Agent-generated 2026-12-06: implementation and verification complete, PR opened https://github.com/phdah/sql-semantic-protocol/pull/218. Evidence: 156 owned cells frozen and certified (130 Exact, 26 reviewed conditional residual: S055 native LEFT ANTI spelling boundary, S152 MSSQL AST drift); approved_cells 728 -> 884, awaiting 1391 -> 1235, 884+1235=2119; global TASK-180 release flags remain false. Checks: cargo fmt --check, cargo clippy --all-targets (all-features and no-default, -D warnings), cargo test (default and --no-default-features), cargo doc --no-deps (both features) all pass; make check aborts on its 30 GiB free-space guard (about 25.9 GiB available) so its four targets ran individually and passed. Focused suites: task_203 5/5, task_193_adapter_parity 7/7 default and 4/4 no-default, task_202 8/8, task_200 4/4, task_201 4/4, task_180_remaining_source_reviews 4/4, task_180_independent_dialect_gate 8/8. Review round 1 requested changes: fixed protocol.md repeated-source wording, S152/mssql ledger reason (computed_join_comparison with src/composition.rs:460-472), re-pinned reviewed_commit to 741caa8 with pending pin false, and recorded external dbt execution as unattested in the review artifact and manifest. Rejected finding: extracting the duplicated TASK-202 helper block into tests/common was not done; AGENTS.md treats structural refactors as separate from semantic changes, prior batches share the pattern, and it would widen this certification fix round. External dbt and duckdb CLIs are absent; dbt CLI execution is unattested, DuckDB oracles run in-process through the duckdb crate. Ticket remains In Progress and no acceptance criterion is pre-marked; Done waits for merge and independent closure per project rules.
 <!-- SECTION:NOTES:END -->
 
 ## Handoff
