@@ -51,6 +51,28 @@ fn task_204_freeze_owns_exactly_143_original_cells() {
         .unwrap()
         .contains("block cell promotion"));
     assert_eq!(
+        freeze["adapter_default_deny_policy"]["missing_source_evidence_disposition"],
+        "unknown_or_unsupported"
+    );
+    assert_eq!(
+        freeze["adapter_default_deny_policy"]["unequal_source_evidence_disposition"],
+        "unknown_or_unsupported"
+    );
+    assert_eq!(
+        freeze["adapter_default_deny_policy"]
+            ["promotion_allowed_without_all_applicable_source_evidence"],
+        false
+    );
+    assert_eq!(
+        freeze["adapter_default_deny_policy"]["cross_adapter_inference_allowed"],
+        false
+    );
+    assert_eq!(
+        freeze["adapter_default_deny_policy"]
+            ["prior_review_status_sufficient_for_TASK_204_promotion"],
+        false
+    );
+    assert_eq!(
         freeze["adapter_default_deny_policy"]["task_204_status"],
         "all adapter evidence must be independently reconciled by the owning TASK-204 certification child before promotion"
     );
@@ -297,6 +319,28 @@ fn task_204_freeze_owns_exactly_143_original_cells() {
         assert_eq!(
             case["adapter_evidence_scope"]["task_204_reconciliation"],
             "required_before_cell_promotion"
+        );
+        assert_eq!(
+            case["source_fact_adapters"]["direct_sql"]["evidence_paths"],
+            adapter_case["evidence"]["direct_sql"]
+        );
+        assert_eq!(
+            case["source_fact_adapters"]["dbt"]["manifest_evidence_paths"],
+            adapter_case["evidence"]["compiled_dbt_manifest_catalog"]
+        );
+        assert!(
+            case["source_fact_adapters"]["dbt"]["catalog_evidence_status"]
+                .as_str()
+                .unwrap()
+                .contains("does not provide catalog.json")
+        );
+        assert_eq!(
+            case["source_fact_adapters"]["dbt"]["certification_disposition"],
+            "unknown_or_unsupported_until_authoritative_catalog_evidence_is_tested"
+        );
+        assert_eq!(
+            case["source_fact_adapters"]["odcs"]["evidence_paths"],
+            adapter_case["evidence"]["odcs_source_metadata"]
         );
         for cell in case["dialect_cells"].as_array().unwrap() {
             let adapter_cell = adapter_case["cells"]

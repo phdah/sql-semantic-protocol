@@ -4,7 +4,7 @@ title: Freeze TASK-204 set-multiset acceptance cells
 status: In Progress
 assignee: []
 created_date: '2026-12-06T20:57:00Z'
-updated_date: '2026-12-06T21:28:00Z'
+updated_date: '2026-12-06T21:36:00Z'
 labels: []
 milestone: m-3
 dependencies: []
@@ -47,7 +47,7 @@ TASK-204 spans a 143-cell certification batch, but the Ralph loop requires a bou
 - [ ] #1 Freeze exactly TASK-204's 11 original case IDs crossed with all 13 named dialects and verify there are exactly 143 unique cells with no scope substitutions.
 - [ ] #2 Record each case's original SQL, output columns/types/nullability and strongest safely proven typed domains; distinguish open-world domains from closed-world execution bags.
 - [ ] #3 Record exact source-arm and terminal multisets, non-emitted candidate bags, Impossible controls and oracle references, while marking prior candidate/review evidence as not TASK-204 certification and external vendor-native execution unattested.
-- [ ] #4 Record case-specific SQL/dbt/ODCS evidence paths and fact scopes, every dialect's parser/canonical classification, and explicit boundaries. Apply default-deny: missing or unequal adapter evidence is unknown/unsupported and blocks promotion; do not infer parity from another source, dialect, or prior status.
+- [ ] #4 Record case-specific direct-SQL, dbt manifest/catalog, and ODCS evidence paths and fact scopes, every dialect's parser/canonical classification, and explicit boundaries. TASK-197 is prior source-fact context only; authoritative dbt catalog.json evidence is unattested until tested. Apply default-deny: missing or unequal adapter evidence is unknown/unsupported and blocks promotion; do not infer parity from another source, dialect, or prior status.
 - [ ] #5 Map all five original TASK-204 criteria to the named children TASK-204.1 through TASK-204.5, with exact family/cell ownership and dependencies; provide a finite per-child case/dialect freeze for TASK-204.2, TASK-204.3, and TASK-204.4. This task freezes scope only and does not claim certification; implementation, oracles, adapter promotion, independent review and CI remain owed by the named children.
 <!-- AC:END -->
 
@@ -68,4 +68,6 @@ This child was created to give the already-prepared freeze-only change an accura
 Named certification ownership is now frozen to TASK-204.2 (UNION ALL S066-S069, 52 cells), TASK-204.3 (UNION DISTINCT S070-S073, 52 cells), TASK-204.4 (INTERSECT S074-S076, 39 cells), and TASK-204.5 (aggregate closure). Each certification child has its own finite 13-dialect slice artifact; execution is serial through dependencies beginning at TASK-204.1.
 
 Resolved independent review feedback by recording the exact SQL/dbt/ODCS source-fact scope and evidence paths per case; carried forward prior adapter evidence as historical context only, explicitly marked TASK-204 reconciliation pending, and added a tested default-deny rule that missing or unequal adapter facts remain unknown/unsupported and block promotion. Child freezes now include source setup and full source bags rather than relying on the master artifact.
+
+Made adapter applicability source-specific: direct SQL DDL, dbt manifest and catalog.json responsibilities, and ODCS metadata are recorded separately. The existing referenced adapter test supplies manifest source columns but no catalog.json, so dbt catalog evidence is explicitly unattested and blocks dbt-type promotion until tested; no cross-adapter inference is allowed.
 <!-- SECTION:NOTES:END -->

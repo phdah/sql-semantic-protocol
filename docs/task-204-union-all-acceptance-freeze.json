@@ -698,6 +698,36 @@
           "independent_native_sql_oracle": "docs/task-194-independent-bag-review.json"
         },
         "task_204_reconciliation": "required_before_cell_promotion"
+      },
+      "source_fact_adapters": {
+        "direct_sql": {
+          "applicable": true,
+          "authority": "source DDL for declared source-column types and nullability",
+          "evidence_paths": [
+            "tests/task_194_adapter_parity.rs"
+          ],
+          "fact_scope": "source column type and nullability only",
+          "prior_evidence_status": "recorded_in_TASK-197; must be independently reconciled by TASK-204"
+        },
+        "dbt": {
+          "applicable": true,
+          "manifest_authority": "model SQL, identity, dependencies, declared constraints, and data tests",
+          "manifest_evidence_paths": [
+            "tests/task_194_adapter_parity.rs"
+          ],
+          "catalog_authority": "warehouse-introspected source columns and datatypes",
+          "catalog_evidence_status": "unattested_by_the_referenced_TASK-194_adapter_test; its fixture declares source columns in manifest.json and does not provide catalog.json",
+          "certification_disposition": "unknown_or_unsupported_until_authoritative_catalog_evidence_is_tested"
+        },
+        "odcs": {
+          "applicable": true,
+          "authority": "ODCS source metadata for declared source-column types",
+          "evidence_paths": [
+            "tests/task_194_adapter_parity.rs"
+          ],
+          "fact_scope": "source type metadata only; not physical row-bag or native execution evidence",
+          "prior_evidence_status": "recorded_in_TASK-197; must be independently reconciled by TASK-204"
+        }
       }
     },
     {
@@ -1352,6 +1382,36 @@
           "independent_native_sql_oracle": "docs/task-194-independent-bag-review.json"
         },
         "task_204_reconciliation": "required_before_cell_promotion"
+      },
+      "source_fact_adapters": {
+        "direct_sql": {
+          "applicable": true,
+          "authority": "source DDL for declared source-column types and nullability",
+          "evidence_paths": [
+            "tests/task_194_adapter_parity.rs"
+          ],
+          "fact_scope": "source column type and nullability only",
+          "prior_evidence_status": "recorded_in_TASK-197; must be independently reconciled by TASK-204"
+        },
+        "dbt": {
+          "applicable": true,
+          "manifest_authority": "model SQL, identity, dependencies, declared constraints, and data tests",
+          "manifest_evidence_paths": [
+            "tests/task_194_adapter_parity.rs"
+          ],
+          "catalog_authority": "warehouse-introspected source columns and datatypes",
+          "catalog_evidence_status": "unattested_by_the_referenced_TASK-194_adapter_test; its fixture declares source columns in manifest.json and does not provide catalog.json",
+          "certification_disposition": "unknown_or_unsupported_until_authoritative_catalog_evidence_is_tested"
+        },
+        "odcs": {
+          "applicable": true,
+          "authority": "ODCS source metadata for declared source-column types",
+          "evidence_paths": [
+            "tests/task_194_adapter_parity.rs"
+          ],
+          "fact_scope": "source type metadata only; not physical row-bag or native execution evidence",
+          "prior_evidence_status": "recorded_in_TASK-197; must be independently reconciled by TASK-204"
+        }
       }
     },
     {
@@ -2015,6 +2075,36 @@
           "independent_native_sql_oracle": "docs/task-194-independent-bag-review.json"
         },
         "task_204_reconciliation": "required_before_cell_promotion"
+      },
+      "source_fact_adapters": {
+        "direct_sql": {
+          "applicable": true,
+          "authority": "source DDL for declared source-column types and nullability",
+          "evidence_paths": [
+            "tests/task_194_adapter_parity.rs"
+          ],
+          "fact_scope": "source column type and nullability only",
+          "prior_evidence_status": "recorded_in_TASK-197; must be independently reconciled by TASK-204"
+        },
+        "dbt": {
+          "applicable": true,
+          "manifest_authority": "model SQL, identity, dependencies, declared constraints, and data tests",
+          "manifest_evidence_paths": [
+            "tests/task_194_adapter_parity.rs"
+          ],
+          "catalog_authority": "warehouse-introspected source columns and datatypes",
+          "catalog_evidence_status": "unattested_by_the_referenced_TASK-194_adapter_test; its fixture declares source columns in manifest.json and does not provide catalog.json",
+          "certification_disposition": "unknown_or_unsupported_until_authoritative_catalog_evidence_is_tested"
+        },
+        "odcs": {
+          "applicable": true,
+          "authority": "ODCS source metadata for declared source-column types",
+          "evidence_paths": [
+            "tests/task_194_adapter_parity.rs"
+          ],
+          "fact_scope": "source type metadata only; not physical row-bag or native execution evidence",
+          "prior_evidence_status": "recorded_in_TASK-197; must be independently reconciled by TASK-204"
+        }
       }
     },
     {
@@ -2669,6 +2759,36 @@
           "independent_native_sql_oracle": "docs/task-194-independent-bag-review.json"
         },
         "task_204_reconciliation": "required_before_cell_promotion"
+      },
+      "source_fact_adapters": {
+        "direct_sql": {
+          "applicable": true,
+          "authority": "source DDL for declared source-column types and nullability",
+          "evidence_paths": [
+            "tests/task_194_adapter_parity.rs"
+          ],
+          "fact_scope": "source column type and nullability only",
+          "prior_evidence_status": "recorded_in_TASK-197; must be independently reconciled by TASK-204"
+        },
+        "dbt": {
+          "applicable": true,
+          "manifest_authority": "model SQL, identity, dependencies, declared constraints, and data tests",
+          "manifest_evidence_paths": [
+            "tests/task_194_adapter_parity.rs"
+          ],
+          "catalog_authority": "warehouse-introspected source columns and datatypes",
+          "catalog_evidence_status": "unattested_by_the_referenced_TASK-194_adapter_test; its fixture declares source columns in manifest.json and does not provide catalog.json",
+          "certification_disposition": "unknown_or_unsupported_until_authoritative_catalog_evidence_is_tested"
+        },
+        "odcs": {
+          "applicable": true,
+          "authority": "ODCS source metadata for declared source-column types",
+          "evidence_paths": [
+            "tests/task_194_adapter_parity.rs"
+          ],
+          "fact_scope": "source type metadata only; not physical row-bag or native execution evidence",
+          "prior_evidence_status": "recorded_in_TASK-197; must be independently reconciled by TASK-204"
+        }
       }
     }
   ],
@@ -2750,6 +2870,11 @@
   "adapter_default_deny_policy": {
     "rule": "For every case and dialect, claim adapter parity only for the explicitly listed source facts and evidence paths. If SQL, compiled dbt manifest/catalog, or ODCS evidence is absent or unequal, record unknown/unsupported for that source and block cell promotion; never infer parity from another adapter, dialect, prior status, or missing data.",
     "scope_limit": "TASK-197 evidence covers source type facts only (typed_source_evidence_only); it does not certify TASK-204 outcomes, execution bags, or vendor-native execution.",
-    "task_204_status": "all adapter evidence must be independently reconciled by the owning TASK-204 certification child before promotion"
+    "task_204_status": "all adapter evidence must be independently reconciled by the owning TASK-204 certification child before promotion",
+    "missing_source_evidence_disposition": "unknown_or_unsupported",
+    "unequal_source_evidence_disposition": "unknown_or_unsupported",
+    "promotion_allowed_without_all_applicable_source_evidence": false,
+    "cross_adapter_inference_allowed": false,
+    "prior_review_status_sufficient_for_TASK_204_promotion": false
   }
 }
