@@ -252,6 +252,11 @@ When splitting an existing Backlog task, do not change the parent to `Draft` if
 children reference its ID through `parentTaskId`. Draft conversion assigns a
 `DRAFT-*` identity and breaks those references. Keep the existing parent task
 active and its ID stable while recording the split and creating children.
+Every original parent acceptance criterion must also be operationalized by
+bounded acceptance criteria on its owning children. A coverage table alone is
+not ownership: explicit freeze, execution, parity, promotion, review, and CI
+obligations must have named child owners where they apply. An identity/oracle
+inventory is not certification evidence.
 
 **Multiple parent queues (2026-10-17):** `docs/backlog-child-queue-plan.json`
 owns the forward TASK-71..90 execution plan (excluding completed TASK-79).
