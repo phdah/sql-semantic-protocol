@@ -38,10 +38,10 @@ tools:
 # Commands that must pass before a PR is published. Empty means the agent
 # discovers the repo's own lint, typecheck and test commands.
 checks:
-  - make check
-  - cargo clippy --all-targets --no-default-features -- -D warnings
-  - cargo test --no-default-features
-  - cargo doc --no-deps --no-default-features
+  - NO_PROXY="${NO_PROXY:+$NO_PROXY,}github.com,release-assets.githubusercontent.com" make check
+  - NO_PROXY="${NO_PROXY:+$NO_PROXY,}github.com,release-assets.githubusercontent.com" cargo clippy --all-targets --no-default-features -- -D warnings
+  - NO_PROXY="${NO_PROXY:+$NO_PROXY,}github.com,release-assets.githubusercontent.com" cargo test --no-default-features
+  - NO_PROXY="${NO_PROXY:+$NO_PROXY,}github.com,release-assets.githubusercontent.com" cargo doc --no-deps --no-default-features
 
 # Populate exactly one selector. Empty means every To Do ticket.
 selector:

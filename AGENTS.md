@@ -248,6 +248,11 @@ parent itself for new implementation work or mark it Done until the child
 closure checks and original acceptance criteria are verified. The parent
 task file owns the concrete queue; keep general routing guidance here.
 
+When splitting an existing Backlog task, do not change the parent to `Draft` if
+children reference its ID through `parentTaskId`. Draft conversion assigns a
+`DRAFT-*` identity and breaks those references. Keep the existing parent task
+active and its ID stable while recording the split and creating children.
+
 **Multiple parent queues (2026-10-17):** `docs/backlog-child-queue-plan.json`
 owns the forward TASK-71..90 execution plan (excluding completed TASK-79).
 When more than one queue has a ready child, choose the ready child belonging
