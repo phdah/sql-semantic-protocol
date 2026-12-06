@@ -4,7 +4,7 @@ title: Certify first set multiset cell batch
 status: In Progress
 assignee: []
 created_date: '2026-12-03'
-updated_date: '2026-12-06T20:49:00Z'
+updated_date: '2026-12-06T20:59:00Z'
 labels: []
 milestone: m-3
 dependencies:
@@ -22,6 +22,7 @@ references:
   - docs/task-180-scope-split.json
   - docs/task-197-acceptance-ledger-v2.json
   - tests/task_204_acceptance_freeze.rs
+  - TASK-204.1
 modified_files:
   - docs/task-204-acceptance-freeze.json
   - tests/task_204_acceptance_freeze.rs
@@ -68,6 +69,8 @@ Independently certify and, where required, implement the outstanding original ma
 Restarted TASK-204 prerequisite work after Ralph safely blocked because no task-specific finite acceptance freeze exists. The TASK-180/TASK-194 artifacts contain authoritative source fixtures, bags, dialect classifications, and review references; the new TASK-204 artifact must freeze those inputs without treating prior candidate review as TASK-204 certification.
 
 Acceptance freeze prepared from the authoritative TASK-180 scope split and TASK-194/197 records: 11 fixed cases × 13 dialects = 143 cells, with typed unbounded INTEGER output domains, complete source and terminal bags, non-emitted candidates, Impossible controls, adapter references, non-claims, five original-AC mappings, and a 3-family split proposal. Freeze test added; validation is in progress. This inventory freezes expected scope and outcomes only; it is not TASK-204 implementation certification.
+
+Acceptance-freeze preparation is separately tracked as child TASK-204.1 so its bounded outcome can be independently reviewed. TASK-204 remains the certification umbrella; its remaining criteria require bounded certification children after the freeze child merges.
 <!-- SECTION:NOTES:END -->
 
 ## Handoff
