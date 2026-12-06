@@ -332,6 +332,8 @@ A single noncorrelated derived `SELECT *` over an explicitly typed, named source
 
 For attested finite integer equality joins the physical proof distinguishes all candidate source pairs into exact SQL TRUE, FALSE and UNKNOWN classes; `joined_not_true` is exactly the union of FALSE and UNKNOWN. The terminal COUNT(*) bag is computed from the same shared, complete joined source multiset. No native vendor runtime equivalence is inferred solely from parser acceptance.
 
+Anti joins and `NOT EXISTS` preserve SQL NULL on unmatched left rows, and `EXISTS` rejects the NULL key through UNKNOWN without narrowing the projected domain. Non-equi predicates, computed join operands, repeated source instances and correlated `LATERAL` sources keep explicit residual join witnesses and an Unbounded projected domain; only a proven ordinary equality key excludes SQL NULL. The TASK-203 frozen cell matrix and independent DuckDB evidence are owned by `docs/task-203-acceptance-freeze.json` and `tests/task_203_join_lateral_certification.rs`.
+
 The independent physical API `physical_finite_table_plan` computes all
 source and terminal rows, their identities and exact domains from these canonical facts and can prove
 a requested row absent from the complete bag. This does not certify arbitrary

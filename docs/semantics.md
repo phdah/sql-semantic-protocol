@@ -111,6 +111,16 @@ nonmembership, or unmatched LEFT/RIGHT/FULL results: those paths may
 legitimately preserve SQL NULL. A scalar NOT NULL domain does not itself prove
 whole-bag multiplicity, row identity, or external-vendor execution.
 
+ANTI joins and `NOT EXISTS` nonmembership preserve an unmatched left row with a
+NULL key, and `EXISTS` rejects the NULL key through UNKNOWN but does not narrow
+the projected domain. Non-equi predicates, computed join operands, repeated
+source instances and correlated LATERAL sources keep explicit residual join
+witnesses and an Unbounded projected domain unless a proven ordinary equality
+key licenses the NOT NULL law. `docs/task-203-acceptance-freeze.json` freezes
+the twelve S055-S065/S152 cases across all thirteen parser dialects, and
+`tests/task_203_join_lateral_certification.rs` checks the strongest sound
+outcomes against complete DuckDB source and terminal bags.
+
 
 ### Bounded source-row Boolean witnesses
 

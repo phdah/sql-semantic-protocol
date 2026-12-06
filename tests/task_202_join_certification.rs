@@ -1079,11 +1079,11 @@ fn independent_review_ledger_and_signoff_promote_only_the_156_owned_cells() {
     let approved = signoff["approved_cells"]
         .as_array()
         .expect("independently reviewed cells");
-    assert_eq!(approved.len(), 728);
+    assert_eq!(approved.len(), 884);
     assert_eq!(
         approved.len() - 156,
-        572,
-        "exactly the prior 572 approvals precede TASK-202"
+        728,
+        "exactly the prior 728 approvals include the 572 that precede TASK-202"
     );
     for prior in &approved[..572] {
         assert!(
@@ -1093,7 +1093,7 @@ fn independent_review_ledger_and_signoff_promote_only_the_156_owned_cells() {
         );
     }
 
-    let promoted = &approved[572..];
+    let promoted = &approved[572..728];
     let mut promoted_ids = BTreeSet::new();
     let mut expected_order = Vec::new();
     for case in freeze["cases"].as_array().expect("owned cases") {
@@ -1150,7 +1150,7 @@ fn independent_review_ledger_and_signoff_promote_only_the_156_owned_cells() {
     let gate = &manifest["task_180_complete_dialect_gate"];
     assert_eq!(
         gate["original_cells_still_awaiting_individual_release_review"],
-        1391
+        1235
     );
     assert_eq!(gate["task_200_certified_cells"], 143);
     assert_eq!(gate["approved_cells_after_task_200"], 481);
@@ -1158,6 +1158,8 @@ fn independent_review_ledger_and_signoff_promote_only_the_156_owned_cells() {
     assert_eq!(gate["approved_cells_after_task_201"], 572);
     assert_eq!(gate["task_202_certified_cells"], 156);
     assert_eq!(gate["approved_cells_after_task_202"], 728);
+    assert_eq!(gate["task_203_certified_cells"], 156);
+    assert_eq!(gate["approved_cells_after_task_203"], 884);
     assert_eq!(
         approved.len() as u64
             + gate["original_cells_still_awaiting_individual_release_review"]
