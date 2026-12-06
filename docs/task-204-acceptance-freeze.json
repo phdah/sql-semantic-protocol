@@ -130,7 +130,7 @@
     },
     "4": {
       "owner": "TASK-204.2 (S066-S069); TASK-204.3 (S070-S073); TASK-204.4 (S074-S076)",
-      "required": "Each named child reconciles all 13 dialects and representable SQL/dbt/ODCS facts, records boundaries, and promotes only individually verified owned cell IDs."
+      "required": "Each named child reconciles all 13 dialects and the explicitly scoped SQL/dbt/ODCS source facts in its freeze. Missing or unequal evidence is unknown/unsupported and blocks promotion; do not infer parity from another adapter, dialect, or prior TASK-197 status."
     },
     "5": {
       "owner": "TASK-204.2, TASK-204.3, TASK-204.4 (independent review and exact-head CI per child); TASK-204.5 (aggregate closure)",
@@ -444,9 +444,18 @@
           ],
           "candidate_status_is_not_certification": "pending_independent_implementation_review",
           "native_vendor_execution": "unattested",
-          "portable_adapter_review_status": "certified",
           "parser_or_session_boundary": null,
-          "implementation_signoff_required": true
+          "implementation_signoff_required": true,
+          "prior_adapter_evidence": {
+            "source_ledger": "docs/task-197-acceptance-ledger-v2.json#88-C177-S066",
+            "reviewed_status": "certified",
+            "certification_scope": "portable_source_fact_parity_for_independently_reviewed_bounded_semantics",
+            "owner": "TASK-180_global_release_only",
+            "typed_domain_and_proof_review": "inherited_bounded_semantic_review; source_equivalence_asserted_by_tests/task_197_exhaustive_adapter_parity.rs",
+            "reviewed_semantic_disposition": "reviewed_bounded_typed_canonical_and_independent_duckdb",
+            "external_native_execution": "unattested",
+            "task_204_reconciliation": "required_not_yet_done"
+          }
         },
         {
           "id": "88-C177-S066/bigquery",
@@ -469,9 +478,18 @@
           ],
           "candidate_status_is_not_certification": "pending_independent_implementation_review",
           "native_vendor_execution": "unattested",
-          "portable_adapter_review_status": "certified",
           "parser_or_session_boundary": null,
-          "implementation_signoff_required": true
+          "implementation_signoff_required": true,
+          "prior_adapter_evidence": {
+            "source_ledger": "docs/task-197-acceptance-ledger-v2.json#88-C177-S066",
+            "reviewed_status": "certified",
+            "certification_scope": "portable_source_fact_parity_for_independently_reviewed_bounded_semantics",
+            "owner": "TASK-180_global_release_only",
+            "typed_domain_and_proof_review": "inherited_bounded_semantic_review; source_equivalence_asserted_by_tests/task_197_exhaustive_adapter_parity.rs",
+            "reviewed_semantic_disposition": "reviewed_bounded_typed_canonical_and_independent_duckdb",
+            "external_native_execution": "unattested",
+            "task_204_reconciliation": "required_not_yet_done"
+          }
         },
         {
           "id": "88-C177-S066/clickhouse",
@@ -494,9 +512,18 @@
           ],
           "candidate_status_is_not_certification": "pending_independent_implementation_review",
           "native_vendor_execution": "unattested",
-          "portable_adapter_review_status": "certified",
           "parser_or_session_boundary": null,
-          "implementation_signoff_required": true
+          "implementation_signoff_required": true,
+          "prior_adapter_evidence": {
+            "source_ledger": "docs/task-197-acceptance-ledger-v2.json#88-C177-S066",
+            "reviewed_status": "certified",
+            "certification_scope": "portable_source_fact_parity_for_independently_reviewed_bounded_semantics",
+            "owner": "TASK-180_global_release_only",
+            "typed_domain_and_proof_review": "inherited_bounded_semantic_review; source_equivalence_asserted_by_tests/task_197_exhaustive_adapter_parity.rs",
+            "reviewed_semantic_disposition": "reviewed_bounded_typed_canonical_and_independent_duckdb",
+            "external_native_execution": "unattested",
+            "task_204_reconciliation": "required_not_yet_done"
+          }
         },
         {
           "id": "88-C177-S066/databricks",
@@ -519,9 +546,18 @@
           ],
           "candidate_status_is_not_certification": "pending_independent_implementation_review",
           "native_vendor_execution": "unattested",
-          "portable_adapter_review_status": "certified",
           "parser_or_session_boundary": null,
-          "implementation_signoff_required": true
+          "implementation_signoff_required": true,
+          "prior_adapter_evidence": {
+            "source_ledger": "docs/task-197-acceptance-ledger-v2.json#88-C177-S066",
+            "reviewed_status": "certified",
+            "certification_scope": "portable_source_fact_parity_for_independently_reviewed_bounded_semantics",
+            "owner": "TASK-180_global_release_only",
+            "typed_domain_and_proof_review": "inherited_bounded_semantic_review; source_equivalence_asserted_by_tests/task_197_exhaustive_adapter_parity.rs",
+            "reviewed_semantic_disposition": "reviewed_bounded_typed_canonical_and_independent_duckdb",
+            "external_native_execution": "unattested",
+            "task_204_reconciliation": "required_not_yet_done"
+          }
         },
         {
           "id": "88-C177-S066/duckdb",
@@ -544,9 +580,18 @@
           ],
           "candidate_status_is_not_certification": "pending_independent_implementation_review",
           "native_vendor_execution": "unattested",
-          "portable_adapter_review_status": "certified",
           "parser_or_session_boundary": null,
-          "implementation_signoff_required": true
+          "implementation_signoff_required": true,
+          "prior_adapter_evidence": {
+            "source_ledger": "docs/task-197-acceptance-ledger-v2.json#88-C177-S066",
+            "reviewed_status": "certified",
+            "certification_scope": "portable_source_fact_parity_for_independently_reviewed_bounded_semantics",
+            "owner": "TASK-180_global_release_only",
+            "typed_domain_and_proof_review": "inherited_bounded_semantic_review; source_equivalence_asserted_by_tests/task_197_exhaustive_adapter_parity.rs",
+            "reviewed_semantic_disposition": "reviewed_bounded_typed_canonical_and_independent_duckdb",
+            "external_native_execution": "unattested",
+            "task_204_reconciliation": "required_not_yet_done"
+          }
         },
         {
           "id": "88-C177-S066/generic",
@@ -569,9 +614,18 @@
           ],
           "candidate_status_is_not_certification": "pending_independent_implementation_review",
           "native_vendor_execution": "unattested",
-          "portable_adapter_review_status": "certified",
           "parser_or_session_boundary": null,
-          "implementation_signoff_required": true
+          "implementation_signoff_required": true,
+          "prior_adapter_evidence": {
+            "source_ledger": "docs/task-197-acceptance-ledger-v2.json#88-C177-S066",
+            "reviewed_status": "certified",
+            "certification_scope": "portable_source_fact_parity_for_independently_reviewed_bounded_semantics",
+            "owner": "TASK-180_global_release_only",
+            "typed_domain_and_proof_review": "inherited_bounded_semantic_review; source_equivalence_asserted_by_tests/task_197_exhaustive_adapter_parity.rs",
+            "reviewed_semantic_disposition": "reviewed_bounded_typed_canonical_and_independent_duckdb",
+            "external_native_execution": "unattested",
+            "task_204_reconciliation": "required_not_yet_done"
+          }
         },
         {
           "id": "88-C177-S066/hive",
@@ -594,9 +648,18 @@
           ],
           "candidate_status_is_not_certification": "pending_independent_implementation_review",
           "native_vendor_execution": "unattested",
-          "portable_adapter_review_status": "certified",
           "parser_or_session_boundary": null,
-          "implementation_signoff_required": true
+          "implementation_signoff_required": true,
+          "prior_adapter_evidence": {
+            "source_ledger": "docs/task-197-acceptance-ledger-v2.json#88-C177-S066",
+            "reviewed_status": "certified",
+            "certification_scope": "portable_source_fact_parity_for_independently_reviewed_bounded_semantics",
+            "owner": "TASK-180_global_release_only",
+            "typed_domain_and_proof_review": "inherited_bounded_semantic_review; source_equivalence_asserted_by_tests/task_197_exhaustive_adapter_parity.rs",
+            "reviewed_semantic_disposition": "reviewed_bounded_typed_canonical_and_independent_duckdb",
+            "external_native_execution": "unattested",
+            "task_204_reconciliation": "required_not_yet_done"
+          }
         },
         {
           "id": "88-C177-S066/mssql",
@@ -619,9 +682,18 @@
           ],
           "candidate_status_is_not_certification": "pending_independent_implementation_review",
           "native_vendor_execution": "unattested",
-          "portable_adapter_review_status": "certified",
           "parser_or_session_boundary": null,
-          "implementation_signoff_required": true
+          "implementation_signoff_required": true,
+          "prior_adapter_evidence": {
+            "source_ledger": "docs/task-197-acceptance-ledger-v2.json#88-C177-S066",
+            "reviewed_status": "certified",
+            "certification_scope": "portable_source_fact_parity_for_independently_reviewed_bounded_semantics",
+            "owner": "TASK-180_global_release_only",
+            "typed_domain_and_proof_review": "inherited_bounded_semantic_review; source_equivalence_asserted_by_tests/task_197_exhaustive_adapter_parity.rs",
+            "reviewed_semantic_disposition": "reviewed_bounded_typed_canonical_and_independent_duckdb",
+            "external_native_execution": "unattested",
+            "task_204_reconciliation": "required_not_yet_done"
+          }
         },
         {
           "id": "88-C177-S066/mysql",
@@ -644,9 +716,18 @@
           ],
           "candidate_status_is_not_certification": "pending_independent_implementation_review",
           "native_vendor_execution": "unattested",
-          "portable_adapter_review_status": "certified",
           "parser_or_session_boundary": null,
-          "implementation_signoff_required": true
+          "implementation_signoff_required": true,
+          "prior_adapter_evidence": {
+            "source_ledger": "docs/task-197-acceptance-ledger-v2.json#88-C177-S066",
+            "reviewed_status": "certified",
+            "certification_scope": "portable_source_fact_parity_for_independently_reviewed_bounded_semantics",
+            "owner": "TASK-180_global_release_only",
+            "typed_domain_and_proof_review": "inherited_bounded_semantic_review; source_equivalence_asserted_by_tests/task_197_exhaustive_adapter_parity.rs",
+            "reviewed_semantic_disposition": "reviewed_bounded_typed_canonical_and_independent_duckdb",
+            "external_native_execution": "unattested",
+            "task_204_reconciliation": "required_not_yet_done"
+          }
         },
         {
           "id": "88-C177-S066/postgresql",
@@ -669,9 +750,18 @@
           ],
           "candidate_status_is_not_certification": "pending_independent_implementation_review",
           "native_vendor_execution": "unattested",
-          "portable_adapter_review_status": "certified",
           "parser_or_session_boundary": null,
-          "implementation_signoff_required": true
+          "implementation_signoff_required": true,
+          "prior_adapter_evidence": {
+            "source_ledger": "docs/task-197-acceptance-ledger-v2.json#88-C177-S066",
+            "reviewed_status": "certified",
+            "certification_scope": "portable_source_fact_parity_for_independently_reviewed_bounded_semantics",
+            "owner": "TASK-180_global_release_only",
+            "typed_domain_and_proof_review": "inherited_bounded_semantic_review; source_equivalence_asserted_by_tests/task_197_exhaustive_adapter_parity.rs",
+            "reviewed_semantic_disposition": "reviewed_bounded_typed_canonical_and_independent_duckdb",
+            "external_native_execution": "unattested",
+            "task_204_reconciliation": "required_not_yet_done"
+          }
         },
         {
           "id": "88-C177-S066/redshift",
@@ -694,9 +784,18 @@
           ],
           "candidate_status_is_not_certification": "pending_independent_implementation_review",
           "native_vendor_execution": "unattested",
-          "portable_adapter_review_status": "certified",
           "parser_or_session_boundary": null,
-          "implementation_signoff_required": true
+          "implementation_signoff_required": true,
+          "prior_adapter_evidence": {
+            "source_ledger": "docs/task-197-acceptance-ledger-v2.json#88-C177-S066",
+            "reviewed_status": "certified",
+            "certification_scope": "portable_source_fact_parity_for_independently_reviewed_bounded_semantics",
+            "owner": "TASK-180_global_release_only",
+            "typed_domain_and_proof_review": "inherited_bounded_semantic_review; source_equivalence_asserted_by_tests/task_197_exhaustive_adapter_parity.rs",
+            "reviewed_semantic_disposition": "reviewed_bounded_typed_canonical_and_independent_duckdb",
+            "external_native_execution": "unattested",
+            "task_204_reconciliation": "required_not_yet_done"
+          }
         },
         {
           "id": "88-C177-S066/snowflake",
@@ -719,9 +818,18 @@
           ],
           "candidate_status_is_not_certification": "pending_independent_implementation_review",
           "native_vendor_execution": "unattested",
-          "portable_adapter_review_status": "certified",
           "parser_or_session_boundary": null,
-          "implementation_signoff_required": true
+          "implementation_signoff_required": true,
+          "prior_adapter_evidence": {
+            "source_ledger": "docs/task-197-acceptance-ledger-v2.json#88-C177-S066",
+            "reviewed_status": "certified",
+            "certification_scope": "portable_source_fact_parity_for_independently_reviewed_bounded_semantics",
+            "owner": "TASK-180_global_release_only",
+            "typed_domain_and_proof_review": "inherited_bounded_semantic_review; source_equivalence_asserted_by_tests/task_197_exhaustive_adapter_parity.rs",
+            "reviewed_semantic_disposition": "reviewed_bounded_typed_canonical_and_independent_duckdb",
+            "external_native_execution": "unattested",
+            "task_204_reconciliation": "required_not_yet_done"
+          }
         },
         {
           "id": "88-C177-S066/sqlite",
@@ -744,11 +852,41 @@
           ],
           "candidate_status_is_not_certification": "pending_independent_implementation_review",
           "native_vendor_execution": "unattested",
-          "portable_adapter_review_status": "certified",
           "parser_or_session_boundary": null,
-          "implementation_signoff_required": true
+          "implementation_signoff_required": true,
+          "prior_adapter_evidence": {
+            "source_ledger": "docs/task-197-acceptance-ledger-v2.json#88-C177-S066",
+            "reviewed_status": "certified",
+            "certification_scope": "portable_source_fact_parity_for_independently_reviewed_bounded_semantics",
+            "owner": "TASK-180_global_release_only",
+            "typed_domain_and_proof_review": "inherited_bounded_semantic_review; source_equivalence_asserted_by_tests/task_197_exhaustive_adapter_parity.rs",
+            "reviewed_semantic_disposition": "reviewed_bounded_typed_canonical_and_independent_duckdb",
+            "external_native_execution": "unattested",
+            "task_204_reconciliation": "required_not_yet_done"
+          }
         }
-      ]
+      ],
+      "adapter_evidence_scope": {
+        "fact_scope": "read_source_type_evidence_only",
+        "boundary": "typed_source_evidence_only",
+        "evidence": {
+          "owner_freeze": "docs/task-194-acceptance-freeze.json",
+          "independent_semantic_review": "docs/task-194-independent-semantic-review.json",
+          "direct_sql": [
+            "tests/task_194_adapter_parity.rs"
+          ],
+          "compiled_dbt_manifest_catalog": [
+            "tests/task_194_adapter_parity.rs"
+          ],
+          "odcs_source_metadata": [
+            "tests/task_194_adapter_parity.rs"
+          ],
+          "runtime_oracle": "docs/task-194-acceptance-freeze.json",
+          "original_semantic_review_case": "docs/task-194-independent-semantic-review.json#88-C177-S066",
+          "independent_native_sql_oracle": "docs/task-194-independent-bag-review.json"
+        },
+        "task_204_reconciliation": "required_before_cell_promotion"
+      }
     },
     {
       "id": "88-C177-S067",
@@ -960,9 +1098,18 @@
           ],
           "candidate_status_is_not_certification": "pending_independent_implementation_review",
           "native_vendor_execution": "unattested",
-          "portable_adapter_review_status": "certified",
           "parser_or_session_boundary": null,
-          "implementation_signoff_required": true
+          "implementation_signoff_required": true,
+          "prior_adapter_evidence": {
+            "source_ledger": "docs/task-197-acceptance-ledger-v2.json#88-C177-S067",
+            "reviewed_status": "certified",
+            "certification_scope": "portable_source_fact_parity_for_independently_reviewed_bounded_semantics",
+            "owner": "TASK-180_global_release_only",
+            "typed_domain_and_proof_review": "inherited_bounded_semantic_review; source_equivalence_asserted_by_tests/task_197_exhaustive_adapter_parity.rs",
+            "reviewed_semantic_disposition": "reviewed_bounded_typed_canonical_and_independent_duckdb",
+            "external_native_execution": "unattested",
+            "task_204_reconciliation": "required_not_yet_done"
+          }
         },
         {
           "id": "88-C177-S067/bigquery",
@@ -985,9 +1132,18 @@
           ],
           "candidate_status_is_not_certification": "pending_independent_implementation_review",
           "native_vendor_execution": "unattested",
-          "portable_adapter_review_status": "certified",
           "parser_or_session_boundary": null,
-          "implementation_signoff_required": true
+          "implementation_signoff_required": true,
+          "prior_adapter_evidence": {
+            "source_ledger": "docs/task-197-acceptance-ledger-v2.json#88-C177-S067",
+            "reviewed_status": "certified",
+            "certification_scope": "portable_source_fact_parity_for_independently_reviewed_bounded_semantics",
+            "owner": "TASK-180_global_release_only",
+            "typed_domain_and_proof_review": "inherited_bounded_semantic_review; source_equivalence_asserted_by_tests/task_197_exhaustive_adapter_parity.rs",
+            "reviewed_semantic_disposition": "reviewed_bounded_typed_canonical_and_independent_duckdb",
+            "external_native_execution": "unattested",
+            "task_204_reconciliation": "required_not_yet_done"
+          }
         },
         {
           "id": "88-C177-S067/clickhouse",
@@ -1010,9 +1166,18 @@
           ],
           "candidate_status_is_not_certification": "pending_independent_implementation_review",
           "native_vendor_execution": "unattested",
-          "portable_adapter_review_status": "certified",
           "parser_or_session_boundary": null,
-          "implementation_signoff_required": true
+          "implementation_signoff_required": true,
+          "prior_adapter_evidence": {
+            "source_ledger": "docs/task-197-acceptance-ledger-v2.json#88-C177-S067",
+            "reviewed_status": "certified",
+            "certification_scope": "portable_source_fact_parity_for_independently_reviewed_bounded_semantics",
+            "owner": "TASK-180_global_release_only",
+            "typed_domain_and_proof_review": "inherited_bounded_semantic_review; source_equivalence_asserted_by_tests/task_197_exhaustive_adapter_parity.rs",
+            "reviewed_semantic_disposition": "reviewed_bounded_typed_canonical_and_independent_duckdb",
+            "external_native_execution": "unattested",
+            "task_204_reconciliation": "required_not_yet_done"
+          }
         },
         {
           "id": "88-C177-S067/databricks",
@@ -1035,9 +1200,18 @@
           ],
           "candidate_status_is_not_certification": "pending_independent_implementation_review",
           "native_vendor_execution": "unattested",
-          "portable_adapter_review_status": "certified",
           "parser_or_session_boundary": null,
-          "implementation_signoff_required": true
+          "implementation_signoff_required": true,
+          "prior_adapter_evidence": {
+            "source_ledger": "docs/task-197-acceptance-ledger-v2.json#88-C177-S067",
+            "reviewed_status": "certified",
+            "certification_scope": "portable_source_fact_parity_for_independently_reviewed_bounded_semantics",
+            "owner": "TASK-180_global_release_only",
+            "typed_domain_and_proof_review": "inherited_bounded_semantic_review; source_equivalence_asserted_by_tests/task_197_exhaustive_adapter_parity.rs",
+            "reviewed_semantic_disposition": "reviewed_bounded_typed_canonical_and_independent_duckdb",
+            "external_native_execution": "unattested",
+            "task_204_reconciliation": "required_not_yet_done"
+          }
         },
         {
           "id": "88-C177-S067/duckdb",
@@ -1060,9 +1234,18 @@
           ],
           "candidate_status_is_not_certification": "pending_independent_implementation_review",
           "native_vendor_execution": "unattested",
-          "portable_adapter_review_status": "certified",
           "parser_or_session_boundary": null,
-          "implementation_signoff_required": true
+          "implementation_signoff_required": true,
+          "prior_adapter_evidence": {
+            "source_ledger": "docs/task-197-acceptance-ledger-v2.json#88-C177-S067",
+            "reviewed_status": "certified",
+            "certification_scope": "portable_source_fact_parity_for_independently_reviewed_bounded_semantics",
+            "owner": "TASK-180_global_release_only",
+            "typed_domain_and_proof_review": "inherited_bounded_semantic_review; source_equivalence_asserted_by_tests/task_197_exhaustive_adapter_parity.rs",
+            "reviewed_semantic_disposition": "reviewed_bounded_typed_canonical_and_independent_duckdb",
+            "external_native_execution": "unattested",
+            "task_204_reconciliation": "required_not_yet_done"
+          }
         },
         {
           "id": "88-C177-S067/generic",
@@ -1085,9 +1268,18 @@
           ],
           "candidate_status_is_not_certification": "pending_independent_implementation_review",
           "native_vendor_execution": "unattested",
-          "portable_adapter_review_status": "certified",
           "parser_or_session_boundary": null,
-          "implementation_signoff_required": true
+          "implementation_signoff_required": true,
+          "prior_adapter_evidence": {
+            "source_ledger": "docs/task-197-acceptance-ledger-v2.json#88-C177-S067",
+            "reviewed_status": "certified",
+            "certification_scope": "portable_source_fact_parity_for_independently_reviewed_bounded_semantics",
+            "owner": "TASK-180_global_release_only",
+            "typed_domain_and_proof_review": "inherited_bounded_semantic_review; source_equivalence_asserted_by_tests/task_197_exhaustive_adapter_parity.rs",
+            "reviewed_semantic_disposition": "reviewed_bounded_typed_canonical_and_independent_duckdb",
+            "external_native_execution": "unattested",
+            "task_204_reconciliation": "required_not_yet_done"
+          }
         },
         {
           "id": "88-C177-S067/hive",
@@ -1110,9 +1302,18 @@
           ],
           "candidate_status_is_not_certification": "pending_independent_implementation_review",
           "native_vendor_execution": "unattested",
-          "portable_adapter_review_status": "certified",
           "parser_or_session_boundary": null,
-          "implementation_signoff_required": true
+          "implementation_signoff_required": true,
+          "prior_adapter_evidence": {
+            "source_ledger": "docs/task-197-acceptance-ledger-v2.json#88-C177-S067",
+            "reviewed_status": "certified",
+            "certification_scope": "portable_source_fact_parity_for_independently_reviewed_bounded_semantics",
+            "owner": "TASK-180_global_release_only",
+            "typed_domain_and_proof_review": "inherited_bounded_semantic_review; source_equivalence_asserted_by_tests/task_197_exhaustive_adapter_parity.rs",
+            "reviewed_semantic_disposition": "reviewed_bounded_typed_canonical_and_independent_duckdb",
+            "external_native_execution": "unattested",
+            "task_204_reconciliation": "required_not_yet_done"
+          }
         },
         {
           "id": "88-C177-S067/mssql",
@@ -1135,9 +1336,18 @@
           ],
           "candidate_status_is_not_certification": "pending_independent_implementation_review",
           "native_vendor_execution": "unattested",
-          "portable_adapter_review_status": "certified",
           "parser_or_session_boundary": null,
-          "implementation_signoff_required": true
+          "implementation_signoff_required": true,
+          "prior_adapter_evidence": {
+            "source_ledger": "docs/task-197-acceptance-ledger-v2.json#88-C177-S067",
+            "reviewed_status": "certified",
+            "certification_scope": "portable_source_fact_parity_for_independently_reviewed_bounded_semantics",
+            "owner": "TASK-180_global_release_only",
+            "typed_domain_and_proof_review": "inherited_bounded_semantic_review; source_equivalence_asserted_by_tests/task_197_exhaustive_adapter_parity.rs",
+            "reviewed_semantic_disposition": "reviewed_bounded_typed_canonical_and_independent_duckdb",
+            "external_native_execution": "unattested",
+            "task_204_reconciliation": "required_not_yet_done"
+          }
         },
         {
           "id": "88-C177-S067/mysql",
@@ -1160,9 +1370,18 @@
           ],
           "candidate_status_is_not_certification": "pending_independent_implementation_review",
           "native_vendor_execution": "unattested",
-          "portable_adapter_review_status": "certified",
           "parser_or_session_boundary": null,
-          "implementation_signoff_required": true
+          "implementation_signoff_required": true,
+          "prior_adapter_evidence": {
+            "source_ledger": "docs/task-197-acceptance-ledger-v2.json#88-C177-S067",
+            "reviewed_status": "certified",
+            "certification_scope": "portable_source_fact_parity_for_independently_reviewed_bounded_semantics",
+            "owner": "TASK-180_global_release_only",
+            "typed_domain_and_proof_review": "inherited_bounded_semantic_review; source_equivalence_asserted_by_tests/task_197_exhaustive_adapter_parity.rs",
+            "reviewed_semantic_disposition": "reviewed_bounded_typed_canonical_and_independent_duckdb",
+            "external_native_execution": "unattested",
+            "task_204_reconciliation": "required_not_yet_done"
+          }
         },
         {
           "id": "88-C177-S067/postgresql",
@@ -1185,9 +1404,18 @@
           ],
           "candidate_status_is_not_certification": "pending_independent_implementation_review",
           "native_vendor_execution": "unattested",
-          "portable_adapter_review_status": "certified",
           "parser_or_session_boundary": null,
-          "implementation_signoff_required": true
+          "implementation_signoff_required": true,
+          "prior_adapter_evidence": {
+            "source_ledger": "docs/task-197-acceptance-ledger-v2.json#88-C177-S067",
+            "reviewed_status": "certified",
+            "certification_scope": "portable_source_fact_parity_for_independently_reviewed_bounded_semantics",
+            "owner": "TASK-180_global_release_only",
+            "typed_domain_and_proof_review": "inherited_bounded_semantic_review; source_equivalence_asserted_by_tests/task_197_exhaustive_adapter_parity.rs",
+            "reviewed_semantic_disposition": "reviewed_bounded_typed_canonical_and_independent_duckdb",
+            "external_native_execution": "unattested",
+            "task_204_reconciliation": "required_not_yet_done"
+          }
         },
         {
           "id": "88-C177-S067/redshift",
@@ -1210,9 +1438,18 @@
           ],
           "candidate_status_is_not_certification": "pending_independent_implementation_review",
           "native_vendor_execution": "unattested",
-          "portable_adapter_review_status": "certified",
           "parser_or_session_boundary": null,
-          "implementation_signoff_required": true
+          "implementation_signoff_required": true,
+          "prior_adapter_evidence": {
+            "source_ledger": "docs/task-197-acceptance-ledger-v2.json#88-C177-S067",
+            "reviewed_status": "certified",
+            "certification_scope": "portable_source_fact_parity_for_independently_reviewed_bounded_semantics",
+            "owner": "TASK-180_global_release_only",
+            "typed_domain_and_proof_review": "inherited_bounded_semantic_review; source_equivalence_asserted_by_tests/task_197_exhaustive_adapter_parity.rs",
+            "reviewed_semantic_disposition": "reviewed_bounded_typed_canonical_and_independent_duckdb",
+            "external_native_execution": "unattested",
+            "task_204_reconciliation": "required_not_yet_done"
+          }
         },
         {
           "id": "88-C177-S067/snowflake",
@@ -1235,9 +1472,18 @@
           ],
           "candidate_status_is_not_certification": "pending_independent_implementation_review",
           "native_vendor_execution": "unattested",
-          "portable_adapter_review_status": "certified",
           "parser_or_session_boundary": null,
-          "implementation_signoff_required": true
+          "implementation_signoff_required": true,
+          "prior_adapter_evidence": {
+            "source_ledger": "docs/task-197-acceptance-ledger-v2.json#88-C177-S067",
+            "reviewed_status": "certified",
+            "certification_scope": "portable_source_fact_parity_for_independently_reviewed_bounded_semantics",
+            "owner": "TASK-180_global_release_only",
+            "typed_domain_and_proof_review": "inherited_bounded_semantic_review; source_equivalence_asserted_by_tests/task_197_exhaustive_adapter_parity.rs",
+            "reviewed_semantic_disposition": "reviewed_bounded_typed_canonical_and_independent_duckdb",
+            "external_native_execution": "unattested",
+            "task_204_reconciliation": "required_not_yet_done"
+          }
         },
         {
           "id": "88-C177-S067/sqlite",
@@ -1260,11 +1506,41 @@
           ],
           "candidate_status_is_not_certification": "pending_independent_implementation_review",
           "native_vendor_execution": "unattested",
-          "portable_adapter_review_status": "certified",
           "parser_or_session_boundary": null,
-          "implementation_signoff_required": true
+          "implementation_signoff_required": true,
+          "prior_adapter_evidence": {
+            "source_ledger": "docs/task-197-acceptance-ledger-v2.json#88-C177-S067",
+            "reviewed_status": "certified",
+            "certification_scope": "portable_source_fact_parity_for_independently_reviewed_bounded_semantics",
+            "owner": "TASK-180_global_release_only",
+            "typed_domain_and_proof_review": "inherited_bounded_semantic_review; source_equivalence_asserted_by_tests/task_197_exhaustive_adapter_parity.rs",
+            "reviewed_semantic_disposition": "reviewed_bounded_typed_canonical_and_independent_duckdb",
+            "external_native_execution": "unattested",
+            "task_204_reconciliation": "required_not_yet_done"
+          }
         }
-      ]
+      ],
+      "adapter_evidence_scope": {
+        "fact_scope": "read_source_type_evidence_only",
+        "boundary": "typed_source_evidence_only",
+        "evidence": {
+          "owner_freeze": "docs/task-194-acceptance-freeze.json",
+          "independent_semantic_review": "docs/task-194-independent-semantic-review.json",
+          "direct_sql": [
+            "tests/task_194_adapter_parity.rs"
+          ],
+          "compiled_dbt_manifest_catalog": [
+            "tests/task_194_adapter_parity.rs"
+          ],
+          "odcs_source_metadata": [
+            "tests/task_194_adapter_parity.rs"
+          ],
+          "runtime_oracle": "docs/task-194-acceptance-freeze.json",
+          "original_semantic_review_case": "docs/task-194-independent-semantic-review.json#88-C177-S067",
+          "independent_native_sql_oracle": "docs/task-194-independent-bag-review.json"
+        },
+        "task_204_reconciliation": "required_before_cell_promotion"
+      }
     },
     {
       "id": "88-C177-S068",
@@ -1485,9 +1761,18 @@
           ],
           "candidate_status_is_not_certification": "pending_independent_implementation_review",
           "native_vendor_execution": "unattested",
-          "portable_adapter_review_status": "certified",
           "parser_or_session_boundary": null,
-          "implementation_signoff_required": true
+          "implementation_signoff_required": true,
+          "prior_adapter_evidence": {
+            "source_ledger": "docs/task-197-acceptance-ledger-v2.json#88-C177-S068",
+            "reviewed_status": "certified",
+            "certification_scope": "portable_source_fact_parity_for_independently_reviewed_bounded_semantics",
+            "owner": "TASK-180_global_release_only",
+            "typed_domain_and_proof_review": "inherited_bounded_semantic_review; source_equivalence_asserted_by_tests/task_197_exhaustive_adapter_parity.rs",
+            "reviewed_semantic_disposition": "reviewed_bounded_typed_canonical_and_independent_duckdb",
+            "external_native_execution": "unattested",
+            "task_204_reconciliation": "required_not_yet_done"
+          }
         },
         {
           "id": "88-C177-S068/bigquery",
@@ -1510,9 +1795,18 @@
           ],
           "candidate_status_is_not_certification": "pending_independent_implementation_review",
           "native_vendor_execution": "unattested",
-          "portable_adapter_review_status": "certified",
           "parser_or_session_boundary": null,
-          "implementation_signoff_required": true
+          "implementation_signoff_required": true,
+          "prior_adapter_evidence": {
+            "source_ledger": "docs/task-197-acceptance-ledger-v2.json#88-C177-S068",
+            "reviewed_status": "certified",
+            "certification_scope": "portable_source_fact_parity_for_independently_reviewed_bounded_semantics",
+            "owner": "TASK-180_global_release_only",
+            "typed_domain_and_proof_review": "inherited_bounded_semantic_review; source_equivalence_asserted_by_tests/task_197_exhaustive_adapter_parity.rs",
+            "reviewed_semantic_disposition": "reviewed_bounded_typed_canonical_and_independent_duckdb",
+            "external_native_execution": "unattested",
+            "task_204_reconciliation": "required_not_yet_done"
+          }
         },
         {
           "id": "88-C177-S068/clickhouse",
@@ -1535,9 +1829,18 @@
           ],
           "candidate_status_is_not_certification": "pending_independent_implementation_review",
           "native_vendor_execution": "unattested",
-          "portable_adapter_review_status": "certified",
           "parser_or_session_boundary": null,
-          "implementation_signoff_required": true
+          "implementation_signoff_required": true,
+          "prior_adapter_evidence": {
+            "source_ledger": "docs/task-197-acceptance-ledger-v2.json#88-C177-S068",
+            "reviewed_status": "certified",
+            "certification_scope": "portable_source_fact_parity_for_independently_reviewed_bounded_semantics",
+            "owner": "TASK-180_global_release_only",
+            "typed_domain_and_proof_review": "inherited_bounded_semantic_review; source_equivalence_asserted_by_tests/task_197_exhaustive_adapter_parity.rs",
+            "reviewed_semantic_disposition": "reviewed_bounded_typed_canonical_and_independent_duckdb",
+            "external_native_execution": "unattested",
+            "task_204_reconciliation": "required_not_yet_done"
+          }
         },
         {
           "id": "88-C177-S068/databricks",
@@ -1560,9 +1863,18 @@
           ],
           "candidate_status_is_not_certification": "pending_independent_implementation_review",
           "native_vendor_execution": "unattested",
-          "portable_adapter_review_status": "certified",
           "parser_or_session_boundary": null,
-          "implementation_signoff_required": true
+          "implementation_signoff_required": true,
+          "prior_adapter_evidence": {
+            "source_ledger": "docs/task-197-acceptance-ledger-v2.json#88-C177-S068",
+            "reviewed_status": "certified",
+            "certification_scope": "portable_source_fact_parity_for_independently_reviewed_bounded_semantics",
+            "owner": "TASK-180_global_release_only",
+            "typed_domain_and_proof_review": "inherited_bounded_semantic_review; source_equivalence_asserted_by_tests/task_197_exhaustive_adapter_parity.rs",
+            "reviewed_semantic_disposition": "reviewed_bounded_typed_canonical_and_independent_duckdb",
+            "external_native_execution": "unattested",
+            "task_204_reconciliation": "required_not_yet_done"
+          }
         },
         {
           "id": "88-C177-S068/duckdb",
@@ -1585,9 +1897,18 @@
           ],
           "candidate_status_is_not_certification": "pending_independent_implementation_review",
           "native_vendor_execution": "unattested",
-          "portable_adapter_review_status": "certified",
           "parser_or_session_boundary": null,
-          "implementation_signoff_required": true
+          "implementation_signoff_required": true,
+          "prior_adapter_evidence": {
+            "source_ledger": "docs/task-197-acceptance-ledger-v2.json#88-C177-S068",
+            "reviewed_status": "certified",
+            "certification_scope": "portable_source_fact_parity_for_independently_reviewed_bounded_semantics",
+            "owner": "TASK-180_global_release_only",
+            "typed_domain_and_proof_review": "inherited_bounded_semantic_review; source_equivalence_asserted_by_tests/task_197_exhaustive_adapter_parity.rs",
+            "reviewed_semantic_disposition": "reviewed_bounded_typed_canonical_and_independent_duckdb",
+            "external_native_execution": "unattested",
+            "task_204_reconciliation": "required_not_yet_done"
+          }
         },
         {
           "id": "88-C177-S068/generic",
@@ -1610,9 +1931,18 @@
           ],
           "candidate_status_is_not_certification": "pending_independent_implementation_review",
           "native_vendor_execution": "unattested",
-          "portable_adapter_review_status": "certified",
           "parser_or_session_boundary": null,
-          "implementation_signoff_required": true
+          "implementation_signoff_required": true,
+          "prior_adapter_evidence": {
+            "source_ledger": "docs/task-197-acceptance-ledger-v2.json#88-C177-S068",
+            "reviewed_status": "certified",
+            "certification_scope": "portable_source_fact_parity_for_independently_reviewed_bounded_semantics",
+            "owner": "TASK-180_global_release_only",
+            "typed_domain_and_proof_review": "inherited_bounded_semantic_review; source_equivalence_asserted_by_tests/task_197_exhaustive_adapter_parity.rs",
+            "reviewed_semantic_disposition": "reviewed_bounded_typed_canonical_and_independent_duckdb",
+            "external_native_execution": "unattested",
+            "task_204_reconciliation": "required_not_yet_done"
+          }
         },
         {
           "id": "88-C177-S068/hive",
@@ -1635,9 +1965,18 @@
           ],
           "candidate_status_is_not_certification": "pending_independent_implementation_review",
           "native_vendor_execution": "unattested",
-          "portable_adapter_review_status": "certified",
           "parser_or_session_boundary": null,
-          "implementation_signoff_required": true
+          "implementation_signoff_required": true,
+          "prior_adapter_evidence": {
+            "source_ledger": "docs/task-197-acceptance-ledger-v2.json#88-C177-S068",
+            "reviewed_status": "certified",
+            "certification_scope": "portable_source_fact_parity_for_independently_reviewed_bounded_semantics",
+            "owner": "TASK-180_global_release_only",
+            "typed_domain_and_proof_review": "inherited_bounded_semantic_review; source_equivalence_asserted_by_tests/task_197_exhaustive_adapter_parity.rs",
+            "reviewed_semantic_disposition": "reviewed_bounded_typed_canonical_and_independent_duckdb",
+            "external_native_execution": "unattested",
+            "task_204_reconciliation": "required_not_yet_done"
+          }
         },
         {
           "id": "88-C177-S068/mssql",
@@ -1660,9 +1999,18 @@
           ],
           "candidate_status_is_not_certification": "pending_independent_implementation_review",
           "native_vendor_execution": "unattested",
-          "portable_adapter_review_status": "certified",
           "parser_or_session_boundary": null,
-          "implementation_signoff_required": true
+          "implementation_signoff_required": true,
+          "prior_adapter_evidence": {
+            "source_ledger": "docs/task-197-acceptance-ledger-v2.json#88-C177-S068",
+            "reviewed_status": "certified",
+            "certification_scope": "portable_source_fact_parity_for_independently_reviewed_bounded_semantics",
+            "owner": "TASK-180_global_release_only",
+            "typed_domain_and_proof_review": "inherited_bounded_semantic_review; source_equivalence_asserted_by_tests/task_197_exhaustive_adapter_parity.rs",
+            "reviewed_semantic_disposition": "reviewed_bounded_typed_canonical_and_independent_duckdb",
+            "external_native_execution": "unattested",
+            "task_204_reconciliation": "required_not_yet_done"
+          }
         },
         {
           "id": "88-C177-S068/mysql",
@@ -1685,9 +2033,18 @@
           ],
           "candidate_status_is_not_certification": "pending_independent_implementation_review",
           "native_vendor_execution": "unattested",
-          "portable_adapter_review_status": "certified",
           "parser_or_session_boundary": null,
-          "implementation_signoff_required": true
+          "implementation_signoff_required": true,
+          "prior_adapter_evidence": {
+            "source_ledger": "docs/task-197-acceptance-ledger-v2.json#88-C177-S068",
+            "reviewed_status": "certified",
+            "certification_scope": "portable_source_fact_parity_for_independently_reviewed_bounded_semantics",
+            "owner": "TASK-180_global_release_only",
+            "typed_domain_and_proof_review": "inherited_bounded_semantic_review; source_equivalence_asserted_by_tests/task_197_exhaustive_adapter_parity.rs",
+            "reviewed_semantic_disposition": "reviewed_bounded_typed_canonical_and_independent_duckdb",
+            "external_native_execution": "unattested",
+            "task_204_reconciliation": "required_not_yet_done"
+          }
         },
         {
           "id": "88-C177-S068/postgresql",
@@ -1710,9 +2067,18 @@
           ],
           "candidate_status_is_not_certification": "pending_independent_implementation_review",
           "native_vendor_execution": "unattested",
-          "portable_adapter_review_status": "certified",
           "parser_or_session_boundary": null,
-          "implementation_signoff_required": true
+          "implementation_signoff_required": true,
+          "prior_adapter_evidence": {
+            "source_ledger": "docs/task-197-acceptance-ledger-v2.json#88-C177-S068",
+            "reviewed_status": "certified",
+            "certification_scope": "portable_source_fact_parity_for_independently_reviewed_bounded_semantics",
+            "owner": "TASK-180_global_release_only",
+            "typed_domain_and_proof_review": "inherited_bounded_semantic_review; source_equivalence_asserted_by_tests/task_197_exhaustive_adapter_parity.rs",
+            "reviewed_semantic_disposition": "reviewed_bounded_typed_canonical_and_independent_duckdb",
+            "external_native_execution": "unattested",
+            "task_204_reconciliation": "required_not_yet_done"
+          }
         },
         {
           "id": "88-C177-S068/redshift",
@@ -1735,9 +2101,18 @@
           ],
           "candidate_status_is_not_certification": "pending_independent_implementation_review",
           "native_vendor_execution": "unattested",
-          "portable_adapter_review_status": "certified",
           "parser_or_session_boundary": null,
-          "implementation_signoff_required": true
+          "implementation_signoff_required": true,
+          "prior_adapter_evidence": {
+            "source_ledger": "docs/task-197-acceptance-ledger-v2.json#88-C177-S068",
+            "reviewed_status": "certified",
+            "certification_scope": "portable_source_fact_parity_for_independently_reviewed_bounded_semantics",
+            "owner": "TASK-180_global_release_only",
+            "typed_domain_and_proof_review": "inherited_bounded_semantic_review; source_equivalence_asserted_by_tests/task_197_exhaustive_adapter_parity.rs",
+            "reviewed_semantic_disposition": "reviewed_bounded_typed_canonical_and_independent_duckdb",
+            "external_native_execution": "unattested",
+            "task_204_reconciliation": "required_not_yet_done"
+          }
         },
         {
           "id": "88-C177-S068/snowflake",
@@ -1760,9 +2135,18 @@
           ],
           "candidate_status_is_not_certification": "pending_independent_implementation_review",
           "native_vendor_execution": "unattested",
-          "portable_adapter_review_status": "certified",
           "parser_or_session_boundary": null,
-          "implementation_signoff_required": true
+          "implementation_signoff_required": true,
+          "prior_adapter_evidence": {
+            "source_ledger": "docs/task-197-acceptance-ledger-v2.json#88-C177-S068",
+            "reviewed_status": "certified",
+            "certification_scope": "portable_source_fact_parity_for_independently_reviewed_bounded_semantics",
+            "owner": "TASK-180_global_release_only",
+            "typed_domain_and_proof_review": "inherited_bounded_semantic_review; source_equivalence_asserted_by_tests/task_197_exhaustive_adapter_parity.rs",
+            "reviewed_semantic_disposition": "reviewed_bounded_typed_canonical_and_independent_duckdb",
+            "external_native_execution": "unattested",
+            "task_204_reconciliation": "required_not_yet_done"
+          }
         },
         {
           "id": "88-C177-S068/sqlite",
@@ -1785,11 +2169,41 @@
           ],
           "candidate_status_is_not_certification": "pending_independent_implementation_review",
           "native_vendor_execution": "unattested",
-          "portable_adapter_review_status": "certified",
           "parser_or_session_boundary": null,
-          "implementation_signoff_required": true
+          "implementation_signoff_required": true,
+          "prior_adapter_evidence": {
+            "source_ledger": "docs/task-197-acceptance-ledger-v2.json#88-C177-S068",
+            "reviewed_status": "certified",
+            "certification_scope": "portable_source_fact_parity_for_independently_reviewed_bounded_semantics",
+            "owner": "TASK-180_global_release_only",
+            "typed_domain_and_proof_review": "inherited_bounded_semantic_review; source_equivalence_asserted_by_tests/task_197_exhaustive_adapter_parity.rs",
+            "reviewed_semantic_disposition": "reviewed_bounded_typed_canonical_and_independent_duckdb",
+            "external_native_execution": "unattested",
+            "task_204_reconciliation": "required_not_yet_done"
+          }
         }
-      ]
+      ],
+      "adapter_evidence_scope": {
+        "fact_scope": "read_source_type_evidence_only",
+        "boundary": "typed_source_evidence_only",
+        "evidence": {
+          "owner_freeze": "docs/task-194-acceptance-freeze.json",
+          "independent_semantic_review": "docs/task-194-independent-semantic-review.json",
+          "direct_sql": [
+            "tests/task_194_adapter_parity.rs"
+          ],
+          "compiled_dbt_manifest_catalog": [
+            "tests/task_194_adapter_parity.rs"
+          ],
+          "odcs_source_metadata": [
+            "tests/task_194_adapter_parity.rs"
+          ],
+          "runtime_oracle": "docs/task-194-acceptance-freeze.json",
+          "original_semantic_review_case": "docs/task-194-independent-semantic-review.json#88-C177-S068",
+          "independent_native_sql_oracle": "docs/task-194-independent-bag-review.json"
+        },
+        "task_204_reconciliation": "required_before_cell_promotion"
+      }
     },
     {
       "id": "88-C177-S069",
@@ -2001,9 +2415,18 @@
           ],
           "candidate_status_is_not_certification": "pending_independent_implementation_review",
           "native_vendor_execution": "unattested",
-          "portable_adapter_review_status": "certified",
           "parser_or_session_boundary": null,
-          "implementation_signoff_required": true
+          "implementation_signoff_required": true,
+          "prior_adapter_evidence": {
+            "source_ledger": "docs/task-197-acceptance-ledger-v2.json#88-C177-S069",
+            "reviewed_status": "certified",
+            "certification_scope": "portable_source_fact_parity_for_independently_reviewed_bounded_semantics",
+            "owner": "TASK-180_global_release_only",
+            "typed_domain_and_proof_review": "inherited_bounded_semantic_review; source_equivalence_asserted_by_tests/task_197_exhaustive_adapter_parity.rs",
+            "reviewed_semantic_disposition": "reviewed_bounded_typed_canonical_and_independent_duckdb",
+            "external_native_execution": "unattested",
+            "task_204_reconciliation": "required_not_yet_done"
+          }
         },
         {
           "id": "88-C177-S069/bigquery",
@@ -2026,9 +2449,18 @@
           ],
           "candidate_status_is_not_certification": "pending_independent_implementation_review",
           "native_vendor_execution": "unattested",
-          "portable_adapter_review_status": "certified",
           "parser_or_session_boundary": null,
-          "implementation_signoff_required": true
+          "implementation_signoff_required": true,
+          "prior_adapter_evidence": {
+            "source_ledger": "docs/task-197-acceptance-ledger-v2.json#88-C177-S069",
+            "reviewed_status": "certified",
+            "certification_scope": "portable_source_fact_parity_for_independently_reviewed_bounded_semantics",
+            "owner": "TASK-180_global_release_only",
+            "typed_domain_and_proof_review": "inherited_bounded_semantic_review; source_equivalence_asserted_by_tests/task_197_exhaustive_adapter_parity.rs",
+            "reviewed_semantic_disposition": "reviewed_bounded_typed_canonical_and_independent_duckdb",
+            "external_native_execution": "unattested",
+            "task_204_reconciliation": "required_not_yet_done"
+          }
         },
         {
           "id": "88-C177-S069/clickhouse",
@@ -2051,9 +2483,18 @@
           ],
           "candidate_status_is_not_certification": "pending_independent_implementation_review",
           "native_vendor_execution": "unattested",
-          "portable_adapter_review_status": "certified",
           "parser_or_session_boundary": null,
-          "implementation_signoff_required": true
+          "implementation_signoff_required": true,
+          "prior_adapter_evidence": {
+            "source_ledger": "docs/task-197-acceptance-ledger-v2.json#88-C177-S069",
+            "reviewed_status": "certified",
+            "certification_scope": "portable_source_fact_parity_for_independently_reviewed_bounded_semantics",
+            "owner": "TASK-180_global_release_only",
+            "typed_domain_and_proof_review": "inherited_bounded_semantic_review; source_equivalence_asserted_by_tests/task_197_exhaustive_adapter_parity.rs",
+            "reviewed_semantic_disposition": "reviewed_bounded_typed_canonical_and_independent_duckdb",
+            "external_native_execution": "unattested",
+            "task_204_reconciliation": "required_not_yet_done"
+          }
         },
         {
           "id": "88-C177-S069/databricks",
@@ -2076,9 +2517,18 @@
           ],
           "candidate_status_is_not_certification": "pending_independent_implementation_review",
           "native_vendor_execution": "unattested",
-          "portable_adapter_review_status": "certified",
           "parser_or_session_boundary": null,
-          "implementation_signoff_required": true
+          "implementation_signoff_required": true,
+          "prior_adapter_evidence": {
+            "source_ledger": "docs/task-197-acceptance-ledger-v2.json#88-C177-S069",
+            "reviewed_status": "certified",
+            "certification_scope": "portable_source_fact_parity_for_independently_reviewed_bounded_semantics",
+            "owner": "TASK-180_global_release_only",
+            "typed_domain_and_proof_review": "inherited_bounded_semantic_review; source_equivalence_asserted_by_tests/task_197_exhaustive_adapter_parity.rs",
+            "reviewed_semantic_disposition": "reviewed_bounded_typed_canonical_and_independent_duckdb",
+            "external_native_execution": "unattested",
+            "task_204_reconciliation": "required_not_yet_done"
+          }
         },
         {
           "id": "88-C177-S069/duckdb",
@@ -2101,9 +2551,18 @@
           ],
           "candidate_status_is_not_certification": "pending_independent_implementation_review",
           "native_vendor_execution": "unattested",
-          "portable_adapter_review_status": "certified",
           "parser_or_session_boundary": null,
-          "implementation_signoff_required": true
+          "implementation_signoff_required": true,
+          "prior_adapter_evidence": {
+            "source_ledger": "docs/task-197-acceptance-ledger-v2.json#88-C177-S069",
+            "reviewed_status": "certified",
+            "certification_scope": "portable_source_fact_parity_for_independently_reviewed_bounded_semantics",
+            "owner": "TASK-180_global_release_only",
+            "typed_domain_and_proof_review": "inherited_bounded_semantic_review; source_equivalence_asserted_by_tests/task_197_exhaustive_adapter_parity.rs",
+            "reviewed_semantic_disposition": "reviewed_bounded_typed_canonical_and_independent_duckdb",
+            "external_native_execution": "unattested",
+            "task_204_reconciliation": "required_not_yet_done"
+          }
         },
         {
           "id": "88-C177-S069/generic",
@@ -2126,9 +2585,18 @@
           ],
           "candidate_status_is_not_certification": "pending_independent_implementation_review",
           "native_vendor_execution": "unattested",
-          "portable_adapter_review_status": "certified",
           "parser_or_session_boundary": null,
-          "implementation_signoff_required": true
+          "implementation_signoff_required": true,
+          "prior_adapter_evidence": {
+            "source_ledger": "docs/task-197-acceptance-ledger-v2.json#88-C177-S069",
+            "reviewed_status": "certified",
+            "certification_scope": "portable_source_fact_parity_for_independently_reviewed_bounded_semantics",
+            "owner": "TASK-180_global_release_only",
+            "typed_domain_and_proof_review": "inherited_bounded_semantic_review; source_equivalence_asserted_by_tests/task_197_exhaustive_adapter_parity.rs",
+            "reviewed_semantic_disposition": "reviewed_bounded_typed_canonical_and_independent_duckdb",
+            "external_native_execution": "unattested",
+            "task_204_reconciliation": "required_not_yet_done"
+          }
         },
         {
           "id": "88-C177-S069/hive",
@@ -2151,9 +2619,18 @@
           ],
           "candidate_status_is_not_certification": "pending_independent_implementation_review",
           "native_vendor_execution": "unattested",
-          "portable_adapter_review_status": "certified",
           "parser_or_session_boundary": null,
-          "implementation_signoff_required": true
+          "implementation_signoff_required": true,
+          "prior_adapter_evidence": {
+            "source_ledger": "docs/task-197-acceptance-ledger-v2.json#88-C177-S069",
+            "reviewed_status": "certified",
+            "certification_scope": "portable_source_fact_parity_for_independently_reviewed_bounded_semantics",
+            "owner": "TASK-180_global_release_only",
+            "typed_domain_and_proof_review": "inherited_bounded_semantic_review; source_equivalence_asserted_by_tests/task_197_exhaustive_adapter_parity.rs",
+            "reviewed_semantic_disposition": "reviewed_bounded_typed_canonical_and_independent_duckdb",
+            "external_native_execution": "unattested",
+            "task_204_reconciliation": "required_not_yet_done"
+          }
         },
         {
           "id": "88-C177-S069/mssql",
@@ -2176,9 +2653,18 @@
           ],
           "candidate_status_is_not_certification": "pending_independent_implementation_review",
           "native_vendor_execution": "unattested",
-          "portable_adapter_review_status": "certified",
           "parser_or_session_boundary": null,
-          "implementation_signoff_required": true
+          "implementation_signoff_required": true,
+          "prior_adapter_evidence": {
+            "source_ledger": "docs/task-197-acceptance-ledger-v2.json#88-C177-S069",
+            "reviewed_status": "certified",
+            "certification_scope": "portable_source_fact_parity_for_independently_reviewed_bounded_semantics",
+            "owner": "TASK-180_global_release_only",
+            "typed_domain_and_proof_review": "inherited_bounded_semantic_review; source_equivalence_asserted_by_tests/task_197_exhaustive_adapter_parity.rs",
+            "reviewed_semantic_disposition": "reviewed_bounded_typed_canonical_and_independent_duckdb",
+            "external_native_execution": "unattested",
+            "task_204_reconciliation": "required_not_yet_done"
+          }
         },
         {
           "id": "88-C177-S069/mysql",
@@ -2201,9 +2687,18 @@
           ],
           "candidate_status_is_not_certification": "pending_independent_implementation_review",
           "native_vendor_execution": "unattested",
-          "portable_adapter_review_status": "certified",
           "parser_or_session_boundary": null,
-          "implementation_signoff_required": true
+          "implementation_signoff_required": true,
+          "prior_adapter_evidence": {
+            "source_ledger": "docs/task-197-acceptance-ledger-v2.json#88-C177-S069",
+            "reviewed_status": "certified",
+            "certification_scope": "portable_source_fact_parity_for_independently_reviewed_bounded_semantics",
+            "owner": "TASK-180_global_release_only",
+            "typed_domain_and_proof_review": "inherited_bounded_semantic_review; source_equivalence_asserted_by_tests/task_197_exhaustive_adapter_parity.rs",
+            "reviewed_semantic_disposition": "reviewed_bounded_typed_canonical_and_independent_duckdb",
+            "external_native_execution": "unattested",
+            "task_204_reconciliation": "required_not_yet_done"
+          }
         },
         {
           "id": "88-C177-S069/postgresql",
@@ -2226,9 +2721,18 @@
           ],
           "candidate_status_is_not_certification": "pending_independent_implementation_review",
           "native_vendor_execution": "unattested",
-          "portable_adapter_review_status": "certified",
           "parser_or_session_boundary": null,
-          "implementation_signoff_required": true
+          "implementation_signoff_required": true,
+          "prior_adapter_evidence": {
+            "source_ledger": "docs/task-197-acceptance-ledger-v2.json#88-C177-S069",
+            "reviewed_status": "certified",
+            "certification_scope": "portable_source_fact_parity_for_independently_reviewed_bounded_semantics",
+            "owner": "TASK-180_global_release_only",
+            "typed_domain_and_proof_review": "inherited_bounded_semantic_review; source_equivalence_asserted_by_tests/task_197_exhaustive_adapter_parity.rs",
+            "reviewed_semantic_disposition": "reviewed_bounded_typed_canonical_and_independent_duckdb",
+            "external_native_execution": "unattested",
+            "task_204_reconciliation": "required_not_yet_done"
+          }
         },
         {
           "id": "88-C177-S069/redshift",
@@ -2251,9 +2755,18 @@
           ],
           "candidate_status_is_not_certification": "pending_independent_implementation_review",
           "native_vendor_execution": "unattested",
-          "portable_adapter_review_status": "certified",
           "parser_or_session_boundary": null,
-          "implementation_signoff_required": true
+          "implementation_signoff_required": true,
+          "prior_adapter_evidence": {
+            "source_ledger": "docs/task-197-acceptance-ledger-v2.json#88-C177-S069",
+            "reviewed_status": "certified",
+            "certification_scope": "portable_source_fact_parity_for_independently_reviewed_bounded_semantics",
+            "owner": "TASK-180_global_release_only",
+            "typed_domain_and_proof_review": "inherited_bounded_semantic_review; source_equivalence_asserted_by_tests/task_197_exhaustive_adapter_parity.rs",
+            "reviewed_semantic_disposition": "reviewed_bounded_typed_canonical_and_independent_duckdb",
+            "external_native_execution": "unattested",
+            "task_204_reconciliation": "required_not_yet_done"
+          }
         },
         {
           "id": "88-C177-S069/snowflake",
@@ -2276,9 +2789,18 @@
           ],
           "candidate_status_is_not_certification": "pending_independent_implementation_review",
           "native_vendor_execution": "unattested",
-          "portable_adapter_review_status": "certified",
           "parser_or_session_boundary": null,
-          "implementation_signoff_required": true
+          "implementation_signoff_required": true,
+          "prior_adapter_evidence": {
+            "source_ledger": "docs/task-197-acceptance-ledger-v2.json#88-C177-S069",
+            "reviewed_status": "certified",
+            "certification_scope": "portable_source_fact_parity_for_independently_reviewed_bounded_semantics",
+            "owner": "TASK-180_global_release_only",
+            "typed_domain_and_proof_review": "inherited_bounded_semantic_review; source_equivalence_asserted_by_tests/task_197_exhaustive_adapter_parity.rs",
+            "reviewed_semantic_disposition": "reviewed_bounded_typed_canonical_and_independent_duckdb",
+            "external_native_execution": "unattested",
+            "task_204_reconciliation": "required_not_yet_done"
+          }
         },
         {
           "id": "88-C177-S069/sqlite",
@@ -2301,11 +2823,41 @@
           ],
           "candidate_status_is_not_certification": "pending_independent_implementation_review",
           "native_vendor_execution": "unattested",
-          "portable_adapter_review_status": "certified",
           "parser_or_session_boundary": null,
-          "implementation_signoff_required": true
+          "implementation_signoff_required": true,
+          "prior_adapter_evidence": {
+            "source_ledger": "docs/task-197-acceptance-ledger-v2.json#88-C177-S069",
+            "reviewed_status": "certified",
+            "certification_scope": "portable_source_fact_parity_for_independently_reviewed_bounded_semantics",
+            "owner": "TASK-180_global_release_only",
+            "typed_domain_and_proof_review": "inherited_bounded_semantic_review; source_equivalence_asserted_by_tests/task_197_exhaustive_adapter_parity.rs",
+            "reviewed_semantic_disposition": "reviewed_bounded_typed_canonical_and_independent_duckdb",
+            "external_native_execution": "unattested",
+            "task_204_reconciliation": "required_not_yet_done"
+          }
         }
-      ]
+      ],
+      "adapter_evidence_scope": {
+        "fact_scope": "read_source_type_evidence_only",
+        "boundary": "typed_source_evidence_only",
+        "evidence": {
+          "owner_freeze": "docs/task-194-acceptance-freeze.json",
+          "independent_semantic_review": "docs/task-194-independent-semantic-review.json",
+          "direct_sql": [
+            "tests/task_194_adapter_parity.rs"
+          ],
+          "compiled_dbt_manifest_catalog": [
+            "tests/task_194_adapter_parity.rs"
+          ],
+          "odcs_source_metadata": [
+            "tests/task_194_adapter_parity.rs"
+          ],
+          "runtime_oracle": "docs/task-194-acceptance-freeze.json",
+          "original_semantic_review_case": "docs/task-194-independent-semantic-review.json#88-C177-S069",
+          "independent_native_sql_oracle": "docs/task-194-independent-bag-review.json"
+        },
+        "task_204_reconciliation": "required_before_cell_promotion"
+      }
     },
     {
       "id": "88-C177-S070",
@@ -2518,9 +3070,18 @@
           ],
           "candidate_status_is_not_certification": "pending_independent_implementation_review",
           "native_vendor_execution": "unattested",
-          "portable_adapter_review_status": "certified",
           "parser_or_session_boundary": null,
-          "implementation_signoff_required": true
+          "implementation_signoff_required": true,
+          "prior_adapter_evidence": {
+            "source_ledger": "docs/task-197-acceptance-ledger-v2.json#88-C177-S070",
+            "reviewed_status": "certified",
+            "certification_scope": "portable_source_fact_parity_for_independently_reviewed_bounded_semantics",
+            "owner": "TASK-180_global_release_only",
+            "typed_domain_and_proof_review": "inherited_bounded_semantic_review; source_equivalence_asserted_by_tests/task_197_exhaustive_adapter_parity.rs",
+            "reviewed_semantic_disposition": "reviewed_bounded_typed_canonical_and_independent_duckdb",
+            "external_native_execution": "unattested",
+            "task_204_reconciliation": "required_not_yet_done"
+          }
         },
         {
           "id": "88-C177-S070/bigquery",
@@ -2543,9 +3104,18 @@
           ],
           "candidate_status_is_not_certification": "pending_independent_implementation_review",
           "native_vendor_execution": "unattested",
-          "portable_adapter_review_status": "certified",
           "parser_or_session_boundary": null,
-          "implementation_signoff_required": true
+          "implementation_signoff_required": true,
+          "prior_adapter_evidence": {
+            "source_ledger": "docs/task-197-acceptance-ledger-v2.json#88-C177-S070",
+            "reviewed_status": "certified",
+            "certification_scope": "portable_source_fact_parity_for_independently_reviewed_bounded_semantics",
+            "owner": "TASK-180_global_release_only",
+            "typed_domain_and_proof_review": "inherited_bounded_semantic_review; source_equivalence_asserted_by_tests/task_197_exhaustive_adapter_parity.rs",
+            "reviewed_semantic_disposition": "reviewed_bounded_typed_canonical_and_independent_duckdb",
+            "external_native_execution": "unattested",
+            "task_204_reconciliation": "required_not_yet_done"
+          }
         },
         {
           "id": "88-C177-S070/clickhouse",
@@ -2568,9 +3138,18 @@
           ],
           "candidate_status_is_not_certification": "pending_independent_implementation_review",
           "native_vendor_execution": "unattested",
-          "portable_adapter_review_status": "certified",
           "parser_or_session_boundary": null,
-          "implementation_signoff_required": true
+          "implementation_signoff_required": true,
+          "prior_adapter_evidence": {
+            "source_ledger": "docs/task-197-acceptance-ledger-v2.json#88-C177-S070",
+            "reviewed_status": "certified",
+            "certification_scope": "portable_source_fact_parity_for_independently_reviewed_bounded_semantics",
+            "owner": "TASK-180_global_release_only",
+            "typed_domain_and_proof_review": "inherited_bounded_semantic_review; source_equivalence_asserted_by_tests/task_197_exhaustive_adapter_parity.rs",
+            "reviewed_semantic_disposition": "reviewed_bounded_typed_canonical_and_independent_duckdb",
+            "external_native_execution": "unattested",
+            "task_204_reconciliation": "required_not_yet_done"
+          }
         },
         {
           "id": "88-C177-S070/databricks",
@@ -2593,9 +3172,18 @@
           ],
           "candidate_status_is_not_certification": "pending_independent_implementation_review",
           "native_vendor_execution": "unattested",
-          "portable_adapter_review_status": "certified",
           "parser_or_session_boundary": null,
-          "implementation_signoff_required": true
+          "implementation_signoff_required": true,
+          "prior_adapter_evidence": {
+            "source_ledger": "docs/task-197-acceptance-ledger-v2.json#88-C177-S070",
+            "reviewed_status": "certified",
+            "certification_scope": "portable_source_fact_parity_for_independently_reviewed_bounded_semantics",
+            "owner": "TASK-180_global_release_only",
+            "typed_domain_and_proof_review": "inherited_bounded_semantic_review; source_equivalence_asserted_by_tests/task_197_exhaustive_adapter_parity.rs",
+            "reviewed_semantic_disposition": "reviewed_bounded_typed_canonical_and_independent_duckdb",
+            "external_native_execution": "unattested",
+            "task_204_reconciliation": "required_not_yet_done"
+          }
         },
         {
           "id": "88-C177-S070/duckdb",
@@ -2618,9 +3206,18 @@
           ],
           "candidate_status_is_not_certification": "pending_independent_implementation_review",
           "native_vendor_execution": "unattested",
-          "portable_adapter_review_status": "certified",
           "parser_or_session_boundary": null,
-          "implementation_signoff_required": true
+          "implementation_signoff_required": true,
+          "prior_adapter_evidence": {
+            "source_ledger": "docs/task-197-acceptance-ledger-v2.json#88-C177-S070",
+            "reviewed_status": "certified",
+            "certification_scope": "portable_source_fact_parity_for_independently_reviewed_bounded_semantics",
+            "owner": "TASK-180_global_release_only",
+            "typed_domain_and_proof_review": "inherited_bounded_semantic_review; source_equivalence_asserted_by_tests/task_197_exhaustive_adapter_parity.rs",
+            "reviewed_semantic_disposition": "reviewed_bounded_typed_canonical_and_independent_duckdb",
+            "external_native_execution": "unattested",
+            "task_204_reconciliation": "required_not_yet_done"
+          }
         },
         {
           "id": "88-C177-S070/generic",
@@ -2643,9 +3240,18 @@
           ],
           "candidate_status_is_not_certification": "pending_independent_implementation_review",
           "native_vendor_execution": "unattested",
-          "portable_adapter_review_status": "certified",
           "parser_or_session_boundary": null,
-          "implementation_signoff_required": true
+          "implementation_signoff_required": true,
+          "prior_adapter_evidence": {
+            "source_ledger": "docs/task-197-acceptance-ledger-v2.json#88-C177-S070",
+            "reviewed_status": "certified",
+            "certification_scope": "portable_source_fact_parity_for_independently_reviewed_bounded_semantics",
+            "owner": "TASK-180_global_release_only",
+            "typed_domain_and_proof_review": "inherited_bounded_semantic_review; source_equivalence_asserted_by_tests/task_197_exhaustive_adapter_parity.rs",
+            "reviewed_semantic_disposition": "reviewed_bounded_typed_canonical_and_independent_duckdb",
+            "external_native_execution": "unattested",
+            "task_204_reconciliation": "required_not_yet_done"
+          }
         },
         {
           "id": "88-C177-S070/hive",
@@ -2668,9 +3274,18 @@
           ],
           "candidate_status_is_not_certification": "pending_independent_implementation_review",
           "native_vendor_execution": "unattested",
-          "portable_adapter_review_status": "certified",
           "parser_or_session_boundary": null,
-          "implementation_signoff_required": true
+          "implementation_signoff_required": true,
+          "prior_adapter_evidence": {
+            "source_ledger": "docs/task-197-acceptance-ledger-v2.json#88-C177-S070",
+            "reviewed_status": "certified",
+            "certification_scope": "portable_source_fact_parity_for_independently_reviewed_bounded_semantics",
+            "owner": "TASK-180_global_release_only",
+            "typed_domain_and_proof_review": "inherited_bounded_semantic_review; source_equivalence_asserted_by_tests/task_197_exhaustive_adapter_parity.rs",
+            "reviewed_semantic_disposition": "reviewed_bounded_typed_canonical_and_independent_duckdb",
+            "external_native_execution": "unattested",
+            "task_204_reconciliation": "required_not_yet_done"
+          }
         },
         {
           "id": "88-C177-S070/mssql",
@@ -2693,9 +3308,18 @@
           ],
           "candidate_status_is_not_certification": "pending_independent_implementation_review",
           "native_vendor_execution": "unattested",
-          "portable_adapter_review_status": "certified",
           "parser_or_session_boundary": null,
-          "implementation_signoff_required": true
+          "implementation_signoff_required": true,
+          "prior_adapter_evidence": {
+            "source_ledger": "docs/task-197-acceptance-ledger-v2.json#88-C177-S070",
+            "reviewed_status": "certified",
+            "certification_scope": "portable_source_fact_parity_for_independently_reviewed_bounded_semantics",
+            "owner": "TASK-180_global_release_only",
+            "typed_domain_and_proof_review": "inherited_bounded_semantic_review; source_equivalence_asserted_by_tests/task_197_exhaustive_adapter_parity.rs",
+            "reviewed_semantic_disposition": "reviewed_bounded_typed_canonical_and_independent_duckdb",
+            "external_native_execution": "unattested",
+            "task_204_reconciliation": "required_not_yet_done"
+          }
         },
         {
           "id": "88-C177-S070/mysql",
@@ -2718,9 +3342,18 @@
           ],
           "candidate_status_is_not_certification": "pending_independent_implementation_review",
           "native_vendor_execution": "unattested",
-          "portable_adapter_review_status": "certified",
           "parser_or_session_boundary": null,
-          "implementation_signoff_required": true
+          "implementation_signoff_required": true,
+          "prior_adapter_evidence": {
+            "source_ledger": "docs/task-197-acceptance-ledger-v2.json#88-C177-S070",
+            "reviewed_status": "certified",
+            "certification_scope": "portable_source_fact_parity_for_independently_reviewed_bounded_semantics",
+            "owner": "TASK-180_global_release_only",
+            "typed_domain_and_proof_review": "inherited_bounded_semantic_review; source_equivalence_asserted_by_tests/task_197_exhaustive_adapter_parity.rs",
+            "reviewed_semantic_disposition": "reviewed_bounded_typed_canonical_and_independent_duckdb",
+            "external_native_execution": "unattested",
+            "task_204_reconciliation": "required_not_yet_done"
+          }
         },
         {
           "id": "88-C177-S070/postgresql",
@@ -2743,9 +3376,18 @@
           ],
           "candidate_status_is_not_certification": "pending_independent_implementation_review",
           "native_vendor_execution": "unattested",
-          "portable_adapter_review_status": "certified",
           "parser_or_session_boundary": null,
-          "implementation_signoff_required": true
+          "implementation_signoff_required": true,
+          "prior_adapter_evidence": {
+            "source_ledger": "docs/task-197-acceptance-ledger-v2.json#88-C177-S070",
+            "reviewed_status": "certified",
+            "certification_scope": "portable_source_fact_parity_for_independently_reviewed_bounded_semantics",
+            "owner": "TASK-180_global_release_only",
+            "typed_domain_and_proof_review": "inherited_bounded_semantic_review; source_equivalence_asserted_by_tests/task_197_exhaustive_adapter_parity.rs",
+            "reviewed_semantic_disposition": "reviewed_bounded_typed_canonical_and_independent_duckdb",
+            "external_native_execution": "unattested",
+            "task_204_reconciliation": "required_not_yet_done"
+          }
         },
         {
           "id": "88-C177-S070/redshift",
@@ -2768,9 +3410,18 @@
           ],
           "candidate_status_is_not_certification": "pending_independent_implementation_review",
           "native_vendor_execution": "unattested",
-          "portable_adapter_review_status": "certified",
           "parser_or_session_boundary": null,
-          "implementation_signoff_required": true
+          "implementation_signoff_required": true,
+          "prior_adapter_evidence": {
+            "source_ledger": "docs/task-197-acceptance-ledger-v2.json#88-C177-S070",
+            "reviewed_status": "certified",
+            "certification_scope": "portable_source_fact_parity_for_independently_reviewed_bounded_semantics",
+            "owner": "TASK-180_global_release_only",
+            "typed_domain_and_proof_review": "inherited_bounded_semantic_review; source_equivalence_asserted_by_tests/task_197_exhaustive_adapter_parity.rs",
+            "reviewed_semantic_disposition": "reviewed_bounded_typed_canonical_and_independent_duckdb",
+            "external_native_execution": "unattested",
+            "task_204_reconciliation": "required_not_yet_done"
+          }
         },
         {
           "id": "88-C177-S070/snowflake",
@@ -2793,9 +3444,18 @@
           ],
           "candidate_status_is_not_certification": "pending_independent_implementation_review",
           "native_vendor_execution": "unattested",
-          "portable_adapter_review_status": "certified",
           "parser_or_session_boundary": null,
-          "implementation_signoff_required": true
+          "implementation_signoff_required": true,
+          "prior_adapter_evidence": {
+            "source_ledger": "docs/task-197-acceptance-ledger-v2.json#88-C177-S070",
+            "reviewed_status": "certified",
+            "certification_scope": "portable_source_fact_parity_for_independently_reviewed_bounded_semantics",
+            "owner": "TASK-180_global_release_only",
+            "typed_domain_and_proof_review": "inherited_bounded_semantic_review; source_equivalence_asserted_by_tests/task_197_exhaustive_adapter_parity.rs",
+            "reviewed_semantic_disposition": "reviewed_bounded_typed_canonical_and_independent_duckdb",
+            "external_native_execution": "unattested",
+            "task_204_reconciliation": "required_not_yet_done"
+          }
         },
         {
           "id": "88-C177-S070/sqlite",
@@ -2818,11 +3478,41 @@
           ],
           "candidate_status_is_not_certification": "pending_independent_implementation_review",
           "native_vendor_execution": "unattested",
-          "portable_adapter_review_status": "certified",
           "parser_or_session_boundary": null,
-          "implementation_signoff_required": true
+          "implementation_signoff_required": true,
+          "prior_adapter_evidence": {
+            "source_ledger": "docs/task-197-acceptance-ledger-v2.json#88-C177-S070",
+            "reviewed_status": "certified",
+            "certification_scope": "portable_source_fact_parity_for_independently_reviewed_bounded_semantics",
+            "owner": "TASK-180_global_release_only",
+            "typed_domain_and_proof_review": "inherited_bounded_semantic_review; source_equivalence_asserted_by_tests/task_197_exhaustive_adapter_parity.rs",
+            "reviewed_semantic_disposition": "reviewed_bounded_typed_canonical_and_independent_duckdb",
+            "external_native_execution": "unattested",
+            "task_204_reconciliation": "required_not_yet_done"
+          }
         }
-      ]
+      ],
+      "adapter_evidence_scope": {
+        "fact_scope": "read_source_type_evidence_only",
+        "boundary": "typed_source_evidence_only",
+        "evidence": {
+          "owner_freeze": "docs/task-194-acceptance-freeze.json",
+          "independent_semantic_review": "docs/task-194-independent-semantic-review.json",
+          "direct_sql": [
+            "tests/task_194_adapter_parity.rs"
+          ],
+          "compiled_dbt_manifest_catalog": [
+            "tests/task_194_adapter_parity.rs"
+          ],
+          "odcs_source_metadata": [
+            "tests/task_194_adapter_parity.rs"
+          ],
+          "runtime_oracle": "docs/task-194-acceptance-freeze.json",
+          "original_semantic_review_case": "docs/task-194-independent-semantic-review.json#88-C177-S070",
+          "independent_native_sql_oracle": "docs/task-194-independent-bag-review.json"
+        },
+        "task_204_reconciliation": "required_before_cell_promotion"
+      }
     },
     {
       "id": "88-C177-S071",
@@ -3044,9 +3734,18 @@
           ],
           "candidate_status_is_not_certification": "pending_independent_implementation_review",
           "native_vendor_execution": "unattested",
-          "portable_adapter_review_status": "certified",
           "parser_or_session_boundary": null,
-          "implementation_signoff_required": true
+          "implementation_signoff_required": true,
+          "prior_adapter_evidence": {
+            "source_ledger": "docs/task-197-acceptance-ledger-v2.json#88-C177-S071",
+            "reviewed_status": "certified",
+            "certification_scope": "portable_source_fact_parity_for_independently_reviewed_bounded_semantics",
+            "owner": "TASK-180_global_release_only",
+            "typed_domain_and_proof_review": "inherited_bounded_semantic_review; source_equivalence_asserted_by_tests/task_197_exhaustive_adapter_parity.rs",
+            "reviewed_semantic_disposition": "reviewed_bounded_typed_canonical_and_independent_duckdb",
+            "external_native_execution": "unattested",
+            "task_204_reconciliation": "required_not_yet_done"
+          }
         },
         {
           "id": "88-C177-S071/bigquery",
@@ -3069,9 +3768,18 @@
           ],
           "candidate_status_is_not_certification": "pending_independent_implementation_review",
           "native_vendor_execution": "unattested",
-          "portable_adapter_review_status": "certified",
           "parser_or_session_boundary": null,
-          "implementation_signoff_required": true
+          "implementation_signoff_required": true,
+          "prior_adapter_evidence": {
+            "source_ledger": "docs/task-197-acceptance-ledger-v2.json#88-C177-S071",
+            "reviewed_status": "certified",
+            "certification_scope": "portable_source_fact_parity_for_independently_reviewed_bounded_semantics",
+            "owner": "TASK-180_global_release_only",
+            "typed_domain_and_proof_review": "inherited_bounded_semantic_review; source_equivalence_asserted_by_tests/task_197_exhaustive_adapter_parity.rs",
+            "reviewed_semantic_disposition": "reviewed_bounded_typed_canonical_and_independent_duckdb",
+            "external_native_execution": "unattested",
+            "task_204_reconciliation": "required_not_yet_done"
+          }
         },
         {
           "id": "88-C177-S071/clickhouse",
@@ -3094,9 +3802,18 @@
           ],
           "candidate_status_is_not_certification": "pending_independent_implementation_review",
           "native_vendor_execution": "unattested",
-          "portable_adapter_review_status": "certified",
           "parser_or_session_boundary": null,
-          "implementation_signoff_required": true
+          "implementation_signoff_required": true,
+          "prior_adapter_evidence": {
+            "source_ledger": "docs/task-197-acceptance-ledger-v2.json#88-C177-S071",
+            "reviewed_status": "certified",
+            "certification_scope": "portable_source_fact_parity_for_independently_reviewed_bounded_semantics",
+            "owner": "TASK-180_global_release_only",
+            "typed_domain_and_proof_review": "inherited_bounded_semantic_review; source_equivalence_asserted_by_tests/task_197_exhaustive_adapter_parity.rs",
+            "reviewed_semantic_disposition": "reviewed_bounded_typed_canonical_and_independent_duckdb",
+            "external_native_execution": "unattested",
+            "task_204_reconciliation": "required_not_yet_done"
+          }
         },
         {
           "id": "88-C177-S071/databricks",
@@ -3119,9 +3836,18 @@
           ],
           "candidate_status_is_not_certification": "pending_independent_implementation_review",
           "native_vendor_execution": "unattested",
-          "portable_adapter_review_status": "certified",
           "parser_or_session_boundary": null,
-          "implementation_signoff_required": true
+          "implementation_signoff_required": true,
+          "prior_adapter_evidence": {
+            "source_ledger": "docs/task-197-acceptance-ledger-v2.json#88-C177-S071",
+            "reviewed_status": "certified",
+            "certification_scope": "portable_source_fact_parity_for_independently_reviewed_bounded_semantics",
+            "owner": "TASK-180_global_release_only",
+            "typed_domain_and_proof_review": "inherited_bounded_semantic_review; source_equivalence_asserted_by_tests/task_197_exhaustive_adapter_parity.rs",
+            "reviewed_semantic_disposition": "reviewed_bounded_typed_canonical_and_independent_duckdb",
+            "external_native_execution": "unattested",
+            "task_204_reconciliation": "required_not_yet_done"
+          }
         },
         {
           "id": "88-C177-S071/duckdb",
@@ -3144,9 +3870,18 @@
           ],
           "candidate_status_is_not_certification": "pending_independent_implementation_review",
           "native_vendor_execution": "unattested",
-          "portable_adapter_review_status": "certified",
           "parser_or_session_boundary": null,
-          "implementation_signoff_required": true
+          "implementation_signoff_required": true,
+          "prior_adapter_evidence": {
+            "source_ledger": "docs/task-197-acceptance-ledger-v2.json#88-C177-S071",
+            "reviewed_status": "certified",
+            "certification_scope": "portable_source_fact_parity_for_independently_reviewed_bounded_semantics",
+            "owner": "TASK-180_global_release_only",
+            "typed_domain_and_proof_review": "inherited_bounded_semantic_review; source_equivalence_asserted_by_tests/task_197_exhaustive_adapter_parity.rs",
+            "reviewed_semantic_disposition": "reviewed_bounded_typed_canonical_and_independent_duckdb",
+            "external_native_execution": "unattested",
+            "task_204_reconciliation": "required_not_yet_done"
+          }
         },
         {
           "id": "88-C177-S071/generic",
@@ -3169,9 +3904,18 @@
           ],
           "candidate_status_is_not_certification": "pending_independent_implementation_review",
           "native_vendor_execution": "unattested",
-          "portable_adapter_review_status": "certified",
           "parser_or_session_boundary": null,
-          "implementation_signoff_required": true
+          "implementation_signoff_required": true,
+          "prior_adapter_evidence": {
+            "source_ledger": "docs/task-197-acceptance-ledger-v2.json#88-C177-S071",
+            "reviewed_status": "certified",
+            "certification_scope": "portable_source_fact_parity_for_independently_reviewed_bounded_semantics",
+            "owner": "TASK-180_global_release_only",
+            "typed_domain_and_proof_review": "inherited_bounded_semantic_review; source_equivalence_asserted_by_tests/task_197_exhaustive_adapter_parity.rs",
+            "reviewed_semantic_disposition": "reviewed_bounded_typed_canonical_and_independent_duckdb",
+            "external_native_execution": "unattested",
+            "task_204_reconciliation": "required_not_yet_done"
+          }
         },
         {
           "id": "88-C177-S071/hive",
@@ -3194,9 +3938,18 @@
           ],
           "candidate_status_is_not_certification": "pending_independent_implementation_review",
           "native_vendor_execution": "unattested",
-          "portable_adapter_review_status": "certified",
           "parser_or_session_boundary": null,
-          "implementation_signoff_required": true
+          "implementation_signoff_required": true,
+          "prior_adapter_evidence": {
+            "source_ledger": "docs/task-197-acceptance-ledger-v2.json#88-C177-S071",
+            "reviewed_status": "certified",
+            "certification_scope": "portable_source_fact_parity_for_independently_reviewed_bounded_semantics",
+            "owner": "TASK-180_global_release_only",
+            "typed_domain_and_proof_review": "inherited_bounded_semantic_review; source_equivalence_asserted_by_tests/task_197_exhaustive_adapter_parity.rs",
+            "reviewed_semantic_disposition": "reviewed_bounded_typed_canonical_and_independent_duckdb",
+            "external_native_execution": "unattested",
+            "task_204_reconciliation": "required_not_yet_done"
+          }
         },
         {
           "id": "88-C177-S071/mssql",
@@ -3219,9 +3972,18 @@
           ],
           "candidate_status_is_not_certification": "pending_independent_implementation_review",
           "native_vendor_execution": "unattested",
-          "portable_adapter_review_status": "certified",
           "parser_or_session_boundary": null,
-          "implementation_signoff_required": true
+          "implementation_signoff_required": true,
+          "prior_adapter_evidence": {
+            "source_ledger": "docs/task-197-acceptance-ledger-v2.json#88-C177-S071",
+            "reviewed_status": "certified",
+            "certification_scope": "portable_source_fact_parity_for_independently_reviewed_bounded_semantics",
+            "owner": "TASK-180_global_release_only",
+            "typed_domain_and_proof_review": "inherited_bounded_semantic_review; source_equivalence_asserted_by_tests/task_197_exhaustive_adapter_parity.rs",
+            "reviewed_semantic_disposition": "reviewed_bounded_typed_canonical_and_independent_duckdb",
+            "external_native_execution": "unattested",
+            "task_204_reconciliation": "required_not_yet_done"
+          }
         },
         {
           "id": "88-C177-S071/mysql",
@@ -3244,9 +4006,18 @@
           ],
           "candidate_status_is_not_certification": "pending_independent_implementation_review",
           "native_vendor_execution": "unattested",
-          "portable_adapter_review_status": "certified",
           "parser_or_session_boundary": null,
-          "implementation_signoff_required": true
+          "implementation_signoff_required": true,
+          "prior_adapter_evidence": {
+            "source_ledger": "docs/task-197-acceptance-ledger-v2.json#88-C177-S071",
+            "reviewed_status": "certified",
+            "certification_scope": "portable_source_fact_parity_for_independently_reviewed_bounded_semantics",
+            "owner": "TASK-180_global_release_only",
+            "typed_domain_and_proof_review": "inherited_bounded_semantic_review; source_equivalence_asserted_by_tests/task_197_exhaustive_adapter_parity.rs",
+            "reviewed_semantic_disposition": "reviewed_bounded_typed_canonical_and_independent_duckdb",
+            "external_native_execution": "unattested",
+            "task_204_reconciliation": "required_not_yet_done"
+          }
         },
         {
           "id": "88-C177-S071/postgresql",
@@ -3269,9 +4040,18 @@
           ],
           "candidate_status_is_not_certification": "pending_independent_implementation_review",
           "native_vendor_execution": "unattested",
-          "portable_adapter_review_status": "certified",
           "parser_or_session_boundary": null,
-          "implementation_signoff_required": true
+          "implementation_signoff_required": true,
+          "prior_adapter_evidence": {
+            "source_ledger": "docs/task-197-acceptance-ledger-v2.json#88-C177-S071",
+            "reviewed_status": "certified",
+            "certification_scope": "portable_source_fact_parity_for_independently_reviewed_bounded_semantics",
+            "owner": "TASK-180_global_release_only",
+            "typed_domain_and_proof_review": "inherited_bounded_semantic_review; source_equivalence_asserted_by_tests/task_197_exhaustive_adapter_parity.rs",
+            "reviewed_semantic_disposition": "reviewed_bounded_typed_canonical_and_independent_duckdb",
+            "external_native_execution": "unattested",
+            "task_204_reconciliation": "required_not_yet_done"
+          }
         },
         {
           "id": "88-C177-S071/redshift",
@@ -3294,9 +4074,18 @@
           ],
           "candidate_status_is_not_certification": "pending_independent_implementation_review",
           "native_vendor_execution": "unattested",
-          "portable_adapter_review_status": "certified",
           "parser_or_session_boundary": null,
-          "implementation_signoff_required": true
+          "implementation_signoff_required": true,
+          "prior_adapter_evidence": {
+            "source_ledger": "docs/task-197-acceptance-ledger-v2.json#88-C177-S071",
+            "reviewed_status": "certified",
+            "certification_scope": "portable_source_fact_parity_for_independently_reviewed_bounded_semantics",
+            "owner": "TASK-180_global_release_only",
+            "typed_domain_and_proof_review": "inherited_bounded_semantic_review; source_equivalence_asserted_by_tests/task_197_exhaustive_adapter_parity.rs",
+            "reviewed_semantic_disposition": "reviewed_bounded_typed_canonical_and_independent_duckdb",
+            "external_native_execution": "unattested",
+            "task_204_reconciliation": "required_not_yet_done"
+          }
         },
         {
           "id": "88-C177-S071/snowflake",
@@ -3319,9 +4108,18 @@
           ],
           "candidate_status_is_not_certification": "pending_independent_implementation_review",
           "native_vendor_execution": "unattested",
-          "portable_adapter_review_status": "certified",
           "parser_or_session_boundary": null,
-          "implementation_signoff_required": true
+          "implementation_signoff_required": true,
+          "prior_adapter_evidence": {
+            "source_ledger": "docs/task-197-acceptance-ledger-v2.json#88-C177-S071",
+            "reviewed_status": "certified",
+            "certification_scope": "portable_source_fact_parity_for_independently_reviewed_bounded_semantics",
+            "owner": "TASK-180_global_release_only",
+            "typed_domain_and_proof_review": "inherited_bounded_semantic_review; source_equivalence_asserted_by_tests/task_197_exhaustive_adapter_parity.rs",
+            "reviewed_semantic_disposition": "reviewed_bounded_typed_canonical_and_independent_duckdb",
+            "external_native_execution": "unattested",
+            "task_204_reconciliation": "required_not_yet_done"
+          }
         },
         {
           "id": "88-C177-S071/sqlite",
@@ -3344,11 +4142,41 @@
           ],
           "candidate_status_is_not_certification": "pending_independent_implementation_review",
           "native_vendor_execution": "unattested",
-          "portable_adapter_review_status": "certified",
           "parser_or_session_boundary": null,
-          "implementation_signoff_required": true
+          "implementation_signoff_required": true,
+          "prior_adapter_evidence": {
+            "source_ledger": "docs/task-197-acceptance-ledger-v2.json#88-C177-S071",
+            "reviewed_status": "certified",
+            "certification_scope": "portable_source_fact_parity_for_independently_reviewed_bounded_semantics",
+            "owner": "TASK-180_global_release_only",
+            "typed_domain_and_proof_review": "inherited_bounded_semantic_review; source_equivalence_asserted_by_tests/task_197_exhaustive_adapter_parity.rs",
+            "reviewed_semantic_disposition": "reviewed_bounded_typed_canonical_and_independent_duckdb",
+            "external_native_execution": "unattested",
+            "task_204_reconciliation": "required_not_yet_done"
+          }
         }
-      ]
+      ],
+      "adapter_evidence_scope": {
+        "fact_scope": "read_source_type_evidence_only",
+        "boundary": "typed_source_evidence_only",
+        "evidence": {
+          "owner_freeze": "docs/task-194-acceptance-freeze.json",
+          "independent_semantic_review": "docs/task-194-independent-semantic-review.json",
+          "direct_sql": [
+            "tests/task_194_adapter_parity.rs"
+          ],
+          "compiled_dbt_manifest_catalog": [
+            "tests/task_194_adapter_parity.rs"
+          ],
+          "odcs_source_metadata": [
+            "tests/task_194_adapter_parity.rs"
+          ],
+          "runtime_oracle": "docs/task-194-acceptance-freeze.json",
+          "original_semantic_review_case": "docs/task-194-independent-semantic-review.json#88-C177-S071",
+          "independent_native_sql_oracle": "docs/task-194-independent-bag-review.json"
+        },
+        "task_204_reconciliation": "required_before_cell_promotion"
+      }
     },
     {
       "id": "88-C177-S072",
@@ -3561,9 +4389,18 @@
           ],
           "candidate_status_is_not_certification": "pending_independent_implementation_review",
           "native_vendor_execution": "unattested",
-          "portable_adapter_review_status": "certified",
           "parser_or_session_boundary": null,
-          "implementation_signoff_required": true
+          "implementation_signoff_required": true,
+          "prior_adapter_evidence": {
+            "source_ledger": "docs/task-197-acceptance-ledger-v2.json#88-C177-S072",
+            "reviewed_status": "certified",
+            "certification_scope": "portable_source_fact_parity_for_independently_reviewed_bounded_semantics",
+            "owner": "TASK-180_global_release_only",
+            "typed_domain_and_proof_review": "inherited_bounded_semantic_review; source_equivalence_asserted_by_tests/task_197_exhaustive_adapter_parity.rs",
+            "reviewed_semantic_disposition": "reviewed_bounded_typed_canonical_and_independent_duckdb",
+            "external_native_execution": "unattested",
+            "task_204_reconciliation": "required_not_yet_done"
+          }
         },
         {
           "id": "88-C177-S072/bigquery",
@@ -3586,9 +4423,18 @@
           ],
           "candidate_status_is_not_certification": "pending_independent_implementation_review",
           "native_vendor_execution": "unattested",
-          "portable_adapter_review_status": "certified",
           "parser_or_session_boundary": null,
-          "implementation_signoff_required": true
+          "implementation_signoff_required": true,
+          "prior_adapter_evidence": {
+            "source_ledger": "docs/task-197-acceptance-ledger-v2.json#88-C177-S072",
+            "reviewed_status": "certified",
+            "certification_scope": "portable_source_fact_parity_for_independently_reviewed_bounded_semantics",
+            "owner": "TASK-180_global_release_only",
+            "typed_domain_and_proof_review": "inherited_bounded_semantic_review; source_equivalence_asserted_by_tests/task_197_exhaustive_adapter_parity.rs",
+            "reviewed_semantic_disposition": "reviewed_bounded_typed_canonical_and_independent_duckdb",
+            "external_native_execution": "unattested",
+            "task_204_reconciliation": "required_not_yet_done"
+          }
         },
         {
           "id": "88-C177-S072/clickhouse",
@@ -3611,9 +4457,18 @@
           ],
           "candidate_status_is_not_certification": "pending_independent_implementation_review",
           "native_vendor_execution": "unattested",
-          "portable_adapter_review_status": "certified",
           "parser_or_session_boundary": null,
-          "implementation_signoff_required": true
+          "implementation_signoff_required": true,
+          "prior_adapter_evidence": {
+            "source_ledger": "docs/task-197-acceptance-ledger-v2.json#88-C177-S072",
+            "reviewed_status": "certified",
+            "certification_scope": "portable_source_fact_parity_for_independently_reviewed_bounded_semantics",
+            "owner": "TASK-180_global_release_only",
+            "typed_domain_and_proof_review": "inherited_bounded_semantic_review; source_equivalence_asserted_by_tests/task_197_exhaustive_adapter_parity.rs",
+            "reviewed_semantic_disposition": "reviewed_bounded_typed_canonical_and_independent_duckdb",
+            "external_native_execution": "unattested",
+            "task_204_reconciliation": "required_not_yet_done"
+          }
         },
         {
           "id": "88-C177-S072/databricks",
@@ -3636,9 +4491,18 @@
           ],
           "candidate_status_is_not_certification": "pending_independent_implementation_review",
           "native_vendor_execution": "unattested",
-          "portable_adapter_review_status": "certified",
           "parser_or_session_boundary": null,
-          "implementation_signoff_required": true
+          "implementation_signoff_required": true,
+          "prior_adapter_evidence": {
+            "source_ledger": "docs/task-197-acceptance-ledger-v2.json#88-C177-S072",
+            "reviewed_status": "certified",
+            "certification_scope": "portable_source_fact_parity_for_independently_reviewed_bounded_semantics",
+            "owner": "TASK-180_global_release_only",
+            "typed_domain_and_proof_review": "inherited_bounded_semantic_review; source_equivalence_asserted_by_tests/task_197_exhaustive_adapter_parity.rs",
+            "reviewed_semantic_disposition": "reviewed_bounded_typed_canonical_and_independent_duckdb",
+            "external_native_execution": "unattested",
+            "task_204_reconciliation": "required_not_yet_done"
+          }
         },
         {
           "id": "88-C177-S072/duckdb",
@@ -3661,9 +4525,18 @@
           ],
           "candidate_status_is_not_certification": "pending_independent_implementation_review",
           "native_vendor_execution": "unattested",
-          "portable_adapter_review_status": "certified",
           "parser_or_session_boundary": null,
-          "implementation_signoff_required": true
+          "implementation_signoff_required": true,
+          "prior_adapter_evidence": {
+            "source_ledger": "docs/task-197-acceptance-ledger-v2.json#88-C177-S072",
+            "reviewed_status": "certified",
+            "certification_scope": "portable_source_fact_parity_for_independently_reviewed_bounded_semantics",
+            "owner": "TASK-180_global_release_only",
+            "typed_domain_and_proof_review": "inherited_bounded_semantic_review; source_equivalence_asserted_by_tests/task_197_exhaustive_adapter_parity.rs",
+            "reviewed_semantic_disposition": "reviewed_bounded_typed_canonical_and_independent_duckdb",
+            "external_native_execution": "unattested",
+            "task_204_reconciliation": "required_not_yet_done"
+          }
         },
         {
           "id": "88-C177-S072/generic",
@@ -3686,9 +4559,18 @@
           ],
           "candidate_status_is_not_certification": "pending_independent_implementation_review",
           "native_vendor_execution": "unattested",
-          "portable_adapter_review_status": "certified",
           "parser_or_session_boundary": null,
-          "implementation_signoff_required": true
+          "implementation_signoff_required": true,
+          "prior_adapter_evidence": {
+            "source_ledger": "docs/task-197-acceptance-ledger-v2.json#88-C177-S072",
+            "reviewed_status": "certified",
+            "certification_scope": "portable_source_fact_parity_for_independently_reviewed_bounded_semantics",
+            "owner": "TASK-180_global_release_only",
+            "typed_domain_and_proof_review": "inherited_bounded_semantic_review; source_equivalence_asserted_by_tests/task_197_exhaustive_adapter_parity.rs",
+            "reviewed_semantic_disposition": "reviewed_bounded_typed_canonical_and_independent_duckdb",
+            "external_native_execution": "unattested",
+            "task_204_reconciliation": "required_not_yet_done"
+          }
         },
         {
           "id": "88-C177-S072/hive",
@@ -3711,9 +4593,18 @@
           ],
           "candidate_status_is_not_certification": "pending_independent_implementation_review",
           "native_vendor_execution": "unattested",
-          "portable_adapter_review_status": "certified",
           "parser_or_session_boundary": null,
-          "implementation_signoff_required": true
+          "implementation_signoff_required": true,
+          "prior_adapter_evidence": {
+            "source_ledger": "docs/task-197-acceptance-ledger-v2.json#88-C177-S072",
+            "reviewed_status": "certified",
+            "certification_scope": "portable_source_fact_parity_for_independently_reviewed_bounded_semantics",
+            "owner": "TASK-180_global_release_only",
+            "typed_domain_and_proof_review": "inherited_bounded_semantic_review; source_equivalence_asserted_by_tests/task_197_exhaustive_adapter_parity.rs",
+            "reviewed_semantic_disposition": "reviewed_bounded_typed_canonical_and_independent_duckdb",
+            "external_native_execution": "unattested",
+            "task_204_reconciliation": "required_not_yet_done"
+          }
         },
         {
           "id": "88-C177-S072/mssql",
@@ -3736,9 +4627,18 @@
           ],
           "candidate_status_is_not_certification": "pending_independent_implementation_review",
           "native_vendor_execution": "unattested",
-          "portable_adapter_review_status": "certified",
           "parser_or_session_boundary": null,
-          "implementation_signoff_required": true
+          "implementation_signoff_required": true,
+          "prior_adapter_evidence": {
+            "source_ledger": "docs/task-197-acceptance-ledger-v2.json#88-C177-S072",
+            "reviewed_status": "certified",
+            "certification_scope": "portable_source_fact_parity_for_independently_reviewed_bounded_semantics",
+            "owner": "TASK-180_global_release_only",
+            "typed_domain_and_proof_review": "inherited_bounded_semantic_review; source_equivalence_asserted_by_tests/task_197_exhaustive_adapter_parity.rs",
+            "reviewed_semantic_disposition": "reviewed_bounded_typed_canonical_and_independent_duckdb",
+            "external_native_execution": "unattested",
+            "task_204_reconciliation": "required_not_yet_done"
+          }
         },
         {
           "id": "88-C177-S072/mysql",
@@ -3761,9 +4661,18 @@
           ],
           "candidate_status_is_not_certification": "pending_independent_implementation_review",
           "native_vendor_execution": "unattested",
-          "portable_adapter_review_status": "certified",
           "parser_or_session_boundary": null,
-          "implementation_signoff_required": true
+          "implementation_signoff_required": true,
+          "prior_adapter_evidence": {
+            "source_ledger": "docs/task-197-acceptance-ledger-v2.json#88-C177-S072",
+            "reviewed_status": "certified",
+            "certification_scope": "portable_source_fact_parity_for_independently_reviewed_bounded_semantics",
+            "owner": "TASK-180_global_release_only",
+            "typed_domain_and_proof_review": "inherited_bounded_semantic_review; source_equivalence_asserted_by_tests/task_197_exhaustive_adapter_parity.rs",
+            "reviewed_semantic_disposition": "reviewed_bounded_typed_canonical_and_independent_duckdb",
+            "external_native_execution": "unattested",
+            "task_204_reconciliation": "required_not_yet_done"
+          }
         },
         {
           "id": "88-C177-S072/postgresql",
@@ -3786,9 +4695,18 @@
           ],
           "candidate_status_is_not_certification": "pending_independent_implementation_review",
           "native_vendor_execution": "unattested",
-          "portable_adapter_review_status": "certified",
           "parser_or_session_boundary": null,
-          "implementation_signoff_required": true
+          "implementation_signoff_required": true,
+          "prior_adapter_evidence": {
+            "source_ledger": "docs/task-197-acceptance-ledger-v2.json#88-C177-S072",
+            "reviewed_status": "certified",
+            "certification_scope": "portable_source_fact_parity_for_independently_reviewed_bounded_semantics",
+            "owner": "TASK-180_global_release_only",
+            "typed_domain_and_proof_review": "inherited_bounded_semantic_review; source_equivalence_asserted_by_tests/task_197_exhaustive_adapter_parity.rs",
+            "reviewed_semantic_disposition": "reviewed_bounded_typed_canonical_and_independent_duckdb",
+            "external_native_execution": "unattested",
+            "task_204_reconciliation": "required_not_yet_done"
+          }
         },
         {
           "id": "88-C177-S072/redshift",
@@ -3811,9 +4729,18 @@
           ],
           "candidate_status_is_not_certification": "pending_independent_implementation_review",
           "native_vendor_execution": "unattested",
-          "portable_adapter_review_status": "certified",
           "parser_or_session_boundary": null,
-          "implementation_signoff_required": true
+          "implementation_signoff_required": true,
+          "prior_adapter_evidence": {
+            "source_ledger": "docs/task-197-acceptance-ledger-v2.json#88-C177-S072",
+            "reviewed_status": "certified",
+            "certification_scope": "portable_source_fact_parity_for_independently_reviewed_bounded_semantics",
+            "owner": "TASK-180_global_release_only",
+            "typed_domain_and_proof_review": "inherited_bounded_semantic_review; source_equivalence_asserted_by_tests/task_197_exhaustive_adapter_parity.rs",
+            "reviewed_semantic_disposition": "reviewed_bounded_typed_canonical_and_independent_duckdb",
+            "external_native_execution": "unattested",
+            "task_204_reconciliation": "required_not_yet_done"
+          }
         },
         {
           "id": "88-C177-S072/snowflake",
@@ -3836,9 +4763,18 @@
           ],
           "candidate_status_is_not_certification": "pending_independent_implementation_review",
           "native_vendor_execution": "unattested",
-          "portable_adapter_review_status": "certified",
           "parser_or_session_boundary": null,
-          "implementation_signoff_required": true
+          "implementation_signoff_required": true,
+          "prior_adapter_evidence": {
+            "source_ledger": "docs/task-197-acceptance-ledger-v2.json#88-C177-S072",
+            "reviewed_status": "certified",
+            "certification_scope": "portable_source_fact_parity_for_independently_reviewed_bounded_semantics",
+            "owner": "TASK-180_global_release_only",
+            "typed_domain_and_proof_review": "inherited_bounded_semantic_review; source_equivalence_asserted_by_tests/task_197_exhaustive_adapter_parity.rs",
+            "reviewed_semantic_disposition": "reviewed_bounded_typed_canonical_and_independent_duckdb",
+            "external_native_execution": "unattested",
+            "task_204_reconciliation": "required_not_yet_done"
+          }
         },
         {
           "id": "88-C177-S072/sqlite",
@@ -3861,11 +4797,41 @@
           ],
           "candidate_status_is_not_certification": "pending_independent_implementation_review",
           "native_vendor_execution": "unattested",
-          "portable_adapter_review_status": "certified",
           "parser_or_session_boundary": null,
-          "implementation_signoff_required": true
+          "implementation_signoff_required": true,
+          "prior_adapter_evidence": {
+            "source_ledger": "docs/task-197-acceptance-ledger-v2.json#88-C177-S072",
+            "reviewed_status": "certified",
+            "certification_scope": "portable_source_fact_parity_for_independently_reviewed_bounded_semantics",
+            "owner": "TASK-180_global_release_only",
+            "typed_domain_and_proof_review": "inherited_bounded_semantic_review; source_equivalence_asserted_by_tests/task_197_exhaustive_adapter_parity.rs",
+            "reviewed_semantic_disposition": "reviewed_bounded_typed_canonical_and_independent_duckdb",
+            "external_native_execution": "unattested",
+            "task_204_reconciliation": "required_not_yet_done"
+          }
         }
-      ]
+      ],
+      "adapter_evidence_scope": {
+        "fact_scope": "read_source_type_evidence_only",
+        "boundary": "typed_source_evidence_only",
+        "evidence": {
+          "owner_freeze": "docs/task-194-acceptance-freeze.json",
+          "independent_semantic_review": "docs/task-194-independent-semantic-review.json",
+          "direct_sql": [
+            "tests/task_194_adapter_parity.rs"
+          ],
+          "compiled_dbt_manifest_catalog": [
+            "tests/task_194_adapter_parity.rs"
+          ],
+          "odcs_source_metadata": [
+            "tests/task_194_adapter_parity.rs"
+          ],
+          "runtime_oracle": "docs/task-194-acceptance-freeze.json",
+          "original_semantic_review_case": "docs/task-194-independent-semantic-review.json#88-C177-S072",
+          "independent_native_sql_oracle": "docs/task-194-independent-bag-review.json"
+        },
+        "task_204_reconciliation": "required_before_cell_promotion"
+      }
     },
     {
       "id": "88-C177-S073",
@@ -4078,9 +5044,18 @@
           ],
           "candidate_status_is_not_certification": "pending_independent_implementation_review",
           "native_vendor_execution": "unattested",
-          "portable_adapter_review_status": "certified",
           "parser_or_session_boundary": null,
-          "implementation_signoff_required": true
+          "implementation_signoff_required": true,
+          "prior_adapter_evidence": {
+            "source_ledger": "docs/task-197-acceptance-ledger-v2.json#88-C177-S073",
+            "reviewed_status": "certified",
+            "certification_scope": "portable_source_fact_parity_for_independently_reviewed_bounded_semantics",
+            "owner": "TASK-180_global_release_only",
+            "typed_domain_and_proof_review": "inherited_bounded_semantic_review; source_equivalence_asserted_by_tests/task_197_exhaustive_adapter_parity.rs",
+            "reviewed_semantic_disposition": "reviewed_bounded_typed_canonical_and_independent_duckdb",
+            "external_native_execution": "unattested",
+            "task_204_reconciliation": "required_not_yet_done"
+          }
         },
         {
           "id": "88-C177-S073/bigquery",
@@ -4103,9 +5078,18 @@
           ],
           "candidate_status_is_not_certification": "pending_independent_implementation_review",
           "native_vendor_execution": "unattested",
-          "portable_adapter_review_status": "certified",
           "parser_or_session_boundary": null,
-          "implementation_signoff_required": true
+          "implementation_signoff_required": true,
+          "prior_adapter_evidence": {
+            "source_ledger": "docs/task-197-acceptance-ledger-v2.json#88-C177-S073",
+            "reviewed_status": "certified",
+            "certification_scope": "portable_source_fact_parity_for_independently_reviewed_bounded_semantics",
+            "owner": "TASK-180_global_release_only",
+            "typed_domain_and_proof_review": "inherited_bounded_semantic_review; source_equivalence_asserted_by_tests/task_197_exhaustive_adapter_parity.rs",
+            "reviewed_semantic_disposition": "reviewed_bounded_typed_canonical_and_independent_duckdb",
+            "external_native_execution": "unattested",
+            "task_204_reconciliation": "required_not_yet_done"
+          }
         },
         {
           "id": "88-C177-S073/clickhouse",
@@ -4128,9 +5112,18 @@
           ],
           "candidate_status_is_not_certification": "pending_independent_implementation_review",
           "native_vendor_execution": "unattested",
-          "portable_adapter_review_status": "certified",
           "parser_or_session_boundary": null,
-          "implementation_signoff_required": true
+          "implementation_signoff_required": true,
+          "prior_adapter_evidence": {
+            "source_ledger": "docs/task-197-acceptance-ledger-v2.json#88-C177-S073",
+            "reviewed_status": "certified",
+            "certification_scope": "portable_source_fact_parity_for_independently_reviewed_bounded_semantics",
+            "owner": "TASK-180_global_release_only",
+            "typed_domain_and_proof_review": "inherited_bounded_semantic_review; source_equivalence_asserted_by_tests/task_197_exhaustive_adapter_parity.rs",
+            "reviewed_semantic_disposition": "reviewed_bounded_typed_canonical_and_independent_duckdb",
+            "external_native_execution": "unattested",
+            "task_204_reconciliation": "required_not_yet_done"
+          }
         },
         {
           "id": "88-C177-S073/databricks",
@@ -4153,9 +5146,18 @@
           ],
           "candidate_status_is_not_certification": "pending_independent_implementation_review",
           "native_vendor_execution": "unattested",
-          "portable_adapter_review_status": "certified",
           "parser_or_session_boundary": null,
-          "implementation_signoff_required": true
+          "implementation_signoff_required": true,
+          "prior_adapter_evidence": {
+            "source_ledger": "docs/task-197-acceptance-ledger-v2.json#88-C177-S073",
+            "reviewed_status": "certified",
+            "certification_scope": "portable_source_fact_parity_for_independently_reviewed_bounded_semantics",
+            "owner": "TASK-180_global_release_only",
+            "typed_domain_and_proof_review": "inherited_bounded_semantic_review; source_equivalence_asserted_by_tests/task_197_exhaustive_adapter_parity.rs",
+            "reviewed_semantic_disposition": "reviewed_bounded_typed_canonical_and_independent_duckdb",
+            "external_native_execution": "unattested",
+            "task_204_reconciliation": "required_not_yet_done"
+          }
         },
         {
           "id": "88-C177-S073/duckdb",
@@ -4178,9 +5180,18 @@
           ],
           "candidate_status_is_not_certification": "pending_independent_implementation_review",
           "native_vendor_execution": "unattested",
-          "portable_adapter_review_status": "certified",
           "parser_or_session_boundary": null,
-          "implementation_signoff_required": true
+          "implementation_signoff_required": true,
+          "prior_adapter_evidence": {
+            "source_ledger": "docs/task-197-acceptance-ledger-v2.json#88-C177-S073",
+            "reviewed_status": "certified",
+            "certification_scope": "portable_source_fact_parity_for_independently_reviewed_bounded_semantics",
+            "owner": "TASK-180_global_release_only",
+            "typed_domain_and_proof_review": "inherited_bounded_semantic_review; source_equivalence_asserted_by_tests/task_197_exhaustive_adapter_parity.rs",
+            "reviewed_semantic_disposition": "reviewed_bounded_typed_canonical_and_independent_duckdb",
+            "external_native_execution": "unattested",
+            "task_204_reconciliation": "required_not_yet_done"
+          }
         },
         {
           "id": "88-C177-S073/generic",
@@ -4203,9 +5214,18 @@
           ],
           "candidate_status_is_not_certification": "pending_independent_implementation_review",
           "native_vendor_execution": "unattested",
-          "portable_adapter_review_status": "certified",
           "parser_or_session_boundary": null,
-          "implementation_signoff_required": true
+          "implementation_signoff_required": true,
+          "prior_adapter_evidence": {
+            "source_ledger": "docs/task-197-acceptance-ledger-v2.json#88-C177-S073",
+            "reviewed_status": "certified",
+            "certification_scope": "portable_source_fact_parity_for_independently_reviewed_bounded_semantics",
+            "owner": "TASK-180_global_release_only",
+            "typed_domain_and_proof_review": "inherited_bounded_semantic_review; source_equivalence_asserted_by_tests/task_197_exhaustive_adapter_parity.rs",
+            "reviewed_semantic_disposition": "reviewed_bounded_typed_canonical_and_independent_duckdb",
+            "external_native_execution": "unattested",
+            "task_204_reconciliation": "required_not_yet_done"
+          }
         },
         {
           "id": "88-C177-S073/hive",
@@ -4228,9 +5248,18 @@
           ],
           "candidate_status_is_not_certification": "pending_independent_implementation_review",
           "native_vendor_execution": "unattested",
-          "portable_adapter_review_status": "certified",
           "parser_or_session_boundary": null,
-          "implementation_signoff_required": true
+          "implementation_signoff_required": true,
+          "prior_adapter_evidence": {
+            "source_ledger": "docs/task-197-acceptance-ledger-v2.json#88-C177-S073",
+            "reviewed_status": "certified",
+            "certification_scope": "portable_source_fact_parity_for_independently_reviewed_bounded_semantics",
+            "owner": "TASK-180_global_release_only",
+            "typed_domain_and_proof_review": "inherited_bounded_semantic_review; source_equivalence_asserted_by_tests/task_197_exhaustive_adapter_parity.rs",
+            "reviewed_semantic_disposition": "reviewed_bounded_typed_canonical_and_independent_duckdb",
+            "external_native_execution": "unattested",
+            "task_204_reconciliation": "required_not_yet_done"
+          }
         },
         {
           "id": "88-C177-S073/mssql",
@@ -4253,9 +5282,18 @@
           ],
           "candidate_status_is_not_certification": "pending_independent_implementation_review",
           "native_vendor_execution": "unattested",
-          "portable_adapter_review_status": "certified",
           "parser_or_session_boundary": null,
-          "implementation_signoff_required": true
+          "implementation_signoff_required": true,
+          "prior_adapter_evidence": {
+            "source_ledger": "docs/task-197-acceptance-ledger-v2.json#88-C177-S073",
+            "reviewed_status": "certified",
+            "certification_scope": "portable_source_fact_parity_for_independently_reviewed_bounded_semantics",
+            "owner": "TASK-180_global_release_only",
+            "typed_domain_and_proof_review": "inherited_bounded_semantic_review; source_equivalence_asserted_by_tests/task_197_exhaustive_adapter_parity.rs",
+            "reviewed_semantic_disposition": "reviewed_bounded_typed_canonical_and_independent_duckdb",
+            "external_native_execution": "unattested",
+            "task_204_reconciliation": "required_not_yet_done"
+          }
         },
         {
           "id": "88-C177-S073/mysql",
@@ -4278,9 +5316,18 @@
           ],
           "candidate_status_is_not_certification": "pending_independent_implementation_review",
           "native_vendor_execution": "unattested",
-          "portable_adapter_review_status": "certified",
           "parser_or_session_boundary": null,
-          "implementation_signoff_required": true
+          "implementation_signoff_required": true,
+          "prior_adapter_evidence": {
+            "source_ledger": "docs/task-197-acceptance-ledger-v2.json#88-C177-S073",
+            "reviewed_status": "certified",
+            "certification_scope": "portable_source_fact_parity_for_independently_reviewed_bounded_semantics",
+            "owner": "TASK-180_global_release_only",
+            "typed_domain_and_proof_review": "inherited_bounded_semantic_review; source_equivalence_asserted_by_tests/task_197_exhaustive_adapter_parity.rs",
+            "reviewed_semantic_disposition": "reviewed_bounded_typed_canonical_and_independent_duckdb",
+            "external_native_execution": "unattested",
+            "task_204_reconciliation": "required_not_yet_done"
+          }
         },
         {
           "id": "88-C177-S073/postgresql",
@@ -4303,9 +5350,18 @@
           ],
           "candidate_status_is_not_certification": "pending_independent_implementation_review",
           "native_vendor_execution": "unattested",
-          "portable_adapter_review_status": "certified",
           "parser_or_session_boundary": null,
-          "implementation_signoff_required": true
+          "implementation_signoff_required": true,
+          "prior_adapter_evidence": {
+            "source_ledger": "docs/task-197-acceptance-ledger-v2.json#88-C177-S073",
+            "reviewed_status": "certified",
+            "certification_scope": "portable_source_fact_parity_for_independently_reviewed_bounded_semantics",
+            "owner": "TASK-180_global_release_only",
+            "typed_domain_and_proof_review": "inherited_bounded_semantic_review; source_equivalence_asserted_by_tests/task_197_exhaustive_adapter_parity.rs",
+            "reviewed_semantic_disposition": "reviewed_bounded_typed_canonical_and_independent_duckdb",
+            "external_native_execution": "unattested",
+            "task_204_reconciliation": "required_not_yet_done"
+          }
         },
         {
           "id": "88-C177-S073/redshift",
@@ -4328,9 +5384,18 @@
           ],
           "candidate_status_is_not_certification": "pending_independent_implementation_review",
           "native_vendor_execution": "unattested",
-          "portable_adapter_review_status": "certified",
           "parser_or_session_boundary": null,
-          "implementation_signoff_required": true
+          "implementation_signoff_required": true,
+          "prior_adapter_evidence": {
+            "source_ledger": "docs/task-197-acceptance-ledger-v2.json#88-C177-S073",
+            "reviewed_status": "certified",
+            "certification_scope": "portable_source_fact_parity_for_independently_reviewed_bounded_semantics",
+            "owner": "TASK-180_global_release_only",
+            "typed_domain_and_proof_review": "inherited_bounded_semantic_review; source_equivalence_asserted_by_tests/task_197_exhaustive_adapter_parity.rs",
+            "reviewed_semantic_disposition": "reviewed_bounded_typed_canonical_and_independent_duckdb",
+            "external_native_execution": "unattested",
+            "task_204_reconciliation": "required_not_yet_done"
+          }
         },
         {
           "id": "88-C177-S073/snowflake",
@@ -4353,9 +5418,18 @@
           ],
           "candidate_status_is_not_certification": "pending_independent_implementation_review",
           "native_vendor_execution": "unattested",
-          "portable_adapter_review_status": "certified",
           "parser_or_session_boundary": null,
-          "implementation_signoff_required": true
+          "implementation_signoff_required": true,
+          "prior_adapter_evidence": {
+            "source_ledger": "docs/task-197-acceptance-ledger-v2.json#88-C177-S073",
+            "reviewed_status": "certified",
+            "certification_scope": "portable_source_fact_parity_for_independently_reviewed_bounded_semantics",
+            "owner": "TASK-180_global_release_only",
+            "typed_domain_and_proof_review": "inherited_bounded_semantic_review; source_equivalence_asserted_by_tests/task_197_exhaustive_adapter_parity.rs",
+            "reviewed_semantic_disposition": "reviewed_bounded_typed_canonical_and_independent_duckdb",
+            "external_native_execution": "unattested",
+            "task_204_reconciliation": "required_not_yet_done"
+          }
         },
         {
           "id": "88-C177-S073/sqlite",
@@ -4378,11 +5452,41 @@
           ],
           "candidate_status_is_not_certification": "pending_independent_implementation_review",
           "native_vendor_execution": "unattested",
-          "portable_adapter_review_status": "certified",
           "parser_or_session_boundary": null,
-          "implementation_signoff_required": true
+          "implementation_signoff_required": true,
+          "prior_adapter_evidence": {
+            "source_ledger": "docs/task-197-acceptance-ledger-v2.json#88-C177-S073",
+            "reviewed_status": "certified",
+            "certification_scope": "portable_source_fact_parity_for_independently_reviewed_bounded_semantics",
+            "owner": "TASK-180_global_release_only",
+            "typed_domain_and_proof_review": "inherited_bounded_semantic_review; source_equivalence_asserted_by_tests/task_197_exhaustive_adapter_parity.rs",
+            "reviewed_semantic_disposition": "reviewed_bounded_typed_canonical_and_independent_duckdb",
+            "external_native_execution": "unattested",
+            "task_204_reconciliation": "required_not_yet_done"
+          }
         }
-      ]
+      ],
+      "adapter_evidence_scope": {
+        "fact_scope": "read_source_type_evidence_only",
+        "boundary": "typed_source_evidence_only",
+        "evidence": {
+          "owner_freeze": "docs/task-194-acceptance-freeze.json",
+          "independent_semantic_review": "docs/task-194-independent-semantic-review.json",
+          "direct_sql": [
+            "tests/task_194_adapter_parity.rs"
+          ],
+          "compiled_dbt_manifest_catalog": [
+            "tests/task_194_adapter_parity.rs"
+          ],
+          "odcs_source_metadata": [
+            "tests/task_194_adapter_parity.rs"
+          ],
+          "runtime_oracle": "docs/task-194-acceptance-freeze.json",
+          "original_semantic_review_case": "docs/task-194-independent-semantic-review.json#88-C177-S073",
+          "independent_native_sql_oracle": "docs/task-194-independent-bag-review.json"
+        },
+        "task_204_reconciliation": "required_before_cell_promotion"
+      }
     },
     {
       "id": "88-C177-S074",
@@ -4595,9 +5699,18 @@
           ],
           "candidate_status_is_not_certification": "pending_independent_implementation_review",
           "native_vendor_execution": "unattested",
-          "portable_adapter_review_status": "certified",
           "parser_or_session_boundary": null,
-          "implementation_signoff_required": true
+          "implementation_signoff_required": true,
+          "prior_adapter_evidence": {
+            "source_ledger": "docs/task-197-acceptance-ledger-v2.json#88-C177-S074",
+            "reviewed_status": "certified",
+            "certification_scope": "portable_source_fact_parity_for_independently_reviewed_bounded_semantics",
+            "owner": "TASK-180_global_release_only",
+            "typed_domain_and_proof_review": "inherited_bounded_semantic_review; source_equivalence_asserted_by_tests/task_197_exhaustive_adapter_parity.rs",
+            "reviewed_semantic_disposition": "reviewed_bounded_typed_canonical_and_independent_duckdb",
+            "external_native_execution": "unattested",
+            "task_204_reconciliation": "required_not_yet_done"
+          }
         },
         {
           "id": "88-C177-S074/bigquery",
@@ -4620,9 +5733,18 @@
           ],
           "candidate_status_is_not_certification": "pending_independent_implementation_review",
           "native_vendor_execution": "unattested",
-          "portable_adapter_review_status": "certified",
           "parser_or_session_boundary": null,
-          "implementation_signoff_required": true
+          "implementation_signoff_required": true,
+          "prior_adapter_evidence": {
+            "source_ledger": "docs/task-197-acceptance-ledger-v2.json#88-C177-S074",
+            "reviewed_status": "certified",
+            "certification_scope": "portable_source_fact_parity_for_independently_reviewed_bounded_semantics",
+            "owner": "TASK-180_global_release_only",
+            "typed_domain_and_proof_review": "inherited_bounded_semantic_review; source_equivalence_asserted_by_tests/task_197_exhaustive_adapter_parity.rs",
+            "reviewed_semantic_disposition": "reviewed_bounded_typed_canonical_and_independent_duckdb",
+            "external_native_execution": "unattested",
+            "task_204_reconciliation": "required_not_yet_done"
+          }
         },
         {
           "id": "88-C177-S074/clickhouse",
@@ -4645,9 +5767,18 @@
           ],
           "candidate_status_is_not_certification": "pending_independent_implementation_review",
           "native_vendor_execution": "unattested",
-          "portable_adapter_review_status": "certified",
           "parser_or_session_boundary": null,
-          "implementation_signoff_required": true
+          "implementation_signoff_required": true,
+          "prior_adapter_evidence": {
+            "source_ledger": "docs/task-197-acceptance-ledger-v2.json#88-C177-S074",
+            "reviewed_status": "certified",
+            "certification_scope": "portable_source_fact_parity_for_independently_reviewed_bounded_semantics",
+            "owner": "TASK-180_global_release_only",
+            "typed_domain_and_proof_review": "inherited_bounded_semantic_review; source_equivalence_asserted_by_tests/task_197_exhaustive_adapter_parity.rs",
+            "reviewed_semantic_disposition": "reviewed_bounded_typed_canonical_and_independent_duckdb",
+            "external_native_execution": "unattested",
+            "task_204_reconciliation": "required_not_yet_done"
+          }
         },
         {
           "id": "88-C177-S074/databricks",
@@ -4670,9 +5801,18 @@
           ],
           "candidate_status_is_not_certification": "pending_independent_implementation_review",
           "native_vendor_execution": "unattested",
-          "portable_adapter_review_status": "certified",
           "parser_or_session_boundary": null,
-          "implementation_signoff_required": true
+          "implementation_signoff_required": true,
+          "prior_adapter_evidence": {
+            "source_ledger": "docs/task-197-acceptance-ledger-v2.json#88-C177-S074",
+            "reviewed_status": "certified",
+            "certification_scope": "portable_source_fact_parity_for_independently_reviewed_bounded_semantics",
+            "owner": "TASK-180_global_release_only",
+            "typed_domain_and_proof_review": "inherited_bounded_semantic_review; source_equivalence_asserted_by_tests/task_197_exhaustive_adapter_parity.rs",
+            "reviewed_semantic_disposition": "reviewed_bounded_typed_canonical_and_independent_duckdb",
+            "external_native_execution": "unattested",
+            "task_204_reconciliation": "required_not_yet_done"
+          }
         },
         {
           "id": "88-C177-S074/duckdb",
@@ -4695,9 +5835,18 @@
           ],
           "candidate_status_is_not_certification": "pending_independent_implementation_review",
           "native_vendor_execution": "unattested",
-          "portable_adapter_review_status": "certified",
           "parser_or_session_boundary": null,
-          "implementation_signoff_required": true
+          "implementation_signoff_required": true,
+          "prior_adapter_evidence": {
+            "source_ledger": "docs/task-197-acceptance-ledger-v2.json#88-C177-S074",
+            "reviewed_status": "certified",
+            "certification_scope": "portable_source_fact_parity_for_independently_reviewed_bounded_semantics",
+            "owner": "TASK-180_global_release_only",
+            "typed_domain_and_proof_review": "inherited_bounded_semantic_review; source_equivalence_asserted_by_tests/task_197_exhaustive_adapter_parity.rs",
+            "reviewed_semantic_disposition": "reviewed_bounded_typed_canonical_and_independent_duckdb",
+            "external_native_execution": "unattested",
+            "task_204_reconciliation": "required_not_yet_done"
+          }
         },
         {
           "id": "88-C177-S074/generic",
@@ -4720,9 +5869,18 @@
           ],
           "candidate_status_is_not_certification": "pending_independent_implementation_review",
           "native_vendor_execution": "unattested",
-          "portable_adapter_review_status": "certified",
           "parser_or_session_boundary": null,
-          "implementation_signoff_required": true
+          "implementation_signoff_required": true,
+          "prior_adapter_evidence": {
+            "source_ledger": "docs/task-197-acceptance-ledger-v2.json#88-C177-S074",
+            "reviewed_status": "certified",
+            "certification_scope": "portable_source_fact_parity_for_independently_reviewed_bounded_semantics",
+            "owner": "TASK-180_global_release_only",
+            "typed_domain_and_proof_review": "inherited_bounded_semantic_review; source_equivalence_asserted_by_tests/task_197_exhaustive_adapter_parity.rs",
+            "reviewed_semantic_disposition": "reviewed_bounded_typed_canonical_and_independent_duckdb",
+            "external_native_execution": "unattested",
+            "task_204_reconciliation": "required_not_yet_done"
+          }
         },
         {
           "id": "88-C177-S074/hive",
@@ -4745,9 +5903,18 @@
           ],
           "candidate_status_is_not_certification": "pending_independent_implementation_review",
           "native_vendor_execution": "unattested",
-          "portable_adapter_review_status": "certified",
           "parser_or_session_boundary": null,
-          "implementation_signoff_required": true
+          "implementation_signoff_required": true,
+          "prior_adapter_evidence": {
+            "source_ledger": "docs/task-197-acceptance-ledger-v2.json#88-C177-S074",
+            "reviewed_status": "certified",
+            "certification_scope": "portable_source_fact_parity_for_independently_reviewed_bounded_semantics",
+            "owner": "TASK-180_global_release_only",
+            "typed_domain_and_proof_review": "inherited_bounded_semantic_review; source_equivalence_asserted_by_tests/task_197_exhaustive_adapter_parity.rs",
+            "reviewed_semantic_disposition": "reviewed_bounded_typed_canonical_and_independent_duckdb",
+            "external_native_execution": "unattested",
+            "task_204_reconciliation": "required_not_yet_done"
+          }
         },
         {
           "id": "88-C177-S074/mssql",
@@ -4770,9 +5937,18 @@
           ],
           "candidate_status_is_not_certification": "pending_independent_implementation_review",
           "native_vendor_execution": "unattested",
-          "portable_adapter_review_status": "certified",
           "parser_or_session_boundary": null,
-          "implementation_signoff_required": true
+          "implementation_signoff_required": true,
+          "prior_adapter_evidence": {
+            "source_ledger": "docs/task-197-acceptance-ledger-v2.json#88-C177-S074",
+            "reviewed_status": "certified",
+            "certification_scope": "portable_source_fact_parity_for_independently_reviewed_bounded_semantics",
+            "owner": "TASK-180_global_release_only",
+            "typed_domain_and_proof_review": "inherited_bounded_semantic_review; source_equivalence_asserted_by_tests/task_197_exhaustive_adapter_parity.rs",
+            "reviewed_semantic_disposition": "reviewed_bounded_typed_canonical_and_independent_duckdb",
+            "external_native_execution": "unattested",
+            "task_204_reconciliation": "required_not_yet_done"
+          }
         },
         {
           "id": "88-C177-S074/mysql",
@@ -4795,9 +5971,18 @@
           ],
           "candidate_status_is_not_certification": "pending_independent_implementation_review",
           "native_vendor_execution": "unattested",
-          "portable_adapter_review_status": "certified",
           "parser_or_session_boundary": null,
-          "implementation_signoff_required": true
+          "implementation_signoff_required": true,
+          "prior_adapter_evidence": {
+            "source_ledger": "docs/task-197-acceptance-ledger-v2.json#88-C177-S074",
+            "reviewed_status": "certified",
+            "certification_scope": "portable_source_fact_parity_for_independently_reviewed_bounded_semantics",
+            "owner": "TASK-180_global_release_only",
+            "typed_domain_and_proof_review": "inherited_bounded_semantic_review; source_equivalence_asserted_by_tests/task_197_exhaustive_adapter_parity.rs",
+            "reviewed_semantic_disposition": "reviewed_bounded_typed_canonical_and_independent_duckdb",
+            "external_native_execution": "unattested",
+            "task_204_reconciliation": "required_not_yet_done"
+          }
         },
         {
           "id": "88-C177-S074/postgresql",
@@ -4820,9 +6005,18 @@
           ],
           "candidate_status_is_not_certification": "pending_independent_implementation_review",
           "native_vendor_execution": "unattested",
-          "portable_adapter_review_status": "certified",
           "parser_or_session_boundary": null,
-          "implementation_signoff_required": true
+          "implementation_signoff_required": true,
+          "prior_adapter_evidence": {
+            "source_ledger": "docs/task-197-acceptance-ledger-v2.json#88-C177-S074",
+            "reviewed_status": "certified",
+            "certification_scope": "portable_source_fact_parity_for_independently_reviewed_bounded_semantics",
+            "owner": "TASK-180_global_release_only",
+            "typed_domain_and_proof_review": "inherited_bounded_semantic_review; source_equivalence_asserted_by_tests/task_197_exhaustive_adapter_parity.rs",
+            "reviewed_semantic_disposition": "reviewed_bounded_typed_canonical_and_independent_duckdb",
+            "external_native_execution": "unattested",
+            "task_204_reconciliation": "required_not_yet_done"
+          }
         },
         {
           "id": "88-C177-S074/redshift",
@@ -4845,9 +6039,18 @@
           ],
           "candidate_status_is_not_certification": "pending_independent_implementation_review",
           "native_vendor_execution": "unattested",
-          "portable_adapter_review_status": "certified",
           "parser_or_session_boundary": null,
-          "implementation_signoff_required": true
+          "implementation_signoff_required": true,
+          "prior_adapter_evidence": {
+            "source_ledger": "docs/task-197-acceptance-ledger-v2.json#88-C177-S074",
+            "reviewed_status": "certified",
+            "certification_scope": "portable_source_fact_parity_for_independently_reviewed_bounded_semantics",
+            "owner": "TASK-180_global_release_only",
+            "typed_domain_and_proof_review": "inherited_bounded_semantic_review; source_equivalence_asserted_by_tests/task_197_exhaustive_adapter_parity.rs",
+            "reviewed_semantic_disposition": "reviewed_bounded_typed_canonical_and_independent_duckdb",
+            "external_native_execution": "unattested",
+            "task_204_reconciliation": "required_not_yet_done"
+          }
         },
         {
           "id": "88-C177-S074/snowflake",
@@ -4870,9 +6073,18 @@
           ],
           "candidate_status_is_not_certification": "pending_independent_implementation_review",
           "native_vendor_execution": "unattested",
-          "portable_adapter_review_status": "certified",
           "parser_or_session_boundary": null,
-          "implementation_signoff_required": true
+          "implementation_signoff_required": true,
+          "prior_adapter_evidence": {
+            "source_ledger": "docs/task-197-acceptance-ledger-v2.json#88-C177-S074",
+            "reviewed_status": "certified",
+            "certification_scope": "portable_source_fact_parity_for_independently_reviewed_bounded_semantics",
+            "owner": "TASK-180_global_release_only",
+            "typed_domain_and_proof_review": "inherited_bounded_semantic_review; source_equivalence_asserted_by_tests/task_197_exhaustive_adapter_parity.rs",
+            "reviewed_semantic_disposition": "reviewed_bounded_typed_canonical_and_independent_duckdb",
+            "external_native_execution": "unattested",
+            "task_204_reconciliation": "required_not_yet_done"
+          }
         },
         {
           "id": "88-C177-S074/sqlite",
@@ -4895,11 +6107,41 @@
           ],
           "candidate_status_is_not_certification": "pending_independent_implementation_review",
           "native_vendor_execution": "unattested",
-          "portable_adapter_review_status": "certified",
           "parser_or_session_boundary": null,
-          "implementation_signoff_required": true
+          "implementation_signoff_required": true,
+          "prior_adapter_evidence": {
+            "source_ledger": "docs/task-197-acceptance-ledger-v2.json#88-C177-S074",
+            "reviewed_status": "certified",
+            "certification_scope": "portable_source_fact_parity_for_independently_reviewed_bounded_semantics",
+            "owner": "TASK-180_global_release_only",
+            "typed_domain_and_proof_review": "inherited_bounded_semantic_review; source_equivalence_asserted_by_tests/task_197_exhaustive_adapter_parity.rs",
+            "reviewed_semantic_disposition": "reviewed_bounded_typed_canonical_and_independent_duckdb",
+            "external_native_execution": "unattested",
+            "task_204_reconciliation": "required_not_yet_done"
+          }
         }
-      ]
+      ],
+      "adapter_evidence_scope": {
+        "fact_scope": "read_source_type_evidence_only",
+        "boundary": "typed_source_evidence_only",
+        "evidence": {
+          "owner_freeze": "docs/task-194-acceptance-freeze.json",
+          "independent_semantic_review": "docs/task-194-independent-semantic-review.json",
+          "direct_sql": [
+            "tests/task_194_adapter_parity.rs"
+          ],
+          "compiled_dbt_manifest_catalog": [
+            "tests/task_194_adapter_parity.rs"
+          ],
+          "odcs_source_metadata": [
+            "tests/task_194_adapter_parity.rs"
+          ],
+          "runtime_oracle": "docs/task-194-acceptance-freeze.json",
+          "original_semantic_review_case": "docs/task-194-independent-semantic-review.json#88-C177-S074",
+          "independent_native_sql_oracle": "docs/task-194-independent-bag-review.json"
+        },
+        "task_204_reconciliation": "required_before_cell_promotion"
+      }
     },
     {
       "id": "88-C177-S075",
@@ -5112,9 +6354,18 @@
           ],
           "candidate_status_is_not_certification": "pending_independent_implementation_review",
           "native_vendor_execution": "unattested",
-          "portable_adapter_review_status": "certified",
           "parser_or_session_boundary": null,
-          "implementation_signoff_required": true
+          "implementation_signoff_required": true,
+          "prior_adapter_evidence": {
+            "source_ledger": "docs/task-197-acceptance-ledger-v2.json#88-C177-S075",
+            "reviewed_status": "certified",
+            "certification_scope": "portable_source_fact_parity_for_independently_reviewed_bounded_semantics",
+            "owner": "TASK-180_global_release_only",
+            "typed_domain_and_proof_review": "inherited_bounded_semantic_review; source_equivalence_asserted_by_tests/task_197_exhaustive_adapter_parity.rs",
+            "reviewed_semantic_disposition": "reviewed_bounded_typed_canonical_and_independent_duckdb",
+            "external_native_execution": "unattested",
+            "task_204_reconciliation": "required_not_yet_done"
+          }
         },
         {
           "id": "88-C177-S075/bigquery",
@@ -5137,9 +6388,18 @@
           ],
           "candidate_status_is_not_certification": "pending_independent_implementation_review",
           "native_vendor_execution": "unattested",
-          "portable_adapter_review_status": "certified",
           "parser_or_session_boundary": null,
-          "implementation_signoff_required": true
+          "implementation_signoff_required": true,
+          "prior_adapter_evidence": {
+            "source_ledger": "docs/task-197-acceptance-ledger-v2.json#88-C177-S075",
+            "reviewed_status": "certified",
+            "certification_scope": "portable_source_fact_parity_for_independently_reviewed_bounded_semantics",
+            "owner": "TASK-180_global_release_only",
+            "typed_domain_and_proof_review": "inherited_bounded_semantic_review; source_equivalence_asserted_by_tests/task_197_exhaustive_adapter_parity.rs",
+            "reviewed_semantic_disposition": "reviewed_bounded_typed_canonical_and_independent_duckdb",
+            "external_native_execution": "unattested",
+            "task_204_reconciliation": "required_not_yet_done"
+          }
         },
         {
           "id": "88-C177-S075/clickhouse",
@@ -5162,9 +6422,18 @@
           ],
           "candidate_status_is_not_certification": "pending_independent_implementation_review",
           "native_vendor_execution": "unattested",
-          "portable_adapter_review_status": "certified",
           "parser_or_session_boundary": null,
-          "implementation_signoff_required": true
+          "implementation_signoff_required": true,
+          "prior_adapter_evidence": {
+            "source_ledger": "docs/task-197-acceptance-ledger-v2.json#88-C177-S075",
+            "reviewed_status": "certified",
+            "certification_scope": "portable_source_fact_parity_for_independently_reviewed_bounded_semantics",
+            "owner": "TASK-180_global_release_only",
+            "typed_domain_and_proof_review": "inherited_bounded_semantic_review; source_equivalence_asserted_by_tests/task_197_exhaustive_adapter_parity.rs",
+            "reviewed_semantic_disposition": "reviewed_bounded_typed_canonical_and_independent_duckdb",
+            "external_native_execution": "unattested",
+            "task_204_reconciliation": "required_not_yet_done"
+          }
         },
         {
           "id": "88-C177-S075/databricks",
@@ -5187,9 +6456,18 @@
           ],
           "candidate_status_is_not_certification": "pending_independent_implementation_review",
           "native_vendor_execution": "unattested",
-          "portable_adapter_review_status": "certified",
           "parser_or_session_boundary": null,
-          "implementation_signoff_required": true
+          "implementation_signoff_required": true,
+          "prior_adapter_evidence": {
+            "source_ledger": "docs/task-197-acceptance-ledger-v2.json#88-C177-S075",
+            "reviewed_status": "certified",
+            "certification_scope": "portable_source_fact_parity_for_independently_reviewed_bounded_semantics",
+            "owner": "TASK-180_global_release_only",
+            "typed_domain_and_proof_review": "inherited_bounded_semantic_review; source_equivalence_asserted_by_tests/task_197_exhaustive_adapter_parity.rs",
+            "reviewed_semantic_disposition": "reviewed_bounded_typed_canonical_and_independent_duckdb",
+            "external_native_execution": "unattested",
+            "task_204_reconciliation": "required_not_yet_done"
+          }
         },
         {
           "id": "88-C177-S075/duckdb",
@@ -5212,9 +6490,18 @@
           ],
           "candidate_status_is_not_certification": "pending_independent_implementation_review",
           "native_vendor_execution": "unattested",
-          "portable_adapter_review_status": "certified",
           "parser_or_session_boundary": null,
-          "implementation_signoff_required": true
+          "implementation_signoff_required": true,
+          "prior_adapter_evidence": {
+            "source_ledger": "docs/task-197-acceptance-ledger-v2.json#88-C177-S075",
+            "reviewed_status": "certified",
+            "certification_scope": "portable_source_fact_parity_for_independently_reviewed_bounded_semantics",
+            "owner": "TASK-180_global_release_only",
+            "typed_domain_and_proof_review": "inherited_bounded_semantic_review; source_equivalence_asserted_by_tests/task_197_exhaustive_adapter_parity.rs",
+            "reviewed_semantic_disposition": "reviewed_bounded_typed_canonical_and_independent_duckdb",
+            "external_native_execution": "unattested",
+            "task_204_reconciliation": "required_not_yet_done"
+          }
         },
         {
           "id": "88-C177-S075/generic",
@@ -5237,9 +6524,18 @@
           ],
           "candidate_status_is_not_certification": "pending_independent_implementation_review",
           "native_vendor_execution": "unattested",
-          "portable_adapter_review_status": "certified",
           "parser_or_session_boundary": null,
-          "implementation_signoff_required": true
+          "implementation_signoff_required": true,
+          "prior_adapter_evidence": {
+            "source_ledger": "docs/task-197-acceptance-ledger-v2.json#88-C177-S075",
+            "reviewed_status": "certified",
+            "certification_scope": "portable_source_fact_parity_for_independently_reviewed_bounded_semantics",
+            "owner": "TASK-180_global_release_only",
+            "typed_domain_and_proof_review": "inherited_bounded_semantic_review; source_equivalence_asserted_by_tests/task_197_exhaustive_adapter_parity.rs",
+            "reviewed_semantic_disposition": "reviewed_bounded_typed_canonical_and_independent_duckdb",
+            "external_native_execution": "unattested",
+            "task_204_reconciliation": "required_not_yet_done"
+          }
         },
         {
           "id": "88-C177-S075/hive",
@@ -5262,9 +6558,18 @@
           ],
           "candidate_status_is_not_certification": "pending_independent_implementation_review",
           "native_vendor_execution": "unattested",
-          "portable_adapter_review_status": "certified",
           "parser_or_session_boundary": null,
-          "implementation_signoff_required": true
+          "implementation_signoff_required": true,
+          "prior_adapter_evidence": {
+            "source_ledger": "docs/task-197-acceptance-ledger-v2.json#88-C177-S075",
+            "reviewed_status": "certified",
+            "certification_scope": "portable_source_fact_parity_for_independently_reviewed_bounded_semantics",
+            "owner": "TASK-180_global_release_only",
+            "typed_domain_and_proof_review": "inherited_bounded_semantic_review; source_equivalence_asserted_by_tests/task_197_exhaustive_adapter_parity.rs",
+            "reviewed_semantic_disposition": "reviewed_bounded_typed_canonical_and_independent_duckdb",
+            "external_native_execution": "unattested",
+            "task_204_reconciliation": "required_not_yet_done"
+          }
         },
         {
           "id": "88-C177-S075/mssql",
@@ -5287,9 +6592,18 @@
           ],
           "candidate_status_is_not_certification": "pending_independent_implementation_review",
           "native_vendor_execution": "unattested",
-          "portable_adapter_review_status": "certified",
           "parser_or_session_boundary": null,
-          "implementation_signoff_required": true
+          "implementation_signoff_required": true,
+          "prior_adapter_evidence": {
+            "source_ledger": "docs/task-197-acceptance-ledger-v2.json#88-C177-S075",
+            "reviewed_status": "certified",
+            "certification_scope": "portable_source_fact_parity_for_independently_reviewed_bounded_semantics",
+            "owner": "TASK-180_global_release_only",
+            "typed_domain_and_proof_review": "inherited_bounded_semantic_review; source_equivalence_asserted_by_tests/task_197_exhaustive_adapter_parity.rs",
+            "reviewed_semantic_disposition": "reviewed_bounded_typed_canonical_and_independent_duckdb",
+            "external_native_execution": "unattested",
+            "task_204_reconciliation": "required_not_yet_done"
+          }
         },
         {
           "id": "88-C177-S075/mysql",
@@ -5312,9 +6626,18 @@
           ],
           "candidate_status_is_not_certification": "pending_independent_implementation_review",
           "native_vendor_execution": "unattested",
-          "portable_adapter_review_status": "certified",
           "parser_or_session_boundary": null,
-          "implementation_signoff_required": true
+          "implementation_signoff_required": true,
+          "prior_adapter_evidence": {
+            "source_ledger": "docs/task-197-acceptance-ledger-v2.json#88-C177-S075",
+            "reviewed_status": "certified",
+            "certification_scope": "portable_source_fact_parity_for_independently_reviewed_bounded_semantics",
+            "owner": "TASK-180_global_release_only",
+            "typed_domain_and_proof_review": "inherited_bounded_semantic_review; source_equivalence_asserted_by_tests/task_197_exhaustive_adapter_parity.rs",
+            "reviewed_semantic_disposition": "reviewed_bounded_typed_canonical_and_independent_duckdb",
+            "external_native_execution": "unattested",
+            "task_204_reconciliation": "required_not_yet_done"
+          }
         },
         {
           "id": "88-C177-S075/postgresql",
@@ -5337,9 +6660,18 @@
           ],
           "candidate_status_is_not_certification": "pending_independent_implementation_review",
           "native_vendor_execution": "unattested",
-          "portable_adapter_review_status": "certified",
           "parser_or_session_boundary": null,
-          "implementation_signoff_required": true
+          "implementation_signoff_required": true,
+          "prior_adapter_evidence": {
+            "source_ledger": "docs/task-197-acceptance-ledger-v2.json#88-C177-S075",
+            "reviewed_status": "certified",
+            "certification_scope": "portable_source_fact_parity_for_independently_reviewed_bounded_semantics",
+            "owner": "TASK-180_global_release_only",
+            "typed_domain_and_proof_review": "inherited_bounded_semantic_review; source_equivalence_asserted_by_tests/task_197_exhaustive_adapter_parity.rs",
+            "reviewed_semantic_disposition": "reviewed_bounded_typed_canonical_and_independent_duckdb",
+            "external_native_execution": "unattested",
+            "task_204_reconciliation": "required_not_yet_done"
+          }
         },
         {
           "id": "88-C177-S075/redshift",
@@ -5362,9 +6694,18 @@
           ],
           "candidate_status_is_not_certification": "pending_independent_implementation_review",
           "native_vendor_execution": "unattested",
-          "portable_adapter_review_status": "certified",
           "parser_or_session_boundary": null,
-          "implementation_signoff_required": true
+          "implementation_signoff_required": true,
+          "prior_adapter_evidence": {
+            "source_ledger": "docs/task-197-acceptance-ledger-v2.json#88-C177-S075",
+            "reviewed_status": "certified",
+            "certification_scope": "portable_source_fact_parity_for_independently_reviewed_bounded_semantics",
+            "owner": "TASK-180_global_release_only",
+            "typed_domain_and_proof_review": "inherited_bounded_semantic_review; source_equivalence_asserted_by_tests/task_197_exhaustive_adapter_parity.rs",
+            "reviewed_semantic_disposition": "reviewed_bounded_typed_canonical_and_independent_duckdb",
+            "external_native_execution": "unattested",
+            "task_204_reconciliation": "required_not_yet_done"
+          }
         },
         {
           "id": "88-C177-S075/snowflake",
@@ -5387,9 +6728,18 @@
           ],
           "candidate_status_is_not_certification": "pending_independent_implementation_review",
           "native_vendor_execution": "unattested",
-          "portable_adapter_review_status": "certified",
           "parser_or_session_boundary": null,
-          "implementation_signoff_required": true
+          "implementation_signoff_required": true,
+          "prior_adapter_evidence": {
+            "source_ledger": "docs/task-197-acceptance-ledger-v2.json#88-C177-S075",
+            "reviewed_status": "certified",
+            "certification_scope": "portable_source_fact_parity_for_independently_reviewed_bounded_semantics",
+            "owner": "TASK-180_global_release_only",
+            "typed_domain_and_proof_review": "inherited_bounded_semantic_review; source_equivalence_asserted_by_tests/task_197_exhaustive_adapter_parity.rs",
+            "reviewed_semantic_disposition": "reviewed_bounded_typed_canonical_and_independent_duckdb",
+            "external_native_execution": "unattested",
+            "task_204_reconciliation": "required_not_yet_done"
+          }
         },
         {
           "id": "88-C177-S075/sqlite",
@@ -5412,11 +6762,41 @@
           ],
           "candidate_status_is_not_certification": "pending_independent_implementation_review",
           "native_vendor_execution": "unattested",
-          "portable_adapter_review_status": "certified",
           "parser_or_session_boundary": null,
-          "implementation_signoff_required": true
+          "implementation_signoff_required": true,
+          "prior_adapter_evidence": {
+            "source_ledger": "docs/task-197-acceptance-ledger-v2.json#88-C177-S075",
+            "reviewed_status": "certified",
+            "certification_scope": "portable_source_fact_parity_for_independently_reviewed_bounded_semantics",
+            "owner": "TASK-180_global_release_only",
+            "typed_domain_and_proof_review": "inherited_bounded_semantic_review; source_equivalence_asserted_by_tests/task_197_exhaustive_adapter_parity.rs",
+            "reviewed_semantic_disposition": "reviewed_bounded_typed_canonical_and_independent_duckdb",
+            "external_native_execution": "unattested",
+            "task_204_reconciliation": "required_not_yet_done"
+          }
         }
-      ]
+      ],
+      "adapter_evidence_scope": {
+        "fact_scope": "read_source_type_evidence_only",
+        "boundary": "typed_source_evidence_only",
+        "evidence": {
+          "owner_freeze": "docs/task-194-acceptance-freeze.json",
+          "independent_semantic_review": "docs/task-194-independent-semantic-review.json",
+          "direct_sql": [
+            "tests/task_194_adapter_parity.rs"
+          ],
+          "compiled_dbt_manifest_catalog": [
+            "tests/task_194_adapter_parity.rs"
+          ],
+          "odcs_source_metadata": [
+            "tests/task_194_adapter_parity.rs"
+          ],
+          "runtime_oracle": "docs/task-194-acceptance-freeze.json",
+          "original_semantic_review_case": "docs/task-194-independent-semantic-review.json#88-C177-S075",
+          "independent_native_sql_oracle": "docs/task-194-independent-bag-review.json"
+        },
+        "task_204_reconciliation": "required_before_cell_promotion"
+      }
     },
     {
       "id": "88-C177-S076",
@@ -5629,9 +7009,18 @@
           ],
           "candidate_status_is_not_certification": "pending_independent_implementation_review",
           "native_vendor_execution": "unattested",
-          "portable_adapter_review_status": "certified",
           "parser_or_session_boundary": null,
-          "implementation_signoff_required": true
+          "implementation_signoff_required": true,
+          "prior_adapter_evidence": {
+            "source_ledger": "docs/task-197-acceptance-ledger-v2.json#88-C177-S076",
+            "reviewed_status": "certified",
+            "certification_scope": "portable_source_fact_parity_for_independently_reviewed_bounded_semantics",
+            "owner": "TASK-180_global_release_only",
+            "typed_domain_and_proof_review": "inherited_bounded_semantic_review; source_equivalence_asserted_by_tests/task_197_exhaustive_adapter_parity.rs",
+            "reviewed_semantic_disposition": "reviewed_bounded_typed_canonical_and_independent_duckdb",
+            "external_native_execution": "unattested",
+            "task_204_reconciliation": "required_not_yet_done"
+          }
         },
         {
           "id": "88-C177-S076/bigquery",
@@ -5654,9 +7043,18 @@
           ],
           "candidate_status_is_not_certification": "pending_independent_implementation_review",
           "native_vendor_execution": "unattested",
-          "portable_adapter_review_status": "certified",
           "parser_or_session_boundary": null,
-          "implementation_signoff_required": true
+          "implementation_signoff_required": true,
+          "prior_adapter_evidence": {
+            "source_ledger": "docs/task-197-acceptance-ledger-v2.json#88-C177-S076",
+            "reviewed_status": "certified",
+            "certification_scope": "portable_source_fact_parity_for_independently_reviewed_bounded_semantics",
+            "owner": "TASK-180_global_release_only",
+            "typed_domain_and_proof_review": "inherited_bounded_semantic_review; source_equivalence_asserted_by_tests/task_197_exhaustive_adapter_parity.rs",
+            "reviewed_semantic_disposition": "reviewed_bounded_typed_canonical_and_independent_duckdb",
+            "external_native_execution": "unattested",
+            "task_204_reconciliation": "required_not_yet_done"
+          }
         },
         {
           "id": "88-C177-S076/clickhouse",
@@ -5679,9 +7077,18 @@
           ],
           "candidate_status_is_not_certification": "pending_independent_implementation_review",
           "native_vendor_execution": "unattested",
-          "portable_adapter_review_status": "certified",
           "parser_or_session_boundary": null,
-          "implementation_signoff_required": true
+          "implementation_signoff_required": true,
+          "prior_adapter_evidence": {
+            "source_ledger": "docs/task-197-acceptance-ledger-v2.json#88-C177-S076",
+            "reviewed_status": "certified",
+            "certification_scope": "portable_source_fact_parity_for_independently_reviewed_bounded_semantics",
+            "owner": "TASK-180_global_release_only",
+            "typed_domain_and_proof_review": "inherited_bounded_semantic_review; source_equivalence_asserted_by_tests/task_197_exhaustive_adapter_parity.rs",
+            "reviewed_semantic_disposition": "reviewed_bounded_typed_canonical_and_independent_duckdb",
+            "external_native_execution": "unattested",
+            "task_204_reconciliation": "required_not_yet_done"
+          }
         },
         {
           "id": "88-C177-S076/databricks",
@@ -5704,9 +7111,18 @@
           ],
           "candidate_status_is_not_certification": "pending_independent_implementation_review",
           "native_vendor_execution": "unattested",
-          "portable_adapter_review_status": "certified",
           "parser_or_session_boundary": null,
-          "implementation_signoff_required": true
+          "implementation_signoff_required": true,
+          "prior_adapter_evidence": {
+            "source_ledger": "docs/task-197-acceptance-ledger-v2.json#88-C177-S076",
+            "reviewed_status": "certified",
+            "certification_scope": "portable_source_fact_parity_for_independently_reviewed_bounded_semantics",
+            "owner": "TASK-180_global_release_only",
+            "typed_domain_and_proof_review": "inherited_bounded_semantic_review; source_equivalence_asserted_by_tests/task_197_exhaustive_adapter_parity.rs",
+            "reviewed_semantic_disposition": "reviewed_bounded_typed_canonical_and_independent_duckdb",
+            "external_native_execution": "unattested",
+            "task_204_reconciliation": "required_not_yet_done"
+          }
         },
         {
           "id": "88-C177-S076/duckdb",
@@ -5729,9 +7145,18 @@
           ],
           "candidate_status_is_not_certification": "pending_independent_implementation_review",
           "native_vendor_execution": "unattested",
-          "portable_adapter_review_status": "certified",
           "parser_or_session_boundary": null,
-          "implementation_signoff_required": true
+          "implementation_signoff_required": true,
+          "prior_adapter_evidence": {
+            "source_ledger": "docs/task-197-acceptance-ledger-v2.json#88-C177-S076",
+            "reviewed_status": "certified",
+            "certification_scope": "portable_source_fact_parity_for_independently_reviewed_bounded_semantics",
+            "owner": "TASK-180_global_release_only",
+            "typed_domain_and_proof_review": "inherited_bounded_semantic_review; source_equivalence_asserted_by_tests/task_197_exhaustive_adapter_parity.rs",
+            "reviewed_semantic_disposition": "reviewed_bounded_typed_canonical_and_independent_duckdb",
+            "external_native_execution": "unattested",
+            "task_204_reconciliation": "required_not_yet_done"
+          }
         },
         {
           "id": "88-C177-S076/generic",
@@ -5754,9 +7179,18 @@
           ],
           "candidate_status_is_not_certification": "pending_independent_implementation_review",
           "native_vendor_execution": "unattested",
-          "portable_adapter_review_status": "certified",
           "parser_or_session_boundary": null,
-          "implementation_signoff_required": true
+          "implementation_signoff_required": true,
+          "prior_adapter_evidence": {
+            "source_ledger": "docs/task-197-acceptance-ledger-v2.json#88-C177-S076",
+            "reviewed_status": "certified",
+            "certification_scope": "portable_source_fact_parity_for_independently_reviewed_bounded_semantics",
+            "owner": "TASK-180_global_release_only",
+            "typed_domain_and_proof_review": "inherited_bounded_semantic_review; source_equivalence_asserted_by_tests/task_197_exhaustive_adapter_parity.rs",
+            "reviewed_semantic_disposition": "reviewed_bounded_typed_canonical_and_independent_duckdb",
+            "external_native_execution": "unattested",
+            "task_204_reconciliation": "required_not_yet_done"
+          }
         },
         {
           "id": "88-C177-S076/hive",
@@ -5779,9 +7213,18 @@
           ],
           "candidate_status_is_not_certification": "pending_independent_implementation_review",
           "native_vendor_execution": "unattested",
-          "portable_adapter_review_status": "certified",
           "parser_or_session_boundary": null,
-          "implementation_signoff_required": true
+          "implementation_signoff_required": true,
+          "prior_adapter_evidence": {
+            "source_ledger": "docs/task-197-acceptance-ledger-v2.json#88-C177-S076",
+            "reviewed_status": "certified",
+            "certification_scope": "portable_source_fact_parity_for_independently_reviewed_bounded_semantics",
+            "owner": "TASK-180_global_release_only",
+            "typed_domain_and_proof_review": "inherited_bounded_semantic_review; source_equivalence_asserted_by_tests/task_197_exhaustive_adapter_parity.rs",
+            "reviewed_semantic_disposition": "reviewed_bounded_typed_canonical_and_independent_duckdb",
+            "external_native_execution": "unattested",
+            "task_204_reconciliation": "required_not_yet_done"
+          }
         },
         {
           "id": "88-C177-S076/mssql",
@@ -5804,9 +7247,18 @@
           ],
           "candidate_status_is_not_certification": "pending_independent_implementation_review",
           "native_vendor_execution": "unattested",
-          "portable_adapter_review_status": "certified",
           "parser_or_session_boundary": null,
-          "implementation_signoff_required": true
+          "implementation_signoff_required": true,
+          "prior_adapter_evidence": {
+            "source_ledger": "docs/task-197-acceptance-ledger-v2.json#88-C177-S076",
+            "reviewed_status": "certified",
+            "certification_scope": "portable_source_fact_parity_for_independently_reviewed_bounded_semantics",
+            "owner": "TASK-180_global_release_only",
+            "typed_domain_and_proof_review": "inherited_bounded_semantic_review; source_equivalence_asserted_by_tests/task_197_exhaustive_adapter_parity.rs",
+            "reviewed_semantic_disposition": "reviewed_bounded_typed_canonical_and_independent_duckdb",
+            "external_native_execution": "unattested",
+            "task_204_reconciliation": "required_not_yet_done"
+          }
         },
         {
           "id": "88-C177-S076/mysql",
@@ -5829,9 +7281,18 @@
           ],
           "candidate_status_is_not_certification": "pending_independent_implementation_review",
           "native_vendor_execution": "unattested",
-          "portable_adapter_review_status": "certified",
           "parser_or_session_boundary": null,
-          "implementation_signoff_required": true
+          "implementation_signoff_required": true,
+          "prior_adapter_evidence": {
+            "source_ledger": "docs/task-197-acceptance-ledger-v2.json#88-C177-S076",
+            "reviewed_status": "certified",
+            "certification_scope": "portable_source_fact_parity_for_independently_reviewed_bounded_semantics",
+            "owner": "TASK-180_global_release_only",
+            "typed_domain_and_proof_review": "inherited_bounded_semantic_review; source_equivalence_asserted_by_tests/task_197_exhaustive_adapter_parity.rs",
+            "reviewed_semantic_disposition": "reviewed_bounded_typed_canonical_and_independent_duckdb",
+            "external_native_execution": "unattested",
+            "task_204_reconciliation": "required_not_yet_done"
+          }
         },
         {
           "id": "88-C177-S076/postgresql",
@@ -5854,9 +7315,18 @@
           ],
           "candidate_status_is_not_certification": "pending_independent_implementation_review",
           "native_vendor_execution": "unattested",
-          "portable_adapter_review_status": "certified",
           "parser_or_session_boundary": null,
-          "implementation_signoff_required": true
+          "implementation_signoff_required": true,
+          "prior_adapter_evidence": {
+            "source_ledger": "docs/task-197-acceptance-ledger-v2.json#88-C177-S076",
+            "reviewed_status": "certified",
+            "certification_scope": "portable_source_fact_parity_for_independently_reviewed_bounded_semantics",
+            "owner": "TASK-180_global_release_only",
+            "typed_domain_and_proof_review": "inherited_bounded_semantic_review; source_equivalence_asserted_by_tests/task_197_exhaustive_adapter_parity.rs",
+            "reviewed_semantic_disposition": "reviewed_bounded_typed_canonical_and_independent_duckdb",
+            "external_native_execution": "unattested",
+            "task_204_reconciliation": "required_not_yet_done"
+          }
         },
         {
           "id": "88-C177-S076/redshift",
@@ -5879,9 +7349,18 @@
           ],
           "candidate_status_is_not_certification": "pending_independent_implementation_review",
           "native_vendor_execution": "unattested",
-          "portable_adapter_review_status": "certified",
           "parser_or_session_boundary": null,
-          "implementation_signoff_required": true
+          "implementation_signoff_required": true,
+          "prior_adapter_evidence": {
+            "source_ledger": "docs/task-197-acceptance-ledger-v2.json#88-C177-S076",
+            "reviewed_status": "certified",
+            "certification_scope": "portable_source_fact_parity_for_independently_reviewed_bounded_semantics",
+            "owner": "TASK-180_global_release_only",
+            "typed_domain_and_proof_review": "inherited_bounded_semantic_review; source_equivalence_asserted_by_tests/task_197_exhaustive_adapter_parity.rs",
+            "reviewed_semantic_disposition": "reviewed_bounded_typed_canonical_and_independent_duckdb",
+            "external_native_execution": "unattested",
+            "task_204_reconciliation": "required_not_yet_done"
+          }
         },
         {
           "id": "88-C177-S076/snowflake",
@@ -5904,9 +7383,18 @@
           ],
           "candidate_status_is_not_certification": "pending_independent_implementation_review",
           "native_vendor_execution": "unattested",
-          "portable_adapter_review_status": "certified",
           "parser_or_session_boundary": null,
-          "implementation_signoff_required": true
+          "implementation_signoff_required": true,
+          "prior_adapter_evidence": {
+            "source_ledger": "docs/task-197-acceptance-ledger-v2.json#88-C177-S076",
+            "reviewed_status": "certified",
+            "certification_scope": "portable_source_fact_parity_for_independently_reviewed_bounded_semantics",
+            "owner": "TASK-180_global_release_only",
+            "typed_domain_and_proof_review": "inherited_bounded_semantic_review; source_equivalence_asserted_by_tests/task_197_exhaustive_adapter_parity.rs",
+            "reviewed_semantic_disposition": "reviewed_bounded_typed_canonical_and_independent_duckdb",
+            "external_native_execution": "unattested",
+            "task_204_reconciliation": "required_not_yet_done"
+          }
         },
         {
           "id": "88-C177-S076/sqlite",
@@ -5929,11 +7417,46 @@
           ],
           "candidate_status_is_not_certification": "pending_independent_implementation_review",
           "native_vendor_execution": "unattested",
-          "portable_adapter_review_status": "certified",
           "parser_or_session_boundary": null,
-          "implementation_signoff_required": true
+          "implementation_signoff_required": true,
+          "prior_adapter_evidence": {
+            "source_ledger": "docs/task-197-acceptance-ledger-v2.json#88-C177-S076",
+            "reviewed_status": "certified",
+            "certification_scope": "portable_source_fact_parity_for_independently_reviewed_bounded_semantics",
+            "owner": "TASK-180_global_release_only",
+            "typed_domain_and_proof_review": "inherited_bounded_semantic_review; source_equivalence_asserted_by_tests/task_197_exhaustive_adapter_parity.rs",
+            "reviewed_semantic_disposition": "reviewed_bounded_typed_canonical_and_independent_duckdb",
+            "external_native_execution": "unattested",
+            "task_204_reconciliation": "required_not_yet_done"
+          }
         }
-      ]
+      ],
+      "adapter_evidence_scope": {
+        "fact_scope": "read_source_type_evidence_only",
+        "boundary": "typed_source_evidence_only",
+        "evidence": {
+          "owner_freeze": "docs/task-194-acceptance-freeze.json",
+          "independent_semantic_review": "docs/task-194-independent-semantic-review.json",
+          "direct_sql": [
+            "tests/task_194_adapter_parity.rs"
+          ],
+          "compiled_dbt_manifest_catalog": [
+            "tests/task_194_adapter_parity.rs"
+          ],
+          "odcs_source_metadata": [
+            "tests/task_194_adapter_parity.rs"
+          ],
+          "runtime_oracle": "docs/task-194-acceptance-freeze.json",
+          "original_semantic_review_case": "docs/task-194-independent-semantic-review.json#88-C177-S076",
+          "independent_native_sql_oracle": "docs/task-194-independent-bag-review.json"
+        },
+        "task_204_reconciliation": "required_before_cell_promotion"
+      }
     }
-  ]
+  ],
+  "adapter_default_deny_policy": {
+    "rule": "For every case and dialect, claim adapter parity only for the explicitly listed source facts and evidence paths. If SQL, compiled dbt manifest/catalog, or ODCS evidence is absent or unequal, record unknown/unsupported for that source and block cell promotion; never infer parity from another adapter, dialect, prior status, or missing data.",
+    "scope_limit": "TASK-197 evidence covers source type facts only (typed_source_evidence_only); it does not certify TASK-204 outcomes, execution bags, or vendor-native execution.",
+    "task_204_status": "all adapter evidence must be independently reconciled by the owning TASK-204 certification child before promotion"
+  }
 }

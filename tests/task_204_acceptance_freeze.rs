@@ -46,6 +46,14 @@ fn task_204_freeze_owns_exactly_143_original_cells() {
     assert_eq!(freeze["schema_version"], 1);
     assert_eq!(freeze["task_id"], "TASK-204");
     assert_eq!(freeze["version"], "task-204-acceptance-freeze-v1");
+    assert!(freeze["adapter_default_deny_policy"]["rule"]
+        .as_str()
+        .unwrap()
+        .contains("block cell promotion"));
+    assert_eq!(
+        freeze["adapter_default_deny_policy"]["task_204_status"],
+        "all adapter evidence must be independently reconciled by the owning TASK-204 certification child before promotion"
+    );
     let scope_batch = split["batches"]
         .as_array()
         .expect("scope batches are an array")
@@ -202,6 +210,16 @@ fn task_204_freeze_owns_exactly_143_original_cells() {
         assert_eq!(child_freeze["scope"]["case_ids"], partition["case_ids"]);
         assert_eq!(child_freeze["scope"]["dialect_count"], 13);
         assert_eq!(child_freeze["scope"]["cell_count"], partition["cell_count"]);
+        assert_eq!(child_freeze["source_setup"], freeze["source_setup"]);
+        assert_eq!(
+            child_freeze["complete_source_bags"],
+            freeze["complete_source_bags"]
+        );
+        assert_eq!(child_freeze["fixture_ids"], freeze["fixture_ids"]);
+        assert_eq!(
+            child_freeze["adapter_default_deny_policy"],
+            freeze["adapter_default_deny_policy"]
+        );
         let expected_cases: Vec<Value> = cases
             .iter()
             .filter(|case| {
@@ -232,6 +250,10 @@ fn task_204_freeze_owns_exactly_143_original_cells() {
             .unwrap()
             .is_empty());
     }
+    assert!(freeze["acceptance_mapping"]["4"]["required"]
+        .as_str()
+        .unwrap()
+        .contains("unknown/unsupported and blocks promotion"));
     assert_eq!(
         freeze["child_acceptance_criteria"]
             .as_array()
@@ -260,6 +282,22 @@ fn task_204_freeze_owns_exactly_143_original_cells() {
     let adapters = json(TASK_197_ADAPTERS);
     for case in cases {
         let adapter_case = case_by_id(&adapters["cases"], case["id"].as_str().unwrap(), "id");
+        assert_eq!(
+            case["adapter_evidence_scope"]["fact_scope"],
+            adapter_case["adapter_fact_scope"]
+        );
+        assert_eq!(
+            case["adapter_evidence_scope"]["boundary"],
+            adapter_case["adapter_source_fact_boundary"]
+        );
+        assert_eq!(
+            case["adapter_evidence_scope"]["evidence"],
+            adapter_case["evidence"]
+        );
+        assert_eq!(
+            case["adapter_evidence_scope"]["task_204_reconciliation"],
+            "required_before_cell_promotion"
+        );
         for cell in case["dialect_cells"].as_array().unwrap() {
             let adapter_cell = adapter_case["cells"]
                 .as_array()
@@ -268,8 +306,20 @@ fn task_204_freeze_owns_exactly_143_original_cells() {
                 .find(|adapter| adapter["dialect"] == cell["dialect"])
                 .expect("adapter cell exists");
             assert_eq!(
-                cell["portable_adapter_review_status"],
+                cell["prior_adapter_evidence"]["reviewed_status"],
                 adapter_cell["status"]
+            );
+            assert_eq!(
+                cell["prior_adapter_evidence"]["certification_scope"],
+                adapter_cell["certification_scope"]
+            );
+            assert_eq!(
+                cell["prior_adapter_evidence"]["owner"],
+                adapter_cell["owner"]
+            );
+            assert_eq!(
+                cell["prior_adapter_evidence"]["task_204_reconciliation"],
+                "required_not_yet_done"
             );
         }
     }
