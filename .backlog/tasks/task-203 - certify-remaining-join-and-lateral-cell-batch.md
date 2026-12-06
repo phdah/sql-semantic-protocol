@@ -1,12 +1,11 @@
 ---
 id: TASK-203
 title: Certify remaining join and lateral cell batch
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-12-03'
-updated_date: '2026-12-06 01:14'
-labels:
-  - in-review
+updated_date: '2026-12-06 17:02'
+labels: []
 milestone: m-3
 dependencies:
   - TASK-202
@@ -25,20 +24,13 @@ type: feature
 Independently certify and, where required, implement the outstanding original mandatory semantic cells allocated from TASK-180. This is a TASK-88 release-blocking child, not a new SQL inventory. No parent-child dependency cycle. Exact scope: `88-C177-S055`, `88-C177-S056`, `88-C177-S057`, `88-C177-S058`, `88-C177-S059`, `88-C177-S060`, `88-C177-S061`, `88-C177-S062`, `88-C177-S063`, `88-C177-S064`, `88-C177-S065`, `88-C177-S152` × 13 dialects = **156 cells**.
 <!-- SECTION:DESCRIPTION:END -->
 
-## Bounded fixture IDs and evidence gates
-
-- fixture IDs: `88-C203-P`, `88-C203-N`; reuse the exact original stable IDs and independently owned oracles from `docs/task-180-pending-review-task-193.json`.
-- Freeze: `docs/task-180-acceptance-freeze.json` and `docs/task-180-scope-split.json` (for vendor laws also `docs/task-179-variant-matrix-v2.json`); register the task-specific executable assertions in `docs/coverage-manifest.json` before semantic changes.
-- DuckDB full source and terminal bags, strongest typed domains/NULL/inclusivity, whole-bag multiplicity and positive/NOT TRUE or Impossible proof, with explicit Residual only when sound and justified.
-
 ## Acceptance Criteria
-
 <!-- AC:BEGIN -->
-- [ ] #1 Freeze the exact 156 owned identities and fixture/oracle mappings; no additions or omissions relative to the scope registry.
-- [ ] #2 Independently inspect actual operator implementation, typed domain and physical proof for every owned cell; fix missing mandatory semantics and demonstrate strongest sound outcomes. Do not treat candidate status, parser success, copied oracle refs or lack of implementation as proof.
-- [ ] #3 Execute public API and independent DuckDB source/terminal and rejected/Impossible controls where executable; include NULL/duplicate/counterexample and explicit boundary tests as relevant.
-- [ ] #4 Reconcile all 13 dialects, authoritative SQL/dbt/ODCS parity where representable and named vendor/session or parser exceptions. Promote only individually verified owned cells into approved_cells[] in docs/task-180-final-signoff-evidence.json; update actual manifest counts. Preserve prior approvals and reject cross-case substitutions.
-- [ ] #5 Obtain independent review and passing exact-head implementation CI (fmt, strict Clippy, Rust default/no-default tests/docs, dbt E2E, relevant schema/golden and pinned consumer checks where applicable). Record per-cell evidence and unresolved mandatory blockers; mark Done only if all owned obligations pass. Leave the historical TASK-180 global release flags false until TASK-199 closes.
+- [x] #1 Freeze the exact 156 owned identities and fixture/oracle mappings; no additions or omissions relative to the scope registry.
+- [x] #2 Independently inspect actual operator implementation, typed domain and physical proof for every owned cell; fix missing mandatory semantics and demonstrate strongest sound outcomes. Do not treat candidate status, parser success, copied oracle refs or lack of implementation as proof.
+- [x] #3 Execute public API and independent DuckDB source/terminal and rejected/Impossible controls where executable; include NULL/duplicate/counterexample and explicit boundary tests as relevant.
+- [x] #4 Reconcile all 13 dialects, authoritative SQL/dbt/ODCS parity where representable and named vendor/session or parser exceptions. Promote only individually verified owned cells into approved_cells[] in docs/task-180-final-signoff-evidence.json; update actual manifest counts. Preserve prior approvals and reject cross-case substitutions.
+- [x] #5 Obtain independent review and passing exact-head implementation CI (fmt, strict Clippy, Rust default/no-default tests/docs, dbt E2E, relevant schema/golden and pinned consumer checks where applicable). Record per-cell evidence and unresolved mandatory blockers; mark Done only if all owned obligations pass. Leave the historical TASK-180 global release flags false until TASK-199 closes.
 <!-- AC:END -->
 
 ## Implementation Plan
@@ -107,7 +99,15 @@ Agent-generated 2026-12-06: implementation and verification complete, PR opened 
 Agent-generated 2026-12-06: review rework on PR #218 (second changes-requested round). Finding: docs/protocol.md:335 and docs/semantics.md:116-119 conflated whole-scope condition_exactness residual with join-witness residual status. Fixed both passages to distinguish condition_exactness from local join-witness directions: S055 (LEFT ANTI), non-equi S058/S059 and repeated-source S062/S065 keep exact qualifying and rejected witnesses while condition exactness stays residual; witness-residual directions are named as S060 computed_join_comparison, S061 and derived-LATERAL S152 join_condition_not_single_column_comparison, and composite trees S063/S064 composite_join_tree. S064 is the lone exact condition case. Projected domains stated accurately (S062-S065 set_exclude_null via proven equality key; S058/S059/S060/S061/S152 unbounded). Docs-only change at commit 698a95a; no code, tests or frozen artifacts changed. Checks on 698a95a: make check, cargo clippy --all-targets --no-default-features -D warnings, cargo test --no-default-features, cargo doc --no-deps --no-default-features, cargo fmt --check and focused task_203(5/5)/task_193_adapter_parity(7/7)/task_202(8/8)/task_200(4/4)/task_201(4/4)/task_180_remaining_source_reviews(4/4)/task_180_independent_dialect_gate(8/8) all PASS. Tester STATUS: PASS.
 
 Agent-generated 2026-12-06: review rework round 3 on PR #218. Finding: docs/protocol.md and docs/semantics.md named the derived-LATERAL S152 join-witness residual reason as join_condition_not_single_column_comparison without the MSSQL per-cell exception recorded in docs/task-203-acceptance-freeze.json (88-C177-S152/mssql join_witness_residual_reason_override: computed_join_comparison) and docs/task-203-independent-semantic-review.json. Fixed both passages to name the MSSQL exception and explain it (MSSQL's differing LATERAL AST yields a non-column comparison, so src/composition.rs reports computed_join_comparison). Verified against the freeze, the ledger and the live public API (ANSI join_condition_not_single_column_comparison, MSSQL computed_join_comparison); no other residual reason or exact-witness claim changed, and the earlier condition_exactness-versus-witness distinction is preserved. Docs-only change at c5754ca: no code, tests, frozen artifacts or acceptance criteria changed. Checks on c5754ca: make check (guard satisfied, ~36 GiB free) PASS, cargo clippy --all-targets --no-default-features -D warnings PASS, cargo test --no-default-features 2409 passed/0 failed/14 pre-existing ignored PASS, cargo doc --no-deps --no-default-features PASS (4 pre-existing src/constructive/types.rs link warnings), cargo fmt --check PASS; diff since a93de1e is docs/protocol.md and docs/semantics.md only. Environment note: the sandbox blocks the libduckdb-sys runtime download, so the version-matched prebuilt libduckdb 1.5.6 already present in the read-only host workspace cache was copied into target/duckdb-download; no tool was installed or downloaded. Tester STATUS: PASS.
+
+Reviewer validation 2026-12-06 on PR https://github.com/phdah/sql-semantic-protocol/pull/218: Standards APPROVED, Spec APPROVED, tester STATUS: PASS on head 06d9dbe (make check 2518 tests, strict Clippy all-features and no-default, cargo test default and no-default 2409, cargo doc both feature sets, fmt; focused task_203 5/5, task_193_adapter_parity 7/7, task_202 8/8, task_200 4/4, task_201 4/4, task_180_remaining_source_reviews 4/4, task_180_independent_dialect_gate 8/8). GitHub Actions also green on the head, including dbt Core E2E. All five acceptance criteria checked and ticket set Done; in-review label removed. The PR is not merged: branch protection requires a non-author approving review and the lane identity is the PR author, so it is parked as an approval handoff for an eligible non-author account.
 <!-- SECTION:NOTES:END -->
+
+## Bounded fixture IDs and evidence gates
+
+- fixture IDs: `88-C203-P`, `88-C203-N`; reuse the exact original stable IDs and independently owned oracles from `docs/task-180-pending-review-task-193.json`.
+- Freeze: `docs/task-180-acceptance-freeze.json` and `docs/task-180-scope-split.json` (for vendor laws also `docs/task-179-variant-matrix-v2.json`); register the task-specific executable assertions in `docs/coverage-manifest.json` before semantic changes.
+- DuckDB full source and terminal bags, strongest typed domains/NULL/inclusivity, whole-bag multiplicity and positive/NOT TRUE or Impossible proof, with explicit Residual only when sound and justified.
 
 ## Handoff
 
