@@ -1,4 +1,4 @@
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 use serde_json::Value;
 
@@ -106,6 +106,26 @@ fn task_204_freeze_owns_exactly_143_original_cells() {
     let cases = freeze["cases"]
         .as_array()
         .expect("frozen cases are an array");
+    let actual_case_ids: Vec<&str> = cases
+        .iter()
+        .map(|case| case["id"].as_str().expect("case id is a string"))
+        .collect();
+    let actual_case_id_set: BTreeSet<&str> = actual_case_ids.iter().copied().collect();
+    let expected_case_id_set: BTreeSet<&str> = expected_ids
+        .iter()
+        .map(|id| id.as_str().expect("scope case id is a string"))
+        .collect();
+    assert_eq!(actual_case_ids.len(), 11);
+    assert_eq!(actual_case_id_set.len(), actual_case_ids.len());
+    assert_eq!(actual_case_id_set, expected_case_id_set);
+
+    let expected_dialects: BTreeSet<&str> = freeze["scope"]["dialects"]
+        .as_array()
+        .expect("dialects are an array")
+        .iter()
+        .map(|dialect| dialect.as_str().expect("dialect is a string"))
+        .collect();
+    assert_eq!(expected_dialects.len(), 13);
     let mut seen_cells = BTreeMap::new();
 
     for case in cases {
@@ -165,9 +185,18 @@ fn task_204_freeze_owns_exactly_143_original_cells() {
             .as_array()
             .expect("TASK-204 dialect cells are an array");
         assert_eq!(cells.len(), 13);
+        let actual_dialects: Vec<&str> = cells
+            .iter()
+            .map(|cell| cell["dialect"].as_str().expect("cell dialect is a string"))
+            .collect();
+        let actual_dialect_set: BTreeSet<&str> = actual_dialects.iter().copied().collect();
+        assert_eq!(actual_dialect_set.len(), actual_dialects.len());
+        assert_eq!(actual_dialect_set, expected_dialects);
 
         for cell in cells {
             let cell_id = cell["id"].as_str().expect("cell id is a string");
+            let dialect = cell["dialect"].as_str().expect("cell dialect is a string");
+            assert_eq!(cell_id, format!("{id}/{dialect}").as_str());
             assert!(seen_cells.insert(cell_id.to_owned(), ()).is_none());
             let source_cell = source_cells
                 .iter()
@@ -210,6 +239,12 @@ fn task_204_freeze_owns_exactly_143_original_cells() {
             batch["case_ids"].as_array().unwrap().clone()
         })
         .collect();
+    let partitioned_id_set: BTreeSet<&str> = partitioned_ids
+        .iter()
+        .map(|id| id.as_str().expect("partition case id is a string"))
+        .collect();
+    assert_eq!(partitioned_id_set.len(), partitioned_ids.len());
+    assert_eq!(partitioned_id_set, expected_case_id_set);
     assert_eq!(partitioned_ids, expected_ids.to_vec());
 
     for (task_id, freeze_source) in [
@@ -224,6 +259,14 @@ fn task_204_freeze_owns_exactly_143_original_cells() {
             .iter()
             .find(|batch| batch["task_id"] == task_id)
             .expect("certification task has a bounded partition");
+        let child_case_ids = partition["case_ids"]
+            .as_array()
+            .expect("child case ids are an array");
+        let child_case_id_set: BTreeSet<&str> = child_case_ids
+            .iter()
+            .map(|id| id.as_str().expect("child case id is a string"))
+            .collect();
+        assert_eq!(child_case_id_set.len(), child_case_ids.len());
         assert_eq!(child_freeze["task_id"], task_id);
         assert_eq!(
             child_freeze["scope"]["dialects"],
@@ -327,6 +370,14 @@ fn task_204_freeze_owns_exactly_143_original_cells() {
         assert_eq!(
             case["source_fact_adapters"]["dbt"]["manifest_evidence_paths"],
             adapter_case["evidence"]["compiled_dbt_manifest_catalog"]
+        );
+        assert_eq!(
+            case["source_fact_adapters"]["dbt"]["manifest_authority"],
+            "model SQL, identity, dependencies, declared constraints, and data tests"
+        );
+        assert_eq!(
+            case["source_fact_adapters"]["dbt"]["catalog_authority"],
+            "warehouse-introspected source columns and datatypes"
         );
         assert!(
             case["source_fact_adapters"]["dbt"]["catalog_evidence_status"]

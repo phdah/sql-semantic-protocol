@@ -4,7 +4,7 @@ title: Freeze TASK-204 set-multiset acceptance cells
 status: In Progress
 assignee: []
 created_date: '2026-12-06T20:57:00Z'
-updated_date: '2026-12-06T21:36:00Z'
+updated_date: '2026-12-06T21:59:00Z'
 labels: []
 milestone: m-3
 dependencies: []
@@ -70,4 +70,6 @@ Named certification ownership is now frozen to TASK-204.2 (UNION ALL S066-S069, 
 Resolved independent review feedback by recording the exact SQL/dbt/ODCS source-fact scope and evidence paths per case; carried forward prior adapter evidence as historical context only, explicitly marked TASK-204 reconciliation pending, and added a tested default-deny rule that missing or unequal adapter facts remain unknown/unsupported and block promotion. Child freezes now include source setup and full source bags rather than relying on the master artifact.
 
 Made adapter applicability source-specific: direct SQL DDL, dbt manifest and catalog.json responsibilities, and ODCS metadata are recorded separately. The existing referenced adapter test supplies manifest source columns but no catalog.json, so dbt catalog evidence is explicitly unattested and blocks dbt-type promotion until tested; no cross-adapter inference is allowed.
+
+Resolved the Standards review finding by adding direct exact-set and uniqueness assertions for case IDs, every case's 13 dialect IDs, stable case/dialect cell identities, and non-overlapping child case partitions; the focused contract test passes.
 <!-- SECTION:NOTES:END -->
