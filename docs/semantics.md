@@ -113,10 +113,16 @@ whole-bag multiplicity, row identity, or external-vendor execution.
 
 ANTI joins and `NOT EXISTS` nonmembership preserve an unmatched left row with a
 NULL key, and `EXISTS` rejects the NULL key through UNKNOWN but does not narrow
-the projected domain. Non-equi predicates, computed join operands, repeated
-source instances and correlated LATERAL sources keep explicit residual join
-witnesses and an Unbounded projected domain unless a proven ordinary equality
-key licenses the NOT NULL law. `docs/task-203-acceptance-freeze.json` freezes
+the projected domain. Whole-scope `condition_exactness` stays residual across most of
+these cases (S064 is the lone exact one), but that does not make every local
+join-witness direction residual: S055 (LEFT ANTI), the non-equi S058/S059 and the repeated-source S062/S065 keep
+exact qualifying and rejected join witnesses even though their condition
+exactness is residual. Only S060 (`computed_join_comparison`), S061 and the
+derived-`LATERAL` S152 (`join_condition_not_single_column_comparison`), and the
+composite join trees S063/S064 (`composite_join_tree`) carry residual
+join-witness directions. S062-S065 exclude SQL NULL from the projected domain
+only because an ordinary equality key is proven; S058/S059/S060/S061/S152 stay
+Unbounded. `docs/task-203-acceptance-freeze.json` freezes
 the twelve S055-S065/S152 cases across all thirteen parser dialects, and
 `tests/task_203_join_lateral_certification.rs` checks the strongest sound
 outcomes against complete DuckDB source and terminal bags.
