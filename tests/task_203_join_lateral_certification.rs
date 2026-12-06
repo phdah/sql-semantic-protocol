@@ -1059,6 +1059,22 @@ fn independent_review_ledger_and_signoff_promote_only_the_156_owned_cells() {
             .expect("frozen cell");
         assert_eq!(record["dialect"], frozen_cell["dialect"]);
         assert_eq!(record["proof_status"], frozen_cell["source_review_status"]);
+        let expected_witness_reason = frozen_cell["join_witness_residual_reason_override"]
+            .as_str()
+            .or_else(|| frozen_case["join_witness_residual_reason"].as_str());
+        let public_api_outcome = record["public_api_outcome"]
+            .as_str()
+            .expect("public API outcome");
+        match expected_witness_reason {
+            Some(reason) => assert!(
+                public_api_outcome.contains(&format!("residual={reason}")),
+                "{id}: public API outcome must carry frozen witness reason {reason}: {public_api_outcome}"
+            ),
+            None => assert!(
+                !public_api_outcome.contains("residual="),
+                "{id}: public API outcome must not invent a witness reason: {public_api_outcome}"
+            ),
+        }
         match record["proof_status"].as_str().expect("proof status") {
             "Exact" => exact += 1,
             "reviewed_conditional_residual" => residual += 1,

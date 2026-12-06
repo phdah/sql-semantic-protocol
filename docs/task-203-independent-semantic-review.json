@@ -3,10 +3,12 @@
   "task_id": "TASK-203",
   "parent": "TASK-88",
   "review_date": "2026-12-05",
-  "reviewed_commit": "e9304a6f12a7c0a671f647d0e0403b1124a5f177",
+  "reviewed_commit": "741caa860b3d21a2a80b23a6792ea3582ad71c9d",
   "reviewed_commit_role": "semantic_implementation_commit",
-  "reviewed_commit_pending_exact_head_pin": true,
+  "reviewed_commit_pending_exact_head_pin": false,
   "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
+  "external_dbt_execution_attested": false,
+  "external_dbt_execution_finding": "The external dbt CLI is absent from the certification environment, so external dbt execution is unattested; inline-manifest adapter parity carries the direct/dbt/ODCS source facts only.",
   "case_count": 12,
   "cell_count": 156,
   "cases": [
@@ -473,7 +475,7 @@
         "tests/task_193_adapter_parity.rs::task_203_owned_join_cases_keep_typed_odcs_parity",
         "tests/task_193_join_nullability.rs::ordinary_inner_join_equality_excludes_null_on_the_projected_column"
       ],
-      "reviewed_commit": "e9304a6f12a7c0a671f647d0e0403b1124a5f177",
+      "reviewed_commit": "741caa860b3d21a2a80b23a6792ea3582ad71c9d",
       "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
       "native_execution_attested": false
     },
@@ -505,7 +507,7 @@
         "tests/task_193_adapter_parity.rs::task_203_owned_join_cases_keep_typed_odcs_parity",
         "tests/task_193_join_nullability.rs::ordinary_inner_join_equality_excludes_null_on_the_projected_column"
       ],
-      "reviewed_commit": "e9304a6f12a7c0a671f647d0e0403b1124a5f177",
+      "reviewed_commit": "741caa860b3d21a2a80b23a6792ea3582ad71c9d",
       "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
       "native_execution_attested": false
     },
@@ -537,7 +539,7 @@
         "tests/task_193_adapter_parity.rs::task_203_owned_join_cases_keep_typed_odcs_parity",
         "tests/task_193_join_nullability.rs::ordinary_inner_join_equality_excludes_null_on_the_projected_column"
       ],
-      "reviewed_commit": "e9304a6f12a7c0a671f647d0e0403b1124a5f177",
+      "reviewed_commit": "741caa860b3d21a2a80b23a6792ea3582ad71c9d",
       "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
       "native_execution_attested": false
     },
@@ -569,7 +571,7 @@
         "tests/task_193_adapter_parity.rs::task_203_owned_join_cases_keep_typed_odcs_parity",
         "tests/task_193_join_nullability.rs::ordinary_inner_join_equality_excludes_null_on_the_projected_column"
       ],
-      "reviewed_commit": "e9304a6f12a7c0a671f647d0e0403b1124a5f177",
+      "reviewed_commit": "741caa860b3d21a2a80b23a6792ea3582ad71c9d",
       "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
       "native_execution_attested": false
     },
@@ -601,7 +603,7 @@
         "tests/task_193_adapter_parity.rs::task_203_owned_join_cases_keep_typed_odcs_parity",
         "tests/task_193_join_nullability.rs::ordinary_inner_join_equality_excludes_null_on_the_projected_column"
       ],
-      "reviewed_commit": "e9304a6f12a7c0a671f647d0e0403b1124a5f177",
+      "reviewed_commit": "741caa860b3d21a2a80b23a6792ea3582ad71c9d",
       "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
       "native_execution_attested": false
     },
@@ -633,7 +635,7 @@
         "tests/task_193_adapter_parity.rs::task_203_owned_join_cases_keep_typed_odcs_parity",
         "tests/task_193_join_nullability.rs::ordinary_inner_join_equality_excludes_null_on_the_projected_column"
       ],
-      "reviewed_commit": "e9304a6f12a7c0a671f647d0e0403b1124a5f177",
+      "reviewed_commit": "741caa860b3d21a2a80b23a6792ea3582ad71c9d",
       "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
       "native_execution_attested": false
     },
@@ -665,7 +667,7 @@
         "tests/task_193_adapter_parity.rs::task_203_owned_join_cases_keep_typed_odcs_parity",
         "tests/task_193_join_nullability.rs::ordinary_inner_join_equality_excludes_null_on_the_projected_column"
       ],
-      "reviewed_commit": "e9304a6f12a7c0a671f647d0e0403b1124a5f177",
+      "reviewed_commit": "741caa860b3d21a2a80b23a6792ea3582ad71c9d",
       "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
       "native_execution_attested": false
     },
@@ -697,7 +699,7 @@
         "tests/task_193_adapter_parity.rs::task_203_owned_join_cases_keep_typed_odcs_parity",
         "tests/task_193_join_nullability.rs::ordinary_inner_join_equality_excludes_null_on_the_projected_column"
       ],
-      "reviewed_commit": "e9304a6f12a7c0a671f647d0e0403b1124a5f177",
+      "reviewed_commit": "741caa860b3d21a2a80b23a6792ea3582ad71c9d",
       "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
       "native_execution_attested": false
     },
@@ -729,7 +731,7 @@
         "tests/task_193_adapter_parity.rs::task_203_owned_join_cases_keep_typed_odcs_parity",
         "tests/task_193_join_nullability.rs::ordinary_inner_join_equality_excludes_null_on_the_projected_column"
       ],
-      "reviewed_commit": "e9304a6f12a7c0a671f647d0e0403b1124a5f177",
+      "reviewed_commit": "741caa860b3d21a2a80b23a6792ea3582ad71c9d",
       "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
       "native_execution_attested": false
     },
@@ -761,7 +763,7 @@
         "tests/task_193_adapter_parity.rs::task_203_owned_join_cases_keep_typed_odcs_parity",
         "tests/task_193_join_nullability.rs::ordinary_inner_join_equality_excludes_null_on_the_projected_column"
       ],
-      "reviewed_commit": "e9304a6f12a7c0a671f647d0e0403b1124a5f177",
+      "reviewed_commit": "741caa860b3d21a2a80b23a6792ea3582ad71c9d",
       "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
       "native_execution_attested": false
     },
@@ -793,7 +795,7 @@
         "tests/task_193_adapter_parity.rs::task_203_owned_join_cases_keep_typed_odcs_parity",
         "tests/task_193_join_nullability.rs::ordinary_inner_join_equality_excludes_null_on_the_projected_column"
       ],
-      "reviewed_commit": "e9304a6f12a7c0a671f647d0e0403b1124a5f177",
+      "reviewed_commit": "741caa860b3d21a2a80b23a6792ea3582ad71c9d",
       "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
       "native_execution_attested": false
     },
@@ -825,7 +827,7 @@
         "tests/task_193_adapter_parity.rs::task_203_owned_join_cases_keep_typed_odcs_parity",
         "tests/task_193_join_nullability.rs::ordinary_inner_join_equality_excludes_null_on_the_projected_column"
       ],
-      "reviewed_commit": "e9304a6f12a7c0a671f647d0e0403b1124a5f177",
+      "reviewed_commit": "741caa860b3d21a2a80b23a6792ea3582ad71c9d",
       "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
       "native_execution_attested": false
     },
@@ -857,7 +859,7 @@
         "tests/task_193_adapter_parity.rs::task_203_owned_join_cases_keep_typed_odcs_parity",
         "tests/task_193_join_nullability.rs::ordinary_inner_join_equality_excludes_null_on_the_projected_column"
       ],
-      "reviewed_commit": "e9304a6f12a7c0a671f647d0e0403b1124a5f177",
+      "reviewed_commit": "741caa860b3d21a2a80b23a6792ea3582ad71c9d",
       "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
       "native_execution_attested": false
     },
@@ -891,7 +893,7 @@
         "tests/task_193_adapter_parity.rs::task_203_owned_join_cases_keep_typed_odcs_parity",
         "tests/task_193_join_nullability.rs::ordinary_inner_join_equality_excludes_null_on_the_projected_column"
       ],
-      "reviewed_commit": "e9304a6f12a7c0a671f647d0e0403b1124a5f177",
+      "reviewed_commit": "741caa860b3d21a2a80b23a6792ea3582ad71c9d",
       "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
       "native_execution_attested": false
     },
@@ -925,7 +927,7 @@
         "tests/task_193_adapter_parity.rs::task_203_owned_join_cases_keep_typed_odcs_parity",
         "tests/task_193_join_nullability.rs::ordinary_inner_join_equality_excludes_null_on_the_projected_column"
       ],
-      "reviewed_commit": "e9304a6f12a7c0a671f647d0e0403b1124a5f177",
+      "reviewed_commit": "741caa860b3d21a2a80b23a6792ea3582ad71c9d",
       "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
       "native_execution_attested": false
     },
@@ -959,7 +961,7 @@
         "tests/task_193_adapter_parity.rs::task_203_owned_join_cases_keep_typed_odcs_parity",
         "tests/task_193_join_nullability.rs::ordinary_inner_join_equality_excludes_null_on_the_projected_column"
       ],
-      "reviewed_commit": "e9304a6f12a7c0a671f647d0e0403b1124a5f177",
+      "reviewed_commit": "741caa860b3d21a2a80b23a6792ea3582ad71c9d",
       "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
       "native_execution_attested": false
     },
@@ -993,7 +995,7 @@
         "tests/task_193_adapter_parity.rs::task_203_owned_join_cases_keep_typed_odcs_parity",
         "tests/task_193_join_nullability.rs::ordinary_inner_join_equality_excludes_null_on_the_projected_column"
       ],
-      "reviewed_commit": "e9304a6f12a7c0a671f647d0e0403b1124a5f177",
+      "reviewed_commit": "741caa860b3d21a2a80b23a6792ea3582ad71c9d",
       "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
       "native_execution_attested": false
     },
@@ -1027,7 +1029,7 @@
         "tests/task_193_adapter_parity.rs::task_203_owned_join_cases_keep_typed_odcs_parity",
         "tests/task_193_join_nullability.rs::ordinary_inner_join_equality_excludes_null_on_the_projected_column"
       ],
-      "reviewed_commit": "e9304a6f12a7c0a671f647d0e0403b1124a5f177",
+      "reviewed_commit": "741caa860b3d21a2a80b23a6792ea3582ad71c9d",
       "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
       "native_execution_attested": false
     },
@@ -1061,7 +1063,7 @@
         "tests/task_193_adapter_parity.rs::task_203_owned_join_cases_keep_typed_odcs_parity",
         "tests/task_193_join_nullability.rs::ordinary_inner_join_equality_excludes_null_on_the_projected_column"
       ],
-      "reviewed_commit": "e9304a6f12a7c0a671f647d0e0403b1124a5f177",
+      "reviewed_commit": "741caa860b3d21a2a80b23a6792ea3582ad71c9d",
       "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
       "native_execution_attested": false
     },
@@ -1095,7 +1097,7 @@
         "tests/task_193_adapter_parity.rs::task_203_owned_join_cases_keep_typed_odcs_parity",
         "tests/task_193_join_nullability.rs::ordinary_inner_join_equality_excludes_null_on_the_projected_column"
       ],
-      "reviewed_commit": "e9304a6f12a7c0a671f647d0e0403b1124a5f177",
+      "reviewed_commit": "741caa860b3d21a2a80b23a6792ea3582ad71c9d",
       "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
       "native_execution_attested": false
     },
@@ -1129,7 +1131,7 @@
         "tests/task_193_adapter_parity.rs::task_203_owned_join_cases_keep_typed_odcs_parity",
         "tests/task_193_join_nullability.rs::ordinary_inner_join_equality_excludes_null_on_the_projected_column"
       ],
-      "reviewed_commit": "e9304a6f12a7c0a671f647d0e0403b1124a5f177",
+      "reviewed_commit": "741caa860b3d21a2a80b23a6792ea3582ad71c9d",
       "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
       "native_execution_attested": false
     },
@@ -1163,7 +1165,7 @@
         "tests/task_193_adapter_parity.rs::task_203_owned_join_cases_keep_typed_odcs_parity",
         "tests/task_193_join_nullability.rs::ordinary_inner_join_equality_excludes_null_on_the_projected_column"
       ],
-      "reviewed_commit": "e9304a6f12a7c0a671f647d0e0403b1124a5f177",
+      "reviewed_commit": "741caa860b3d21a2a80b23a6792ea3582ad71c9d",
       "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
       "native_execution_attested": false
     },
@@ -1197,7 +1199,7 @@
         "tests/task_193_adapter_parity.rs::task_203_owned_join_cases_keep_typed_odcs_parity",
         "tests/task_193_join_nullability.rs::ordinary_inner_join_equality_excludes_null_on_the_projected_column"
       ],
-      "reviewed_commit": "e9304a6f12a7c0a671f647d0e0403b1124a5f177",
+      "reviewed_commit": "741caa860b3d21a2a80b23a6792ea3582ad71c9d",
       "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
       "native_execution_attested": false
     },
@@ -1231,7 +1233,7 @@
         "tests/task_193_adapter_parity.rs::task_203_owned_join_cases_keep_typed_odcs_parity",
         "tests/task_193_join_nullability.rs::ordinary_inner_join_equality_excludes_null_on_the_projected_column"
       ],
-      "reviewed_commit": "e9304a6f12a7c0a671f647d0e0403b1124a5f177",
+      "reviewed_commit": "741caa860b3d21a2a80b23a6792ea3582ad71c9d",
       "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
       "native_execution_attested": false
     },
@@ -1265,7 +1267,7 @@
         "tests/task_193_adapter_parity.rs::task_203_owned_join_cases_keep_typed_odcs_parity",
         "tests/task_193_join_nullability.rs::ordinary_inner_join_equality_excludes_null_on_the_projected_column"
       ],
-      "reviewed_commit": "e9304a6f12a7c0a671f647d0e0403b1124a5f177",
+      "reviewed_commit": "741caa860b3d21a2a80b23a6792ea3582ad71c9d",
       "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
       "native_execution_attested": false
     },
@@ -1299,7 +1301,7 @@
         "tests/task_193_adapter_parity.rs::task_203_owned_join_cases_keep_typed_odcs_parity",
         "tests/task_193_join_nullability.rs::ordinary_inner_join_equality_excludes_null_on_the_projected_column"
       ],
-      "reviewed_commit": "e9304a6f12a7c0a671f647d0e0403b1124a5f177",
+      "reviewed_commit": "741caa860b3d21a2a80b23a6792ea3582ad71c9d",
       "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
       "native_execution_attested": false
     },
@@ -1333,7 +1335,7 @@
         "tests/task_193_adapter_parity.rs::task_203_owned_join_cases_keep_typed_odcs_parity",
         "tests/task_193_join_nullability.rs::ordinary_inner_join_equality_excludes_null_on_the_projected_column"
       ],
-      "reviewed_commit": "e9304a6f12a7c0a671f647d0e0403b1124a5f177",
+      "reviewed_commit": "741caa860b3d21a2a80b23a6792ea3582ad71c9d",
       "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
       "native_execution_attested": false
     },
@@ -1367,7 +1369,7 @@
         "tests/task_193_adapter_parity.rs::task_203_owned_join_cases_keep_typed_odcs_parity",
         "tests/task_193_join_nullability.rs::ordinary_inner_join_equality_excludes_null_on_the_projected_column"
       ],
-      "reviewed_commit": "e9304a6f12a7c0a671f647d0e0403b1124a5f177",
+      "reviewed_commit": "741caa860b3d21a2a80b23a6792ea3582ad71c9d",
       "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
       "native_execution_attested": false
     },
@@ -1401,7 +1403,7 @@
         "tests/task_193_adapter_parity.rs::task_203_owned_join_cases_keep_typed_odcs_parity",
         "tests/task_193_join_nullability.rs::ordinary_inner_join_equality_excludes_null_on_the_projected_column"
       ],
-      "reviewed_commit": "e9304a6f12a7c0a671f647d0e0403b1124a5f177",
+      "reviewed_commit": "741caa860b3d21a2a80b23a6792ea3582ad71c9d",
       "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
       "native_execution_attested": false
     },
@@ -1435,7 +1437,7 @@
         "tests/task_193_adapter_parity.rs::task_203_owned_join_cases_keep_typed_odcs_parity",
         "tests/task_193_join_nullability.rs::ordinary_inner_join_equality_excludes_null_on_the_projected_column"
       ],
-      "reviewed_commit": "e9304a6f12a7c0a671f647d0e0403b1124a5f177",
+      "reviewed_commit": "741caa860b3d21a2a80b23a6792ea3582ad71c9d",
       "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
       "native_execution_attested": false
     },
@@ -1469,7 +1471,7 @@
         "tests/task_193_adapter_parity.rs::task_203_owned_join_cases_keep_typed_odcs_parity",
         "tests/task_193_join_nullability.rs::ordinary_inner_join_equality_excludes_null_on_the_projected_column"
       ],
-      "reviewed_commit": "e9304a6f12a7c0a671f647d0e0403b1124a5f177",
+      "reviewed_commit": "741caa860b3d21a2a80b23a6792ea3582ad71c9d",
       "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
       "native_execution_attested": false
     },
@@ -1503,7 +1505,7 @@
         "tests/task_193_adapter_parity.rs::task_203_owned_join_cases_keep_typed_odcs_parity",
         "tests/task_193_join_nullability.rs::ordinary_inner_join_equality_excludes_null_on_the_projected_column"
       ],
-      "reviewed_commit": "e9304a6f12a7c0a671f647d0e0403b1124a5f177",
+      "reviewed_commit": "741caa860b3d21a2a80b23a6792ea3582ad71c9d",
       "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
       "native_execution_attested": false
     },
@@ -1537,7 +1539,7 @@
         "tests/task_193_adapter_parity.rs::task_203_owned_join_cases_keep_typed_odcs_parity",
         "tests/task_193_join_nullability.rs::ordinary_inner_join_equality_excludes_null_on_the_projected_column"
       ],
-      "reviewed_commit": "e9304a6f12a7c0a671f647d0e0403b1124a5f177",
+      "reviewed_commit": "741caa860b3d21a2a80b23a6792ea3582ad71c9d",
       "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
       "native_execution_attested": false
     },
@@ -1571,7 +1573,7 @@
         "tests/task_193_adapter_parity.rs::task_203_owned_join_cases_keep_typed_odcs_parity",
         "tests/task_193_join_nullability.rs::ordinary_inner_join_equality_excludes_null_on_the_projected_column"
       ],
-      "reviewed_commit": "e9304a6f12a7c0a671f647d0e0403b1124a5f177",
+      "reviewed_commit": "741caa860b3d21a2a80b23a6792ea3582ad71c9d",
       "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
       "native_execution_attested": false
     },
@@ -1605,7 +1607,7 @@
         "tests/task_193_adapter_parity.rs::task_203_owned_join_cases_keep_typed_odcs_parity",
         "tests/task_193_join_nullability.rs::ordinary_inner_join_equality_excludes_null_on_the_projected_column"
       ],
-      "reviewed_commit": "e9304a6f12a7c0a671f647d0e0403b1124a5f177",
+      "reviewed_commit": "741caa860b3d21a2a80b23a6792ea3582ad71c9d",
       "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
       "native_execution_attested": false
     },
@@ -1639,7 +1641,7 @@
         "tests/task_193_adapter_parity.rs::task_203_owned_join_cases_keep_typed_odcs_parity",
         "tests/task_193_join_nullability.rs::ordinary_inner_join_equality_excludes_null_on_the_projected_column"
       ],
-      "reviewed_commit": "e9304a6f12a7c0a671f647d0e0403b1124a5f177",
+      "reviewed_commit": "741caa860b3d21a2a80b23a6792ea3582ad71c9d",
       "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
       "native_execution_attested": false
     },
@@ -1673,7 +1675,7 @@
         "tests/task_193_adapter_parity.rs::task_203_owned_join_cases_keep_typed_odcs_parity",
         "tests/task_193_join_nullability.rs::ordinary_inner_join_equality_excludes_null_on_the_projected_column"
       ],
-      "reviewed_commit": "e9304a6f12a7c0a671f647d0e0403b1124a5f177",
+      "reviewed_commit": "741caa860b3d21a2a80b23a6792ea3582ad71c9d",
       "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
       "native_execution_attested": false
     },
@@ -1707,7 +1709,7 @@
         "tests/task_193_adapter_parity.rs::task_203_owned_join_cases_keep_typed_odcs_parity",
         "tests/task_193_join_nullability.rs::ordinary_inner_join_equality_excludes_null_on_the_projected_column"
       ],
-      "reviewed_commit": "e9304a6f12a7c0a671f647d0e0403b1124a5f177",
+      "reviewed_commit": "741caa860b3d21a2a80b23a6792ea3582ad71c9d",
       "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
       "native_execution_attested": false
     },
@@ -1741,7 +1743,7 @@
         "tests/task_193_adapter_parity.rs::task_203_owned_join_cases_keep_typed_odcs_parity",
         "tests/task_193_join_nullability.rs::ordinary_inner_join_equality_excludes_null_on_the_projected_column"
       ],
-      "reviewed_commit": "e9304a6f12a7c0a671f647d0e0403b1124a5f177",
+      "reviewed_commit": "741caa860b3d21a2a80b23a6792ea3582ad71c9d",
       "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
       "native_execution_attested": false
     },
@@ -1774,7 +1776,7 @@
         "tests/task_193_adapter_parity.rs::task_203_owned_join_cases_keep_typed_odcs_parity",
         "tests/task_193_join_nullability.rs::ordinary_inner_join_equality_excludes_null_on_the_projected_column"
       ],
-      "reviewed_commit": "e9304a6f12a7c0a671f647d0e0403b1124a5f177",
+      "reviewed_commit": "741caa860b3d21a2a80b23a6792ea3582ad71c9d",
       "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
       "native_execution_attested": false
     },
@@ -1807,7 +1809,7 @@
         "tests/task_193_adapter_parity.rs::task_203_owned_join_cases_keep_typed_odcs_parity",
         "tests/task_193_join_nullability.rs::ordinary_inner_join_equality_excludes_null_on_the_projected_column"
       ],
-      "reviewed_commit": "e9304a6f12a7c0a671f647d0e0403b1124a5f177",
+      "reviewed_commit": "741caa860b3d21a2a80b23a6792ea3582ad71c9d",
       "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
       "native_execution_attested": false
     },
@@ -1840,7 +1842,7 @@
         "tests/task_193_adapter_parity.rs::task_203_owned_join_cases_keep_typed_odcs_parity",
         "tests/task_193_join_nullability.rs::ordinary_inner_join_equality_excludes_null_on_the_projected_column"
       ],
-      "reviewed_commit": "e9304a6f12a7c0a671f647d0e0403b1124a5f177",
+      "reviewed_commit": "741caa860b3d21a2a80b23a6792ea3582ad71c9d",
       "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
       "native_execution_attested": false
     },
@@ -1873,7 +1875,7 @@
         "tests/task_193_adapter_parity.rs::task_203_owned_join_cases_keep_typed_odcs_parity",
         "tests/task_193_join_nullability.rs::ordinary_inner_join_equality_excludes_null_on_the_projected_column"
       ],
-      "reviewed_commit": "e9304a6f12a7c0a671f647d0e0403b1124a5f177",
+      "reviewed_commit": "741caa860b3d21a2a80b23a6792ea3582ad71c9d",
       "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
       "native_execution_attested": false
     },
@@ -1906,7 +1908,7 @@
         "tests/task_193_adapter_parity.rs::task_203_owned_join_cases_keep_typed_odcs_parity",
         "tests/task_193_join_nullability.rs::ordinary_inner_join_equality_excludes_null_on_the_projected_column"
       ],
-      "reviewed_commit": "e9304a6f12a7c0a671f647d0e0403b1124a5f177",
+      "reviewed_commit": "741caa860b3d21a2a80b23a6792ea3582ad71c9d",
       "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
       "native_execution_attested": false
     },
@@ -1939,7 +1941,7 @@
         "tests/task_193_adapter_parity.rs::task_203_owned_join_cases_keep_typed_odcs_parity",
         "tests/task_193_join_nullability.rs::ordinary_inner_join_equality_excludes_null_on_the_projected_column"
       ],
-      "reviewed_commit": "e9304a6f12a7c0a671f647d0e0403b1124a5f177",
+      "reviewed_commit": "741caa860b3d21a2a80b23a6792ea3582ad71c9d",
       "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
       "native_execution_attested": false
     },
@@ -1972,7 +1974,7 @@
         "tests/task_193_adapter_parity.rs::task_203_owned_join_cases_keep_typed_odcs_parity",
         "tests/task_193_join_nullability.rs::ordinary_inner_join_equality_excludes_null_on_the_projected_column"
       ],
-      "reviewed_commit": "e9304a6f12a7c0a671f647d0e0403b1124a5f177",
+      "reviewed_commit": "741caa860b3d21a2a80b23a6792ea3582ad71c9d",
       "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
       "native_execution_attested": false
     },
@@ -2005,7 +2007,7 @@
         "tests/task_193_adapter_parity.rs::task_203_owned_join_cases_keep_typed_odcs_parity",
         "tests/task_193_join_nullability.rs::ordinary_inner_join_equality_excludes_null_on_the_projected_column"
       ],
-      "reviewed_commit": "e9304a6f12a7c0a671f647d0e0403b1124a5f177",
+      "reviewed_commit": "741caa860b3d21a2a80b23a6792ea3582ad71c9d",
       "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
       "native_execution_attested": false
     },
@@ -2038,7 +2040,7 @@
         "tests/task_193_adapter_parity.rs::task_203_owned_join_cases_keep_typed_odcs_parity",
         "tests/task_193_join_nullability.rs::ordinary_inner_join_equality_excludes_null_on_the_projected_column"
       ],
-      "reviewed_commit": "e9304a6f12a7c0a671f647d0e0403b1124a5f177",
+      "reviewed_commit": "741caa860b3d21a2a80b23a6792ea3582ad71c9d",
       "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
       "native_execution_attested": false
     },
@@ -2071,7 +2073,7 @@
         "tests/task_193_adapter_parity.rs::task_203_owned_join_cases_keep_typed_odcs_parity",
         "tests/task_193_join_nullability.rs::ordinary_inner_join_equality_excludes_null_on_the_projected_column"
       ],
-      "reviewed_commit": "e9304a6f12a7c0a671f647d0e0403b1124a5f177",
+      "reviewed_commit": "741caa860b3d21a2a80b23a6792ea3582ad71c9d",
       "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
       "native_execution_attested": false
     },
@@ -2104,7 +2106,7 @@
         "tests/task_193_adapter_parity.rs::task_203_owned_join_cases_keep_typed_odcs_parity",
         "tests/task_193_join_nullability.rs::ordinary_inner_join_equality_excludes_null_on_the_projected_column"
       ],
-      "reviewed_commit": "e9304a6f12a7c0a671f647d0e0403b1124a5f177",
+      "reviewed_commit": "741caa860b3d21a2a80b23a6792ea3582ad71c9d",
       "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
       "native_execution_attested": false
     },
@@ -2137,7 +2139,7 @@
         "tests/task_193_adapter_parity.rs::task_203_owned_join_cases_keep_typed_odcs_parity",
         "tests/task_193_join_nullability.rs::ordinary_inner_join_equality_excludes_null_on_the_projected_column"
       ],
-      "reviewed_commit": "e9304a6f12a7c0a671f647d0e0403b1124a5f177",
+      "reviewed_commit": "741caa860b3d21a2a80b23a6792ea3582ad71c9d",
       "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
       "native_execution_attested": false
     },
@@ -2170,7 +2172,7 @@
         "tests/task_193_adapter_parity.rs::task_203_owned_join_cases_keep_typed_odcs_parity",
         "tests/task_193_join_nullability.rs::ordinary_inner_join_equality_excludes_null_on_the_projected_column"
       ],
-      "reviewed_commit": "e9304a6f12a7c0a671f647d0e0403b1124a5f177",
+      "reviewed_commit": "741caa860b3d21a2a80b23a6792ea3582ad71c9d",
       "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
       "native_execution_attested": false
     },
@@ -2203,7 +2205,7 @@
         "tests/task_193_adapter_parity.rs::task_203_owned_join_cases_keep_typed_odcs_parity",
         "tests/task_193_join_nullability.rs::ordinary_inner_join_equality_excludes_null_on_the_projected_column"
       ],
-      "reviewed_commit": "e9304a6f12a7c0a671f647d0e0403b1124a5f177",
+      "reviewed_commit": "741caa860b3d21a2a80b23a6792ea3582ad71c9d",
       "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
       "native_execution_attested": false
     },
@@ -2236,7 +2238,7 @@
         "tests/task_193_adapter_parity.rs::task_203_owned_join_cases_keep_typed_odcs_parity",
         "tests/task_193_join_nullability.rs::ordinary_inner_join_equality_excludes_null_on_the_projected_column"
       ],
-      "reviewed_commit": "e9304a6f12a7c0a671f647d0e0403b1124a5f177",
+      "reviewed_commit": "741caa860b3d21a2a80b23a6792ea3582ad71c9d",
       "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
       "native_execution_attested": false
     },
@@ -2269,7 +2271,7 @@
         "tests/task_193_adapter_parity.rs::task_203_owned_join_cases_keep_typed_odcs_parity",
         "tests/task_193_join_nullability.rs::ordinary_inner_join_equality_excludes_null_on_the_projected_column"
       ],
-      "reviewed_commit": "e9304a6f12a7c0a671f647d0e0403b1124a5f177",
+      "reviewed_commit": "741caa860b3d21a2a80b23a6792ea3582ad71c9d",
       "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
       "native_execution_attested": false
     },
@@ -2302,7 +2304,7 @@
         "tests/task_193_adapter_parity.rs::task_203_owned_join_cases_keep_typed_odcs_parity",
         "tests/task_193_join_nullability.rs::ordinary_inner_join_equality_excludes_null_on_the_projected_column"
       ],
-      "reviewed_commit": "e9304a6f12a7c0a671f647d0e0403b1124a5f177",
+      "reviewed_commit": "741caa860b3d21a2a80b23a6792ea3582ad71c9d",
       "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
       "native_execution_attested": false
     },
@@ -2335,7 +2337,7 @@
         "tests/task_193_adapter_parity.rs::task_203_owned_join_cases_keep_typed_odcs_parity",
         "tests/task_193_join_nullability.rs::ordinary_inner_join_equality_excludes_null_on_the_projected_column"
       ],
-      "reviewed_commit": "e9304a6f12a7c0a671f647d0e0403b1124a5f177",
+      "reviewed_commit": "741caa860b3d21a2a80b23a6792ea3582ad71c9d",
       "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
       "native_execution_attested": false
     },
@@ -2368,7 +2370,7 @@
         "tests/task_193_adapter_parity.rs::task_203_owned_join_cases_keep_typed_odcs_parity",
         "tests/task_193_join_nullability.rs::ordinary_inner_join_equality_excludes_null_on_the_projected_column"
       ],
-      "reviewed_commit": "e9304a6f12a7c0a671f647d0e0403b1124a5f177",
+      "reviewed_commit": "741caa860b3d21a2a80b23a6792ea3582ad71c9d",
       "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
       "native_execution_attested": false
     },
@@ -2401,7 +2403,7 @@
         "tests/task_193_adapter_parity.rs::task_203_owned_join_cases_keep_typed_odcs_parity",
         "tests/task_193_join_nullability.rs::ordinary_inner_join_equality_excludes_null_on_the_projected_column"
       ],
-      "reviewed_commit": "e9304a6f12a7c0a671f647d0e0403b1124a5f177",
+      "reviewed_commit": "741caa860b3d21a2a80b23a6792ea3582ad71c9d",
       "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
       "native_execution_attested": false
     },
@@ -2434,7 +2436,7 @@
         "tests/task_193_adapter_parity.rs::task_203_owned_join_cases_keep_typed_odcs_parity",
         "tests/task_193_join_nullability.rs::ordinary_inner_join_equality_excludes_null_on_the_projected_column"
       ],
-      "reviewed_commit": "e9304a6f12a7c0a671f647d0e0403b1124a5f177",
+      "reviewed_commit": "741caa860b3d21a2a80b23a6792ea3582ad71c9d",
       "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
       "native_execution_attested": false
     },
@@ -2467,7 +2469,7 @@
         "tests/task_193_adapter_parity.rs::task_203_owned_join_cases_keep_typed_odcs_parity",
         "tests/task_193_join_nullability.rs::ordinary_inner_join_equality_excludes_null_on_the_projected_column"
       ],
-      "reviewed_commit": "e9304a6f12a7c0a671f647d0e0403b1124a5f177",
+      "reviewed_commit": "741caa860b3d21a2a80b23a6792ea3582ad71c9d",
       "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
       "native_execution_attested": false
     },
@@ -2500,7 +2502,7 @@
         "tests/task_193_adapter_parity.rs::task_203_owned_join_cases_keep_typed_odcs_parity",
         "tests/task_193_join_nullability.rs::ordinary_inner_join_equality_excludes_null_on_the_projected_column"
       ],
-      "reviewed_commit": "e9304a6f12a7c0a671f647d0e0403b1124a5f177",
+      "reviewed_commit": "741caa860b3d21a2a80b23a6792ea3582ad71c9d",
       "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
       "native_execution_attested": false
     },
@@ -2533,7 +2535,7 @@
         "tests/task_193_adapter_parity.rs::task_203_owned_join_cases_keep_typed_odcs_parity",
         "tests/task_193_join_nullability.rs::ordinary_inner_join_equality_excludes_null_on_the_projected_column"
       ],
-      "reviewed_commit": "e9304a6f12a7c0a671f647d0e0403b1124a5f177",
+      "reviewed_commit": "741caa860b3d21a2a80b23a6792ea3582ad71c9d",
       "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
       "native_execution_attested": false
     },
@@ -2566,7 +2568,7 @@
         "tests/task_193_adapter_parity.rs::task_203_owned_join_cases_keep_typed_odcs_parity",
         "tests/task_193_join_nullability.rs::ordinary_inner_join_equality_excludes_null_on_the_projected_column"
       ],
-      "reviewed_commit": "e9304a6f12a7c0a671f647d0e0403b1124a5f177",
+      "reviewed_commit": "741caa860b3d21a2a80b23a6792ea3582ad71c9d",
       "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
       "native_execution_attested": false
     },
@@ -2599,7 +2601,7 @@
         "tests/task_193_adapter_parity.rs::task_203_owned_join_cases_keep_typed_odcs_parity",
         "tests/task_193_join_nullability.rs::ordinary_inner_join_equality_excludes_null_on_the_projected_column"
       ],
-      "reviewed_commit": "e9304a6f12a7c0a671f647d0e0403b1124a5f177",
+      "reviewed_commit": "741caa860b3d21a2a80b23a6792ea3582ad71c9d",
       "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
       "native_execution_attested": false
     },
@@ -2632,7 +2634,7 @@
         "tests/task_193_adapter_parity.rs::task_203_owned_join_cases_keep_typed_odcs_parity",
         "tests/task_193_join_nullability.rs::ordinary_inner_join_equality_excludes_null_on_the_projected_column"
       ],
-      "reviewed_commit": "e9304a6f12a7c0a671f647d0e0403b1124a5f177",
+      "reviewed_commit": "741caa860b3d21a2a80b23a6792ea3582ad71c9d",
       "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
       "native_execution_attested": false
     },
@@ -2665,7 +2667,7 @@
         "tests/task_193_adapter_parity.rs::task_203_owned_join_cases_keep_typed_odcs_parity",
         "tests/task_193_join_nullability.rs::ordinary_inner_join_equality_excludes_null_on_the_projected_column"
       ],
-      "reviewed_commit": "e9304a6f12a7c0a671f647d0e0403b1124a5f177",
+      "reviewed_commit": "741caa860b3d21a2a80b23a6792ea3582ad71c9d",
       "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
       "native_execution_attested": false
     },
@@ -2698,7 +2700,7 @@
         "tests/task_193_adapter_parity.rs::task_203_owned_join_cases_keep_typed_odcs_parity",
         "tests/task_193_join_nullability.rs::ordinary_inner_join_equality_excludes_null_on_the_projected_column"
       ],
-      "reviewed_commit": "e9304a6f12a7c0a671f647d0e0403b1124a5f177",
+      "reviewed_commit": "741caa860b3d21a2a80b23a6792ea3582ad71c9d",
       "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
       "native_execution_attested": false
     },
@@ -2731,7 +2733,7 @@
         "tests/task_193_adapter_parity.rs::task_203_owned_join_cases_keep_typed_odcs_parity",
         "tests/task_193_join_nullability.rs::ordinary_inner_join_equality_excludes_null_on_the_projected_column"
       ],
-      "reviewed_commit": "e9304a6f12a7c0a671f647d0e0403b1124a5f177",
+      "reviewed_commit": "741caa860b3d21a2a80b23a6792ea3582ad71c9d",
       "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
       "native_execution_attested": false
     },
@@ -2764,7 +2766,7 @@
         "tests/task_193_adapter_parity.rs::task_203_owned_join_cases_keep_typed_odcs_parity",
         "tests/task_193_join_nullability.rs::ordinary_inner_join_equality_excludes_null_on_the_projected_column"
       ],
-      "reviewed_commit": "e9304a6f12a7c0a671f647d0e0403b1124a5f177",
+      "reviewed_commit": "741caa860b3d21a2a80b23a6792ea3582ad71c9d",
       "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
       "native_execution_attested": false
     },
@@ -2797,7 +2799,7 @@
         "tests/task_193_adapter_parity.rs::task_203_owned_join_cases_keep_typed_odcs_parity",
         "tests/task_193_join_nullability.rs::ordinary_inner_join_equality_excludes_null_on_the_projected_column"
       ],
-      "reviewed_commit": "e9304a6f12a7c0a671f647d0e0403b1124a5f177",
+      "reviewed_commit": "741caa860b3d21a2a80b23a6792ea3582ad71c9d",
       "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
       "native_execution_attested": false
     },
@@ -2830,7 +2832,7 @@
         "tests/task_193_adapter_parity.rs::task_203_owned_join_cases_keep_typed_odcs_parity",
         "tests/task_193_join_nullability.rs::ordinary_inner_join_equality_excludes_null_on_the_projected_column"
       ],
-      "reviewed_commit": "e9304a6f12a7c0a671f647d0e0403b1124a5f177",
+      "reviewed_commit": "741caa860b3d21a2a80b23a6792ea3582ad71c9d",
       "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
       "native_execution_attested": false
     },
@@ -2863,7 +2865,7 @@
         "tests/task_193_adapter_parity.rs::task_203_owned_join_cases_keep_typed_odcs_parity",
         "tests/task_193_join_nullability.rs::ordinary_inner_join_equality_excludes_null_on_the_projected_column"
       ],
-      "reviewed_commit": "e9304a6f12a7c0a671f647d0e0403b1124a5f177",
+      "reviewed_commit": "741caa860b3d21a2a80b23a6792ea3582ad71c9d",
       "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
       "native_execution_attested": false
     },
@@ -2896,7 +2898,7 @@
         "tests/task_193_adapter_parity.rs::task_203_owned_join_cases_keep_typed_odcs_parity",
         "tests/task_193_join_nullability.rs::ordinary_inner_join_equality_excludes_null_on_the_projected_column"
       ],
-      "reviewed_commit": "e9304a6f12a7c0a671f647d0e0403b1124a5f177",
+      "reviewed_commit": "741caa860b3d21a2a80b23a6792ea3582ad71c9d",
       "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
       "native_execution_attested": false
     },
@@ -2929,7 +2931,7 @@
         "tests/task_193_adapter_parity.rs::task_203_owned_join_cases_keep_typed_odcs_parity",
         "tests/task_193_join_nullability.rs::ordinary_inner_join_equality_excludes_null_on_the_projected_column"
       ],
-      "reviewed_commit": "e9304a6f12a7c0a671f647d0e0403b1124a5f177",
+      "reviewed_commit": "741caa860b3d21a2a80b23a6792ea3582ad71c9d",
       "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
       "native_execution_attested": false
     },
@@ -2962,7 +2964,7 @@
         "tests/task_193_adapter_parity.rs::task_203_owned_join_cases_keep_typed_odcs_parity",
         "tests/task_193_join_nullability.rs::ordinary_inner_join_equality_excludes_null_on_the_projected_column"
       ],
-      "reviewed_commit": "e9304a6f12a7c0a671f647d0e0403b1124a5f177",
+      "reviewed_commit": "741caa860b3d21a2a80b23a6792ea3582ad71c9d",
       "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
       "native_execution_attested": false
     },
@@ -2995,7 +2997,7 @@
         "tests/task_193_adapter_parity.rs::task_203_owned_join_cases_keep_typed_odcs_parity",
         "tests/task_193_join_nullability.rs::ordinary_inner_join_equality_excludes_null_on_the_projected_column"
       ],
-      "reviewed_commit": "e9304a6f12a7c0a671f647d0e0403b1124a5f177",
+      "reviewed_commit": "741caa860b3d21a2a80b23a6792ea3582ad71c9d",
       "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
       "native_execution_attested": false
     },
@@ -3028,7 +3030,7 @@
         "tests/task_193_adapter_parity.rs::task_203_owned_join_cases_keep_typed_odcs_parity",
         "tests/task_193_join_nullability.rs::ordinary_inner_join_equality_excludes_null_on_the_projected_column"
       ],
-      "reviewed_commit": "e9304a6f12a7c0a671f647d0e0403b1124a5f177",
+      "reviewed_commit": "741caa860b3d21a2a80b23a6792ea3582ad71c9d",
       "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
       "native_execution_attested": false
     },
@@ -3061,7 +3063,7 @@
         "tests/task_193_adapter_parity.rs::task_203_owned_join_cases_keep_typed_odcs_parity",
         "tests/task_193_join_nullability.rs::ordinary_inner_join_equality_excludes_null_on_the_projected_column"
       ],
-      "reviewed_commit": "e9304a6f12a7c0a671f647d0e0403b1124a5f177",
+      "reviewed_commit": "741caa860b3d21a2a80b23a6792ea3582ad71c9d",
       "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
       "native_execution_attested": false
     },
@@ -3094,7 +3096,7 @@
         "tests/task_193_adapter_parity.rs::task_203_owned_join_cases_keep_typed_odcs_parity",
         "tests/task_193_join_nullability.rs::ordinary_inner_join_equality_excludes_null_on_the_projected_column"
       ],
-      "reviewed_commit": "e9304a6f12a7c0a671f647d0e0403b1124a5f177",
+      "reviewed_commit": "741caa860b3d21a2a80b23a6792ea3582ad71c9d",
       "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
       "native_execution_attested": false
     },
@@ -3127,7 +3129,7 @@
         "tests/task_193_adapter_parity.rs::task_203_owned_join_cases_keep_typed_odcs_parity",
         "tests/task_193_join_nullability.rs::ordinary_inner_join_equality_excludes_null_on_the_projected_column"
       ],
-      "reviewed_commit": "e9304a6f12a7c0a671f647d0e0403b1124a5f177",
+      "reviewed_commit": "741caa860b3d21a2a80b23a6792ea3582ad71c9d",
       "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
       "native_execution_attested": false
     },
@@ -3160,7 +3162,7 @@
         "tests/task_193_adapter_parity.rs::task_203_owned_join_cases_keep_typed_odcs_parity",
         "tests/task_193_join_nullability.rs::ordinary_inner_join_equality_excludes_null_on_the_projected_column"
       ],
-      "reviewed_commit": "e9304a6f12a7c0a671f647d0e0403b1124a5f177",
+      "reviewed_commit": "741caa860b3d21a2a80b23a6792ea3582ad71c9d",
       "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
       "native_execution_attested": false
     },
@@ -3193,7 +3195,7 @@
         "tests/task_193_adapter_parity.rs::task_203_owned_join_cases_keep_typed_odcs_parity",
         "tests/task_193_join_nullability.rs::ordinary_inner_join_equality_excludes_null_on_the_projected_column"
       ],
-      "reviewed_commit": "e9304a6f12a7c0a671f647d0e0403b1124a5f177",
+      "reviewed_commit": "741caa860b3d21a2a80b23a6792ea3582ad71c9d",
       "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
       "native_execution_attested": false
     },
@@ -3226,7 +3228,7 @@
         "tests/task_193_adapter_parity.rs::task_203_owned_join_cases_keep_typed_odcs_parity",
         "tests/task_193_join_nullability.rs::ordinary_inner_join_equality_excludes_null_on_the_projected_column"
       ],
-      "reviewed_commit": "e9304a6f12a7c0a671f647d0e0403b1124a5f177",
+      "reviewed_commit": "741caa860b3d21a2a80b23a6792ea3582ad71c9d",
       "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
       "native_execution_attested": false
     },
@@ -3259,7 +3261,7 @@
         "tests/task_193_adapter_parity.rs::task_203_owned_join_cases_keep_typed_odcs_parity",
         "tests/task_193_join_nullability.rs::ordinary_inner_join_equality_excludes_null_on_the_projected_column"
       ],
-      "reviewed_commit": "e9304a6f12a7c0a671f647d0e0403b1124a5f177",
+      "reviewed_commit": "741caa860b3d21a2a80b23a6792ea3582ad71c9d",
       "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
       "native_execution_attested": false
     },
@@ -3292,7 +3294,7 @@
         "tests/task_193_adapter_parity.rs::task_203_owned_join_cases_keep_typed_odcs_parity",
         "tests/task_193_join_nullability.rs::ordinary_inner_join_equality_excludes_null_on_the_projected_column"
       ],
-      "reviewed_commit": "e9304a6f12a7c0a671f647d0e0403b1124a5f177",
+      "reviewed_commit": "741caa860b3d21a2a80b23a6792ea3582ad71c9d",
       "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
       "native_execution_attested": false
     },
@@ -3325,7 +3327,7 @@
         "tests/task_193_adapter_parity.rs::task_203_owned_join_cases_keep_typed_odcs_parity",
         "tests/task_193_join_nullability.rs::ordinary_inner_join_equality_excludes_null_on_the_projected_column"
       ],
-      "reviewed_commit": "e9304a6f12a7c0a671f647d0e0403b1124a5f177",
+      "reviewed_commit": "741caa860b3d21a2a80b23a6792ea3582ad71c9d",
       "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
       "native_execution_attested": false
     },
@@ -3358,7 +3360,7 @@
         "tests/task_193_adapter_parity.rs::task_203_owned_join_cases_keep_typed_odcs_parity",
         "tests/task_193_join_nullability.rs::ordinary_inner_join_equality_excludes_null_on_the_projected_column"
       ],
-      "reviewed_commit": "e9304a6f12a7c0a671f647d0e0403b1124a5f177",
+      "reviewed_commit": "741caa860b3d21a2a80b23a6792ea3582ad71c9d",
       "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
       "native_execution_attested": false
     },
@@ -3391,7 +3393,7 @@
         "tests/task_193_adapter_parity.rs::task_203_owned_join_cases_keep_typed_odcs_parity",
         "tests/task_193_join_nullability.rs::ordinary_inner_join_equality_excludes_null_on_the_projected_column"
       ],
-      "reviewed_commit": "e9304a6f12a7c0a671f647d0e0403b1124a5f177",
+      "reviewed_commit": "741caa860b3d21a2a80b23a6792ea3582ad71c9d",
       "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
       "native_execution_attested": false
     },
@@ -3424,7 +3426,7 @@
         "tests/task_193_adapter_parity.rs::task_203_owned_join_cases_keep_typed_odcs_parity",
         "tests/task_193_join_nullability.rs::ordinary_inner_join_equality_excludes_null_on_the_projected_column"
       ],
-      "reviewed_commit": "e9304a6f12a7c0a671f647d0e0403b1124a5f177",
+      "reviewed_commit": "741caa860b3d21a2a80b23a6792ea3582ad71c9d",
       "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
       "native_execution_attested": false
     },
@@ -3457,7 +3459,7 @@
         "tests/task_193_adapter_parity.rs::task_203_owned_join_cases_keep_typed_odcs_parity",
         "tests/task_193_join_nullability.rs::ordinary_inner_join_equality_excludes_null_on_the_projected_column"
       ],
-      "reviewed_commit": "e9304a6f12a7c0a671f647d0e0403b1124a5f177",
+      "reviewed_commit": "741caa860b3d21a2a80b23a6792ea3582ad71c9d",
       "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
       "native_execution_attested": false
     },
@@ -3490,7 +3492,7 @@
         "tests/task_193_adapter_parity.rs::task_203_owned_join_cases_keep_typed_odcs_parity",
         "tests/task_193_join_nullability.rs::ordinary_inner_join_equality_excludes_null_on_the_projected_column"
       ],
-      "reviewed_commit": "e9304a6f12a7c0a671f647d0e0403b1124a5f177",
+      "reviewed_commit": "741caa860b3d21a2a80b23a6792ea3582ad71c9d",
       "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
       "native_execution_attested": false
     },
@@ -3523,7 +3525,7 @@
         "tests/task_193_adapter_parity.rs::task_203_owned_join_cases_keep_typed_odcs_parity",
         "tests/task_193_join_nullability.rs::ordinary_inner_join_equality_excludes_null_on_the_projected_column"
       ],
-      "reviewed_commit": "e9304a6f12a7c0a671f647d0e0403b1124a5f177",
+      "reviewed_commit": "741caa860b3d21a2a80b23a6792ea3582ad71c9d",
       "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
       "native_execution_attested": false
     },
@@ -3556,7 +3558,7 @@
         "tests/task_193_adapter_parity.rs::task_203_owned_join_cases_keep_typed_odcs_parity",
         "tests/task_193_join_nullability.rs::ordinary_inner_join_equality_excludes_null_on_the_projected_column"
       ],
-      "reviewed_commit": "e9304a6f12a7c0a671f647d0e0403b1124a5f177",
+      "reviewed_commit": "741caa860b3d21a2a80b23a6792ea3582ad71c9d",
       "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
       "native_execution_attested": false
     },
@@ -3589,7 +3591,7 @@
         "tests/task_193_adapter_parity.rs::task_203_owned_join_cases_keep_typed_odcs_parity",
         "tests/task_193_join_nullability.rs::ordinary_inner_join_equality_excludes_null_on_the_projected_column"
       ],
-      "reviewed_commit": "e9304a6f12a7c0a671f647d0e0403b1124a5f177",
+      "reviewed_commit": "741caa860b3d21a2a80b23a6792ea3582ad71c9d",
       "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
       "native_execution_attested": false
     },
@@ -3622,7 +3624,7 @@
         "tests/task_193_adapter_parity.rs::task_203_owned_join_cases_keep_typed_odcs_parity",
         "tests/task_193_join_nullability.rs::ordinary_inner_join_equality_excludes_null_on_the_projected_column"
       ],
-      "reviewed_commit": "e9304a6f12a7c0a671f647d0e0403b1124a5f177",
+      "reviewed_commit": "741caa860b3d21a2a80b23a6792ea3582ad71c9d",
       "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
       "native_execution_attested": false
     },
@@ -3655,7 +3657,7 @@
         "tests/task_193_adapter_parity.rs::task_203_owned_join_cases_keep_typed_odcs_parity",
         "tests/task_193_join_nullability.rs::ordinary_inner_join_equality_excludes_null_on_the_projected_column"
       ],
-      "reviewed_commit": "e9304a6f12a7c0a671f647d0e0403b1124a5f177",
+      "reviewed_commit": "741caa860b3d21a2a80b23a6792ea3582ad71c9d",
       "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
       "native_execution_attested": false
     },
@@ -3688,7 +3690,7 @@
         "tests/task_193_adapter_parity.rs::task_203_owned_join_cases_keep_typed_odcs_parity",
         "tests/task_193_join_nullability.rs::ordinary_inner_join_equality_excludes_null_on_the_projected_column"
       ],
-      "reviewed_commit": "e9304a6f12a7c0a671f647d0e0403b1124a5f177",
+      "reviewed_commit": "741caa860b3d21a2a80b23a6792ea3582ad71c9d",
       "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
       "native_execution_attested": false
     },
@@ -3721,7 +3723,7 @@
         "tests/task_193_adapter_parity.rs::task_203_owned_join_cases_keep_typed_odcs_parity",
         "tests/task_193_join_nullability.rs::ordinary_inner_join_equality_excludes_null_on_the_projected_column"
       ],
-      "reviewed_commit": "e9304a6f12a7c0a671f647d0e0403b1124a5f177",
+      "reviewed_commit": "741caa860b3d21a2a80b23a6792ea3582ad71c9d",
       "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
       "native_execution_attested": false
     },
@@ -3754,7 +3756,7 @@
         "tests/task_193_adapter_parity.rs::task_203_owned_join_cases_keep_typed_odcs_parity",
         "tests/task_193_join_nullability.rs::ordinary_inner_join_equality_excludes_null_on_the_projected_column"
       ],
-      "reviewed_commit": "e9304a6f12a7c0a671f647d0e0403b1124a5f177",
+      "reviewed_commit": "741caa860b3d21a2a80b23a6792ea3582ad71c9d",
       "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
       "native_execution_attested": false
     },
@@ -3787,7 +3789,7 @@
         "tests/task_193_adapter_parity.rs::task_203_owned_join_cases_keep_typed_odcs_parity",
         "tests/task_193_join_nullability.rs::ordinary_inner_join_equality_excludes_null_on_the_projected_column"
       ],
-      "reviewed_commit": "e9304a6f12a7c0a671f647d0e0403b1124a5f177",
+      "reviewed_commit": "741caa860b3d21a2a80b23a6792ea3582ad71c9d",
       "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
       "native_execution_attested": false
     },
@@ -3820,7 +3822,7 @@
         "tests/task_193_adapter_parity.rs::task_203_owned_join_cases_keep_typed_odcs_parity",
         "tests/task_193_join_nullability.rs::ordinary_inner_join_equality_excludes_null_on_the_projected_column"
       ],
-      "reviewed_commit": "e9304a6f12a7c0a671f647d0e0403b1124a5f177",
+      "reviewed_commit": "741caa860b3d21a2a80b23a6792ea3582ad71c9d",
       "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
       "native_execution_attested": false
     },
@@ -3853,7 +3855,7 @@
         "tests/task_193_adapter_parity.rs::task_203_owned_join_cases_keep_typed_odcs_parity",
         "tests/task_193_join_nullability.rs::ordinary_inner_join_equality_excludes_null_on_the_projected_column"
       ],
-      "reviewed_commit": "e9304a6f12a7c0a671f647d0e0403b1124a5f177",
+      "reviewed_commit": "741caa860b3d21a2a80b23a6792ea3582ad71c9d",
       "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
       "native_execution_attested": false
     },
@@ -3886,7 +3888,7 @@
         "tests/task_193_adapter_parity.rs::task_203_owned_join_cases_keep_typed_odcs_parity",
         "tests/task_193_join_nullability.rs::ordinary_inner_join_equality_excludes_null_on_the_projected_column"
       ],
-      "reviewed_commit": "e9304a6f12a7c0a671f647d0e0403b1124a5f177",
+      "reviewed_commit": "741caa860b3d21a2a80b23a6792ea3582ad71c9d",
       "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
       "native_execution_attested": false
     },
@@ -3920,7 +3922,7 @@
         "tests/task_193_adapter_parity.rs::task_203_owned_join_cases_keep_typed_odcs_parity",
         "tests/task_193_join_nullability.rs::ordinary_inner_join_equality_excludes_null_on_the_projected_column"
       ],
-      "reviewed_commit": "e9304a6f12a7c0a671f647d0e0403b1124a5f177",
+      "reviewed_commit": "741caa860b3d21a2a80b23a6792ea3582ad71c9d",
       "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
       "native_execution_attested": false
     },
@@ -3954,7 +3956,7 @@
         "tests/task_193_adapter_parity.rs::task_203_owned_join_cases_keep_typed_odcs_parity",
         "tests/task_193_join_nullability.rs::ordinary_inner_join_equality_excludes_null_on_the_projected_column"
       ],
-      "reviewed_commit": "e9304a6f12a7c0a671f647d0e0403b1124a5f177",
+      "reviewed_commit": "741caa860b3d21a2a80b23a6792ea3582ad71c9d",
       "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
       "native_execution_attested": false
     },
@@ -3988,7 +3990,7 @@
         "tests/task_193_adapter_parity.rs::task_203_owned_join_cases_keep_typed_odcs_parity",
         "tests/task_193_join_nullability.rs::ordinary_inner_join_equality_excludes_null_on_the_projected_column"
       ],
-      "reviewed_commit": "e9304a6f12a7c0a671f647d0e0403b1124a5f177",
+      "reviewed_commit": "741caa860b3d21a2a80b23a6792ea3582ad71c9d",
       "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
       "native_execution_attested": false
     },
@@ -4022,7 +4024,7 @@
         "tests/task_193_adapter_parity.rs::task_203_owned_join_cases_keep_typed_odcs_parity",
         "tests/task_193_join_nullability.rs::ordinary_inner_join_equality_excludes_null_on_the_projected_column"
       ],
-      "reviewed_commit": "e9304a6f12a7c0a671f647d0e0403b1124a5f177",
+      "reviewed_commit": "741caa860b3d21a2a80b23a6792ea3582ad71c9d",
       "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
       "native_execution_attested": false
     },
@@ -4056,7 +4058,7 @@
         "tests/task_193_adapter_parity.rs::task_203_owned_join_cases_keep_typed_odcs_parity",
         "tests/task_193_join_nullability.rs::ordinary_inner_join_equality_excludes_null_on_the_projected_column"
       ],
-      "reviewed_commit": "e9304a6f12a7c0a671f647d0e0403b1124a5f177",
+      "reviewed_commit": "741caa860b3d21a2a80b23a6792ea3582ad71c9d",
       "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
       "native_execution_attested": false
     },
@@ -4090,7 +4092,7 @@
         "tests/task_193_adapter_parity.rs::task_203_owned_join_cases_keep_typed_odcs_parity",
         "tests/task_193_join_nullability.rs::ordinary_inner_join_equality_excludes_null_on_the_projected_column"
       ],
-      "reviewed_commit": "e9304a6f12a7c0a671f647d0e0403b1124a5f177",
+      "reviewed_commit": "741caa860b3d21a2a80b23a6792ea3582ad71c9d",
       "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
       "native_execution_attested": false
     },
@@ -4124,7 +4126,7 @@
         "tests/task_193_adapter_parity.rs::task_203_owned_join_cases_keep_typed_odcs_parity",
         "tests/task_193_join_nullability.rs::ordinary_inner_join_equality_excludes_null_on_the_projected_column"
       ],
-      "reviewed_commit": "e9304a6f12a7c0a671f647d0e0403b1124a5f177",
+      "reviewed_commit": "741caa860b3d21a2a80b23a6792ea3582ad71c9d",
       "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
       "native_execution_attested": false
     },
@@ -4158,7 +4160,7 @@
         "tests/task_193_adapter_parity.rs::task_203_owned_join_cases_keep_typed_odcs_parity",
         "tests/task_193_join_nullability.rs::ordinary_inner_join_equality_excludes_null_on_the_projected_column"
       ],
-      "reviewed_commit": "e9304a6f12a7c0a671f647d0e0403b1124a5f177",
+      "reviewed_commit": "741caa860b3d21a2a80b23a6792ea3582ad71c9d",
       "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
       "native_execution_attested": false
     },
@@ -4192,7 +4194,7 @@
         "tests/task_193_adapter_parity.rs::task_203_owned_join_cases_keep_typed_odcs_parity",
         "tests/task_193_join_nullability.rs::ordinary_inner_join_equality_excludes_null_on_the_projected_column"
       ],
-      "reviewed_commit": "e9304a6f12a7c0a671f647d0e0403b1124a5f177",
+      "reviewed_commit": "741caa860b3d21a2a80b23a6792ea3582ad71c9d",
       "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
       "native_execution_attested": false
     },
@@ -4226,7 +4228,7 @@
         "tests/task_193_adapter_parity.rs::task_203_owned_join_cases_keep_typed_odcs_parity",
         "tests/task_193_join_nullability.rs::ordinary_inner_join_equality_excludes_null_on_the_projected_column"
       ],
-      "reviewed_commit": "e9304a6f12a7c0a671f647d0e0403b1124a5f177",
+      "reviewed_commit": "741caa860b3d21a2a80b23a6792ea3582ad71c9d",
       "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
       "native_execution_attested": false
     },
@@ -4260,7 +4262,7 @@
         "tests/task_193_adapter_parity.rs::task_203_owned_join_cases_keep_typed_odcs_parity",
         "tests/task_193_join_nullability.rs::ordinary_inner_join_equality_excludes_null_on_the_projected_column"
       ],
-      "reviewed_commit": "e9304a6f12a7c0a671f647d0e0403b1124a5f177",
+      "reviewed_commit": "741caa860b3d21a2a80b23a6792ea3582ad71c9d",
       "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
       "native_execution_attested": false
     },
@@ -4294,7 +4296,7 @@
         "tests/task_193_adapter_parity.rs::task_203_owned_join_cases_keep_typed_odcs_parity",
         "tests/task_193_join_nullability.rs::ordinary_inner_join_equality_excludes_null_on_the_projected_column"
       ],
-      "reviewed_commit": "e9304a6f12a7c0a671f647d0e0403b1124a5f177",
+      "reviewed_commit": "741caa860b3d21a2a80b23a6792ea3582ad71c9d",
       "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
       "native_execution_attested": false
     },
@@ -4328,7 +4330,7 @@
         "tests/task_193_adapter_parity.rs::task_203_owned_join_cases_keep_typed_odcs_parity",
         "tests/task_193_join_nullability.rs::ordinary_inner_join_equality_excludes_null_on_the_projected_column"
       ],
-      "reviewed_commit": "e9304a6f12a7c0a671f647d0e0403b1124a5f177",
+      "reviewed_commit": "741caa860b3d21a2a80b23a6792ea3582ad71c9d",
       "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
       "native_execution_attested": false
     },
@@ -4361,7 +4363,7 @@
         "tests/task_193_adapter_parity.rs::task_203_owned_join_cases_keep_typed_odcs_parity",
         "tests/task_193_join_nullability.rs::ordinary_inner_join_equality_excludes_null_on_the_projected_column"
       ],
-      "reviewed_commit": "e9304a6f12a7c0a671f647d0e0403b1124a5f177",
+      "reviewed_commit": "741caa860b3d21a2a80b23a6792ea3582ad71c9d",
       "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
       "native_execution_attested": false
     },
@@ -4394,7 +4396,7 @@
         "tests/task_193_adapter_parity.rs::task_203_owned_join_cases_keep_typed_odcs_parity",
         "tests/task_193_join_nullability.rs::ordinary_inner_join_equality_excludes_null_on_the_projected_column"
       ],
-      "reviewed_commit": "e9304a6f12a7c0a671f647d0e0403b1124a5f177",
+      "reviewed_commit": "741caa860b3d21a2a80b23a6792ea3582ad71c9d",
       "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
       "native_execution_attested": false
     },
@@ -4427,7 +4429,7 @@
         "tests/task_193_adapter_parity.rs::task_203_owned_join_cases_keep_typed_odcs_parity",
         "tests/task_193_join_nullability.rs::ordinary_inner_join_equality_excludes_null_on_the_projected_column"
       ],
-      "reviewed_commit": "e9304a6f12a7c0a671f647d0e0403b1124a5f177",
+      "reviewed_commit": "741caa860b3d21a2a80b23a6792ea3582ad71c9d",
       "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
       "native_execution_attested": false
     },
@@ -4460,7 +4462,7 @@
         "tests/task_193_adapter_parity.rs::task_203_owned_join_cases_keep_typed_odcs_parity",
         "tests/task_193_join_nullability.rs::ordinary_inner_join_equality_excludes_null_on_the_projected_column"
       ],
-      "reviewed_commit": "e9304a6f12a7c0a671f647d0e0403b1124a5f177",
+      "reviewed_commit": "741caa860b3d21a2a80b23a6792ea3582ad71c9d",
       "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
       "native_execution_attested": false
     },
@@ -4493,7 +4495,7 @@
         "tests/task_193_adapter_parity.rs::task_203_owned_join_cases_keep_typed_odcs_parity",
         "tests/task_193_join_nullability.rs::ordinary_inner_join_equality_excludes_null_on_the_projected_column"
       ],
-      "reviewed_commit": "e9304a6f12a7c0a671f647d0e0403b1124a5f177",
+      "reviewed_commit": "741caa860b3d21a2a80b23a6792ea3582ad71c9d",
       "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
       "native_execution_attested": false
     },
@@ -4526,7 +4528,7 @@
         "tests/task_193_adapter_parity.rs::task_203_owned_join_cases_keep_typed_odcs_parity",
         "tests/task_193_join_nullability.rs::ordinary_inner_join_equality_excludes_null_on_the_projected_column"
       ],
-      "reviewed_commit": "e9304a6f12a7c0a671f647d0e0403b1124a5f177",
+      "reviewed_commit": "741caa860b3d21a2a80b23a6792ea3582ad71c9d",
       "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
       "native_execution_attested": false
     },
@@ -4559,7 +4561,7 @@
         "tests/task_193_adapter_parity.rs::task_203_owned_join_cases_keep_typed_odcs_parity",
         "tests/task_193_join_nullability.rs::ordinary_inner_join_equality_excludes_null_on_the_projected_column"
       ],
-      "reviewed_commit": "e9304a6f12a7c0a671f647d0e0403b1124a5f177",
+      "reviewed_commit": "741caa860b3d21a2a80b23a6792ea3582ad71c9d",
       "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
       "native_execution_attested": false
     },
@@ -4592,7 +4594,7 @@
         "tests/task_193_adapter_parity.rs::task_203_owned_join_cases_keep_typed_odcs_parity",
         "tests/task_193_join_nullability.rs::ordinary_inner_join_equality_excludes_null_on_the_projected_column"
       ],
-      "reviewed_commit": "e9304a6f12a7c0a671f647d0e0403b1124a5f177",
+      "reviewed_commit": "741caa860b3d21a2a80b23a6792ea3582ad71c9d",
       "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
       "native_execution_attested": false
     },
@@ -4625,7 +4627,7 @@
         "tests/task_193_adapter_parity.rs::task_203_owned_join_cases_keep_typed_odcs_parity",
         "tests/task_193_join_nullability.rs::ordinary_inner_join_equality_excludes_null_on_the_projected_column"
       ],
-      "reviewed_commit": "e9304a6f12a7c0a671f647d0e0403b1124a5f177",
+      "reviewed_commit": "741caa860b3d21a2a80b23a6792ea3582ad71c9d",
       "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
       "native_execution_attested": false
     },
@@ -4658,7 +4660,7 @@
         "tests/task_193_adapter_parity.rs::task_203_owned_join_cases_keep_typed_odcs_parity",
         "tests/task_193_join_nullability.rs::ordinary_inner_join_equality_excludes_null_on_the_projected_column"
       ],
-      "reviewed_commit": "e9304a6f12a7c0a671f647d0e0403b1124a5f177",
+      "reviewed_commit": "741caa860b3d21a2a80b23a6792ea3582ad71c9d",
       "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
       "native_execution_attested": false
     },
@@ -4691,7 +4693,7 @@
         "tests/task_193_adapter_parity.rs::task_203_owned_join_cases_keep_typed_odcs_parity",
         "tests/task_193_join_nullability.rs::ordinary_inner_join_equality_excludes_null_on_the_projected_column"
       ],
-      "reviewed_commit": "e9304a6f12a7c0a671f647d0e0403b1124a5f177",
+      "reviewed_commit": "741caa860b3d21a2a80b23a6792ea3582ad71c9d",
       "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
       "native_execution_attested": false
     },
@@ -4724,7 +4726,7 @@
         "tests/task_193_adapter_parity.rs::task_203_owned_join_cases_keep_typed_odcs_parity",
         "tests/task_193_join_nullability.rs::ordinary_inner_join_equality_excludes_null_on_the_projected_column"
       ],
-      "reviewed_commit": "e9304a6f12a7c0a671f647d0e0403b1124a5f177",
+      "reviewed_commit": "741caa860b3d21a2a80b23a6792ea3582ad71c9d",
       "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
       "native_execution_attested": false
     },
@@ -4757,7 +4759,7 @@
         "tests/task_193_adapter_parity.rs::task_203_owned_join_cases_keep_typed_odcs_parity",
         "tests/task_193_join_nullability.rs::ordinary_inner_join_equality_excludes_null_on_the_projected_column"
       ],
-      "reviewed_commit": "e9304a6f12a7c0a671f647d0e0403b1124a5f177",
+      "reviewed_commit": "741caa860b3d21a2a80b23a6792ea3582ad71c9d",
       "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
       "native_execution_attested": false
     },
@@ -4790,7 +4792,7 @@
         "tests/task_193_adapter_parity.rs::task_203_owned_join_cases_keep_typed_odcs_parity",
         "tests/task_193_join_nullability.rs::ordinary_inner_join_equality_excludes_null_on_the_projected_column"
       ],
-      "reviewed_commit": "e9304a6f12a7c0a671f647d0e0403b1124a5f177",
+      "reviewed_commit": "741caa860b3d21a2a80b23a6792ea3582ad71c9d",
       "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
       "native_execution_attested": false
     },
@@ -4823,7 +4825,7 @@
         "tests/task_193_adapter_parity.rs::task_203_owned_join_cases_keep_typed_odcs_parity",
         "tests/task_193_join_nullability.rs::ordinary_inner_join_equality_excludes_null_on_the_projected_column"
       ],
-      "reviewed_commit": "e9304a6f12a7c0a671f647d0e0403b1124a5f177",
+      "reviewed_commit": "741caa860b3d21a2a80b23a6792ea3582ad71c9d",
       "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
       "native_execution_attested": false
     },
@@ -4856,7 +4858,7 @@
         "tests/task_193_adapter_parity.rs::task_203_owned_join_cases_keep_typed_odcs_parity",
         "tests/task_193_join_nullability.rs::ordinary_inner_join_equality_excludes_null_on_the_projected_column"
       ],
-      "reviewed_commit": "e9304a6f12a7c0a671f647d0e0403b1124a5f177",
+      "reviewed_commit": "741caa860b3d21a2a80b23a6792ea3582ad71c9d",
       "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
       "native_execution_attested": false
     },
@@ -4889,7 +4891,7 @@
         "tests/task_193_adapter_parity.rs::task_203_owned_join_cases_keep_typed_odcs_parity",
         "tests/task_193_join_nullability.rs::ordinary_inner_join_equality_excludes_null_on_the_projected_column"
       ],
-      "reviewed_commit": "e9304a6f12a7c0a671f647d0e0403b1124a5f177",
+      "reviewed_commit": "741caa860b3d21a2a80b23a6792ea3582ad71c9d",
       "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
       "native_execution_attested": false
     },
@@ -4922,7 +4924,7 @@
         "tests/task_193_adapter_parity.rs::task_203_owned_join_cases_keep_typed_odcs_parity",
         "tests/task_193_join_nullability.rs::ordinary_inner_join_equality_excludes_null_on_the_projected_column"
       ],
-      "reviewed_commit": "e9304a6f12a7c0a671f647d0e0403b1124a5f177",
+      "reviewed_commit": "741caa860b3d21a2a80b23a6792ea3582ad71c9d",
       "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
       "native_execution_attested": false
     },
@@ -4955,7 +4957,7 @@
         "tests/task_193_adapter_parity.rs::task_203_owned_join_cases_keep_typed_odcs_parity",
         "tests/task_193_join_nullability.rs::ordinary_inner_join_equality_excludes_null_on_the_projected_column"
       ],
-      "reviewed_commit": "e9304a6f12a7c0a671f647d0e0403b1124a5f177",
+      "reviewed_commit": "741caa860b3d21a2a80b23a6792ea3582ad71c9d",
       "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
       "native_execution_attested": false
     },
@@ -4988,7 +4990,7 @@
         "tests/task_193_adapter_parity.rs::task_203_owned_join_cases_keep_typed_odcs_parity",
         "tests/task_193_join_nullability.rs::ordinary_inner_join_equality_excludes_null_on_the_projected_column"
       ],
-      "reviewed_commit": "e9304a6f12a7c0a671f647d0e0403b1124a5f177",
+      "reviewed_commit": "741caa860b3d21a2a80b23a6792ea3582ad71c9d",
       "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
       "native_execution_attested": false
     },
@@ -5021,7 +5023,7 @@
         "tests/task_193_adapter_parity.rs::task_203_owned_join_cases_keep_typed_odcs_parity",
         "tests/task_193_join_nullability.rs::ordinary_inner_join_equality_excludes_null_on_the_projected_column"
       ],
-      "reviewed_commit": "e9304a6f12a7c0a671f647d0e0403b1124a5f177",
+      "reviewed_commit": "741caa860b3d21a2a80b23a6792ea3582ad71c9d",
       "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
       "native_execution_attested": false
     },
@@ -5054,7 +5056,7 @@
         "tests/task_193_adapter_parity.rs::task_203_owned_join_cases_keep_typed_odcs_parity",
         "tests/task_193_join_nullability.rs::ordinary_inner_join_equality_excludes_null_on_the_projected_column"
       ],
-      "reviewed_commit": "e9304a6f12a7c0a671f647d0e0403b1124a5f177",
+      "reviewed_commit": "741caa860b3d21a2a80b23a6792ea3582ad71c9d",
       "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
       "native_execution_attested": false
     },
@@ -5087,7 +5089,7 @@
         "tests/task_193_adapter_parity.rs::task_203_owned_join_cases_keep_typed_odcs_parity",
         "tests/task_193_join_nullability.rs::ordinary_inner_join_equality_excludes_null_on_the_projected_column"
       ],
-      "reviewed_commit": "e9304a6f12a7c0a671f647d0e0403b1124a5f177",
+      "reviewed_commit": "741caa860b3d21a2a80b23a6792ea3582ad71c9d",
       "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
       "native_execution_attested": false
     },
@@ -5120,7 +5122,7 @@
         "tests/task_193_adapter_parity.rs::task_203_owned_join_cases_keep_typed_odcs_parity",
         "tests/task_193_join_nullability.rs::ordinary_inner_join_equality_excludes_null_on_the_projected_column"
       ],
-      "reviewed_commit": "e9304a6f12a7c0a671f647d0e0403b1124a5f177",
+      "reviewed_commit": "741caa860b3d21a2a80b23a6792ea3582ad71c9d",
       "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
       "native_execution_attested": false
     },
@@ -5153,7 +5155,7 @@
         "tests/task_193_adapter_parity.rs::task_203_owned_join_cases_keep_typed_odcs_parity",
         "tests/task_193_join_nullability.rs::ordinary_inner_join_equality_excludes_null_on_the_projected_column"
       ],
-      "reviewed_commit": "e9304a6f12a7c0a671f647d0e0403b1124a5f177",
+      "reviewed_commit": "741caa860b3d21a2a80b23a6792ea3582ad71c9d",
       "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
       "native_execution_attested": false
     },
@@ -5186,7 +5188,7 @@
         "tests/task_193_adapter_parity.rs::task_203_owned_join_cases_keep_typed_odcs_parity",
         "tests/task_193_join_nullability.rs::ordinary_inner_join_equality_excludes_null_on_the_projected_column"
       ],
-      "reviewed_commit": "e9304a6f12a7c0a671f647d0e0403b1124a5f177",
+      "reviewed_commit": "741caa860b3d21a2a80b23a6792ea3582ad71c9d",
       "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
       "native_execution_attested": false
     },
@@ -5220,7 +5222,7 @@
         "tests/task_193_adapter_parity.rs::task_203_owned_join_cases_keep_typed_odcs_parity",
         "tests/task_193_join_nullability.rs::ordinary_inner_join_equality_excludes_null_on_the_projected_column"
       ],
-      "reviewed_commit": "e9304a6f12a7c0a671f647d0e0403b1124a5f177",
+      "reviewed_commit": "741caa860b3d21a2a80b23a6792ea3582ad71c9d",
       "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
       "native_execution_attested": false
     },
@@ -5254,7 +5256,7 @@
         "tests/task_193_adapter_parity.rs::task_203_owned_join_cases_keep_typed_odcs_parity",
         "tests/task_193_join_nullability.rs::ordinary_inner_join_equality_excludes_null_on_the_projected_column"
       ],
-      "reviewed_commit": "e9304a6f12a7c0a671f647d0e0403b1124a5f177",
+      "reviewed_commit": "741caa860b3d21a2a80b23a6792ea3582ad71c9d",
       "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
       "native_execution_attested": false
     },
@@ -5288,7 +5290,7 @@
         "tests/task_193_adapter_parity.rs::task_203_owned_join_cases_keep_typed_odcs_parity",
         "tests/task_193_join_nullability.rs::ordinary_inner_join_equality_excludes_null_on_the_projected_column"
       ],
-      "reviewed_commit": "e9304a6f12a7c0a671f647d0e0403b1124a5f177",
+      "reviewed_commit": "741caa860b3d21a2a80b23a6792ea3582ad71c9d",
       "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
       "native_execution_attested": false
     },
@@ -5322,7 +5324,7 @@
         "tests/task_193_adapter_parity.rs::task_203_owned_join_cases_keep_typed_odcs_parity",
         "tests/task_193_join_nullability.rs::ordinary_inner_join_equality_excludes_null_on_the_projected_column"
       ],
-      "reviewed_commit": "e9304a6f12a7c0a671f647d0e0403b1124a5f177",
+      "reviewed_commit": "741caa860b3d21a2a80b23a6792ea3582ad71c9d",
       "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
       "native_execution_attested": false
     },
@@ -5356,7 +5358,7 @@
         "tests/task_193_adapter_parity.rs::task_203_owned_join_cases_keep_typed_odcs_parity",
         "tests/task_193_join_nullability.rs::ordinary_inner_join_equality_excludes_null_on_the_projected_column"
       ],
-      "reviewed_commit": "e9304a6f12a7c0a671f647d0e0403b1124a5f177",
+      "reviewed_commit": "741caa860b3d21a2a80b23a6792ea3582ad71c9d",
       "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
       "native_execution_attested": false
     },
@@ -5390,7 +5392,7 @@
         "tests/task_193_adapter_parity.rs::task_203_owned_join_cases_keep_typed_odcs_parity",
         "tests/task_193_join_nullability.rs::ordinary_inner_join_equality_excludes_null_on_the_projected_column"
       ],
-      "reviewed_commit": "e9304a6f12a7c0a671f647d0e0403b1124a5f177",
+      "reviewed_commit": "741caa860b3d21a2a80b23a6792ea3582ad71c9d",
       "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
       "native_execution_attested": false
     },
@@ -5424,7 +5426,7 @@
         "tests/task_193_adapter_parity.rs::task_203_owned_join_cases_keep_typed_odcs_parity",
         "tests/task_193_join_nullability.rs::ordinary_inner_join_equality_excludes_null_on_the_projected_column"
       ],
-      "reviewed_commit": "e9304a6f12a7c0a671f647d0e0403b1124a5f177",
+      "reviewed_commit": "741caa860b3d21a2a80b23a6792ea3582ad71c9d",
       "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
       "native_execution_attested": false
     },
@@ -5439,11 +5441,12 @@
         "src/analysis/output.rs:893-931",
         "src/join_witness.rs:165-180",
         "src/composition.rs:448-461",
+        "src/composition.rs:460-472",
         "src/analysis/exactness.rs:408-418",
         "src/analysis/relations.rs:954-965",
         "src/analysis/exactness.rs:474-493"
       ],
-      "public_api_outcome": "ProtocolStatement::Query; join kinds inner; 1 output column; unbounded on orders.id; condition residual (analysis_diagnostic); join witness inner qualifying=residual rejected=residual residual=join_condition_not_single_column_comparison",
+      "public_api_outcome": "ProtocolStatement::Query; join kinds inner; 1 output column; unbounded on orders.id; condition residual (analysis_diagnostic); join witness inner qualifying=residual rejected=residual residual=computed_join_comparison",
       "native_evidence_ref": "docs/task-193-acceptance-freeze.json#88-C177-S152: complete DuckDB terminal bag with 6 occurrences; docs/task-193-source-instance-matrix-v2.json#88-C177-S152: 6 source-instance occurrences",
       "negative_control": "A LATERAL correlated source has no independent equality witness; the projected id stays Unbounded and a NULL outer key still yields one NULL terminal row.",
       "adapter_classification": "direct_dbt_odcs_source_facts_equal",
@@ -5458,7 +5461,7 @@
         "tests/task_193_adapter_parity.rs::task_203_owned_join_cases_keep_typed_odcs_parity",
         "tests/task_193_join_nullability.rs::ordinary_inner_join_equality_excludes_null_on_the_projected_column"
       ],
-      "reviewed_commit": "e9304a6f12a7c0a671f647d0e0403b1124a5f177",
+      "reviewed_commit": "741caa860b3d21a2a80b23a6792ea3582ad71c9d",
       "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
       "native_execution_attested": false
     },
@@ -5492,7 +5495,7 @@
         "tests/task_193_adapter_parity.rs::task_203_owned_join_cases_keep_typed_odcs_parity",
         "tests/task_193_join_nullability.rs::ordinary_inner_join_equality_excludes_null_on_the_projected_column"
       ],
-      "reviewed_commit": "e9304a6f12a7c0a671f647d0e0403b1124a5f177",
+      "reviewed_commit": "741caa860b3d21a2a80b23a6792ea3582ad71c9d",
       "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
       "native_execution_attested": false
     },
@@ -5526,7 +5529,7 @@
         "tests/task_193_adapter_parity.rs::task_203_owned_join_cases_keep_typed_odcs_parity",
         "tests/task_193_join_nullability.rs::ordinary_inner_join_equality_excludes_null_on_the_projected_column"
       ],
-      "reviewed_commit": "e9304a6f12a7c0a671f647d0e0403b1124a5f177",
+      "reviewed_commit": "741caa860b3d21a2a80b23a6792ea3582ad71c9d",
       "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
       "native_execution_attested": false
     },
@@ -5560,7 +5563,7 @@
         "tests/task_193_adapter_parity.rs::task_203_owned_join_cases_keep_typed_odcs_parity",
         "tests/task_193_join_nullability.rs::ordinary_inner_join_equality_excludes_null_on_the_projected_column"
       ],
-      "reviewed_commit": "e9304a6f12a7c0a671f647d0e0403b1124a5f177",
+      "reviewed_commit": "741caa860b3d21a2a80b23a6792ea3582ad71c9d",
       "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
       "native_execution_attested": false
     },
@@ -5594,7 +5597,7 @@
         "tests/task_193_adapter_parity.rs::task_203_owned_join_cases_keep_typed_odcs_parity",
         "tests/task_193_join_nullability.rs::ordinary_inner_join_equality_excludes_null_on_the_projected_column"
       ],
-      "reviewed_commit": "e9304a6f12a7c0a671f647d0e0403b1124a5f177",
+      "reviewed_commit": "741caa860b3d21a2a80b23a6792ea3582ad71c9d",
       "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
       "native_execution_attested": false
     },
@@ -5628,7 +5631,7 @@
         "tests/task_193_adapter_parity.rs::task_203_owned_join_cases_keep_typed_odcs_parity",
         "tests/task_193_join_nullability.rs::ordinary_inner_join_equality_excludes_null_on_the_projected_column"
       ],
-      "reviewed_commit": "e9304a6f12a7c0a671f647d0e0403b1124a5f177",
+      "reviewed_commit": "741caa860b3d21a2a80b23a6792ea3582ad71c9d",
       "reviewer": "Ralph independent reviewer agent (Spec axis), 2026-12-05",
       "native_execution_attested": false
     }

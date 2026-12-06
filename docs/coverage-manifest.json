@@ -16636,6 +16636,8 @@
     "adapter_test": "tests/task_193_adapter_parity.rs::task_203_owned_join_cases_compare_direct_and_dbt_source_facts",
     "adapter_odcs_test": "tests/task_193_adapter_parity.rs::task_203_owned_join_cases_keep_typed_odcs_parity",
     "external_vendor_native_execution_attested": false,
+    "external_dbt_execution_attested": false,
+    "external_dbt_execution_finding": "The external dbt CLI is absent from the certification environment, so external dbt execution is unattested; inline-manifest adapter parity carries the direct/dbt/ODCS source facts only.",
     "parent_task88_signed_off": false,
     "release_approved": false
   }
