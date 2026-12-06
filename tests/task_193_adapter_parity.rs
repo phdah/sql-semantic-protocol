@@ -11,6 +11,7 @@ use sql_semantic_protocol::{
 
 const FREEZE: &str = include_str!("../docs/task-193-acceptance-freeze.json");
 const TASK_202_FREEZE: &str = include_str!("../docs/task-202-acceptance-freeze.json");
+const TASK_203_FREEZE: &str = include_str!("../docs/task-203-acceptance-freeze.json");
 
 fn direct_catalog() -> RelationCatalog {
     let dialect = dialect_from_name("duckdb").expect("project dialect");
@@ -271,6 +272,64 @@ fn task_202_owned_join_cases_compare_direct_and_dbt_source_facts() {
 #[test]
 fn task_202_owned_join_cases_keep_typed_odcs_parity() {
     let freeze: Value = serde_json::from_str(TASK_202_FREEZE).expect("TASK-202 frozen matrix");
+    let direct = direct_catalog();
+    let odcs = odcs_catalog();
+    for case in freeze["cases"].as_array().expect("12 owned join cases") {
+        let id = case["id"].as_str().expect("stable original case");
+        let sql = case["original_sql"]
+            .as_str()
+            .expect("unaltered original SQL");
+        for dialect in freeze["dialects"]
+            .as_array()
+            .expect("13 canonical dialects")
+        {
+            let name = dialect.as_str().expect("dialect");
+            let expected = canonical_outcome(&direct, sql, name);
+            assert_eq!(
+                canonical_outcome(&odcs, sql, name),
+                expected,
+                "{id}/{name}: ODCS source facts must preserve domains and condition exactness"
+            );
+        }
+    }
+}
+
+#[test]
+fn task_203_owned_join_cases_compare_direct_and_dbt_source_facts() {
+    let freeze: Value = serde_json::from_str(TASK_203_FREEZE).expect("TASK-203 frozen matrix");
+    assert_eq!(freeze["case_count"], 12);
+    assert_eq!(freeze["cell_count"], 156);
+    assert_eq!(freeze["native_vendor_execution_attested"], false);
+    let direct = direct_catalog();
+    for case in freeze["cases"].as_array().expect("12 owned join cases") {
+        let id = case["id"].as_str().expect("stable original case");
+        let sql = case["original_sql"]
+            .as_str()
+            .expect("unaltered original SQL");
+        let dbt = dbt_catalog(sql);
+        for dialect in freeze["dialects"]
+            .as_array()
+            .expect("13 canonical dialects")
+        {
+            let name = dialect.as_str().expect("dialect");
+            let expected = canonical_outcome(&direct, sql, name);
+            assert!(
+                !expected.0.is_empty(),
+                "{id}/{name}: missing projected output domain"
+            );
+            assert_eq!(
+                canonical_outcome(&dbt, sql, name),
+                expected,
+                "{id}/{name}: compiled dbt source facts must preserve domains and condition exactness"
+            );
+        }
+    }
+}
+
+#[cfg(feature = "odcs")]
+#[test]
+fn task_203_owned_join_cases_keep_typed_odcs_parity() {
+    let freeze: Value = serde_json::from_str(TASK_203_FREEZE).expect("TASK-203 frozen matrix");
     let direct = direct_catalog();
     let odcs = odcs_catalog();
     for case in freeze["cases"].as_array().expect("12 owned join cases") {
