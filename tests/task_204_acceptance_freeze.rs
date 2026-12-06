@@ -1,0 +1,227 @@
+use std::collections::BTreeMap;
+
+use serde_json::Value;
+
+const FREEZE: &str = include_str!("../docs/task-204-acceptance-freeze.json");
+const SCOPE_SPLIT: &str = include_str!("../docs/task-180-scope-split.json");
+const TASK_180_FREEZE: &str = include_str!("../docs/task-180-acceptance-freeze.json");
+const TASK_194_FREEZE: &str = include_str!("../docs/task-194-acceptance-freeze.json");
+const TASK_194_BAGS: &str = include_str!("../docs/task-194-independent-bag-review.json");
+const TASK_197_ADAPTERS: &str = include_str!("../docs/task-197-acceptance-ledger-v2.json");
+
+fn json(source: &str) -> Value {
+    serde_json::from_str(source).expect("fixture JSON is valid")
+}
+
+fn multiset(rows: &Value) -> BTreeMap<String, usize> {
+    let mut counts = BTreeMap::new();
+    for row in rows.as_array().expect("bag is an array") {
+        *counts
+            .entry(serde_json::to_string(row).expect("row is serializable"))
+            .or_insert(0) += 1;
+    }
+    counts
+}
+
+fn case_by_id<'a>(cases: &'a Value, id: &str, id_key: &str) -> &'a Value {
+    cases
+        .as_array()
+        .expect("cases are an array")
+        .iter()
+        .find(|case| case[id_key] == id)
+        .expect("case exists in authoritative inventory")
+}
+
+#[test]
+fn task_204_freeze_owns_exactly_143_original_cells() {
+    let freeze = json(FREEZE);
+    let split = json(SCOPE_SPLIT);
+    let task_180 = json(TASK_180_FREEZE);
+    let task_194 = json(TASK_194_FREEZE);
+    let task_194_bags = json(TASK_194_BAGS);
+    let scope_batch = split["batches"]
+        .as_array()
+        .expect("scope batches are an array")
+        .iter()
+        .find(|batch| batch["task"] == "TASK-204")
+        .expect("TASK-204 scope batch exists");
+
+    let expected_ids = scope_batch["case_ids"]
+        .as_array()
+        .expect("scope case ids are an array");
+    let actual_ids = freeze["scope"]["case_ids"]
+        .as_array()
+        .expect("frozen case ids are an array");
+    assert_eq!(actual_ids, expected_ids);
+    assert_eq!(freeze["scope"]["case_count"], 11);
+    assert_eq!(freeze["scope"]["dialect_count"], 13);
+    assert_eq!(freeze["scope"]["cell_count"], 143);
+    assert_eq!(freeze["cases"].as_array().unwrap().len(), 11);
+    assert_eq!(freeze["scope"]["dialects"], task_194["dialects"]);
+    assert_eq!(freeze["source_setup"], task_194["source_setup"]);
+    assert_eq!(
+        freeze["complete_source_bags"],
+        task_194["complete_source_bags"]
+    );
+    assert_eq!(freeze["fixture_ids"]["positive"], "88-C204-P");
+    assert_eq!(freeze["fixture_ids"]["negative"], "88-C204-N");
+
+    let cases = freeze["cases"]
+        .as_array()
+        .expect("frozen cases are an array");
+    let mut seen_cells = BTreeMap::new();
+
+    for case in cases {
+        let id = case["id"].as_str().expect("case id is a string");
+        let original = case_by_id(&task_194["cases"], id, "id");
+        let native = case_by_id(&task_194_bags["cases"], id, "case_id");
+        let frozen_180 = case_by_id(&task_180["cases"], id, "id");
+
+        assert_eq!(case["sql"], original["sql"]);
+        assert_eq!(case["feature_id"], original["feature_id"]);
+        assert_eq!(case["variant"], original["variant"]);
+        assert_eq!(
+            multiset(&case["expected_terminal_bag"]),
+            multiset(&native["independent_terminal_bag"])
+        );
+        assert_eq!(
+            multiset(&case["expected_terminal_bag"]),
+            multiset(&original["expected_terminal_bag"])
+        );
+        assert_eq!(
+            case["expected_non_emitted_candidate_bag"],
+            native["independent_non_emitted_candidate_bag"]
+        );
+        assert_eq!(
+            case["expected_source_candidate_bag"],
+            native["independent_source_candidate_bag"]
+        );
+        assert_eq!(
+            case["impossible_count_control"],
+            native["impossible_count_goal"]
+        );
+        assert_eq!(case["source_arm_instances"], native["source_arms"]);
+        assert_eq!(
+            case["oracle_status"],
+            "frozen_expected_outcomes_not_TASK_204_certification"
+        );
+        assert_eq!(case["external_vendor_native_execution_attested"], false);
+
+        for column in case["expected_output_columns"]
+            .as_array()
+            .expect("output columns are an array")
+        {
+            assert_eq!(column["sql_type"], "INTEGER");
+            assert_eq!(column["nullable"], true);
+            assert_eq!(column["domain_kind"], "unbounded_typed_domain");
+            assert!(column["interval"]["lower"].is_null());
+            assert!(column["interval"]["upper"].is_null());
+        }
+
+        let source_cells = original["cells"]
+            .as_array()
+            .expect("original dialect cells are an array");
+        let frozen_cells = frozen_180["cells"]
+            .as_array()
+            .expect("TASK-180 dialect cells are an array");
+        let cells = case["dialect_cells"]
+            .as_array()
+            .expect("TASK-204 dialect cells are an array");
+        assert_eq!(cells.len(), 13);
+
+        for cell in cells {
+            let cell_id = cell["id"].as_str().expect("cell id is a string");
+            assert!(seen_cells.insert(cell_id.to_owned(), ()).is_none());
+            let source_cell = source_cells
+                .iter()
+                .find(|source| source["id"] == cell_id)
+                .expect("dialect cell exists in TASK-194 freeze");
+            let frozen_cell = frozen_cells
+                .iter()
+                .find(|source| source["id"] == cell_id)
+                .expect("dialect cell exists in TASK-180 freeze");
+
+            assert_eq!(
+                cell["original_parser_class"],
+                source_cell["original_observed_status"]
+            );
+            assert_eq!(
+                cell["original_parser_class"],
+                frozen_cell["original_canonical_class"]
+            );
+            assert_eq!(cell["expected_semantic_class"], "Exact");
+            assert_eq!(cell["native_vendor_execution"], "unattested");
+            assert_eq!(cell["implementation_signoff_required"], true);
+            assert_eq!(
+                cell["expected_typed_domain"],
+                case["expected_output_columns"]
+            );
+        }
+    }
+
+    assert_eq!(seen_cells.len(), 143);
+
+    let partitioned_ids: Vec<Value> = freeze["split_partition"]
+        .as_array()
+        .expect("split partition is an array")
+        .iter()
+        .flat_map(|batch| {
+            assert_eq!(
+                batch["cell_count"].as_u64().unwrap(),
+                batch["case_ids"].as_array().unwrap().len() as u64 * 13
+            );
+            batch["case_ids"].as_array().unwrap().clone()
+        })
+        .collect();
+    assert_eq!(partitioned_ids, expected_ids.to_vec());
+    assert_eq!(
+        freeze["acceptance_mapping"]
+            .as_object()
+            .expect("acceptance mapping is an object")
+            .len(),
+        5
+    );
+    for criterion in ["1", "2", "3", "4", "5"] {
+        assert!(!freeze["acceptance_mapping"][criterion]["owner"]
+            .as_str()
+            .unwrap()
+            .is_empty());
+        assert!(!freeze["acceptance_mapping"][criterion]["required"]
+            .as_str()
+            .unwrap()
+            .is_empty());
+    }
+    assert_eq!(
+        freeze["child_acceptance_criteria"]
+            .as_array()
+            .unwrap()
+            .len(),
+        5
+    );
+    for (index, criterion) in freeze["child_acceptance_criteria"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .enumerate()
+    {
+        assert_eq!(criterion["parent_criterion"], index + 1);
+        assert!(!criterion["requirement"].as_str().unwrap().is_empty());
+    }
+
+    let adapters = json(TASK_197_ADAPTERS);
+    for case in cases {
+        let adapter_case = case_by_id(&adapters["cases"], case["id"].as_str().unwrap(), "id");
+        for cell in case["dialect_cells"].as_array().unwrap() {
+            let adapter_cell = adapter_case["cells"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .find(|adapter| adapter["dialect"] == cell["dialect"])
+                .expect("adapter cell exists");
+            assert_eq!(
+                cell["portable_adapter_review_status"],
+                adapter_cell["status"]
+            );
+        }
+    }
+}

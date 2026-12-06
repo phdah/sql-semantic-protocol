@@ -1,10 +1,10 @@
 ---
 id: TASK-204
 title: Certify first set multiset cell batch
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-03'
-updated_date: '2026-12-03'
+updated_date: '2026-12-06T20:49:00Z'
 labels: []
 milestone: m-3
 dependencies:
@@ -14,6 +14,17 @@ references:
   - TASK-180
   - TASK-199
   - TASK-66
+  - docs/task-204-acceptance-freeze.json
+  - docs/task-194-acceptance-freeze.json
+  - docs/task-194-independent-semantic-review.json
+  - docs/task-194-independent-bag-review.json
+  - docs/task-180-acceptance-freeze.json
+  - docs/task-180-scope-split.json
+  - docs/task-197-acceptance-ledger-v2.json
+  - tests/task_204_acceptance_freeze.rs
+modified_files:
+  - docs/task-204-acceptance-freeze.json
+  - tests/task_204_acceptance_freeze.rs
 priority: high
 type: feature
 ---
@@ -39,6 +50,25 @@ Independently certify and, where required, implement the outstanding original ma
 - [ ] #4 Reconcile all 13 dialects, authoritative SQL/dbt/ODCS parity where representable and named vendor/session or parser exceptions. Promote only individually verified owned cells into approved_cells[] in docs/task-180-final-signoff-evidence.json; update actual manifest counts. Preserve prior approvals and reject cross-case substitutions.
 - [ ] #5 Obtain independent review and passing exact-head implementation CI (fmt, strict Clippy, Rust default/no-default tests/docs, dbt E2E, relevant schema/golden and pinned consumer checks where applicable). Record per-cell evidence and unresolved mandatory blockers; mark Done only if all owned obligations pass. Leave the historical TASK-180 global release flags false until TASK-199 closes.
 <!-- AC:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+## Acceptance-freeze preparation
+1. Derive a TASK-204-owned machine-readable freeze for the exact 11 immutable cases `88-C177-S066` through `88-C177-S076` crossed with all 13 exposed dialects (143 cells), from `docs/task-180-acceptance-freeze.json`, `docs/task-180-scope-split.json`, and the authoritative TASK-194 source/oracle/review records.
+2. Record each original SQL, operator law, output column/type/nullability, complete typed source-arm bag and stable row identities, exact terminal multiset, non-emitted candidate multiset, impossible count control, parser/canonical classification, source/terminal execution oracle, SQL/dbt/ODCS parity evidence, and explicit non-claims about vendor-native execution. Distinguish frozen expectations/candidate records from certification evidence to be collected by implementation.
+3. Map each of the five original TASK-204 criteria to finite freeze, implementation, native oracle, adapter parity/promotion, and independent review/CI obligations. Record exact task-family partition only after the freeze is validated; never convert the parent to Draft while children refer to TASK-204.
+4. Add a focused contract test that checks the artifact's schema/version, exact scope identity set and 143 dialect cells against the authoritative registries, unique IDs, original SQL and evidence references, expected bags/types, per-cell parser classifications, and criterion ownership. Run that focused test and relevant existing TASK-194 checks.
+5. Update TASK-204 plan/notes/references and modified-file paths. Commit the freeze and contract test on the TASK-204 branch. Only then clear the local parked stop and rerun Ralph; stop again if the planner cannot create bounded child acceptance criteria covering all five original criteria.
+<!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Restarted TASK-204 prerequisite work after Ralph safely blocked because no task-specific finite acceptance freeze exists. The TASK-180/TASK-194 artifacts contain authoritative source fixtures, bags, dialect classifications, and review references; the new TASK-204 artifact must freeze those inputs without treating prior candidate review as TASK-204 certification.
+
+Acceptance freeze prepared from the authoritative TASK-180 scope split and TASK-194/197 records: 11 fixed cases × 13 dialects = 143 cells, with typed unbounded INTEGER output domains, complete source and terminal bags, non-emitted candidates, Impossible controls, adapter references, non-claims, five original-AC mappings, and a 3-family split proposal. Freeze test added; validation is in progress. This inventory freezes expected scope and outcomes only; it is not TASK-204 implementation certification.
+<!-- SECTION:NOTES:END -->
 
 ## Handoff
 
