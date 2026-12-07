@@ -1,0 +1,77 @@
+{
+  "schema_version": 1,
+  "task_id": "TASK-217",
+  "contract": "make-check-space-recovery",
+  "free_space_floor_kib": 31457280,
+  "cleanup_command": [
+    "cargo",
+    "clean",
+    "--profile",
+    "dev",
+    "--package",
+    "sql-semantic-protocol"
+  ],
+  "check_target_order": [
+    "fmt",
+    "lint",
+    "test",
+    "doc"
+  ],
+  "preserved_target_paths": [
+    "target/duckdb-download",
+    "target/debug/build/libduckdb-sys/*/out/libduckdb.so",
+    "target/debug/build/libduckdb-sys/*/out/duckdb.h",
+    "target/dbt-core-e2e.duckdb",
+    "target/protocol-conformance-e2e.duckdb"
+  ],
+  "cases": [
+    {
+      "id": "TASK-217-DISK-01",
+      "scenario": "free-space-above-floor",
+      "initial_free_kib": 33554432,
+      "post_cleanup_free_kib": null,
+      "cleanup": "not-run",
+      "check_targets": [
+        "fmt",
+        "lint",
+        "test",
+        "doc"
+      ],
+      "expected_result": "success"
+    },
+    {
+      "id": "TASK-217-DISK-02",
+      "scenario": "warm-cargo-artifacts-reclaim-space",
+      "initial_free_kib": 27395300,
+      "post_cleanup_free_kib": 36700160,
+      "cleanup": "profile-dev",
+      "check_targets": [
+        "fmt",
+        "lint",
+        "test",
+        "doc"
+      ],
+      "expected_result": "success"
+    },
+    {
+      "id": "TASK-217-DISK-03",
+      "scenario": "insufficient-space-after-cleanup",
+      "initial_free_kib": 27395300,
+      "post_cleanup_free_kib": 30408704,
+      "cleanup": "profile-dev",
+      "check_targets": [],
+      "expected_result": "fail-before-check-targets",
+      "diagnostic_available_kib": 30408704,
+      "diagnostic_required_kib": 31457280
+    },
+    {
+      "id": "TASK-217-DISK-04",
+      "scenario": "cargo-clean-fails",
+      "initial_free_kib": 27395300,
+      "post_cleanup_free_kib": null,
+      "cleanup": "profile-dev-failed",
+      "check_targets": [],
+      "expected_result": "fail-before-check-targets"
+    }
+  ]
+}

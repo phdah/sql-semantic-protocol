@@ -35,6 +35,10 @@ jobs:
           rustup toolchain install stable --profile minimal --component rustfmt,clippy
           rustup default stable
 
+      - name: Test Make check space recovery
+        if: matrix.check == 'fmt'
+        run: bash tests/make-check-space.sh
+
       - name: Run ${{ matrix.check }}
         if: matrix.check != 'test' && matrix.check != 'lint'
         run: make ${{ matrix.check }}

@@ -24,8 +24,16 @@ test:
 doc:
 	cargo doc --no-deps
 
+# Clean only this package's dev-profile artifacts; dependencies include the DuckDB cache.
 check:
 	@available=$$(df -Pk . | awk 'END { print $$4 }'); \
+	  if [ "$$available" -lt $(CHECK_MIN_FREE_KIB) ]; then \
+	    if ! cargo clean --profile dev --package sql-semantic-protocol; then \
+	      printf 'make check could not reclaim Cargo build artifacts (available: %s KiB; required: %s KiB)\n' "$$available" '$(CHECK_MIN_FREE_KIB)' >&2; \
+	      exit 1; \
+	    fi; \
+	    available=$$(df -Pk . | awk 'END { print $$4 }'); \
+	  fi; \
 	  if [ "$$available" -lt $(CHECK_MIN_FREE_KIB) ]; then \
 	    printf 'make check needs at least %s KiB free (available: %s KiB)\n' '$(CHECK_MIN_FREE_KIB)' "$$available" >&2; \
 	    exit 1; \
