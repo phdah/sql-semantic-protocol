@@ -4,8 +4,9 @@ title: Certify first set multiset cell batch
 status: In Progress
 assignee: []
 created_date: '2026-12-03'
-updated_date: '2026-12-06T21:09:00Z'
-labels: []
+updated_date: '2026-12-08 11:13'
+labels:
+  - in-review
 milestone: m-3
 dependencies:
   - TASK-203
@@ -23,6 +24,7 @@ references:
   - docs/task-197-acceptance-ledger-v2.json
   - tests/task_204_acceptance_freeze.rs
   - TASK-204.1
+  - 'https://github.com/phdah/sql-semantic-protocol/pull/219'
 modified_files:
   - docs/task-204-acceptance-freeze.json
   - tests/task_204_acceptance_freeze.rs
@@ -76,6 +78,8 @@ Acceptance freeze prepared from the authoritative TASK-180 scope split and TASK-
 Acceptance-freeze preparation is separately tracked as child TASK-204.1 so its bounded outcome can be independently reviewed. TASK-204 remains the certification umbrella; its remaining criteria require bounded certification children after the freeze child merges.
 
 Replaced generic family owners with named bounded child tasks and explicit serial dependencies after independent review found the generic mapping insufficient. No original TASK-204 acceptance criterion was changed or checked.
+
+Fix round addressed reviewer findings: added assertions for the explicit five-criterion child ownership mapping and serial dependency graph; the existing exact 143 identities and non-overlapping child partition checks remain. Removed unrelated .cargo/config.toml parallelism change, restoring jobs = 4. Tester PASS on exact fix commit: make check exit 0; no-default Clippy exit 0; no-default tests exit 0; no-default docs exit 0. Docs emitted four unresolved-link warnings in unchanged src/constructive/types.rs. Standards and Spec reviewers approved current HEAD.
 <!-- SECTION:NOTES:END -->
 
 ## Handoff
