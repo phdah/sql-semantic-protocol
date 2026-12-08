@@ -220,6 +220,13 @@
       "requirement": "Each certification child records independent review and exact-head CI for its slice; TASK-204.5 verifies the three children cover all 143 cells exactly once and that all reviews and CI passed before aggregate closure. TASK-204.5 does not replace child obligations or TASK-199."
     }
   ],
+  "child_dependency_graph": [
+    {"task_id": "TASK-204.1", "dependencies": []},
+    {"task_id": "TASK-204.2", "dependencies": ["TASK-204.1"]},
+    {"task_id": "TASK-204.3", "dependencies": ["TASK-204.2"]},
+    {"task_id": "TASK-204.4", "dependencies": ["TASK-204.3"]},
+    {"task_id": "TASK-204.5", "dependencies": ["TASK-204.4"]}
+  ],
   "domain_and_proof_policy": {
     "typed_domain": "Every projected output column is nullable INTEGER with an unbounded interval. The finite terminal bag is a separately frozen closed-world physical oracle, not the general SQL value domain.",
     "positive": "Exact/Feasible only for the frozen typed source assignment and expected terminal multiset after implementation verification.",

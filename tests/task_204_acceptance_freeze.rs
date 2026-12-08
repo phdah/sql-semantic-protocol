@@ -343,6 +343,29 @@ fn task_204_freeze_owns_exactly_143_original_cells() {
         };
         assert_eq!(criterion["owner_task_ids"], expected_owners);
     }
+    let expected_parent_owners = serde_json::json!({
+        "1": "TASK-204.1",
+        "2": "TASK-204.2 (S066-S069); TASK-204.3 (S070-S073); TASK-204.4 (S074-S076)",
+        "3": "TASK-204.2 (S066-S069); TASK-204.3 (S070-S073); TASK-204.4 (S074-S076)",
+        "4": "TASK-204.2 (S066-S069); TASK-204.3 (S070-S073); TASK-204.4 (S074-S076)",
+        "5": "TASK-204.2, TASK-204.3, TASK-204.4 (independent review and exact-head CI per child); TASK-204.5 (aggregate closure)"
+    });
+    for (criterion, owners) in expected_parent_owners.as_object().unwrap() {
+        assert_eq!(
+            freeze["acceptance_mapping"][criterion]["owner"],
+            owners.as_str().unwrap()
+        );
+    }
+    assert_eq!(
+        freeze["child_dependency_graph"],
+        serde_json::json!([
+            {"task_id": "TASK-204.1", "dependencies": []},
+            {"task_id": "TASK-204.2", "dependencies": ["TASK-204.1"]},
+            {"task_id": "TASK-204.3", "dependencies": ["TASK-204.2"]},
+            {"task_id": "TASK-204.4", "dependencies": ["TASK-204.3"]},
+            {"task_id": "TASK-204.5", "dependencies": ["TASK-204.4"]}
+        ])
+    );
 
     let adapters = json(TASK_197_ADAPTERS);
     for case in cases {
