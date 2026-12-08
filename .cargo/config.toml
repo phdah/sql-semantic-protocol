@@ -1,5 +1,5 @@
 [build]
-jobs = 4
+jobs = 2
 rustflags = ["-C", "force-frame-pointers=yes"]
 
 [env]
