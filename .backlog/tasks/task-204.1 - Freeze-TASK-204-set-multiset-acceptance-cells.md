@@ -4,7 +4,7 @@ title: Freeze TASK-204 set-multiset acceptance cells
 status: In Progress
 assignee: []
 created_date: '2026-12-06T20:57:00Z'
-updated_date: '2026-12-06T21:59:00Z'
+updated_date: '2026-12-08 12:12'
 labels: []
 milestone: m-3
 dependencies: []
@@ -58,6 +58,12 @@ TASK-204 spans a 143-cell certification batch, but the Ralph loop requires a bou
 2. Run the focused contract test for all 11 cases × 13 dialects, plus formatting, diff, and JSON checks.
 3. Keep the parent TASK-204 active with stable identity and preserve its original five acceptance criteria; record this child as the owner of the finite freeze and test only.
 4. Submit the freeze artifact and test under this bounded child task for independent review and required CI. Do not mark the parent criteria for semantic certification complete.
+
+## Agent plan (2026-12-08)
+1. Preserve all frozen JSON contract assertions and existing acceptance criteria.
+2. Add a separate integration test using the public `analyze_sql` and `dialect_from_name` APIs on a representative frozen set-operation case; assert stable output columns and set-operation structure without claiming certification of all cells.
+3. Run the focused contract test and every configured check to completion on PR #219, recording each command, exit status, and result.
+4. Keep TASK-204 active and unchanged; this child remains inventory-only.
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
@@ -72,4 +78,6 @@ Resolved independent review feedback by recording the exact SQL/dbt/ODCS source-
 Made adapter applicability source-specific: direct SQL DDL, dbt manifest and catalog.json responsibilities, and ODCS metadata are recorded separately. The existing referenced adapter test supplies manifest source columns but no catalog.json, so dbt catalog evidence is explicitly unattested and blocks dbt-type promotion until tested; no cross-adapter inference is allowed.
 
 Resolved the Standards review finding by adding direct exact-set and uniqueness assertions for case IDs, every case's 13 dialect IDs, stable case/dialect cell identities, and non-overlapping child case partitions; the focused contract test passes.
+
+Agent-generated 2026-12-08: recorded planner assumptions and adopted the recommendation to keep the JSON contract test and add a separate public-API assertion; no acceptance criteria or description were changed. Added an Agent plan (2026-12-08) section.
 <!-- SECTION:NOTES:END -->
