@@ -4,7 +4,7 @@ title: Freeze TASK-204 set-multiset acceptance cells
 status: In Progress
 assignee: []
 created_date: '2026-12-06T20:57:00Z'
-updated_date: '2026-12-08 12:12'
+updated_date: '2026-12-08 12:23'
 labels: []
 milestone: m-3
 dependencies: []
@@ -80,4 +80,8 @@ Made adapter applicability source-specific: direct SQL DDL, dbt manifest and cat
 Resolved the Standards review finding by adding direct exact-set and uniqueness assertions for case IDs, every case's 13 dialect IDs, stable case/dialect cell identities, and non-overlapping child case partitions; the focused contract test passes.
 
 Agent-generated 2026-12-08: recorded planner assumptions and adopted the recommendation to keep the JSON contract test and add a separate public-API assertion; no acceptance criteria or description were changed. Added an Agent plan (2026-12-08) section.
+
+Fix round 1 review response: added `representative_frozen_union_all_uses_public_analysis_api` in `tests/task_204_acceptance_freeze.rs`. It calls the public dialect resolver and `analyze_sql`, then asserts the output column and UNION ALL structure; this is representative API coverage, not certification of the 143 cells.
+
+Check evidence from coder round 1: configured `make check` exit 0; `cargo clippy --all-targets --no-default-features -- -D warnings` exit 0; `cargo test --no-default-features` exit 0; `cargo doc --no-deps --no-default-features` exit 0; focused `cargo test --test task_204_acceptance_freeze` exit 0; `git diff --check` exit 0. The doc run emitted four pre-existing unresolved-link warnings in unchanged `src/constructive/types.rs`. Initial `make check` attempt exited 2 due formatting; formatting was fixed and rerun successfully. Initial focused test exited 101 during DuckDB setup with `UnknownIssuer`; rerunning with the configured `NO_PROXY` environment passed.
 <!-- SECTION:NOTES:END -->

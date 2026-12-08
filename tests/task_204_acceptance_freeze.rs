@@ -37,6 +37,35 @@ fn case_by_id<'a>(cases: &'a Value, id: &str, id_key: &str) -> &'a Value {
 }
 
 #[test]
+fn representative_frozen_union_all_uses_public_analysis_api() {
+    let dialect = sql_semantic_protocol::dialect_from_name("generic")
+        .expect("generic dialect is available through the public API");
+    let protocol = sql_semantic_protocol::analyze_sql(
+        "SELECT id FROM orders UNION ALL SELECT id FROM customers",
+        "generic",
+        dialect.as_ref(),
+    )
+    .expect("representative frozen UNION ALL SQL analyzes");
+    let [sql_semantic_protocol::ProtocolStatement::Query(query)] = protocol.statements() else {
+        panic!("set-operation SQL produces one query statement");
+    };
+
+    assert_eq!(query.output().columns().len(), 1);
+    assert_eq!(query.output().columns()[0].name(), "id");
+    let operation = query
+        .set_operation()
+        .expect("UNION ALL is represented as a set operation");
+    assert_eq!(
+        operation.operator(),
+        sql_semantic_protocol::SetOperator::Union
+    );
+    assert_eq!(
+        operation.quantifier(),
+        sql_semantic_protocol::SetQuantifier::All
+    );
+}
+
+#[test]
 fn task_204_freeze_owns_exactly_143_original_cells() {
     let freeze = json(FREEZE);
     let split = json(SCOPE_SPLIT);
