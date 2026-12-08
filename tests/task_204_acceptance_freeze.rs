@@ -66,12 +66,10 @@ fn representative_frozen_union_all_uses_public_analysis_api() {
 }
 
 #[test]
-fn task_204_freeze_owns_exactly_143_original_cells() {
+fn task_204_freeze_preserves_scope_identity_and_unique_cells() {
     let freeze = json(FREEZE);
     let split = json(SCOPE_SPLIT);
-    let task_180 = json(TASK_180_FREEZE);
     let task_194 = json(TASK_194_FREEZE);
-    let task_194_bags = json(TASK_194_BAGS);
     assert_eq!(freeze["schema_version"], 1);
     assert_eq!(freeze["task_id"], "TASK-204");
     assert_eq!(freeze["version"], "task-204-acceptance-freeze-v1");
@@ -124,11 +122,6 @@ fn task_204_freeze_owns_exactly_143_original_cells() {
     assert_eq!(freeze["scope"]["cell_count"], 143);
     assert_eq!(freeze["cases"].as_array().unwrap().len(), 11);
     assert_eq!(freeze["scope"]["dialects"], task_194["dialects"]);
-    assert_eq!(freeze["source_setup"], task_194["source_setup"]);
-    assert_eq!(
-        freeze["complete_source_bags"],
-        task_194["complete_source_bags"]
-    );
     assert_eq!(freeze["fixture_ids"]["positive"], "88-C204-P");
     assert_eq!(freeze["fixture_ids"]["negative"], "88-C204-N");
 
@@ -155,17 +148,58 @@ fn task_204_freeze_owns_exactly_143_original_cells() {
         .map(|dialect| dialect.as_str().expect("dialect is a string"))
         .collect();
     assert_eq!(expected_dialects.len(), 13);
-    let mut seen_cells = BTreeMap::new();
-
+    let mut seen_cells = BTreeSet::new();
     for case in cases {
         let id = case["id"].as_str().expect("case id is a string");
         let original = case_by_id(&task_194["cases"], id, "id");
-        let native = case_by_id(&task_194_bags["cases"], id, "case_id");
-        let frozen_180 = case_by_id(&task_180["cases"], id, "id");
-
         assert_eq!(case["sql"], original["sql"]);
         assert_eq!(case["feature_id"], original["feature_id"]);
         assert_eq!(case["variant"], original["variant"]);
+        let cells = case["dialect_cells"]
+            .as_array()
+            .expect("TASK-204 dialect cells are an array");
+        assert_eq!(cells.len(), 13);
+        let actual_dialects: Vec<&str> = cells
+            .iter()
+            .map(|cell| cell["dialect"].as_str().expect("cell dialect is a string"))
+            .collect();
+        let actual_dialect_set: BTreeSet<&str> = actual_dialects.iter().copied().collect();
+        assert_eq!(actual_dialect_set.len(), actual_dialects.len());
+        assert_eq!(actual_dialect_set, expected_dialects);
+        for cell in cells {
+            let cell_id = cell["id"].as_str().expect("cell id is a string");
+            let dialect = cell["dialect"].as_str().expect("cell dialect is a string");
+            assert_eq!(cell_id, format!("{id}/{dialect}").as_str());
+            assert!(seen_cells.insert(cell_id.to_owned()));
+            assert_eq!(cell["expected_semantic_class"], "Exact");
+            assert_eq!(cell["native_vendor_execution"], "unattested");
+            assert_eq!(cell["implementation_signoff_required"], true);
+            assert_eq!(
+                cell["expected_typed_domain"],
+                case["expected_output_columns"]
+            );
+        }
+    }
+    assert_eq!(seen_cells.len(), 143);
+}
+
+#[test]
+fn task_204_freeze_preserves_source_bags_and_typed_outcomes() {
+    let freeze = json(FREEZE);
+    let task_194 = json(TASK_194_FREEZE);
+    let task_194_bags = json(TASK_194_BAGS);
+    assert_eq!(freeze["source_setup"], task_194["source_setup"]);
+    assert_eq!(
+        freeze["complete_source_bags"],
+        task_194["complete_source_bags"]
+    );
+    for case in freeze["cases"]
+        .as_array()
+        .expect("frozen cases are an array")
+    {
+        let id = case["id"].as_str().expect("case id is a string");
+        let original = case_by_id(&task_194["cases"], id, "id");
+        let native = case_by_id(&task_194_bags["cases"], id, "case_id");
         assert_eq!(
             multiset(&case["expected_terminal_bag"]),
             multiset(&native["independent_terminal_bag"])
@@ -192,7 +226,6 @@ fn task_204_freeze_owns_exactly_143_original_cells() {
             "frozen_expected_outcomes_not_TASK_204_certification"
         );
         assert_eq!(case["external_vendor_native_execution_attested"], false);
-
         for column in case["expected_output_columns"]
             .as_array()
             .expect("output columns are an array")
@@ -203,39 +236,38 @@ fn task_204_freeze_owns_exactly_143_original_cells() {
             assert!(column["interval"]["lower"].is_null());
             assert!(column["interval"]["upper"].is_null());
         }
+    }
+}
 
-        let source_cells = original["cells"]
+#[test]
+fn task_204_freeze_matches_dialect_classifications() {
+    let freeze = json(FREEZE);
+    let task_180 = json(TASK_180_FREEZE);
+    let task_194 = json(TASK_194_FREEZE);
+    for case in freeze["cases"]
+        .as_array()
+        .expect("frozen cases are an array")
+    {
+        let id = case["id"].as_str().expect("case id is a string");
+        let original = case_by_id(&task_194["cases"], id, "id");
+        let frozen_180 = case_by_id(&task_180["cases"], id, "id");
+        for cell in case["dialect_cells"]
             .as_array()
-            .expect("original dialect cells are an array");
-        let frozen_cells = frozen_180["cells"]
-            .as_array()
-            .expect("TASK-180 dialect cells are an array");
-        let cells = case["dialect_cells"]
-            .as_array()
-            .expect("TASK-204 dialect cells are an array");
-        assert_eq!(cells.len(), 13);
-        let actual_dialects: Vec<&str> = cells
-            .iter()
-            .map(|cell| cell["dialect"].as_str().expect("cell dialect is a string"))
-            .collect();
-        let actual_dialect_set: BTreeSet<&str> = actual_dialects.iter().copied().collect();
-        assert_eq!(actual_dialect_set.len(), actual_dialects.len());
-        assert_eq!(actual_dialect_set, expected_dialects);
-
-        for cell in cells {
+            .expect("dialect cells are an array")
+        {
             let cell_id = cell["id"].as_str().expect("cell id is a string");
-            let dialect = cell["dialect"].as_str().expect("cell dialect is a string");
-            assert_eq!(cell_id, format!("{id}/{dialect}").as_str());
-            assert!(seen_cells.insert(cell_id.to_owned(), ()).is_none());
-            let source_cell = source_cells
+            let source_cell = original["cells"]
+                .as_array()
+                .expect("original dialect cells are an array")
                 .iter()
                 .find(|source| source["id"] == cell_id)
                 .expect("dialect cell exists in TASK-194 freeze");
-            let frozen_cell = frozen_cells
+            let frozen_cell = frozen_180["cells"]
+                .as_array()
+                .expect("TASK-180 dialect cells are an array")
                 .iter()
                 .find(|source| source["id"] == cell_id)
                 .expect("dialect cell exists in TASK-180 freeze");
-
             assert_eq!(
                 cell["original_parser_class"],
                 source_cell["original_observed_status"]
@@ -244,18 +276,30 @@ fn task_204_freeze_owns_exactly_143_original_cells() {
                 cell["original_parser_class"],
                 frozen_cell["original_canonical_class"]
             );
-            assert_eq!(cell["expected_semantic_class"], "Exact");
-            assert_eq!(cell["native_vendor_execution"], "unattested");
-            assert_eq!(cell["implementation_signoff_required"], true);
-            assert_eq!(
-                cell["expected_typed_domain"],
-                case["expected_output_columns"]
-            );
         }
     }
+}
 
-    assert_eq!(seen_cells.len(), 143);
-
+#[test]
+fn task_204_freeze_partitions_all_cases_into_child_freezes() {
+    let freeze = json(FREEZE);
+    let split = json(SCOPE_SPLIT);
+    let scope_batch = split["batches"]
+        .as_array()
+        .expect("scope batches are an array")
+        .iter()
+        .find(|batch| batch["task"] == "TASK-204")
+        .expect("TASK-204 scope batch exists");
+    let expected_ids = scope_batch["case_ids"]
+        .as_array()
+        .expect("scope case ids are an array");
+    let cases = freeze["cases"]
+        .as_array()
+        .expect("frozen cases are an array");
+    let expected_case_id_set: BTreeSet<&str> = expected_ids
+        .iter()
+        .map(|id| id.as_str().expect("scope case id is a string"))
+        .collect();
     let partitioned_ids: Vec<Value> = freeze["split_partition"]
         .as_array()
         .expect("split partition is an array")
@@ -326,7 +370,11 @@ fn task_204_freeze_owns_exactly_143_original_cells() {
             .collect();
         assert_eq!(child_freeze["cases"].as_array().unwrap(), &expected_cases);
     }
+}
 
+#[test]
+fn task_204_freeze_assigns_acceptance_criteria_and_dependencies() {
+    let freeze = json(FREEZE);
     assert_eq!(
         freeze["acceptance_mapping"]
             .as_object()
@@ -395,8 +443,15 @@ fn task_204_freeze_owns_exactly_143_original_cells() {
             {"task_id": "TASK-204.5", "dependencies": ["TASK-204.4"]}
         ])
     );
+}
 
+#[test]
+fn task_204_freeze_preserves_adapter_evidence_and_boundaries() {
+    let freeze = json(FREEZE);
     let adapters = json(TASK_197_ADAPTERS);
+    let cases = freeze["cases"]
+        .as_array()
+        .expect("frozen cases are an array");
     for case in cases {
         let adapter_case = case_by_id(&adapters["cases"], case["id"].as_str().unwrap(), "id");
         assert_eq!(
