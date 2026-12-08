@@ -4,8 +4,9 @@ title: Freeze TASK-204 set-multiset acceptance cells
 status: In Progress
 assignee: []
 created_date: '2026-12-06T20:57:00Z'
-updated_date: '2026-12-08 12:23'
-labels: []
+updated_date: '2026-12-08 12:33'
+labels:
+  - in-review
 milestone: m-3
 dependencies: []
 references:
@@ -84,4 +85,8 @@ Agent-generated 2026-12-08: recorded planner assumptions and adopted the recomme
 Fix round 1 review response: added `representative_frozen_union_all_uses_public_analysis_api` in `tests/task_204_acceptance_freeze.rs`. It calls the public dialect resolver and `analyze_sql`, then asserts the output column and UNION ALL structure; this is representative API coverage, not certification of the 143 cells.
 
 Check evidence from coder round 1: configured `make check` exit 0; `cargo clippy --all-targets --no-default-features -- -D warnings` exit 0; `cargo test --no-default-features` exit 0; `cargo doc --no-deps --no-default-features` exit 0; focused `cargo test --test task_204_acceptance_freeze` exit 0; `git diff --check` exit 0. The doc run emitted four pre-existing unresolved-link warnings in unchanged `src/constructive/types.rs`. Initial `make check` attempt exited 2 due formatting; formatting was fixed and rerun successfully. Initial focused test exited 101 during DuckDB setup with `UnknownIssuer`; rerunning with the configured `NO_PROXY` environment passed.
+
+Review-fix round 2: Standards reviewer requested focused tests instead of one large contract test; split it into focused scope/cell, source-bag/domain, dialect-classification, child-partition, ownership/dependency, and adapter-evidence tests without removing assertions. Spec reviewer approved. Coder checks: `make check` exit 0; `cargo test --test task_204_acceptance_freeze` exit 0 (7 tests); `git diff --check` exit 0. Independent tester round 2: configured `make check` exit 0; no-default Clippy exit 0; no-default tests exit 0; no-default docs exit 0; focused test exit 0 (7 tests); `git diff --check` exit 0. Docs emitted four pre-existing unresolved-link warnings in unchanged `src/constructive/types.rs`. Reviewer is not rerun per one-review workflow.
+
+PR #219: https://github.com/phdah/sql-semantic-protocol/pull/219. Independent Standards review requested test separation and the fix round split the contract checks into seven focused tests; Spec approved. Exact-head tester PASS on round 2: configured `make check`, no-default Clippy, no-default tests, no-default docs, focused contract test (7 tests), and `git diff --check` all exited 0. No ticket criteria are marked complete; parent TASK-204 remains active.
 <!-- SECTION:NOTES:END -->
