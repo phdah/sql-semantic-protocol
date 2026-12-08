@@ -73,36 +73,6 @@ fn task_204_freeze_preserves_scope_identity_and_unique_cells() {
     assert_eq!(freeze["schema_version"], 1);
     assert_eq!(freeze["task_id"], "TASK-204");
     assert_eq!(freeze["version"], "task-204-acceptance-freeze-v1");
-    assert!(freeze["adapter_default_deny_policy"]["rule"]
-        .as_str()
-        .unwrap()
-        .contains("block cell promotion"));
-    assert_eq!(
-        freeze["adapter_default_deny_policy"]["missing_source_evidence_disposition"],
-        "unknown_or_unsupported"
-    );
-    assert_eq!(
-        freeze["adapter_default_deny_policy"]["unequal_source_evidence_disposition"],
-        "unknown_or_unsupported"
-    );
-    assert_eq!(
-        freeze["adapter_default_deny_policy"]
-            ["promotion_allowed_without_all_applicable_source_evidence"],
-        false
-    );
-    assert_eq!(
-        freeze["adapter_default_deny_policy"]["cross_adapter_inference_allowed"],
-        false
-    );
-    assert_eq!(
-        freeze["adapter_default_deny_policy"]
-            ["prior_review_status_sufficient_for_TASK_204_promotion"],
-        false
-    );
-    assert_eq!(
-        freeze["adapter_default_deny_policy"]["task_204_status"],
-        "all adapter evidence must be independently reconciled by the owning TASK-204 certification child before promotion"
-    );
     let scope_batch = split["batches"]
         .as_array()
         .expect("scope batches are an array")
@@ -181,6 +151,41 @@ fn task_204_freeze_preserves_scope_identity_and_unique_cells() {
         }
     }
     assert_eq!(seen_cells.len(), 143);
+}
+
+#[test]
+fn task_204_freeze_enforces_adapter_default_deny_policy() {
+    let freeze = json(FREEZE);
+    assert!(freeze["adapter_default_deny_policy"]["rule"]
+        .as_str()
+        .unwrap()
+        .contains("block cell promotion"));
+    assert_eq!(
+        freeze["adapter_default_deny_policy"]["missing_source_evidence_disposition"],
+        "unknown_or_unsupported"
+    );
+    assert_eq!(
+        freeze["adapter_default_deny_policy"]["unequal_source_evidence_disposition"],
+        "unknown_or_unsupported"
+    );
+    assert_eq!(
+        freeze["adapter_default_deny_policy"]
+            ["promotion_allowed_without_all_applicable_source_evidence"],
+        false
+    );
+    assert_eq!(
+        freeze["adapter_default_deny_policy"]["cross_adapter_inference_allowed"],
+        false
+    );
+    assert_eq!(
+        freeze["adapter_default_deny_policy"]
+            ["prior_review_status_sufficient_for_TASK_204_promotion"],
+        false
+    );
+    assert_eq!(
+        freeze["adapter_default_deny_policy"]["task_204_status"],
+        "all adapter evidence must be independently reconciled by the owning TASK-204 certification child before promotion"
+    );
 }
 
 #[test]
