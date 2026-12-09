@@ -425,6 +425,21 @@ fn task_204_freeze_assigns_acceptance_criteria_and_dependencies() {
         };
         assert_eq!(criterion["owner_task_ids"], expected_owners);
     }
+    let expected_requirements = serde_json::json!([
+        "For this child’s exact case IDs, freeze every owned case across all 13 named dialects; verify the child slice against this TASK-204 freeze and the TASK-180 scope registry with no additions or omissions.",
+        "Each named operator-family child owns its exact frozen case/dialect slice under its task-specific acceptance freeze; independently inspect implementation and typed outcomes for every owned cell.",
+        "Each named operator-family child asserts public API outcome domains and executes its independent DuckDB source/terminal and Impossible oracles for the exact cases it owns.",
+        "Each named operator-family child reconciles all 13 dialects and representable source adapters for its exact case slice, and promotes only individually verified owned cell IDs.",
+        "Each certification child records independent review and exact-head CI for its slice; TASK-204.5 verifies the three children cover all 143 cells exactly once and that all reviews and CI passed before aggregate closure. TASK-204.5 does not replace child obligations or TASK-199."
+    ]);
+    for (index, criterion) in freeze["child_acceptance_criteria"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .enumerate()
+    {
+        assert_eq!(criterion["requirement"], expected_requirements[index]);
+    }
     let expected_parent_owners = serde_json::json!({
         "1": "TASK-204.1",
         "2": "TASK-204.2 (S066-S069); TASK-204.3 (S070-S073); TASK-204.4 (S074-S076)",
@@ -437,6 +452,29 @@ fn task_204_freeze_assigns_acceptance_criteria_and_dependencies() {
             freeze["acceptance_mapping"][criterion]["owner"],
             owners.as_str().unwrap()
         );
+    }
+    let expected_child_cases = serde_json::json!({
+        "TASK-204.1": [],
+        "TASK-204.2": ["88-C177-S066", "88-C177-S067", "88-C177-S068", "88-C177-S069"],
+        "TASK-204.3": ["88-C177-S070", "88-C177-S071", "88-C177-S072", "88-C177-S073"],
+        "TASK-204.4": ["88-C177-S074", "88-C177-S075", "88-C177-S076"],
+        "TASK-204.5": []
+    });
+    for child in freeze["child_dependency_graph"].as_array().unwrap() {
+        let task_id = child["task_id"].as_str().unwrap();
+        let assigned = expected_child_cases[task_id].as_array().unwrap();
+        if !assigned.is_empty() {
+            let partition = freeze["split_partition"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .find(|batch| batch["task_id"] == task_id)
+                .expect("case-owning child has an exact partition");
+            let actual: Vec<Value> = partition["case_ids"].as_array().unwrap().clone();
+            let expected: Vec<Value> = assigned.to_vec();
+            assert_eq!(actual, expected);
+            assert_eq!(partition["cell_count"], (expected.len() * 13) as u64);
+        }
     }
     assert_eq!(
         freeze["child_dependency_graph"],
