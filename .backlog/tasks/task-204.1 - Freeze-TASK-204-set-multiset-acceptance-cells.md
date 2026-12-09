@@ -4,7 +4,7 @@ title: Freeze TASK-204 set-multiset acceptance cells
 status: In Progress
 assignee: []
 created_date: '2026-12-06T20:57:00Z'
-updated_date: '2026-12-08 12:33'
+updated_date: '2026-12-09 06:55'
 labels:
   - in-review
 milestone: m-3
@@ -65,6 +65,15 @@ TASK-204 spans a 143-cell certification batch, but the Ralph loop requires a bou
 2. Add a separate integration test using the public `analyze_sql` and `dialect_from_name` APIs on a representative frozen set-operation case; assert stable output columns and set-operation structure without claiming certification of all cells.
 3. Run the focused contract test and every configured check to completion on PR #219, recording each command, exit status, and result.
 4. Keep TASK-204 active and unchanged; this child remains inventory-only.
+
+## Agent plan (2026-12-09)
+1. Run the focused contract test for criteria #1-#5, including exact child ownership, case IDs, and dependencies: `cargo test --test task_204_acceptance_freeze`.
+2. Run the configured full check: `make check`. If either check fails, fix the narrow cause and rerun the failing check and `make check`.
+3. Confirm the final diff is clean with `git diff --check`; report each command and exit status.
+
+TDD seams: `tests/task_204_acceptance_freeze.rs::task_204_freeze_assigns_acceptance_criteria_and_dependencies` verifies exact child requirements, owners, case IDs, and dependencies. Commands: focused test, `make check`, and `git diff --check`.
+
+Assumptions: intended child IDs include `88-C177-`; recovery is verification-focused and preserves scope. If the prior DuckDB `UnknownIssuer` recurs, distinguish environment failure from test assertion failure.
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
@@ -89,4 +98,6 @@ Check evidence from coder round 1: configured `make check` exit 0; `cargo clippy
 Review-fix round 2: Standards reviewer requested focused tests instead of one large contract test; split it into focused scope/cell, source-bag/domain, dialect-classification, child-partition, ownership/dependency, and adapter-evidence tests without removing assertions. Spec reviewer approved. Coder checks: `make check` exit 0; `cargo test --test task_204_acceptance_freeze` exit 0 (7 tests); `git diff --check` exit 0. Independent tester round 2: configured `make check` exit 0; no-default Clippy exit 0; no-default tests exit 0; no-default docs exit 0; focused test exit 0 (7 tests); `git diff --check` exit 0. Docs emitted four pre-existing unresolved-link warnings in unchanged `src/constructive/types.rs`. Reviewer is not rerun per one-review workflow.
 
 PR #219: https://github.com/phdah/sql-semantic-protocol/pull/219. Independent Standards review requested test separation and the fix round split the contract checks into seven focused tests; Spec approved. Exact-head tester PASS on round 2: configured `make check`, no-default Clippy, no-default tests, no-default docs, focused contract test (7 tests), and `git diff --check` all exited 0. No ticket criteria are marked complete; parent TASK-204 remains active.
+
+Recovery gap: make check completed with exit 2 because `task_204_freeze_assigns_acceptance_criteria_and_dependencies` expected case IDs without the `88-C177-` prefix. The coder corrected the IDs but had not verified the correction. Recovery plan: rerun the focused test, configured checks, and diff check; fix any narrow failures and rerun as needed.
 <!-- SECTION:NOTES:END -->
